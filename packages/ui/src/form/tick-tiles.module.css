@@ -1,0 +1,96 @@
+/* S-07's B2 board (task 286): tiles 12 by 16 inside, 8 apart, three to a row. Colour from tier 2/3 tokens. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.label {
+  color: var(--text-default);
+  font: 600 14px/20px var(--font-text);
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Three to a row at most, fewer as the width falls: each track is never under a third of the row nor under 12rem. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 12rem), (100% - 2 * var(--space-3)) / 3), 1fr));
+  gap: var(--space-3);
+}
+
+/* The tile is the label, so the whole tile is the target (NFR-75). */
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-1);
+  background: var(--surface-default);
+  cursor: pointer;
+  transition: background-color var(--motion-instant) var(--motion-ease),
+    border-color var(--motion-instant) var(--motion-ease);
+}
+
+.tile:hover:has(input:not(:disabled)) {
+  border-color: var(--border-strong);
+}
+
+.tile:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+
+.tile:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.words {
+  min-inline-size: 0;
+  color: var(--text-default);
+  font: 400 14px/20px var(--font-text);
+  overflow-wrap: anywhere;
+}
+
+/* Nothing ticked is an empty line of no height, not a gap. */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.summary {
+  color: var(--text-muted);
+  font: 400 13px/19px var(--font-text);
+}
+
+/* A link's look on an act: underlined, so its colour is not what says it can be pressed (UX-102). 24px tall (NFR-75). */
+.clear {
+  min-block-size: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 500 13px/19px var(--font-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.clear:hover {
+  color: var(--text-default);
+}
+
+.error {
+  color: var(--state-error);
+  font: 400 13px/19px var(--font-text);
+}

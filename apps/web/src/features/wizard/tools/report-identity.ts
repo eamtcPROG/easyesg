@@ -1,5 +1,6 @@
 import type { Report } from '@easyesg/contracts';
 import type { useFormatter, useTranslations } from 'next-intl';
+import { dateRange } from '@/lib/date-range';
 import { calendarDay } from '@/lib/legal-date';
 
 type WizardTranslator = ReturnType<typeof useTranslations<'organization.wizard'>>;
@@ -18,11 +19,12 @@ export function reportIdentity(input: {
   readonly format: Formatter;
 }): { readonly title: string; readonly meta: string } {
   const { subject } = input.report;
-  const period = input.format.dateTimeRange(
-    calendarDay(subject.periodStart),
-    calendarDay(subject.periodEnd),
-    'calendar',
-  );
+  const period = dateRange({
+    format: input.format,
+    from: calendarDay(subject.periodStart),
+    to: calendarDay(subject.periodEnd),
+    as: 'calendar',
+  });
   return {
     title: input.t('bar.title', { year: String(subject.fiscalYear), scope: input.report.scope }),
     meta: input.t('bar.meta', {

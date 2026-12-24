@@ -1,6 +1,6 @@
 import { Callout, CALLOUT_INTENT } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
-import { MigrationHeading } from '../shared/migration-heading';
+import { MigrationHeading } from './migration-heading';
 import { MIGRATION_MESSAGES } from '../shared/migration-messages';
 import { OpenReportLink } from '../shared/open-report-link';
 

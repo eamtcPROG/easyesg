@@ -1,6 +1,6 @@
 'use client';
 
-import { RecordSection } from '@easyesg/ui';
+import { RecordFields, RecordSection } from '@easyesg/ui';
 import { FormSelect, FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import type { Control } from 'react-hook-form';
@@ -11,12 +11,11 @@ import type { EntityFields } from '../../../tools/entity-fields';
 import { IDENTIFIER_FAULT, idnoFault, leiFault } from '../../../tools/identifiers';
 import { ActivityPicker } from './activity-picker';
 import { ENTITY_RECORD_MESSAGES } from '../../shared/entity-messages';
-import styles from '../../styles/entities.module.css';
+import { ENTITY_PART, ENTITY_PART_HEADING } from '../../shared/entity-parts';
 
 /**
- * The name, the legal form, the identifiers (FR-16) and the activity (FR-17) — the name and the form side by side where
- * the card has room, as the record artboard pairs its identity fields, the IDNO and the LEI beneath them the same way,
- * and the activity the row's full width. The activity list lives outside the form — see `tools/entity-record-state.ts`
+ * The name, the legal form, the identifiers (FR-16) and the activity (FR-17) — two fields
+ * to a row where the card has room, and the activity the row's full width. The activity list lives outside the form — see `tools/entity-record-state.ts`
  * — so this section reports a change rather than registering a field for it.
  *
  * **The identifiers are the entity's since task 175**, moved from S-15 with their rules: **IDNO primary, LEI optional**
@@ -47,8 +46,8 @@ export function IdentitySection({
   const t = useTranslations(ENTITY_RECORD_MESSAGES);
 
   return (
-    <RecordSection id="identity" heading={t('identity.heading')} description={t('identity.lede')}>
-      <div className={styles.fieldPair}>
+    <RecordSection id={ENTITY_PART.IDENTITY} heading={t(ENTITY_PART_HEADING[ENTITY_PART.IDENTITY])} description={t('identity.lede')}>
+      <RecordFields>
         <FormTextField
           control={control}
           name="name"
@@ -68,8 +67,6 @@ export function IdentitySection({
           disabled={archived}
           options={legalForms}
         />
-      </div>
-      <div className={styles.fieldPair}>
         <div id={ENTITY_FIELD_ANCHOR[ENTITY_FIELD.IDNO]}>
           <FormTextField
             control={control}
@@ -101,7 +98,7 @@ export function IdentitySection({
             },
           }}
         />
-      </div>
+      </RecordFields>
       {archived ? null : <ActivityPicker chosen={codes} suggestions={suggestions} onChange={onCodesChangeAction} />}
     </RecordSection>
   );

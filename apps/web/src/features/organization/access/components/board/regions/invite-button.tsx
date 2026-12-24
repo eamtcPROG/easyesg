@@ -4,11 +4,9 @@ import { Button } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useAccess } from '../../shared/access-context';
 import { ACCESS_MESSAGES } from '../../shared/access-messages';
-import styles from '../../styles/access.module.css';
 
 /**
- * The filter row's other end: the button that opens the invitation dialogue (28 Sep 2026, project owner
- * — beside the filters, where the artboard draws it under the seat counter instead).
+ * The toolbar's last control: the button that opens the invitation dialogue (28 Sep 2026, project owner).
  *
  * **A button, not a link to `?panel=invite`**, although that is the address it opens: a link would ask
  * the server for a page whose read has not changed, and the dialogue would wait on it. The provider moves
@@ -22,8 +20,6 @@ export function InviteButton() {
   const { openInvite } = useAccess();
 
   return (
-    <Button className={styles.toolbarButton} onClick={openInvite}>
-      {t('open')}
-    </Button>
+    <Button onClick={openInvite}>{t('open')}</Button>
   );
 }

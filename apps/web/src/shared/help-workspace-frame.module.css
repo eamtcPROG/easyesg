@@ -9,8 +9,13 @@
 }
 
 .scroll {
+  /* Keeps what it holds inside it — `shared/app-frame.module.css` says why. */
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
   overflow-y: auto;
+  /* Kept clear of the support request that floats at the window's foot — the workspace layout's stylesheet says why. */
+  scroll-padding-block-end: var(--floating-block-size, 0px);
+  padding-block-end: var(--floating-block-size, 0px);
 }

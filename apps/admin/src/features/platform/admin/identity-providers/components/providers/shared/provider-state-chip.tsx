@@ -1,4 +1,4 @@
-import { STATUS_TONE, StatusChip } from '@easyesg/ui';
+import { STATUS_MEANING, StatusChip } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
 
 /**
@@ -12,8 +12,8 @@ export function ProviderStateChip({ enabled }: { readonly enabled: boolean }) {
   const t = useTranslations('platform.identityProviders.state');
 
   return enabled ? (
-    <StatusChip tone={STATUS_TONE.POSITIVE}>{t('enabled')}</StatusChip>
+    <StatusChip meaning={STATUS_MEANING.DONE}>{t('enabled')}</StatusChip>
   ) : (
-    <StatusChip tone={STATUS_TONE.NEUTRAL}>{t('disabled')}</StatusChip>
+    <StatusChip meaning={STATUS_MEANING.INACTIVE}>{t('disabled')}</StatusChip>
   );
 }

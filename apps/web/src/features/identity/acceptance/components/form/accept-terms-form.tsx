@@ -2,10 +2,10 @@
 
 import type { OwedLegalDocument } from '@easyesg/contracts';
 import { LEGAL_VERSIONS_IN_FORCE } from '@easyesg/i18n';
-import { Button, CALLOUT_INTENT, ExpiringCallout, Panel, useDismissible } from '@easyesg/ui';
+import { Button, CALLOUT_INTENT, ExpiringCallout, useDismissible } from '@easyesg/ui';
 import { FormSummary } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useState, useTransition, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { acceptLegalDocumentsAction } from '../../actions/actions';
@@ -13,6 +13,7 @@ import { LegalAcceptanceCheckbox } from '../../../shared/components/legal-accept
 import { SignOut } from '../../../shared/components/sign-out';
 import styles from '../../../shared/styles/identity-screens.module.css';
 import { ACCEPTANCE_MESSAGES } from '../shared/acceptance-messages';
+import { FocusCard } from '@/shared/focus-card';
 
 /**
  * S-43's acceptance (task 195; `design_spec.md` S-43): the checkbox naming the documents owed, *Continue*, and what
@@ -32,9 +33,15 @@ interface AcceptInput {
 export function AcceptTermsForm({
   owed,
   returnTo,
+  email,
+  documents,
 }: {
   readonly owed: readonly OwedLegalDocument[];
   readonly returnTo?: string;
+  /** Whose acceptance this is, in the line beneath the card. */
+  readonly email?: string;
+  /** `OwedDocuments`, at the card's top — read on the server, so handed in rendered. */
+  readonly documents: ReactNode;
 }) {
   const t = useTranslations(ACCEPTANCE_MESSAGES);
   const tForms = useTranslations('forms');
@@ -82,22 +89,34 @@ export function AcceptTermsForm({
         </ExpiringCallout>
       ) : null}
 
-      <Panel className={styles.formPanel}>
-        <div className={styles.fields}>
-          <LegalAcceptanceCheckbox
-            control={control}
-            name="accept"
-            documents={owed.map((document) => document.document)}
-          />
+      <FocusCard
+        head={documents}
+        beneath={
+          <>
+            {email === undefined ? null : (
+              <p>
+                {t.rich('account', {
+                  email,
+                  address: (chunks) => <strong className={styles.emphasis}>{chunks}</strong>,
+                })}
+              </p>
+            )}
+            <SignOut label={tAccount('signOut')} />
+          </>
+        }
+      >
+        <LegalAcceptanceCheckbox
+          control={control}
+          name="accept"
+          documents={owed.map((document) => document.document)}
+        />
 
-          <Button type="submit" busy={pending}>
-            {t('continue')}
-          </Button>
-        </div>
-      </Panel>
+        <Button type="submit" busy={pending}>
+          {t('continue')}
+        </Button>
 
-      <p className={`t-body ${styles.bodyText}`}>{t('decline')}</p>
-      <SignOut label={tAccount('signOut')} />
+        <p className={`t-caption ${styles.quiet}`}>{t('decline')}</p>
+      </FocusCard>
     </form>
   );
 }

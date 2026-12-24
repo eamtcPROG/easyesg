@@ -8,14 +8,29 @@
   flex: 1;
   display: flex;
   justify-content: center;
-  padding: var(--space-9) var(--grid-gutter-narrow);
+  /* The boards' own range (task 287): 64px above the title on a wide screen and 32 on a phone, where 64 put the first
+     field of a form below the keyboard. */
+  padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--grid-gutter-narrow);
 }
 
-.narrow,
-.wide {
+.narrow {
   width: min(440px, 100%);
+}
+
+.card {
+  width: min(480px, 100%);
 }
 
 .wide {
   width: min(560px, 100%);
+}
+
+.beside {
+  max-width: min(844px, 100%);
+}
+
+.main:has(> .beside) {
+  align-items: center;
+  padding: var(--space-8) clamp(var(--space-5), 4vw, var(--space-8));
+  background: var(--surface-default);
 }

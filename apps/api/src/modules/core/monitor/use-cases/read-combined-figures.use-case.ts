@@ -1,4 +1,5 @@
 import { searchFolded, type Locale } from '@easyesg/i18n';
+import type { ElementPrecision, PresentationPrecision } from '@api/contracts/presentation-precision.port';
 import { combineFigures, type SharedRow } from '../domain/combined-figures';
 import { columnKey, DEFAULT_FIGURE_COLUMNS, readColumnKey } from '../domain/figure-column';
 import type { FigureVocabulary } from '../interfaces/figure-vocabulary.interface';
@@ -23,13 +24,15 @@ export interface ReadCombinedFiguresCommand extends MonitorActor {
  * S-48's table (task 250.2; FR-224; UC-229; `architecture.md` §12.5.6's task-250 row (3) … (8)): **a row per open
  * request S-46 lists whose named report the copy holds**, of one year — the one asked, or the newest such — cut to an
  * officer's clients by that same read (FR-214; AC-5), then by the filters; the columns asked among those offered, or the
- * seven defaults; and the totals of exactly the rows shown. Every read is of the monitor's own tenant (D-18; AC-4).
+ * seven defaults; and the totals of exactly the rows shown, each amount with the places it is rounded to (task 293). Every read is of the monitor's own tenant (D-18; AC-4).
  */
 export class ReadCombinedFigures {
   constructor(
     private readonly requests: ListReportRequests,
     private readonly reads: PortfolioReads,
     private readonly vocabulary: FigureVocabulary,
+    private readonly unitPrecision: PresentationPrecision,
+    private readonly elementPrecision: ElementPrecision,
   ) {}
 
   async execute(command: ReadCombinedFiguresCommand): Promise<CombinedFigures> {
@@ -67,7 +70,12 @@ export class ReadCombinedFigures {
     const offered = this.vocabulary.columns({ locale: command.locale, held: await this.reads.heldMembers() });
     const columns = chosenColumns({ offered, asked: command.columns });
     const figures = rows.length === 0 ? [] : await this.reads.figures({ requestIds: rows.map((row) => row.requestId) });
-    const combined = combineFigures({ rows, figures, columns });
+    const combined = combineFigures({
+      rows,
+      figures,
+      columns,
+      precision: { units: this.unitPrecision.places(), elements: this.elementPrecision.elementPlaces() },
+    });
     return { years, year, columns, offered, rows: combined.rows, totals: combined.totals };
   }
 }

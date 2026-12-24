@@ -31,7 +31,7 @@ export function RequesterErasureReview({
     case ERASURE_STANDING.HELD_BACK:
       return (
         <>
-          <Callout intent={CALLOUT_INTENT.ATTENTION} title={t('heldBack.title')} action={null}>
+          <Callout intent={CALLOUT_INTENT.WARNING} title={t('heldBack.title')} action={null}>
             {t('heldBack.body', { organizations: format.list(preview.heldBackBy, 'enumeration') })}
           </Callout>
           <RequesterErasurePlan preview={preview} />

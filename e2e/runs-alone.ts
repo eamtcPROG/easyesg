@@ -32,6 +32,7 @@ const ADMIN = 'admin';
 const WEB_SPECS_RUN_ALONE: Readonly<Record<string, string>> = {
   help: "publishes the platform's status",
   'locale-offer': 'publishes and withdraws an offered locale',
+  'activity-revision': "publishes the revision of Moldova's activity classifier in force",
   social: 'publishes an identity provider',
   calculator: "seeds calculator rows, whose cleanup lifts FORCE on the calculator's tables",
   'calculator.expansion': "seeds calculator rows, whose cleanup lifts FORCE on the calculator's tables",

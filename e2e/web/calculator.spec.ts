@@ -1,4 +1,6 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '../support/test';
+import { settleAnimations } from './support/animations';
 import {
   addMember,
   calcLinesOf,
@@ -23,6 +25,7 @@ import {
 const RUN_PREFIX = `e2e-web-calculator-${process.pid}-${Date.now()}`;
 const addressFor = (label: string) => `${RUN_PREFIX}-${label}@example.md`;
 const PASSWORD = 'Parola123!';
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const SITES = [
   { name: 'Brutăria', locality: 'Chișinău' },
   { name: 'Magazinul', locality: 'Cahul' },
@@ -162,13 +165,14 @@ test('a line entered offline is queued and sent on reconnection, like any field 
   await expect(site(page, 'Brutăria').getByText('În așteptare', { exact: true })).toHaveCount(0);
 });
 
-test('the monthly form sums the months entered and names the ones left empty (task 39.1)', async ({ page }) => {
+test('the monthly form sums the months entered, names the ones left empty, and is kept until another figure is typed (tasks 39.1, 291)', async ({ page }) => {
   const { reportId, organizationId } = await signedInWithReport(page, 'monthly');
   await openCalculator(page, reportId);
   await addLine(page, { source: 'Gaze naturale', site: 'Brutăria', figure: '500' });
 
   const bakery = site(page, 'Brutăria');
-  await bakery.getByRole('button', { name: 'Introduceți pe luni' }).click();
+  const entry = bakery.getByRole('radiogroup', { name: 'Cum introduceți Gaze naturale' });
+  await entry.getByRole('radio', { name: 'Pe luni' }).check();
   const months = bakery.getByRole('group', { name: 'Gaze naturale, lună de lună' });
   const figures = ['40', '45', '', '38', '30', '22', '18', '17', '21', '33', '41', '48,5'];
   const fields = months.getByRole('textbox');
@@ -185,6 +189,88 @@ test('the monthly form sums the months entered and names the ones left empty (ta
   await expect
     .poll(async () => (await calcLinesOf({ organizationId, reportId }))[0])
     .toMatchObject({ quantity: '353.5', monthlyQuantities: ['40', '45', null, '38', '30', '22', '18', '17', '21', '33', '41', '48.5'] });
+
+  // Looking at the one figure writes nothing: it shows their total, says the months are kept, and gives them back.
+  await entry.getByRole('radio', { name: 'O singură cifră' }).check();
+  const figure = bakery.getByRole('textbox', { name: 'Cifra de pe factură' });
+  await expect(figure).toHaveValue('353,5');
+  await expect(bakery.getByText('Cifrele pe luni se păstrează până introduceți altă cifră.')).toBeVisible();
+  await figure.focus();
+  await figure.blur();
+  await entry.getByRole('radio', { name: 'Pe luni' }).check();
+  await expect(fields.nth(11)).toHaveValue('48,5');
+  expect((await calcLinesOf({ organizationId, reportId }))[0]?.monthlyQuantities).toHaveLength(12);
+
+  // Another figure is what replaces them.
+  await entry.getByRole('radio', { name: 'O singură cifră' }).check();
+  await figure.fill('400');
+  await figure.blur();
+  await expect
+    .poll(async () => (await calcLinesOf({ organizationId, reportId }))[0])
+    .toMatchObject({ quantity: '400', monthlyQuantities: null });
+});
+
+test('a line is renamed in its heading, given a reason in place of a figure, and removed from its own menu (task 291)', async ({ page }) => {
+  const { reportId, organizationId } = await signedInWithReport(page, 'card');
+  await openCalculator(page, reportId);
+  await addLine(page, { source: 'Gaze naturale', site: 'Brutăria', figure: '500' });
+  const bakery = site(page, 'Brutăria');
+
+  // The heading becomes the field and comes back as a heading, with the source named beneath it.
+  await bakery.getByRole('button', { name: 'Redenumiți Gaze naturale' }).click();
+  await page.keyboard.type('Cuptorul mare');
+  await page.keyboard.press('Enter');
+  await expect(bakery.getByRole('heading', { level: 3, name: 'Cuptorul mare' })).toBeVisible();
+  await expect(bakery.getByRole('button', { name: 'Redenumiți Cuptorul mare' })).toBeFocused();
+  await expect(bakery.getByText('Gaze naturale', { exact: true })).toBeVisible();
+
+  const more = bakery.getByRole('button', { name: 'Mai multe pentru Cuptorul mare' });
+  await more.click();
+  await page.getByRole('menuitem', { name: 'Nu există cifră pentru această linie' }).click();
+  const reason = bakery.getByRole('textbox', { name: 'De ce nu există cifră' });
+  await reason.fill('Contorul a fost schimbat.');
+  await reason.blur();
+  await expect
+    .poll(async () => (await calcLinesOf({ organizationId, reportId }))[0])
+    .toMatchObject({ quantity: null, notAvailableReason: 'Contorul a fost schimbat.' });
+  await expect(bakery.getByText('Fără cifră', { exact: true })).toBeVisible();
+
+  await more.click();
+  await page.getByRole('menuitem', { name: 'Eliminați această linie' }).click();
+  await expect.poll(() => calcLinesOf({ organizationId, reportId })).toEqual([]);
+});
+
+test('passes the accessibility scan at first use, and with everything a line can open standing open (task 291)', async ({ page }) => {
+  const { reportId } = await signedInWithReport(page, 'scan');
+  await openCalculator(page, reportId);
+  const violations = async () => {
+    await settleAnimations(page);
+    return (await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations;
+  };
+  expect(await violations()).toEqual([]);
+
+  // One line with its derivation and the replacement's form open; one by month; one with no figure, its reason owed.
+  await addLine(page, { source: 'Gaze naturale', site: 'Brutăria', figure: '500' });
+  const bakery = site(page, 'Brutăria');
+  await bakery.getByRole('button', { name: 'Înlocuiți cu cifra mea' }).click();
+  await bakery.getByRole('link', { name: 'Cum', exact: true }).click();
+  await expect(bakery.getByText('Convertit în energie')).toBeVisible();
+  await expect(bakery.getByLabel('De ce o înlocuiți?')).toBeVisible();
+
+  await addLine(page, { source: 'Lemne de foc', site: 'Magazinul', figure: '2,5' });
+  const shop = site(page, 'Magazinul');
+  await shop.getByRole('radio', { name: 'Pe luni' }).check();
+  await expect(shop.getByRole('group', { name: 'Lemne de foc, lună de lună' })).toBeVisible();
+
+  await addLine(page, { source: 'Electricitate din rețea', site: 'Magazinul', figure: '17000', unit: 'kWh' });
+  await shop.getByRole('button', { name: 'Mai multe pentru Electricitate din rețea' }).click();
+  await page.getByRole('menuitem', { name: 'Nu există cifră pentru această linie' }).click();
+  await expect(shop.getByRole('textbox', { name: 'De ce nu există cifră' })).toBeVisible();
+  expect(await violations()).toEqual([]);
+
+  // The same cards stacked, at a phone's width.
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await violations()).toEqual([]);
 });
 
 test('each site is its own address, and the chips say how many lines it holds (§4.7, UX-4)', async ({ page }) => {
@@ -430,7 +516,7 @@ test('a B3 scope is replaced and explained on S-07, both figures shown, and put 
   await expect
     .poll(() => disclosureValueOf({ organizationId, reportId, elementKey: SCOPE_1 }))
     .toMatchObject({ origin: 'overridden', valueNumeric: '1.75', explanation: 'Cifra contabilului, din citiri ale contorului.' });
-  await expect(scope1.getByText('Cifra dumneavoastră: 1,75 t CO₂e')).toBeVisible();
+  await expect(scope1.getByText('1,75', { exact: true })).toBeVisible();
   await expect(scope1.getByText('Calculată: 0,97 t CO₂e — înlocuită')).toBeVisible();
   await expect(scope1.getByText('Înlocuită de Ana Popescu.', { exact: true })).toBeVisible();
   await expect(scope1.getByText('Cifra dumneavoastră', { exact: true })).toBeVisible();

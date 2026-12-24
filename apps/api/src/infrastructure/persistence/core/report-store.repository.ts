@@ -6,6 +6,7 @@ import type {
   SnapshotSite,
 } from '@api/modules/core/disclosure/models/entity-snapshot.model';
 import { isConsolidationBasis } from '@api/modules/core/entity/models/reporting-entity.model';
+import { RECORDED_WITHOUT_REVISION, naceCodeOf } from '@api/modules/core/organization/models/nace-code.model';
 import {
   ReportAlreadyExistsError,
 } from '@api/modules/core/disclosure/errors/report.errors';
@@ -240,7 +241,7 @@ const toSnapshot = (row: { taken_at: Date; payload: unknown }): EntitySnapshot =
   return {
     takenAt: row.taken_at,
     legalForm: stringOrNull(payload.legal_form),
-    naceCodes: strings(payload.nace_codes),
+    naceCodes: strings(payload.nace_codes).map((text) => naceCodeOf({ text, unqualified: RECORDED_WITHOUT_REVISION })),
     consolidationBasis: isConsolidationBasis(payload.consolidation_basis) ? payload.consolidation_basis : null,
     consolidationMembers: records(payload.consolidation_members).map(toMember),
     sites: records(payload.sites).map(toSite),
@@ -311,6 +312,14 @@ export class ReportStoreRepository extends TenantRepository<never> implements Re
       );
       return rows.length === 0 ? null : toReport(rows[0]);
     });
+  }
+
+  async holdReport(input: { reportId: string }): Promise<Report | null> {
+    // `FOR SHARE`: the weakest row lock an `UPDATE` of the row waits for, and one any number of saves hold together.
+    // **A statement of its own, before the read**: one that waited would answer the row as the change left it beside
+    // joins and subqueries as they stood before the wait.
+    await this.manager.query(`SELECT 1 FROM core.report WHERE id = $1 FOR SHARE`, [input.reportId]);
+    return this.findReport(input);
   }
 
   /**

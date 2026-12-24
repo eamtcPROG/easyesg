@@ -1,6 +1,7 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
+import { RecordFieldHelp, RecordFields } from '../archetypes/record-fields';
 import { DateField } from '../form/date-field';
 import { Select, type SelectOption } from '../form/select';
 import styles from './reporting-period-picker.module.css';
@@ -17,8 +18,13 @@ import styles from './reporting-period-picker.module.css';
  * the four values are one control rather than four, and **the relationship between them is the
  * component's own rule** rather than something each screen remembers to check.
  *
- * States (§8.1): rest · focus · filled · **invalid**, both per field and for the range · read-only
- * (a locked period, FR-22) · disabled. No loading, empty or offline state of its own — it edits
+ * **Two to a row, on `RecordFields`**, the boards' form grid (task 288): the two boundaries side by side, because they are
+ * one fact read together — a start above an end invites reading them as unrelated fields — and the year and the due
+ * date each alone on a row, with what it asks beside it. The due date is ruled off: it is the one value that is not
+ * the period's own.
+ *
+ * States (§8.1): rest · focus · filled · **invalid**, both per field and for the range · disabled while a save is in
+ * flight. **A locked period is not this control disabled** (FR-22, UX-13): its screen prints the values. No loading, empty or offline state of its own — it edits
  * values a screen has already loaded, and that screen owns those.
  *
  * ## What it does not own
@@ -103,7 +109,7 @@ export interface ReportingPeriodPickerProps {
    * component owns the moment** — which is what stops the rule being restated per screen.
    */
   readonly rangeMessage: ReactNode;
-  /** A locked period is read-only for everyone, the administrator included (FR-22). */
+  /** While a save is in flight. */
   readonly disabled?: boolean;
   readonly idPrefix?: string;
 }
@@ -121,23 +127,28 @@ export function ReportingPeriodPicker({
   idPrefix,
 }: ReportingPeriodPickerProps) {
   const ids = reportingPeriodFieldIds(idPrefix);
+  const yearHelpId = useId();
+  const dueHelpId = useId();
   const ordered = periodRangeIsOrdered(value);
   const set = (patch: Partial<ReportingPeriodValue>) => onChange({ ...value, ...patch });
 
   return (
     <fieldset className={styles.picker} disabled={disabled}>
-      <Select
-        id={ids.fiscalYear}
-        label={labels.fiscalYear}
-        help={help?.fiscalYear}
-        error={errors?.fiscalYear}
-        options={fiscalYears}
-        placeholder={placeholders?.fiscalYear}
-        value={value.fiscalYear}
-        onValueChange={(fiscalYear) => set({ fiscalYear })}
-        disabled={disabled}
-      />
-      <div className={styles.range}>
+      <RecordFields>
+        <Select
+          id={ids.fiscalYear}
+          label={labels.fiscalYear}
+          describedBy={help?.fiscalYear ? yearHelpId : undefined}
+          error={errors?.fiscalYear}
+          options={fiscalYears}
+          placeholder={placeholders?.fiscalYear}
+          value={value.fiscalYear}
+          onValueChange={(fiscalYear) => set({ fiscalYear })}
+          disabled={disabled}
+        />
+        {help?.fiscalYear ? <RecordFieldHelp id={yearHelpId}>{help.fiscalYear}</RecordFieldHelp> : null}
+      </RecordFields>
+      <RecordFields>
         <DateField
           id={ids.start}
           label={labels.start}
@@ -158,15 +169,20 @@ export function ReportingPeriodPicker({
           value={value.end}
           onChange={(event) => set({ end: event.target.value })}
         />
+      </RecordFields>
+      <div className={styles.due}>
+        <RecordFields>
+          <DateField
+            id={ids.due}
+            label={labels.due}
+            aria-describedby={help?.due ? dueHelpId : undefined}
+            error={errors?.due}
+            value={value.due}
+            onChange={(event) => set({ due: event.target.value })}
+          />
+          {help?.due ? <RecordFieldHelp id={dueHelpId}>{help.due}</RecordFieldHelp> : null}
+        </RecordFields>
       </div>
-      <DateField
-        id={ids.due}
-        label={labels.due}
-        help={help?.due}
-        error={errors?.due}
-        value={value.due}
-        onChange={(event) => set({ due: event.target.value })}
-      />
     </fieldset>
   );
 }

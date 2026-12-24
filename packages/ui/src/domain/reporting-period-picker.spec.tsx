@@ -68,6 +68,30 @@ describe('reportingPeriodFieldIds', () => {
   });
 });
 
+describe('the help beside a field', () => {
+  /** Beside the control rather than under it (task 288), so only the described-by link says whose it is. */
+  it('is read with the control it stands beside, and with its error', () => {
+    render(
+      <ReportingPeriodPicker
+        value={EMPTY}
+        onChange={vi.fn()}
+        fiscalYears={YEARS}
+        labels={LABELS}
+        rangeMessage="The period ends before it starts."
+        help={{ fiscalYear: 'The year the company labels its accounts with.', due: 'When the report must be complete.' }}
+        errors={{ due: 'Give the day the report is due.' }}
+      />,
+    );
+
+    expect(screen.getByRole('combobox', { name: 'Fiscal year' })).toHaveAccessibleDescription(
+      'The year the company labels its accounts with.',
+    );
+    expect(screen.getByLabelText('Due date')).toHaveAccessibleDescription(
+      'Give the day the report is due. When the report must be complete.',
+    );
+  });
+});
+
 describe('periodRangeIsOrdered', () => {
   it('accepts an ordered range and refuses a reversed one', () => {
     expect(periodRangeIsOrdered({ start: '2026-01-01', end: '2026-12-31' })).toBe(true);

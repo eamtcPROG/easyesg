@@ -4,7 +4,7 @@ import type { NotificationItem as Notice } from '@easyesg/contracts';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { NOTICE_MESSAGES } from '../../../../shared/components/notice-messages';
 import { NotificationItem } from '../../../../shared/components/notification-item';
-import { receivedLabel } from '../../../../shared/tools/received-label';
+import { receivedLabel } from '../../../tools/received-label';
 import { PANEL_MESSAGES } from '../../shared/panel-messages';
 import styles from '../../styles/panel.module.css';
 

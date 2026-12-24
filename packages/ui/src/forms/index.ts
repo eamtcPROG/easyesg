@@ -20,6 +20,7 @@ export { FormDateField, type FormDateFieldProps } from './form-date-field';
 export { FormTextField, type FormTextFieldProps } from './form-text-field';
 export { FormTextArea, type FormTextAreaProps } from './form-text-area';
 export { FormPasswordField, type FormPasswordFieldProps } from './form-password-field';
+export { FormPhoneField, type FormPhoneFieldProps } from './form-phone-field';
 export { FormSelect, type FormSelectProps } from './form-select';
 export { FormSummary } from './form-summary';
 export { fieldElementId, useBoundField, useFieldScope, type BoundRules } from './binding';

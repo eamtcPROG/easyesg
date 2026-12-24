@@ -677,7 +677,7 @@
       "computed": [
         "TotalRenewableAndNonRenewableEnergyMember"
       ],
-      "derived": false,
+      "derived": true,
       "encoding": {
         "as": "number"
       }
@@ -721,7 +721,7 @@
       "computed": [
         "TotalRenewableAndNonRenewableEnergyMember"
       ],
-      "derived": false,
+      "derived": true,
       "encoding": {
         "as": "number"
       }
@@ -1579,7 +1579,7 @@
         "name": "TotalWasteRecycledReusedAndDirectedToDisposalMass"
       },
       "group": "TypeOfWasteAxis",
-      "derived": false
+      "derived": true
     },
     "TotalWasteRecycledReusedAndDirectedToDisposalVolume": {
       "kind": "computed",
@@ -1587,7 +1587,7 @@
         "name": "TotalWasteRecycledReusedAndDirectedToDisposalVolume"
       },
       "group": "TypeOfWasteAxis",
-      "derived": false
+      "derived": true
     },
     "TotalWaterConsumption": {
       "kind": "computed",

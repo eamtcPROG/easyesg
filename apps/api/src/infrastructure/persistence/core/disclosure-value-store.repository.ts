@@ -449,6 +449,10 @@ export class DisclosureValueStoreRepository
    * **Both columns, every time** (task 79.8): C8's exclusion answers in `value_boolean` and every other derivation in
    * `value_numeric`, and writing the pair means neither can keep a value its formula no longer gives. A derived *no* is
    * an answer in `ok`, as a typed one is; only a zero figure is a nil return.
+   *
+   * **And a reason or a carried mark a reporter left on the row goes with their answer** (task 290): B3's and B7's totals
+   * were typed until they were worked out, so a row may be *not available* when its first part is entered, and the
+   * table's own check refuses a reason beside any other state.
    */
   async writeDerived(value: {
     key: DisclosureValueKey;
@@ -474,6 +478,8 @@ export class DisclosureValueStoreRepository
                   value_boolean = EXCLUDED.value_boolean,
                   state         = EXCLUDED.state,
                   origin        = EXCLUDED.origin,
+                  not_available_reason = NULL,
+                  carried_forward      = false,
                   updated_at    = now()
         RETURNING *)
            SELECT ${VALUE_COLUMNS} FROM ${valuesOf('written')}`,

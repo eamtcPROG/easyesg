@@ -1,0 +1,60 @@
+/* The review's switch: an outlined track with a grey thumb at rest, the accent's track with a white one once on. The edge
+   is a field's boundary, which clears UX-101's 3:1 in both schemes; the sizes are the Components sheet's. */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  /* UX-104's target, whatever the words' size. */
+  min-block-size: 24px;
+  color: var(--text-default);
+  font: 500 14px/20px var(--font-text);
+  cursor: pointer;
+}
+
+.track {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  inline-size: 36px;
+  block-size: 20px;
+  margin: 0;
+  border: 1px solid var(--field-border-rest);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  cursor: inherit;
+  transition: background-color var(--motion-instant) var(--motion-ease);
+}
+
+.track::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 50%;
+  background: var(--field-border-rest);
+  transition: translate var(--motion-instant) var(--motion-ease);
+}
+
+.track:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.track:checked::before {
+  background: var(--text-on-accent);
+  translate: 16px 0;
+}
+
+.track:focus-visible {
+  outline: none;
+  border-color: var(--field-border-focus);
+  box-shadow: 0 0 0 1px var(--field-border-focus), 0 0 0 4px var(--border-focus-halo);
+}
+
+.switch:has(.track:disabled) {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

@@ -1,48 +1,75 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { AccountMenu, type AccountMenuProps } from './account-menu';
+import { AccountMenu, type AccountMenuProps, type AccountMenuSection } from './account-menu';
+import type { AccountMenuRowData } from './account-menu-row';
+import { ACCOUNT_MENU_ICON, ACCOUNT_MENU_ROW } from './account-menu-vocabulary';
 import { GLOBAL_BAR_TONE } from './global-bar-vocabulary';
 
 /**
- * The user menu's contract (task 30.1) — three things, each of which renders identically when
- * broken.
+ * The user menu's contract (tasks 30.1, 288) — each of which renders identically when broken.
  *
- * The trigger's accessible name, because the visible text alone does not say what the control
- * *is*. The identity block being a `Label` rather than an `Item`, because a focusable row that
- * does nothing is a keyboard stop with no destination — invisible to sighted review, and the
- * reason `WorkspaceNav` puts `aria-current` on the wrapper rather than trusting each caller.
- * And the language submenu, which exists because §4.2 puts language *inside* this menu and a
- * nested `DropdownMenu.Root` would break the keyboard contract the outer one is carrying.
+ * The trigger's accessible name, because the visible text alone does not say what the control *is*. The identity block
+ * being a `Label` rather than an `Item`, because a focusable row that does nothing is a keyboard stop with no
+ * destination. The two submenus, whose rows are the caller's anchors in one and radio items in the other. And the
+ * order: what the caller put in a section stays in it, ruled from the next, so signing out is the last row and alone.
  *
- * **Task 140 adds a fourth, and it is the one with two shapes rather than one.** UX-137 gives an
- * account with a name a monogram and a name; an account without one keeps the glyph and the
- * address. Both are ordinary states of this component — the second is what every account has
- * until someone fills the fields in, and what a provider sign-up asserting no name keeps
- * permanently — so each is asserted rather than described.
+ * **Task 140's two shapes of an identity.** UX-137 gives an account with a name a monogram and a name; an account
+ * without one keeps the glyph and the address. Both are ordinary states of this component.
  */
-const LOCALES = [
-  { code: 'ro', label: 'Română' },
-  { code: 'en', label: 'English' },
-] as const;
-
 const ADDRESS = 'ana@example.md';
 
-const PROPS: AccountMenuProps<'ro' | 'en'> = {
+const LANGUAGE_ROW: AccountMenuRowData = {
+  kind: ACCOUNT_MENU_ROW.LINKS,
+  key: 'language',
+  icon: ACCOUNT_MENU_ICON.LANGUAGE,
+  label: 'Language',
+  links: [
+    { key: 'ro', label: 'Română', current: true, render: (content) => <a href="/ro">{content}</a> },
+    { key: 'en', label: 'English', current: false, render: (content) => <a href="/en">{content}</a> },
+  ],
+};
+
+const APPEARANCE_ROW = {
+  kind: ACCOUNT_MENU_ROW.CHOICE,
+  key: 'appearance',
+  icon: ACCOUNT_MENU_ICON.APPEARANCE,
+  label: 'Appearance',
+  options: [
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' },
+  ],
+  chosen: 'light',
+  onChoose: () => undefined,
+} as const satisfies AccountMenuRowData;
+
+const CREDENTIALS_ROW: AccountMenuRowData = {
+  kind: ACCOUNT_MENU_ROW.ITEM,
+  key: 'credentials',
+  icon: ACCOUNT_MENU_ICON.CREDENTIALS,
+  label: 'Sign-in details',
+  render: (content) => <a href="/account/credentials">{content}</a>,
+};
+
+const LEAVE: AccountMenuSection = {
+  key: 'leave',
+  rows: [
+    {
+      kind: ACCOUNT_MENU_ROW.ITEM,
+      key: 'sign-out',
+      icon: ACCOUNT_MENU_ICON.SIGN_OUT,
+      label: 'Sign out',
+      render: (content) => <button type="submit">{content}</button>,
+    },
+  ],
+};
+
+const PROPS: AccountMenuProps = {
   label: 'Your account',
   email: ADDRESS,
   displayName: 'Ana Popescu',
   monogram: 'AP',
-  items: [
-    { key: 'credentials', node: <a href="/account/credentials">Sign-in details</a> },
-    { key: 'sign-out', node: <button type="submit">Sign out</button> },
-  ],
-  language: {
-    label: 'Language',
-    current: LOCALES[0],
-    locales: LOCALES,
-    renderItem: (locale) => <a href={`/${locale.code}`}>{locale.label}</a>,
-  },
+  sections: [{ key: 'account', rows: [CREDENTIALS_ROW, LANGUAGE_ROW, APPEARANCE_ROW] }, LEAVE],
 };
 
 /**
@@ -52,7 +79,7 @@ const PROPS: AccountMenuProps<'ro' | 'en'> = {
  */
 const WITHOUT_A_NAME = { displayName: ADDRESS, monogram: null } as const;
 
-const menu = (overrides: Partial<AccountMenuProps<'ro' | 'en'>> = {}) =>
+const menu = (overrides: Partial<AccountMenuProps> = {}) =>
   render(<AccountMenu {...PROPS} {...overrides} />);
 
 /**
@@ -109,14 +136,43 @@ describe('AccountMenu', () => {
     menu();
     await user.click(trigger());
 
-    // Exactly the items the caller passed, plus the language submenu — and nothing focusable in
-    // between. An exact count rather than a `length > 0`: a duplicate row here is the defect the
-    // count exists to catch, and a lenient locator would make it permanently invisible.
+    // Exactly the caller's rows, in the caller's order — and nothing focusable in between. An exact count rather than a
+    // `length > 0`: a duplicate row here is the defect the count exists to catch.
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
       'Sign-in details',
-      'Sign out',
       'LanguageRomână',
+      'AppearanceLight',
+      'Sign out',
     ]);
+  });
+
+  it('rules each section from what is above it, so signing out stands alone at the foot', async () => {
+    const user = userEvent.setup();
+    menu();
+    await user.click(trigger());
+
+    const rows = [...screen.getByRole('menu').children].map((row) => row.getAttribute('role'));
+    // The identity, a rule, three rows, a rule, one row.
+    expect(rows).toEqual([null, 'separator', 'menuitem', 'menuitem', 'menuitem', 'separator', 'menuitem']);
+  });
+
+  it('leads every row with a picture a screen reader never hears', async () => {
+    const user = userEvent.setup();
+    menu();
+    await user.click(trigger());
+
+    for (const row of screen.getAllByRole('menuitem')) {
+      expect(row.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    }
+    expect(screen.getByRole('menuitem', { name: 'Sign out' })).toBeInTheDocument();
+  });
+
+  it('shows the initials beside the name in the open menu too', async () => {
+    const user = userEvent.setup();
+    menu();
+    await user.click(trigger());
+
+    expect(within(screen.getByRole('menu')).getByText('AP')).toBeInTheDocument();
   });
 
   it('states the name and the address as two lines in the identity block', async () => {
@@ -161,26 +217,42 @@ describe('AccountMenu', () => {
     expect(items[0]).toHaveAttribute('data-current');
     expect(items[1]).not.toHaveAttribute('data-current');
   });
+
+  it('offers a choice as radio items, says which holds, and stays open on a press', async () => {
+    const user = userEvent.setup();
+    const onChoose = vi.fn();
+    menu({ sections: [{ key: 'account', rows: [{ ...APPEARANCE_ROW, onChoose }] }, LEAVE] });
+    await user.click(trigger());
+    // By keyboard: with no layout here the pointer's way from the row to its submenu has no geometry, and Radix closes
+    // the submenu under it. The browser suite presses it with a pointer.
+    screen.getByRole('menuitem', { name: /Appearance/ }).focus();
+    await user.keyboard('{ArrowRight}');
+
+    const submenu = await screen.findByRole('menu', { name: /Appearance/ });
+    expect(within(submenu).getByRole('menuitemradio', { name: 'Light' })).toHaveAttribute('aria-checked', 'true');
+    within(submenu).getByRole('menuitemradio', { name: 'Dark' }).focus();
+    await user.keyboard('{Enter}');
+
+    expect(onChoose).toHaveBeenCalledExactlyOnceWith('dark');
+    // The page behind it is what changed, and the reader may want to try the other.
+    expect(within(submenu).getByRole('menuitemradio', { name: 'Dark' })).toBeInTheDocument();
+  });
 });
 
 /**
- * The console's corner (task 67.1): one locale, so no language row, and a band of its own. Both are
- * props of this menu rather than a second one, so both are asserted here rather than in the console.
+ * The console's corner (task 67.1): one locale and no appearance, so neither row, and a band of its own. Both are props
+ * of this menu rather than a second one, so both are asserted here rather than in the console.
  *
  * `data-tone` is asserted as the literal: the stylesheet selects `[data-tone='console']`, so a value
  * renamed in the vocabulary must fail here rather than move along with the component.
  */
-describe('AccountMenu on a single-locale surface (task 67.1)', () => {
-  it('offers the caller’s items and no language row where `language` is null', async () => {
+describe('AccountMenu on the console (task 67.1)', () => {
+  it('draws the rows it was given and none of its own', async () => {
     const user = userEvent.setup();
-    menu({ language: null });
+    menu({ sections: [{ key: 'account', rows: [CREDENTIALS_ROW] }, LEAVE] });
     await user.click(trigger());
 
-    // Exact, as the case above is: the language row absent, not merely unlabelled.
-    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
-      'Sign-in details',
-      'Sign out',
-    ]);
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Sign-in details', 'Sign out']);
   });
 
   it('marks the band the trigger stands on — brand unless the caller says console', () => {

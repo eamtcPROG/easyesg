@@ -207,16 +207,26 @@ jobs:
           cache-from: type=gha,scope=renderer
           cache-to: type=gha,mode=max,scope=renderer
       # Task 46.2: LibreOffice Calc, NFR-20's automated gate, which the Excel suites open every export in. Built here
-      # from its own layer cache for the renderer's reason: Compose builds `easyesg-calc:test` only where none exists,
+      # from its own layer cache for the renderer's reason: Compose builds `easyesg-calc:26.8` only where none exists,
       # and an uncached build is a LibreOffice install on every run.
       - name: Build the Calc image
         uses: docker/build-push-action@v7
         with:
           context: infra/compose/calc
-          tags: easyesg-calc:test
+          tags: easyesg-calc:26.8
           load: true
           cache-from: type=gha,scope=calc
           cache-to: type=gha,mode=max,scope=calc
+      # Task 292: the address search, which both stacks run over the committed cut of the addresses — from the images
+      # job's layer cache, so its 98 MB program is downloaded where its Dockerfile changed and nowhere else.
+      - name: Build the address search image
+        uses: docker/build-push-action@v7
+        with:
+          context: infra/compose/geo
+          tags: easyesg-addresses:dev
+          load: true
+          cache-from: type=gha,scope=addresses
+          cache-to: type=gha,mode=max,scope=addresses
 
       # `--wait` blocks until every health check passes, so nothing below races a half-built
       # cluster — the false positive the postgres health check's TCP form was written to avoid.
@@ -337,16 +347,26 @@ jobs:
           cache-from: type=gha,scope=renderer
           cache-to: type=gha,mode=max,scope=renderer
       # Task 46.2: LibreOffice Calc, NFR-20's automated gate, which the Excel suites open every export in. Built here
-      # from its own layer cache for the renderer's reason: Compose builds `easyesg-calc:test` only where none exists,
+      # from its own layer cache for the renderer's reason: Compose builds `easyesg-calc:26.8` only where none exists,
       # and an uncached build is a LibreOffice install on every run.
       - name: Build the Calc image
         uses: docker/build-push-action@v7
         with:
           context: infra/compose/calc
-          tags: easyesg-calc:test
+          tags: easyesg-calc:26.8
           load: true
           cache-from: type=gha,scope=calc
           cache-to: type=gha,mode=max,scope=calc
+      # Task 292: the address search, which both stacks run over the committed cut of the addresses — from the images
+      # job's layer cache, so its 98 MB program is downloaded where its Dockerfile changed and nowhere else.
+      - name: Build the address search image
+        uses: docker/build-push-action@v7
+        with:
+          context: infra/compose/geo
+          tags: easyesg-addresses:dev
+          load: true
+          cache-from: type=gha,scope=addresses
+          cache-to: type=gha,mode=max,scope=addresses
 
       - run: pnpm dev:up
       - run: pnpm --filter @easyesg/api db:migrate
@@ -397,14 +417,14 @@ jobs:
       # No pnpm setup: each image installs from the lockfile inside its own build, which is the
       # point — an image that depended on the runner's node_modules would not be reproducible.
       #
-      # Buildx, for the GitHub Actions layer cache. All four images build on every run — the
+      # Buildx, for the GitHub Actions layer cache. All five images build on every run — the
       # workspace dependency graph (lockfile → everything, packages/ui → web and admin,
       # packages/i18n → all three) is not something to restate as per-image path filters, which
       # would drift from the real graph silently. The cache is the non-drifting form of the same
       # optimisation: an image none of whose COPY inputs changed replays every layer in seconds,
       # so a push touching only apps/admin pays for one real build, not four. `mode=max` caches
       # the builder stages, where the expensive layers (the pnpm installs) live; separate scopes
-      # so the four images do not evict each other; the cache written on dev is the one the next
+      # so the five images do not evict each other; the cache written on dev is the one the next
       # push to dev restores. Majors verified as `runs.using: node24` on 20 Aug 2026, per action.
       - uses: docker/setup-buildx-action@v4
 
@@ -470,6 +490,19 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha,scope=renderer
           cache-to: type=gha,mode=max,scope=renderer
+
+      # Task 292: the address search, the one image that takes nothing from the workspace.
+      - name: address search image
+        uses: docker/build-push-action@v7
+        with:
+          context: infra/compose/geo
+          tags: easyesg-addresses:ci
+          load: true
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=addresses
+          cache-to: type=gha,mode=max,scope=addresses
 
       # Building is not running, and the difference is not academic: the api image built cleanly
       # while dying at start on a workspace package whose dist had never been built. Every image is
@@ -568,6 +601,14 @@ jobs:
             http://localhost:3300/render
           test "$(head -c 5 smoke.pdf)" = '%PDF-'
 
+      # Built its index from the committed addresses and found one of them, in Russian — not only that it listens.
+      - name: address search finds an address
+        run: |
+          docker run -d --name addresses --init --memory 768m -p 2322:2322 \
+            -v "$PWD/infra/compose/geo/fixture:/sources:ro" easyesg-addresses:ci
+          timeout 120 bash -c 'until curl -fsS http://localhost:2322/status; do sleep 2; done'
+          curl -fsS -G --data-urlencode 'q=улица Индепенденцей 12 Бельцы' http://localhost:2322/api | grep -q 'Strada Independenței'
+
       # Next.js standalone output against pnpm's symlink layout, which CLAUDE.md asks to be proven
       # on the first Docker build. `/health` sits outside the [locale] segment and needs no session
       # (OQ-37), so a 200 here means the traced bundle resolved every module it needs.
@@ -584,7 +625,7 @@ jobs:
           curl -fsS -o /dev/null http://localhost:8080/billing/invoices
 
       # Publish (architecture.md §10.5; task 72.3): on a push to `dev` or `main` — the only branches the push trigger
-      # names — the four images every step above started and exercised are pushed under the commit's sha, and nothing is
+      # names — the five images every step above started and exercised are pushed under the commit's sha, and nothing is
       # rebuilt to do it, so the artefact the gates passed is the artefact a deploy pulls. A pull request proves the
       # images and publishes nothing. The sha is the only tag: a moving one could not say what a host is running, and a
       # rollback needs a previous name to go back to.
@@ -599,7 +640,7 @@ jobs:
       - name: Publish the tested images
         if: github.event_name == 'push'
         run: |
-          for image in api web admin renderer; do
+          for image in api web admin renderer addresses; do
             docker tag "easyesg-${image}:ci" "${REGISTRY}/easyesg-${image}:${GITHUB_SHA}"
             docker push --quiet "${REGISTRY}/easyesg-${image}:${GITHUB_SHA}"
           done
@@ -609,7 +650,7 @@ jobs:
       - name: Container logs
         if: failure()
         run: |
-          for c in api worker renderer web admin; do
+          for c in api worker renderer addresses web admin; do
             echo "── $c"; docker logs "$c" 2>&1 | tail -40 || true
           done
 
@@ -640,7 +681,7 @@ jobs:
       - name: Copy the proven images to this commit
         run: |
           printf '%s' "$SOURCE" | grep -Eq '^[0-9a-f]{40}$' || { echo "::error::'$SOURCE' is not a commit sha"; exit 1; }
-          for image in api web admin renderer; do
+          for image in api web admin renderer addresses; do
             docker buildx imagetools create --prefer-index=false \
               --tag "${REGISTRY}/easyesg-${image}:${GITHUB_SHA}" "${REGISTRY}/easyesg-${image}:${SOURCE}"
           done

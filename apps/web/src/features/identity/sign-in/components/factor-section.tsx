@@ -3,8 +3,8 @@ import { getTranslations } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
 import { peekFactorChallenge } from '@/server/sealed/factor-challenge';
-import styles from '../../shared/styles/identity-screens.module.css';
 import { FactorForm } from './factor-form';
+import { FocusHeading } from '@/shared/focus-heading';
 
 /**
  * S-01's second-factor step as a region: the sealed challenge read, and the heading and the code
@@ -31,10 +31,9 @@ export async function FactorSection({ locale }: { readonly locale: Locale }) {
 
   return (
     <>
-      <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
       {/* NFR-64: reaching this step already discloses that the account has a factor, and nothing
           here may say more than that — no hint of which authenticator, no address, no name. */}
-      <p className={`t-body ${styles.subtitle}`}>{t('subtitle')}</p>
+      <FocusHeading title={t('title')} lede={t('subtitle')} />
       <FactorForm expiresAt={held.expiresAt} />
     </>
   );

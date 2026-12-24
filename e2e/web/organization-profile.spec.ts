@@ -65,15 +65,16 @@ test('the administrator edits the profile, and save is inert until something dif
 
   await expect(page.getByRole('heading', { name: 'Profilul organizației', level: 1 })).toBeVisible();
 
-  // The artboard states this in words rather than leaving a greyed control to imply it (UX-102).
-  await expect(page.getByText('Nimic modificat încă', { exact: false })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Salvați modificările' })).toBeDisabled();
 
-  // Task 177: the account holds nothing a report prints, and says where that is.
-  await expect(page.getByText('Ce se tipărește în rapoarte ține de fiecare companie', { exact: false })).toBeVisible();
+  // Task 177: the account holds nothing a report prints, and its side card says where that is and leads there.
+  const prints = page.getByRole('region', { name: 'Ce se tipărește în raport' });
+  await expect(prints.getByRole('link', { name: 'Entități raportoare' })).toHaveAttribute('href', /\/entities$/u);
   await expect(page.getByLabel('Forma juridică')).toHaveCount(0);
 
-  await page.getByLabel('Telefon', { exact: true }).fill('+373 22 000 000');
+  await page.getByLabel('Telefon', { exact: true }).fill('22 000 000');
+  // An unsaved change is said beside the pair that settles it, and only then.
+  await expect(page.getByText('Aveți modificări nesalvate.', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Salvați modificările' })).toBeEnabled();
   await page.getByRole('button', { name: 'Salvați modificările' }).click();
 
@@ -84,11 +85,11 @@ test('the administrator edits the profile, and save is inert until something dif
 
   // FR-15's attribution, naming the person who just saved. Read from the audit trail the trigger
   // wrote inside the same transaction.
-  await expect(page.getByText(`Ultima modificare: ${email}`, { exact: false })).toBeVisible();
+  await expect(page.getByText(`Ultima modificare a fost făcută de ${email}`, { exact: false })).toBeVisible();
 
   // It survives a reload, which is what says it was stored rather than held in the form.
   await page.reload();
-  await expect(page.getByLabel('Telefon', { exact: true })).toHaveValue('+373 22 000 000');
+  await expect(page.getByLabel('Telefon', { exact: true })).toHaveValue('22 000 000');
 });
 
 test('the contact is easyESG’s own, and the report’s is not asked for here', async ({ page }) => {

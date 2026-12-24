@@ -5,7 +5,14 @@ import {
   type CompletionStatus,
   type LegalDate,
 } from '@easyesg/contracts';
-import { DEFAULT_PAGE_SIZE, toPageSize, type IndexPage, type PageSize } from '@easyesg/ui';
+import {
+  DEFAULT_PAGE_SIZE,
+  STATUS_MEANING,
+  toPageSize,
+  type IndexPage,
+  type PageSize,
+  type StatusMeaning,
+} from '@easyesg/ui';
 import { compareText } from '@/lib/collation';
 import { matchesSearch } from '@/lib/search-match';
 
@@ -102,6 +109,13 @@ export const boardShape = (input: {
     nothingGranted: read.filter((client) => client.rows.length === 0).map(named),
     clients: clients.map(named).sort((left, right) => compareText(left.clientName ?? '', right.clientName ?? '')),
   };
+};
+
+/** What a report's validation state means, as the pill's colour (`design_spec.md` §11.5): under way is amber, never blue. */
+export const VALIDATION_MEANING: Readonly<Record<CompletionStatus, StatusMeaning>> = {
+  [COMPLETION_STATUS.NOT_STARTED]: STATUS_MEANING.INACTIVE,
+  [COMPLETION_STATUS.IN_PROGRESS]: STATUS_MEANING.ATTENTION,
+  [COMPLETION_STATUS.COMPLETE]: STATUS_MEANING.DONE,
 };
 
 /** The facets' "no filter" member. */

@@ -1,6 +1,7 @@
 'use client';
 
 import { useReturnFocus } from '@easyesg/ui';
+import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Dialog } from 'radix-ui';
 import { HISTORY_SUBJECT } from '@/client/history/history-subject';
@@ -61,7 +62,9 @@ export function HistoryPanel({
               <Dialog.Title className={`t-heading-3 ${styles.title}`}>{t('title')}</Dialog.Title>
               {request === null ? null : <p className={`t-caption ${styles.naming}`}>{request.naming}</p>}
             </div>
-            <Dialog.Close className={styles.close}>{t('close')}</Dialog.Close>
+            <Dialog.Close className={styles.close} aria-label={t('close')}>
+              <X aria-hidden="true" />
+            </Dialog.Close>
           </div>
           {request === null ? null : (
             <HistoryEntriesOnDemand

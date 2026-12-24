@@ -17,8 +17,10 @@ export interface NameReportCommand {
  * UC-227 — the client's Organization Administrator answers a request by naming one report (FR-222 behaviour 1 … 3; task
  * 247.1). **The report must answer the request** — its year, and the scope asked or wider (OQ-12; `architecture.md`
  * §12.5.6's task-247 row (2)) — and naming another replaces the first, one named report per request. The client's update
- * policy holds the same match below this. Sharing its figures is task 249's and opening it task 248's. **The monitor is
- * told**, on the same transaction (task 251.1; FR-228 behaviour 2).
+ * policy holds the same match below this. **The report is held from before it is judged until it is named** (task 303),
+ * so a change of its modules or its year waits and un-names it, rather than passing between the two. Sharing its
+ * figures is task 249's and opening it task 248's. **The monitor is told**, on the same transaction (task 251.1; FR-228
+ * behaviour 2).
  */
 export class NameReport {
   constructor(
@@ -28,6 +30,7 @@ export class NameReport {
   ) {}
 
   async execute(command: NameReportCommand): Promise<ReportRequest> {
+    await this.store.holdReport({ reportId: command.reportId });
     const request = openRequestOrRefuse({ request: await this.store.lockClients({ id: command.requestId }), now: this.now() });
     const report = (await this.store.reports()).find((candidate) => candidate.reportId === command.reportId);
     if (report === undefined) throw new NamedReportNotFoundError();

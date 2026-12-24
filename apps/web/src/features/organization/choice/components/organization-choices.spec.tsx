@@ -21,7 +21,10 @@ import { OrganizationChoices } from './organization-choices';
 vi.mock('../actions/actions', () => ({ chooseOrganizationAction: vi.fn() }));
 
 const refresh = vi.fn();
-vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ refresh }) }));
+vi.mock('@/i18n/navigation', () => ({
+  useRouter: () => ({ refresh }),
+  Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
+}));
 
 const membership = (organizationId: string, organizationName: string, role: AccountMembership['role']) =>
   ({
@@ -44,7 +47,7 @@ const WORDS = ro.organization.choice;
 
 const renderChoices = () =>
   render(
-    <NextIntlClientProvider locale="ro" messages={{ organization: ro.organization }}>
+    <NextIntlClientProvider locale="ro" messages={{ organization: ro.organization, forms: ro.forms }}>
       <OrganizationChoices memberships={MEMBERSHIPS} returnTo="/reports" />
     </NextIntlClientProvider>,
   );
@@ -64,6 +67,17 @@ describe('the organization choices (S-37, task 83.3)', () => {
     expect(rowFor('Alfa SRL')).toHaveTextContent('Editare');
     expect(rowFor('Beta SRL')).toHaveTextContent('Administrator al organizației');
     expect(screen.getByRole('list', { name: WORDS.listLabel })).toBeInTheDocument();
+    // The initials are drawn and not said: the row is named by the organization and the role alone.
+    expect(screen.getByText('AS')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Alfa SRL\s*Editare$/u })).toBeInTheDocument();
+  });
+
+  it('offers another organization beneath the list, not in it', () => {
+    renderChoices();
+
+    const create = screen.getByRole('link', { name: WORDS.createAnother });
+    expect(create).toHaveAttribute('href', '/create-organization');
+    expect(screen.getByRole('list', { name: WORDS.listLabel })).not.toContainElement(create);
   });
 
   it('sends the organization chosen and the address to go on to, and says nothing of its own', async () => {

@@ -7,11 +7,12 @@ both; UX-101 sets the floors. This table is the record that deliverable asks for
 spec that generates it is the gate — so a token change that breaks a floor fails the build
 rather than silently making this file wrong.
 
-81 pairings, each measured in both schemes.
+97 pairings, each measured in both schemes.
 
 | Pairing | Tokens | Light | Dark | Floor | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | default text on a card | `--text-default` on `--surface-default` | 17.33:1 | 14.94:1 | 4.5:1 | pass |
+| map label on its halo | `--map-label` on `--map-ground` | 9.29:1 | 13.11:1 | 4.5:1 | pass |
 | default text on the page ground | `--text-default` on `--surface-sunken` | 16:1 | 17.24:1 | 4.5:1 | pass |
 | default text on a popover | `--text-default` on `--surface-raised` | 17.33:1 | 11.94:1 | 4.5:1 | pass |
 | body text on a card | `--text-body` on `--surface-default` | 10.06:1 | 11.36:1 | 4.5:1 | pass |
@@ -26,7 +27,13 @@ rather than silently making this file wrong.
 | current wizard step name | `--text-default` on `--accent-tint` | 15.61:1 | 13.86:1 | 4.5:1 | pass |
 | current wizard step line | `--state-ok` on `--accent-tint` | 7.73:1 | 7.4:1 | 4.5:1 | pass |
 | current wizard step line, omitted | `--module-state-reasoned` on `--accent-tint` | 6.14:1 | 6.16:1 | 4.5:1 | pass |
+| link on the accent’s tint | `--accent` on `--accent-tint` | 5.75:1 | 5.64:1 | 4.5:1 | pass |
+| link on the ok tint | `--accent` on `--state-ok-tint` | 5.75:1 | 5.64:1 | 4.5:1 | pass |
+| consequence dialogue’s warning mark | `--state-error` on `--surface-raised` | 6.62:1 | 4.92:1 | 3:1 | pass |
+| consequence dialogue’s tick | `--state-ok` on `--surface-raised` | 8.58:1 | 6.38:1 | 3:1 | pass |
 | chosen option card description | `--text-body` on `--accent-tint` | 9.07:1 | 10.54:1 | 4.5:1 | pass |
+| a figure’s change, warned | `--state-warning` on `--surface-sunken` | 4.72:1 | 7.34:1 | 4.5:1 | pass |
+| current step number | `--accent` on `--surface-default` | 6.38:1 | 6.08:1 | 4.5:1 | pass |
 | Focus header text | `--focus-header-text` on `--focus-header-surface` | 11.51:1 | 10.15:1 | 4.5:1 | pass |
 | Focus header muted text | `--focus-header-text-muted` on `--focus-header-surface` | 9.02:1 | 6.84:1 | 4.5:1 | pass |
 | global bar text | `--globalbar-text` on `--globalbar-surface` | 11.51:1 | 10.15:1 | 4.5:1 | pass |
@@ -34,16 +41,19 @@ rather than silently making this file wrong.
 | avatar initials | `--globalbar-avatar-text` on `--globalbar-avatar-surface` | 9.02:1 | 4.66:1 | 4.5:1 | pass |
 | badge count, quiet | `--badge-quiet-text` on `--badge-quiet-surface` | 9.02:1 | 4.66:1 | 4.5:1 | pass |
 | badge count, alert | `--badge-alert-text` on `--badge-alert-surface` | 6.62:1 | 7.1:1 | 4.5:1 | pass |
+| badge count, waiting | `--badge-waiting-text` on `--badge-waiting-surface` | 4.84:1 | 6.57:1 | 4.5:1 | pass |
+| badge count, attention | `--badge-attention-text` on `--badge-attention-surface` | 4.53:1 | 7.48:1 | 4.5:1 | pass |
+| badge count, plain | `--badge-plain-text` on `--badge-plain-surface` | 9.29:1 | 9.08:1 | 4.5:1 | pass |
 | band button label | `--button-band-text` on `--button-band-surface` | 11.51:1 | 9.21:1 | 4.5:1 | pass |
 | band button label, hovered | `--button-band-text` on `--button-band-surface-hover` | 10.37:1 | 11.63:1 | 4.5:1 | pass |
-| console bar text | `--consolebar-text` on `--consolebar-surface` | 17.24:1 | 17.24:1 | 4.5:1 | pass |
-| console bar muted text | `--consolebar-text-muted` on `--consolebar-surface` | 6.72:1 | 6.72:1 | 4.5:1 | pass |
-| console bar text, hovered | `--consolebar-text` on `--consolebar-hover` | 14.94:1 | 14.94:1 | 4.5:1 | pass |
-| console bar avatar glyph | `--consolebar-avatar-text` on `--consolebar-avatar-surface` | 8.55:1 | 8.55:1 | 4.5:1 | pass |
-| console nav section heading | `--consolenav-heading` on `--consolenav-surface` | 5.82:1 | 5.82:1 | 4.5:1 | pass |
-| console nav destination | `--consolenav-text` on `--consolenav-surface` | 8.06:1 | 8.06:1 | 4.5:1 | pass |
-| console nav destination, hovered | `--consolenav-text-strong` on `--consolenav-hover` | 11.94:1 | 11.94:1 | 4.5:1 | pass |
-| console nav current destination | `--consolenav-text-strong` on `--consolenav-current-surface` | 11.94:1 | 11.94:1 | 4.5:1 | pass |
+| console bar text | `--consolebar-text` on `--consolebar-surface` | 11.51:1 | 10.15:1 | 4.5:1 | pass |
+| console bar muted text | `--consolebar-text-muted` on `--consolebar-surface` | 9.02:1 | 6.84:1 | 4.5:1 | pass |
+| console bar text, hovered | `--consolebar-text` on `--consolebar-hover` | 8.58:1 | 6.65:1 | 4.5:1 | pass |
+| console bar avatar glyph | `--consolebar-avatar-text` on `--consolebar-avatar-surface` | 8.58:1 | 6.65:1 | 4.5:1 | pass |
+| console nav section heading | `--consolenav-heading` on `--consolenav-surface` | 4.99:1 | 5.82:1 | 4.5:1 | pass |
+| console nav destination | `--consolenav-text` on `--consolenav-surface` | 10.06:1 | 11.36:1 | 4.5:1 | pass |
+| console nav destination, hovered | `--consolenav-text-strong` on `--consolenav-hover` | 16:1 | 17.24:1 | 4.5:1 | pass |
+| console nav current destination | `--consolenav-current-text` on `--consolenav-current-surface` | 7.73:1 | 7.4:1 | 4.5:1 | pass |
 | ok text on its tint | `--state-ok` on `--state-ok-tint` | 7.73:1 | 7.4:1 | 4.5:1 | pass |
 | attention text on its tint | `--state-attention` on `--state-attention-tint` | 4.53:1 | 7.48:1 | 4.5:1 | pass |
 | warning text on its tint | `--state-warning` on `--state-warning-tint` | 4.58:1 | 6.32:1 | 4.5:1 | pass |
@@ -86,9 +96,15 @@ rather than silently making this file wrong.
 | segment words under the pointer | `--segment-text-chosen` on `--segment-surface-hover` | 17.33:1 | 14.94:1 | 4.5:1 | pass |
 | chosen segment words | `--segment-text-chosen` on `--segment-surface-chosen` | 17.33:1 | 11.94:1 | 4.5:1 | pass |
 | chosen segment edge on the track | `--segment-border-chosen` on `--segment-track` | 3.11:1 | 4.52:1 | 3:1 | pass |
+| step ring, done or current | `--accent` on `--surface-sunken` | 5.89:1 | 7.02:1 | 3:1 | pass |
+| step ring, to come | `--border-strong` on `--surface-sunken` | 3.11:1 | 4.52:1 | 3:1 | pass |
+| map pin on the ground | `--map-pin` on `--map-ground` | 5.89:1 | 7.02:1 | 3:1 | pass |
+| map pin on a building | `--map-pin` on `--map-building` | 4.58:1 | 3.48:1 | 3:1 | pass |
+| map pin on water | `--map-pin` on `--map-water` | 5.67:1 | 5.97:1 | 3:1 | pass |
+| map pin on a park | `--map-pin` on `--map-green` | 5.75:1 | 5.64:1 | 3:1 | pass |
 | accent as an active marker | `--accent` on `--surface-default` | 6.38:1 | 6.08:1 | 3:1 | pass |
 | accent on its own tint | `--accent` on `--accent-tint` | 5.75:1 | 5.64:1 | 3:1 | pass |
 | enrolment code modules on their plate | `--enrolment-code-module` on `--enrolment-code-ground` | 17.33:1 | 17.33:1 | 4.5:1 | pass |
-| console nav current rule | `--consolenav-current-rule` on `--consolenav-current-surface` | 6.38:1 | 6.38:1 | 3:1 | pass |
+| console nav current rule | `--consolenav-current-rule` on `--consolenav-current-surface` | 5.75:1 | 5.64:1 | 3:1 | pass |
 | notification bell glyph | `--globalbar-text` on `--globalbar-control-surface` over `--globalbar-surface` | 7.52:1 | 6.71:1 | 3:1 | pass |
 | notification bell glyph, hovered or open | `--globalbar-text` on `--globalbar-control-surface-hover` over `--globalbar-surface` | 5.58:1 | 5:1 | 3:1 | pass |

@@ -19,6 +19,8 @@ import styles from '../styles/calculator.module.css';
  * records a run and hands back to B3. Above the table, where the numbers are, and non-blocking: the lines stay editable
  * beneath it.
  *
+ * **A secondary button** (task 291): the page's one solid button is *Use these figures in B3*, and this offers the same act.
+ *
  * **It stores no dismissal and offers no *keep***: it stands while the two sets differ and leaves when the report is
  * recalculated — the decision is the run, and nothing restates a figure behind the reader's back (P7). On a report
  * nobody may write to it still says the sets differ, with no offer to act on.
@@ -55,7 +57,7 @@ export function FactorUpdateNotice({
       title={t('title')}
       action={
         readOnly ? null : (
-          <Button variant={BUTTON_VARIANT.PRIMARY} busy={pending} onClick={record}>
+          <Button variant={BUTTON_VARIANT.SECONDARY} busy={pending} onClick={record}>
             {t('recalculate', { current: change.current })}
           </Button>
         )

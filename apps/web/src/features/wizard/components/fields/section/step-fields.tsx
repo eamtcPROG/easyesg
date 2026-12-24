@@ -7,7 +7,7 @@ import {
   type DisclosureOption,
   type DisclosureTarget,
 } from '@easyesg/contracts';
-import { Button, BUTTON_VARIANT, Fieldset } from '@easyesg/ui';
+import { Button, BUTTON_VARIANT, FieldColumns, Fieldset } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDismissedNotes } from '@/client/applicability/use-dismissed-notes';
@@ -19,30 +19,41 @@ import {
   undismissed,
   type ApplicabilityNote as ApplicabilityNoteShape,
 } from '../../../tools/applicability-notes';
+import { leftOf } from '../../../tools/answered';
+import { servedAnswers } from '../../../tools/answers-held';
 import { writeKey } from '../../../tools/autosave-state';
 import type { PriorValue } from '../../../tools/comparatives';
+import { pairsOf } from '../../../tools/side-by-side';
+import { siteFieldsOf } from '../../../tools/site-fields';
 import {
   STEP_ENTRY,
   type StepBreakdownEntry,
+  type StepGroupEntry,
   isLastClassificationRow,
   isLastRow,
   layOutStep,
   membersTaken,
   withAddedRows,
 } from '../../../tools/step-layout';
-import { askedFields, askedInputsOf, derivedElements } from '../../../tools/step-applicability';
+import { askedFields, askedInputsOf } from '../../../tools/step-applicability';
+import { TYPED_AXIS } from '../../../tools/typed-axis';
 import { outstandingDefaults, storedDraftOf, writeFor } from '../../../tools/values';
+import { isRowTotal } from '../../../tools/worked-out';
 import { useAutosaveActions } from '../../providers/autosave-context';
+import { StepProgress } from '../answered/step-progress';
 import { ApplicabilityNote } from '../applicability/applicability-note';
 import { RetainedNotice } from '../applicability/retained-notice';
 import { DerivationInputControl } from '../field/derivation-input-control';
 import { StepField } from '../field/step-field';
 import { ClassificationRow } from '../rows/classification-row';
 import { TargetChanges } from '../rows/target-changes';
+import { groupLegend } from '../shared/group-legend';
 import { FIELD_MESSAGES, GROUP_MESSAGES } from '../shared/step-messages';
 import { useInputWords } from '../shared/use-input-words';
+import { SiteCard } from '../site/site-card';
 import styles from '../styles/step.module.css';
 import { useFollowOnReread } from './use-follow-on-reread';
+import { useLeftOnly } from './use-left-only';
 
 /**
  * A step's fields as §6.2's anatomy, bound to autosave (task 35.2) — the list task 35.1 rendered,
@@ -89,6 +100,7 @@ export function StepFields({
   priorValues,
   readOnly,
   scope,
+  entityId,
 }: {
   readonly fields: readonly DisclosureFieldShape[];
   /**
@@ -108,6 +120,8 @@ export function StepFields({
   readonly readOnly: boolean;
   /** The reader and the report — where UX-27's dismissals are remembered, and whose B1 a note links to (task 95). */
   readonly scope: NoteScope;
+  /** The entity the report is of — whose record some of B1's answers came from (task 290). */
+  readonly entityId: string;
 }) {
   const tField = useTranslations(FIELD_MESSAGES);
   const tGroup = useTranslations(GROUP_MESSAGES);
@@ -149,8 +163,7 @@ export function StepFields({
   // The derivation inputs' wording, by literal key (task 254 moved it beside the note that names them too).
   const inputWords = useInputWords();
 
-  // Which questions this reporter is asked, which figures are derived, and which inputs are worth
-  // asking — three pure rules in `tools/step-applicability.ts`, each with its spec. Memoized here
+  // Which questions this reporter is asked, and which inputs are worth asking — two pure rules in `tools/step-applicability.ts`, each with its spec. Memoized here
   // because this component re-renders on every autosave transition while `fields` and
   // `derivationInputs` move only when the server re-renders.
   const asked = useMemo(() => askedFields(fields), [fields]);
@@ -158,7 +171,6 @@ export function StepFields({
   const onStep = useMemo(() => new Set(fields.map((field) => field.elementKey)), [fields]);
   // And the step read again once one of those questions is answered and stored, so its follow-on appears or goes.
   useFollowOnReread(fields);
-  const derived = useMemo(() => derivedElements(fields), [fields]);
   const askedInputs = useMemo(
     () => askedInputsOf({ inputs: derivationInputs, asked }),
     [derivationInputs, asked],
@@ -192,10 +204,35 @@ export function StepFields({
    */
   const laidOut = useMemo(() => laidOutFields(fields), [fields]);
 
-  const entries = useMemo(
+  /** The whole step, rows the reporter added included — what is counted, and what the numbering reads. */
+  const laid = useMemo(
     () => withAddedRows(layOutStep(laidOut, classificationAxes), added),
     [laidOut, classificationAxes, added],
   );
+
+  /**
+   * B1's sites by their place in the list, the added ones included, and where each says it is (task 292) — over the
+   * whole step rather than what is shown of it, since a hidden site is still where the company is.
+   */
+  const sites = useMemo(
+    () =>
+      new Map(
+        laid.flatMap((entry) => {
+          const site = entry.kind === STEP_ENTRY.GROUP ? siteFieldsOf(entry) : null;
+          return entry.kind === STEP_ENTRY.GROUP && site !== null ? [[entry.ordinal, site] as const] : [];
+        }),
+      ),
+    [laid],
+  );
+  const places = useMemo(() => [...sites.values()].map((site) => site.coordinates), [sites]);
+
+  // *Show only what's left* (task 290), over the answers the section served the verdicts with. **What is drawn is
+  // `entries`, and everything about a whole row reads `laid`**: a member an answered row took is still taken while hidden.
+  const served = useMemo(() => servedAnswers({ fields, readOnly }), [fields, readOnly]);
+  /** Every figure as the step was read, by the write queue's key — what a sum says it added (`tools/worked-out.ts`). */
+  const figures = useMemo(() => new Map(fields.map((field) => [writeKey(field), field.valueNumeric])), [fields]);
+  const { hidden, filter } = useLeftOnly(served);
+  const entries = useMemo(() => leftOf({ entries: laid, hidden }), [laid, hidden]);
 
   /**
    * UX-27's notes (task 95; `architecture.md` §12.5.6's task-95 row (1)): one per cause among the asked fields a rule
@@ -220,8 +257,8 @@ export function StepFields({
   // transition, and it walks every entry per classification row while doing so. Both bullets of
   // `apps/web/CLAUDE.md`'s manual-memoization list, in one prop.
   const takenByAxis = useMemo(
-    () => new Map(axes.map((axis) => [axis.key, membersTaken(entries, axis.key)])),
-    [axes, entries],
+    () => new Map(axes.map((axis) => [axis.key, membersTaken(laid, axis.key)])),
+    [axes, laid],
   );
 
   /**
@@ -236,6 +273,17 @@ export function StepFields({
   const membersByAxis = useMemo(
     () => new Map(axes.map((axis) => [axis.key, new Map(axis.members.map((m) => [m.value, m]))])),
     [axes],
+  );
+
+  /** Which figures of each classification's rows stand side by side — every row of an axis asks the same ones. */
+  const pairsByAxis = useMemo(
+    () =>
+      new Map(
+        laid.flatMap((entry) =>
+          entry.kind === STEP_ENTRY.CLASSIFICATION ? [[entry.axis, pairsOf(entry.fields)] as const] : [],
+        ),
+      ),
+    [laid],
   );
 
   /**
@@ -275,6 +323,10 @@ export function StepFields({
 
   return (
     <div className={styles.fields}>
+      {/* A read-only step has nothing left to do, whatever it left unanswered. */}
+      {readOnly ? null : (
+        <StepProgress entries={laid} served={served} filtering={hidden !== null} onFilter={filter} />
+      )}
       {entries.flatMap((entry, index) => [
         // UX-27's notes for the questions this entry starts (task 95) — siblings in the grid, keyed by their cause.
         ...(notesBefore.get(index) ?? []).map((note) => (
@@ -287,41 +339,7 @@ export function StepFields({
           />
         )),
         entry.kind === STEP_ENTRY.GROUP ? (
-          <Fieldset
-            key={`${entry.axis} ${entry.ordinal}`}
-            className={styles.group}
-            legend={groupLegend(tGroup, {
-              name: rowNames[entry.axis] ?? tGroup('fallbackName'),
-              position: entry.ordinal + 1,
-              // What the report itself calls this row — B1's address or city for the site B5 is
-              // asking about (task 36.6). Every field of a group shares an ordinal, so they share
-              // the name; `null` where nothing has described it yet, and the position still says
-              // which row it is.
-              given: entry.fields[0]?.dimensionLabel ?? null,
-            })}
-            readOnly={readOnly}
-          >
-            {entry.fields.map((field) => renderField(field))}
-            {/*
-              **At the foot of the axis's last card, not beside its legend** (task 179.2): the artboard draws *Add a site*
-              under the sites, and `Fieldset`'s own `action` sits on the legend's line, where it lay over the first
-              field's marker. Named for what it adds where this app words the axis, and the neutral *add another row*
-              otherwise.
-            */}
-            {isLastRow(entries, entry) && !readOnly ? (
-              <div className={styles.groupFoot}>
-                <Button
-                  variant={BUTTON_VARIANT.SECONDARY}
-                  type="button"
-                  onClick={() =>
-                    setAdded((rows) => ({ ...rows, [entry.axis]: (rows[entry.axis] ?? 0) + 1 }))
-                  }
-                >
-                  {addWords[entry.axis] ?? tGroup('add')}
-                </Button>
-              </div>
-            ) : null}
-          </Fieldset>
+          renderGroup(entry)
         ) : entry.kind === STEP_ENTRY.BREAKDOWN ? (
           /*
            * A breakdown (task 36.4) — **the same `Fieldset`, and no inventory addition**. UX-89's
@@ -345,6 +363,7 @@ export function StepFields({
             axisNames={rowNames}
             byValue={membersByAxis.get(entry.axis) ?? NO_MEMBERS_BY_VALUE}
             taken={takenByAxis.get(entry.axis) ?? NO_MEMBERS}
+            pairs={pairsByAxis.get(entry.axis) ?? NO_PAIRS}
             readOnly={readOnly}
             action={
               isLastClassificationRow(entries, entry) && !readOnly ? (
@@ -385,11 +404,81 @@ export function StepFields({
   );
 
   /**
+   * One row of a typed axis: a site as its card (task 292), and any other row — or a site nobody may change, or one the
+   * standard asks something else of — as its questions one after another.
+   *
+   * *Add a site* stands **at the foot of the axis's last card, not beside its legend** (task 179.2): the artboard draws it
+   * under the sites, and `Fieldset`'s own `action` sits on the legend's line, where it lay over the first field's marker.
+   * Named for what it adds where this app words the axis, and the neutral *add another row* otherwise.
+   */
+  function renderGroup(entry: StepGroupEntry) {
+    const key = `${entry.axis} ${entry.ordinal}`;
+    const add =
+      isLastRow(entries, entry) && !readOnly ? (
+        <div className={styles.groupFoot}>
+          <Button
+            variant={BUTTON_VARIANT.SECONDARY}
+            type="button"
+            onClick={() => setAdded((rows) => ({ ...rows, [entry.axis]: (rows[entry.axis] ?? 0) + 1 }))}
+          >
+            {addWords[entry.axis] ?? tGroup('add')}
+          </Button>
+        </div>
+      ) : null;
+
+    const site = readOnly ? undefined : sites.get(entry.ordinal);
+    if (entry.axis === TYPED_AXIS.SITE && site !== undefined) {
+      return (
+        <SiteCard
+          key={key}
+          reportId={scope.reportId}
+          entityId={entityId}
+          site={site}
+          places={places}
+          position={entry.ordinal + 1}
+          priorValues={priorValues}
+        >
+          {add}
+        </SiteCard>
+      );
+    }
+
+    return (
+      <Fieldset
+        key={key}
+        className={styles.group}
+        legend={groupLegend(tGroup, {
+          name: rowNames[entry.axis] ?? tGroup('fallbackName'),
+          position: entry.ordinal + 1,
+          // What the report itself calls this row — B1's address or city for the site B5 is asking about (task 36.6).
+          // Every field of a group shares an ordinal, so they share the name; `null` where nothing has described it yet,
+          // and the position still says which row it is.
+          given: entry.fields[0]?.dimensionLabel ?? null,
+        })}
+        readOnly={readOnly}
+      >
+        {entry.fields.map((field) => renderField(field))}
+        {add}
+      </Fieldset>
+    );
+  }
+
+  /**
    * One breakdown's `Fieldset` — and, on a target axis, its two worked-out changes (task 79.3). A row answered on another
    * module is named for it: C3's reporting year, B3's.
+   *
+   * **Every row asks the same question of another member, so its help is said once, above them, and they stand side by
+   * side where there is room** (task 290): renewable, non-renewable and their total in one line, a base year beside its
+   * target. A row given on another module stands above on its own, being the figure the others are read against.
    */
   function renderBreakdown(entry: StepBreakdownEntry) {
     const target = targets.find((candidate) => entry.fields[0]?.axes.includes(candidate.axis) ?? false);
+    const help = entry.fields[0]?.help ?? null;
+    const saidAbove = help === null ? null : `${entry.elementKey}-group-help`;
+    const given = entry.fields.filter((field) => field.answeredIn !== null);
+    // A total after what it adds, wherever the standard lists it (task 290).
+    const here = entry.fields.filter((field) => field.answeredIn === null);
+    const asked = [...here.filter((field) => !isRowTotal(field)), ...here.filter(isRowTotal)];
     return (
       <Fieldset
         key={entry.elementKey}
@@ -397,12 +486,17 @@ export function StepFields({
         legend={entry.fields[0]?.label ?? tField('unnamed')}
         readOnly={readOnly}
       >
-        {entry.fields.map((field) =>
-          renderField(
-            field,
-            field.answeredIn === null ? field.dimensionLabel : tGroup('answeredIn', { module: field.answeredIn }),
-          ),
+        {saidAbove === null ? null : (
+          <p id={saidAbove} className={styles.groupHelp}>
+            {help}
+          </p>
         )}
+        {given.map((field) =>
+          renderField(field, { named: tGroup('answeredIn', { module: field.answeredIn ?? '' }), saidAbove }),
+        )}
+        <FieldColumns>
+          {asked.map((field) => renderField(field, { named: field.dimensionLabel, saidAbove }))}
+        </FieldColumns>
         {target === undefined ? null : (
           <TargetChanges elementKey={entry.elementKey} target={target} fields={entry.fields} readOnly={readOnly} />
         )}
@@ -416,25 +510,33 @@ export function StepFields({
   }
 
   /**
-   * @param named what to call this field, where the row's own name is not the element's — a
-   *   breakdown's member. `undefined` everywhere else, so every other caller is unchanged.
+   * @param within what the group around the field settles for it: `named`, what to call it where the row's own name is
+   *   not the element's — a breakdown's member — and `saidAbove`, the id of the help the group says once. Absent
+   *   everywhere else.
    */
-  function renderField(served: DisclosureFieldShape, named?: string | null) {
+  function renderField(
+    served: DisclosureFieldShape,
+    within?: { readonly named: string | null; readonly saidAbove: string | null },
+  ) {
     // A field the reporter is no longer asked is laid out only because its answer is kept, and it is said, not asked.
     if (!served.applicable) return <RetainedNotice key={writeKey(served)} field={served} onStep={onStep} />;
     return (
       <StepField
         key={writeKey(served)}
         reportId={scope.reportId}
+        entityId={entityId}
         served={served}
-        named={named}
-        // **A derived figure is read-only even on an editable step** (FR-29, task 36.10). The api
+        named={within?.named}
+        saidAbove={within?.saidAbove ?? null}
+        figures={figures}
+        // **A derived figure is read-only even on an editable step** (FR-29, task 36.10) — the row, not the element,
+        // since task 290: an energy group's total is worked out and its two parts are typed. The api
         // refuses a write to one, so an input here would be a control whose every use is rejected;
         // UX-13's own rule is that read-only keeps the layout and removes the affordance, which is
         // exactly what a computed figure wants — it is shown, beside the values it came from. **So is
         // B1's basis for preparation since task 78.3**: it is the report's scope, which the api says.
         // **And a row another module answers** (task 79.3): C3 shows the reporting year's figure as B3 holds it.
-        readOnly={readOnly || derived.has(served.elementKey) || served.followsScope || served.answeredIn !== null}
+        readOnly={readOnly || served.derived || served.followsScope || served.answeredIn !== null}
         chosenUnit={units[served.elementKey] ?? null}
         onChooseUnit={chooseUnit}
         prior={priorValues.get(writeKey(served)) ?? null}
@@ -444,28 +546,11 @@ export function StepFields({
   }
 }
 
-/**
- * A repeating group's legend: *Amplasament 2* where nothing names the row, *Amplasament 2 — Orhei*
- * where the report does (task 36.6).
- *
- * **The position stays either way**, which is what makes a repeated name usable: two sites in one
- * city are *Amplasament 1 — Orhei* and *Amplasament 2 — Orhei*, and the ordinal is the identity
- * §7.3 actually keys on. The name only helps a reader tell them apart.
- *
- * Two catalogue keys rather than one with an empty argument, because a message with a dangling
- * separator is a message the translator cannot fix.
- */
-function groupLegend(
-  t: ReturnType<typeof useTranslations<typeof GROUP_MESSAGES>>,
-  row: { readonly name: string; readonly position: number; readonly given: string | null },
-): string {
-  return row.given === null
-    ? t('legend', { name: row.name, position: row.position })
-    : t('legendNamed', { name: row.name, position: row.position, given: row.given });
-}
-
 /** No note stands before any entry — before the dismissals are read. Module-level for `NO_MEMBERS`' reason. */
 const NO_NOTES: ReadonlyMap<number, readonly ApplicabilityNoteShape[]> = new Map();
+
+/** No figures of this axis stand side by side. Module-level for `NO_MEMBERS`' reason. */
+const NO_PAIRS: ReadonlyMap<string, number> = new Map();
 
 /** No row of this axis names a member yet. Module-level, so it is one identity rather than many. */
 const NO_MEMBERS: ReadonlySet<string> = new Set();
@@ -476,25 +561,10 @@ const NO_MEMBERS_BY_VALUE: ReadonlyMap<string, DisclosureOption> = new Map();
 /**
  * The classification axes this product has to name itself — the ones EFRAG's package words nowhere.
  *
- * Declared beside `TYPED_AXIS` and for its reasons: the value is EFRAG's axis key, used as a
+ * Declared here and unexported, being internal to this file: the value is EFRAG's axis key, used as a
  * **message key** and never rendered, written out so the catalogue lookup is type-checked.
  */
 const CLASSIFICATION_AXIS = {
   WASTE: 'TypeOfWasteAxis',
   COUNTRY: 'CountryOfEmploymentContractAxis',
-} as const;
-
-/**
- * The typed axes this product names a row of — B1's two and B7's, at `2026-05-01`.
- *
- * Declared here and unexported, because it is internal to this file (CLAUDE.md): the values are
- * EFRAG's axis keys, used as **message keys** and never rendered, and the literals are written out
- * so the catalogue lookup is type-checked. A dynamic `t(\`names.${axis}\`)` is not — next-intl's
- * translator takes a key from the catalogue's own shape, which is exactly the property that makes a
- * missing string a compile error here rather than a blank on a screen.
- */
-const TYPED_AXIS = {
-  SITE: 'IdentifierOfSiteTypedAxis',
-  SUBSIDIARY: 'IdentifierOfSubsidiaryTypedAxis',
-  MATERIAL: 'IdentifierOfMaterialTypedAxis',
 } as const;

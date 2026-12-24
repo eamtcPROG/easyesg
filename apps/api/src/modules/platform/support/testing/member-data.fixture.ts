@@ -1,3 +1,4 @@
+import { APPEARANCE } from '@api/modules/identity/account/models/account.model';
 import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import { CHANGED_RECORD, CHANGE_ACTION, type MemberData } from '../models/member-export.model';
 
@@ -12,6 +13,7 @@ export const MEMBER: MemberData = {
     locale: 'ru',
     emailLocale: 'ro',
     exportLocale: 'en',
+    appearance: APPEARANCE.DARK,
     registeredAt: new Date('2026-09-01T07:00:00Z'),
     emailConfirmedAt: new Date('2026-09-01T07:05:12Z'),
   },

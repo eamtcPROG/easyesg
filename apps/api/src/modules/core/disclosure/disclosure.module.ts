@@ -14,6 +14,7 @@ import {
   type ReportingPeriodStore,
 } from '@api/modules/core/period/interfaces/reporting-period-store.interface';
 import { COUNTRY_NAMES, type CountryNames } from '@api/contracts/country-names.port';
+import { DERIVATION_INPUT_OWNERS } from '@api/contracts/derivation-input-owners.port';
 import { DISCLOSURE_LABELS, type DisclosureLabelResolver } from '@api/contracts/disclosure-label.port';
 import { TAXONOMY_REGISTRY, type TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import { ORGANIZATION_VOCABULARY } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
@@ -30,6 +31,7 @@ import { AxisShapeService } from './services/axis-shape.service';
 import { OFFERED_MEMBERS, type OfferedMembers } from './interfaces/offered-members.interface';
 import { OfferedMembersService } from './services/offered-members.service';
 import { DerivationCalculator } from './services/derivation-calculator.service';
+import { DerivationInputOwnersService } from './services/derivation-input-owners.service';
 import { DerivationService } from './services/derivation.service';
 import { TemplateDefaultService } from './services/template-default.service';
 import {
@@ -76,10 +78,16 @@ import { ChangeReportScope } from './use-cases/change-report-scope.use-case';
 import { SendReportReminder } from './use-cases/send-report-reminder.use-case';
 import { MeterSavedAnswers } from './use-cases/meter-saved-answers.use-case';
 import { TENANT_WORK, type TenantWork } from '@api/contracts/tenant-work.port';
+import { ApplicabilityReachQuestionRepository } from '@api/infrastructure/persistence/core/applicability-reach-question.repository';
 import { OpenReportDirectoryRepository } from '@api/infrastructure/persistence/core/open-report-directory.repository';
 import { ReportUpdateSubjectsRepository } from '@api/infrastructure/persistence/core/report-update-subjects.repository';
 import { WorkerTenantWork } from '@api/infrastructure/persistence/worker-tenant-work';
+import { ApplicabilityReachRequestedHandler } from './consumers/applicability-reach-requested.handler';
 import { ApplicabilityReplacedHandler } from './consumers/applicability-replaced.handler';
+import {
+  APPLICABILITY_REACH_QUESTIONS,
+  type ApplicabilityReachQuestions,
+} from './interfaces/applicability-reach.interface';
 import {
   APPLICABILITY_HISTORY,
   OPEN_REPORT_DIRECTORY,
@@ -89,6 +97,8 @@ import {
   type ReportUpdateSubjects,
 } from './interfaces/applicability-notice.interface';
 import { ApplicabilityHistoryService } from './services/applicability-history.service';
+import { CountApplicabilityReach } from './use-cases/count-applicability-reach.use-case';
+import { FindObligedReports } from './use-cases/find-obliged-reports';
 import { NotifyApplicabilityReplaced } from './use-cases/notify-applicability-replaced.use-case';
 import { TAXONOMY_MAPPINGS, type TaxonomyMappings } from '@api/contracts/taxonomy-mapping.port';
 import { ReportMigrationDecisionStoreRepository } from '@api/infrastructure/persistence/core/report-migration-decision-store.repository';
@@ -370,6 +380,8 @@ const httpProviders: Provider[] = [
     useFactory: (reports: ReportStore, parties: ReminderParties, notifications: NotificationPort) =>
       new SendReportReminder(reports, parties, notifications, randomUUID),
   },
+  // Task 295: where each derivation input is asked, for A-05 to list a rule on one under its module.
+  { provide: DERIVATION_INPUT_OWNERS, useClass: DerivationInputOwnersService },
   // Task 67.20: the organization's decision on a migrated report — on the request's transaction, the decline through
   // `core.restore_report_migration`; the changed fields read from the pair's mapping and named by the pinned labels.
   { provide: REPORT_MIGRATION_DECISION_STORE, useClass: ReportMigrationDecisionStoreRepository },
@@ -396,26 +408,39 @@ const httpProviders: Provider[] = [
  * FR-166's threshold half on the worker (task 67.8; 182/135 … 182/137): an applicability rule set replaced in force is
  * compared, revision leaving against revision entering, over each open report's stored answers through the wizard's own
  * evaluation, and each organization whose report it obliges is told. **Worker only**: the publication writes the event,
- * and the comparison crosses every organization's open reports, which AD-10 keeps off the request tier.
+ * and the comparison crosses every organization's open reports, which AD-10 keeps off the request tier. **Since task 296
+ * the same comparison is counted before the publication**, for the operator about to confirm it.
  */
-const thresholdNoticeProviders: Provider[] = [
+const thresholdChangeProviders: Provider[] = [
   { provide: APPLICABILITY_HISTORY, useClass: ApplicabilityHistoryService },
   { provide: OPEN_REPORT_DIRECTORY, useClass: OpenReportDirectoryRepository },
   { provide: REPORT_UPDATE_SUBJECTS, useClass: ReportUpdateSubjectsRepository },
   { provide: TENANT_WORK, useClass: WorkerTenantWork },
   {
+    provide: FindObligedReports,
+    inject: [OPEN_REPORT_DIRECTORY, ReadWizardStep, TENANT_WORK],
+    useFactory: (directory: OpenReportDirectory, reports: ReadWizardStep, work: TenantWork) =>
+      new FindObligedReports(directory, reports, work),
+  },
+  {
     provide: NotifyApplicabilityReplaced,
-    inject: [APPLICABILITY_HISTORY, OPEN_REPORT_DIRECTORY, ReadWizardStep, REPORT_UPDATE_SUBJECTS, TENANT_WORK, NOTIFICATION_PORT],
+    inject: [APPLICABILITY_HISTORY, FindObligedReports, REPORT_UPDATE_SUBJECTS, NOTIFICATION_PORT],
     useFactory: (
       history: ApplicabilityHistory,
-      directory: OpenReportDirectory,
-      reports: ReadWizardStep,
+      obliged: FindObligedReports,
       subjects: ReportUpdateSubjects,
-      work: TenantWork,
       notifications: NotificationPort,
-    ) => new NotifyApplicabilityReplaced(history, directory, reports, subjects, work, notifications),
+    ) => new NotifyApplicabilityReplaced(history, obliged, subjects, notifications),
   },
   ApplicabilityReplacedHandler,
+  { provide: APPLICABILITY_REACH_QUESTIONS, useClass: ApplicabilityReachQuestionRepository },
+  {
+    provide: CountApplicabilityReach,
+    inject: [APPLICABILITY_REACH_QUESTIONS, APPLICABILITY_HISTORY, FindObligedReports],
+    useFactory: (questions: ApplicabilityReachQuestions, history: ApplicabilityHistory, obliged: FindObligedReports) =>
+      new CountApplicabilityReach(questions, history, obliged),
+  },
+  ApplicabilityReachRequestedHandler,
 ];
 
 @Module({
@@ -427,7 +452,7 @@ const thresholdNoticeProviders: Provider[] = [
   // `TraceModule` for `FIELD_CHANGE_COUNTS` (task 84), which the step read's field footers state.
   imports: [TaxonomyModule, LocalizationModule, OrganizationModule, NotificationModule, MeteringModule, TraceModule],
   controllers: mode === APP_MODE.WORKER ? [] : [ReportsController, ReportFilingController, WizardController, ReportMigrationController],
-  providers: mode === APP_MODE.WORKER ? [...evaluationProviders, ...thresholdNoticeProviders] : httpProviders,
+  providers: mode === APP_MODE.WORKER ? [...evaluationProviders, ...thresholdChangeProviders] : httpProviders,
   // `ReportService` and `WizardService` since task 67.9: a read under a support-access grant runs exactly the
   // reads a member's S-06 and S-07 run, inside the grant's binding, so it borrows them rather than restating.
   // `CALCULATED_FIGURES` since task 38.4, for the carbon calculator's run.
@@ -444,6 +469,7 @@ const thresholdNoticeProviders: Provider[] = [
           CALCULATED_FIGURES,
           ReadWizardStep,
           REPORT_STORE,
+          DERIVATION_INPUT_OWNERS,
         ],
 })
 export class DisclosureModule {}

@@ -36,6 +36,9 @@ class MemberExportProfileDto {
   @ApiProperty({ enum: LOCALES })
   readonly exportLanguage!: Locale;
 
+  @ApiProperty({ description: `Light, dark or as the device, as the person chose, worded ${WORDED}.` })
+  readonly appearance!: string;
+
   @ApiProperty({ ...FILE_INSTANT, description: 'When the account was registered, UTC.' })
   readonly registeredAt!: string;
 

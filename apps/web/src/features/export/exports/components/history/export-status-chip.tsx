@@ -1,14 +1,14 @@
 import { EXPORT_STATUS, type ExportStatus } from '@easyesg/contracts';
-import { STATUS_TONE, StatusChip, type StatusTone } from '@easyesg/ui';
+import { STATUS_MEANING, StatusChip, type StatusMeaning } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { EXPORTS_MESSAGES } from '../shared/exports-messages';
 
-/** A status's tone: in flight, settled and good, or settled and not. */
-const TONE = {
-  [EXPORT_STATUS.REQUESTED]: STATUS_TONE.PENDING,
-  [EXPORT_STATUS.COMPLETED]: STATUS_TONE.POSITIVE,
-  [EXPORT_STATUS.FAILED]: STATUS_TONE.ATTENTION,
-} as const satisfies Record<ExportStatus, StatusTone>;
+/** What a status means: being made, ready, or failed and still to be put right. */
+const MEANING_OF = {
+  [EXPORT_STATUS.REQUESTED]: STATUS_MEANING.WAITING,
+  [EXPORT_STATUS.COMPLETED]: STATUS_MEANING.DONE,
+  [EXPORT_STATUS.FAILED]: STATUS_MEANING.PROBLEM,
+} as const satisfies Record<ExportStatus, StatusMeaning>;
 
 /** A status's words, by literal key, so a status the catalogue does not word fails `pnpm typecheck`. */
 const WORDS_KEY = {
@@ -23,5 +23,5 @@ const WORDS_KEY = {
  */
 export function ExportStatusChip({ status }: { readonly status: ExportStatus }) {
   const t = useTranslations(EXPORTS_MESSAGES);
-  return <StatusChip tone={TONE[status]}>{t(WORDS_KEY[status])}</StatusChip>;
+  return <StatusChip meaning={MEANING_OF[status]}>{t(WORDS_KEY[status])}</StatusChip>;
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import type { MigrationReview as MigrationReviewRead, Report } from '@easyesg/contracts';
-import { BUTTON_VARIANT, Button, ConsequenceDialogue, Panel } from '@easyesg/ui';
+import { ConsequenceDialogue, Panel } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useCallback, useReducer } from 'react';
 import { keepMigratedReportAction, putReportBackAction } from '../../actions/actions';
@@ -22,7 +22,10 @@ import { MigrationDecided } from '../states/migration-decided';
 import { MigrationLocked } from '../states/migration-locked';
 import { MigrationNothingToDecide } from '../states/migration-nothing-to-decide';
 import { MigrationUnanswered } from '../states/migration-unanswered';
+import { MigrationChoices } from './migration-choices';
 import { MigrationFields } from './migration-fields';
+import { MigrationHead } from './migration-head';
+import { MigrationVersions } from './migration-versions';
 
 export interface MigrationReviewProps {
   readonly report: Report;
@@ -30,9 +33,9 @@ export interface MigrationReviewProps {
 }
 
 /**
- * S-49's card (task 67.20; UC-79; 182/43): what moved and what it touches, and the two decisions — keep the new version,
- * or put the report back, the second through `ConsequenceDialogue`, which says what is discarded before it is
- * confirmed. **The decision's states are one reducer** (`migration-decision.ts`), since confirming the put-back both
+ * S-49's card (task 67.20; UC-79; 182/43): what moved and what it touches, the two decisions as matching cards (task 291)
+ * and the way to the report beneath them. Putting it back asks through `ConsequenceDialogue`, which says what is
+ * discarded before it is confirmed. **The decision's states are one reducer** (`migration-decision.ts`), since confirming the put-back both
  * closes the dialogue and starts the request.
  */
 export function MigrationReview({ report, review }: MigrationReviewProps) {
@@ -65,36 +68,20 @@ export function MigrationReview({ report, review }: MigrationReviewProps) {
 
   return (
     <Panel className={styles.card}>
-      <h1 className={`t-heading-2 ${styles.title}`}>{t('heading')}</h1>
-      <p className={`t-body ${styles.lede}`}>{t('moved', words)}</p>
-      <p className="t-body">{t('answersKept')}</p>
-
-      <h2 className="t-heading-4">{t('fields.title')}</h2>
+      <MigrationHead words={words} />
+      <MigrationVersions words={words} />
       <MigrationFields fields={review.fields} />
 
       {state.outcome === DECISION_OUTCOME.LOCKED ? <MigrationLocked report={report} /> : null}
       {state.outcome === DECISION_OUTCOME.UNREACHABLE ? <MigrationUnanswered /> : null}
 
-      <h2 className="t-heading-4">{t('decide')}</h2>
-      <p className={`t-body ${styles.hint}`}>{t('keep.hint')}</p>
-      <p className={`t-body ${styles.hint}`}>{t('putBack.hint')}</p>
-      <div className={styles.actions}>
-        <Button
-          variant={BUTTON_VARIANT.PRIMARY}
-          disabled={state.pending !== null}
-          aria-busy={state.pending === DECISION.KEEP}
-          onClick={() => void decide(DECISION.KEEP)}
-        >
-          {t('keep.label')}
-        </Button>
-        <Button
-          variant={BUTTON_VARIANT.SECONDARY}
-          disabled={state.pending !== null}
-          aria-busy={state.pending === DECISION.PUT_BACK}
-          onClick={() => dispatch({ type: DECISION_EVENT.PUT_BACK_ASKED })}
-        >
-          {t('putBack.label')}
-        </Button>
+      <MigrationChoices
+        words={words}
+        pending={state.pending}
+        onKeep={() => void decide(DECISION.KEEP)}
+        onPutBack={() => dispatch({ type: DECISION_EVENT.PUT_BACK_ASKED })}
+      />
+      <div className={styles.foot}>
         <OpenReportLink reportId={reportId} />
       </div>
 

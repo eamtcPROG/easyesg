@@ -1,7 +1,9 @@
 import { getTranslations } from 'next-intl/server';
-import { Panel, Spinner } from '@easyesg/ui';
+import { Spinner } from '@easyesg/ui';
 import styles from '@/features/identity/shared/styles/identity-screens.module.css';
 import { ACCEPTANCE_MESSAGES } from '@/features/identity/acceptance/components/shared/acceptance-messages';
+import { FocusCard } from '@/shared/focus-card';
+import { FocusHeading } from '@/shared/focus-heading';
 
 /**
  * S-43's **loading — initial** (§8.1, UX-90), S-36's shape: the whole body waits on one read — what the account owes —
@@ -13,12 +15,12 @@ export default async function AcceptTermsLoading() {
 
   return (
     <>
-      <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
-      <Panel className={styles.formPanel}>
+      <FocusHeading title={t('title')} />
+      <FocusCard>
         <p className={styles.bodyText} role="status">
           <Spinner /> {t('loading')}
         </p>
-      </Panel>
+      </FocusCard>
     </>
   );
 }

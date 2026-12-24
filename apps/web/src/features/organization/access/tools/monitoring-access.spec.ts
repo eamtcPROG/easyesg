@@ -1,7 +1,7 @@
 import type { ClientReportRequest, MonitoringAccessEntry } from '@easyesg/contracts';
 import { describe, expect, it } from 'vitest';
 import { legalDate } from '@/lib/legal-date';
-import { monitoringGrantRequest, namingSubject } from './monitoring-access';
+import { monitoringGrantRequest, namingSubject, requestCounts } from './monitoring-access';
 
 describe('monitoringGrantRequest (task 246.2)', () => {
   it('sends no end when no last day is set, and the day in the reporter’s zone when one is', () => {
@@ -36,15 +36,25 @@ describe('namingSubject (task 247.2)', () => {
     requests,
   });
 
-  it('finds an open request of a granted monitor, with the monitor’s name', () => {
-    const entries = [entry('pending', []), entry('active', [request('q-1'), request('q-2')])];
-    expect(namingSubject({ entries, requestId: 'q-2' })).toEqual({ monitorName: 'Banca Verde SA', request: request('q-2') });
+  it('finds an open request of the access it is asked about, with the organization’s name', () => {
+    const granted = entry('active', [request('q-1'), request('q-2')]);
+    expect(namingSubject({ entry: granted, requestId: 'q-2' })).toEqual({
+      monitorName: 'Banca Verde SA',
+      request: request('q-2'),
+    });
   });
 
-  it('finds nothing for no request, an unknown one, or one under access no longer granted', () => {
-    const entries = [entry('declined', [request('q-9')]), entry('active', [request('q-1')])];
-    expect(namingSubject({ entries, requestId: null })).toBeNull();
-    expect(namingSubject({ entries, requestId: 'q-404' })).toBeNull();
-    expect(namingSubject({ entries, requestId: 'q-9' })).toBeNull();
+  it('finds nothing for no request, and nothing for one that is not among them', () => {
+    const granted = entry('active', [request('q-1')]);
+    expect(namingSubject({ entry: granted, requestId: null })).toBeNull();
+    expect(namingSubject({ entry: granted, requestId: 'q-404' })).toBeNull();
+  });
+
+  it('counts what was asked for, and what a report was named for (task 289)', () => {
+    const report = { reportId: 'r-1', entityName: 'Livada de Aur', fiscalYear: 2026, scope: 'basic' } as const;
+    expect(requestCounts(entry('active', []))).toEqual({ asked: 0, named: 0 });
+    expect(
+      requestCounts(entry('active', [request('q-1'), { ...request('q-2'), namedReport: report }, request('q-3')])),
+    ).toEqual({ asked: 3, named: 1 });
   });
 });

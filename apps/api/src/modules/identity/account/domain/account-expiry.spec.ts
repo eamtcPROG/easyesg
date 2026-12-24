@@ -5,7 +5,7 @@ import {
   setupHasLapsed,
   unverifiedAccountHasExpired,
 } from './account-expiry';
-import type { Account } from '../models/account.model';
+import { APPEARANCE, type Account } from '../models/account.model';
 
 const NOW = new Date('2026-08-20T09:00:00.000Z');
 
@@ -16,6 +16,7 @@ describe('unverified account expiry (FR-3, OQ-52)', () => {
     email: 'ana@example.md',
     status,
     locale: 'ro',
+    appearance: APPEARANCE.AUTOMATIC,
     givenName: null,
     familyName: null,
     verifiedAt: status === 'active' ? at : null,
@@ -56,6 +57,7 @@ describe('abandoned setup (task 155)', () => {
     email: 'ana@example.md',
     status: 'awaiting_setup',
     locale: 'ro',
+    appearance: APPEARANCE.AUTOMATIC,
     givenName: 'Ana Popescu',
     familyName: null,
     verifiedAt: new Date('2026-08-15T09:00:00.000Z'),

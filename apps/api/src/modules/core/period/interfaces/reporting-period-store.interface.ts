@@ -28,6 +28,12 @@ export interface ReportingPeriodStore {
   findPeriod(input: { readonly periodId: string }): Promise<ReportingPeriod | null>;
 
   /**
+   * `findPeriod`, and a lock of the period or an archive of its entity waits until the caller's transaction ends (task
+   * 304): for a report being opened on it, which either refuses.
+   */
+  holdPeriod(input: { readonly periodId: string }): Promise<ReportingPeriod | null>;
+
+  /**
    * Whether the entity already holds a period for this fiscal year — another period than `exceptPeriodId`, the one an
    * edit is moving (FR-21 behaviour 4; task 186).
    *

@@ -6,6 +6,7 @@ import {
   type OfficerLimit,
   type StaffScope,
 } from '@easyesg/contracts';
+import { isClosed } from '@/lib/relationship-roster';
 
 /**
  * S-16's firm half (task 116.6; FR-191, UC-197; `design_spec.md` S-16's *firm's half*): which clients each of an
@@ -85,8 +86,7 @@ export const monitorRegion = (input: {
   if (input.staff === null) return { arm: FIRM_ARM.UNREADABLE, follower: ORGANIZATION_TYPE.MONITOR };
   const clients: FirmClient[] = [];
   for (const relationship of input.staff.clients) {
-    const open = relationship.state === RELATIONSHIP_STATE.PENDING || relationship.state === RELATIONSHIP_STATE.ACTIVE;
-    if (!open || relationship.clientOrganizationId === null) continue;
+    if (isClosed(relationship.state) || relationship.clientOrganizationId === null) continue;
     clients.push({
       id: relationship.clientOrganizationId,
       name: relationship.clientName,

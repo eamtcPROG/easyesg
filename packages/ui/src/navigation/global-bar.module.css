@@ -102,4 +102,14 @@
   .organization {
     display: none;
   }
+
+  /* **In the console the account's address takes the squeeze** (task 294), the wordmark and the menu control beside it
+     being whole: an operator is named by an address, which has no bound, and it covered the wordmark. */
+  .bar[data-tone='console'] .identity {
+    flex-shrink: 0;
+  }
+
+  .bar[data-tone='console'] .actions {
+    flex-shrink: 1;
+  }
 }

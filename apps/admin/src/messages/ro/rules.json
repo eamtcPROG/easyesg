@@ -1,6 +1,6 @@
 {
   "title": "Factori și reguli",
-  "lede": "Factorii de emisie, pragurile care decid ce secțiuni se aplică și regulile de verificare sunt configurare: se publică de aici, fără o versiune nouă a platformei. Fiecare se publică pentru perioada citită și față de revizia citită.",
+  "lede": "Factorii de emisie, pragurile care decid ce întrebări se pun și regulile de verificare sunt configurare: se schimbă și se publică de aici, fără o versiune nouă a platformei. O schimbare se poate salva ca ciornă și publica mai târziu.",
   "loading": "Se încarcă factorii și regulile",
   "forbidden": {
     "title": "Rolurile dumneavoastră nu includ factorii și regulile",
@@ -13,31 +13,497 @@
   },
   "families": {
     "factor_set": {
-      "title": "Factori de emisie",
-      "consequence": "Calculele făcute deja păstrează factorii după care au fost făcute, așa că niciun raport depus nu se schimbă. Organizațiile cu un raport deschis calculat după setul înlocuit sunt anunțate să recalculeze."
+      "title": "Factori de emisie"
     },
     "applicability": {
-      "title": "Praguri de aplicabilitate",
-      "consequence": "Un prag schimbat se aplică la următoarea citire a fiecărui raport deschis. Organizațiile ale căror rapoarte deschise cer de acum alte secțiuni sunt anunțate."
+      "title": "Praguri de aplicabilitate"
     },
     "validation_rules": {
-      "title": "Reguli de verificare",
-      "consequence": "Regulile se aplică la următoarea verificare a fiecărui raport. O perioadă blocată păstrează regulile după care a fost blocată. O regulă al cărei mesaj nu e scris în toate limbile este refuzată."
+      "title": "Reguli de verificare"
     }
   },
-  "slot": {
-    "label": "{scope}, revizia {revision}",
-    "undated": "În vigoare fără limită de timp.",
-    "window": "Pentru perioadele de la {from} până la {to}.",
-    "always": "început",
-    "open": "în continuare",
-    "faults": {
-      "unparsable": "Textul nu este un JSON valid, așa că nu poate fi publicat. Corectați acoladele, ghilimelele sau virgulele.",
-      "not-an-object": "Conținutul trebuie să fie un obiect JSON, între acolade, așa că nu poate fi publicat. Reveniți la forma citită și schimbați doar valorile."
+  "numbers": {
+    "missing": "Câmpul e gol, așa că setul nu poate fi publicat. Scrieți un număr.",
+    "unread": "Textul nu este un număr, așa că nu poate fi salvat. Scrieți doar cifre și virgula zecimală, de exemplu 0,2022.",
+    "two-ways": "Numărul se poate citi în două feluri: {thousands} sau {decimal}. Scrieți-l fără separatorul de mii ori cu virgulă zecimală.",
+    "not-positive": "Valoarea trebuie să fie mai mare decât zero; altfel calculul nu are sens. Scrieți un număr pozitiv.",
+    "negative": "Valoarea nu poate fi mai mică decât zero. Scrieți zero sau un număr pozitiv."
+  },
+  "fields": {
+    "question": "Căutați o întrebare",
+    "questionPrompt": "Scrieți un cuvânt din întrebare",
+    "questionNone": "Nicio întrebare nu conține acest text. Încercați alt cuvânt.",
+    "unnamed": "Întrebare fără denumire în această versiune",
+    "removeNamed": "Eliminați „{name}”"
+  },
+  "table": {
+    "details": "Detaliile pentru {name}",
+    "more": "Alte acțiuni pentru {name}",
+    "restoreNamed": "Puneți la loc {name}",
+    "open": "Deschideți detaliile",
+    "close": "Închideți detaliile",
+    "undo": "Reveniți la valorile în vigoare",
+    "was": "era {value}",
+    "none": "Niciun rând nu corespunde. Ștergeți textul căutat sau alegeți „Toate”.",
+    "change": {
+      "changed": "Schimbat în ciornă",
+      "added": "Adăugat în ciornă",
+      "removed": "Se elimină la publicare"
+    }
+  },
+  "set": {
+    "name": "{scope, select, md {Moldova} vsme {Setul VSME} other {Alt set}} · revizia {revision}",
+    "scope": "{scope, select, md {Moldova} vsme {Setul VSME} other {Alt set}}",
+    "published": "Publicată",
+    "draft": "Ciornă",
+    "always": "În vigoare fără limită de timp",
+    "savedAt": "Salvată la {at}",
+    "savedBy": "Salvată la {at} de {who}",
+    "changes": "{revision, plural, =0 {{count, plural, =0 {Nicio schimbare încă.} one {# regulă nouă.} few {# reguli noi.} other {# de reguli noi.}}} other {{count, plural, =0 {Nicio schimbare încă.} one {# regulă schimbată față de revizia {revision}.} few {# reguli schimbate față de revizia {revision}.} other {# de reguli schimbate față de revizia {revision}.}}}}",
+    "acts": {
+      "undo": "Anulați schimbările",
+      "save": "Salvați ciorna",
+      "publish": "Publicați revizia {revision}",
+      "discard": "Renunțați la ciornă",
+      "revert": "Reveniți la revizia {revision}"
     },
-    "publish": "Publicați",
-    "problemTitle": "Nu a fost publicat",
-    "problemBody": "Platforma a refuzat publicarea. Reîncărcați consola și încercați din nou.",
-    "summaryTitle": "Textul nu poate fi publicat așa cum este"
+    "faults": {
+      "save": "Ciorna nu poate fi salvată așa cum este",
+      "publish": "Revizia nu poate fi publicată așa cum este"
+    },
+    "refused": {
+      "save": "Ciorna nu a fost salvată",
+      "publish": "Revizia nu a fost publicată",
+      "discard": "Ciorna nu a fost ștearsă",
+      "revert": "Revizia nu a fost readusă",
+      "body": "Platforma nu a răspuns, așa că nimic nu s-a schimbat. Ce ați scris a rămas pe pagină; încercați din nou peste câteva momente."
+    },
+    "done": {
+      "save": {
+        "title": "Ciorna reviziei {revision} a fost salvată",
+        "body": "Nu este încă în vigoare. O poate continua și publica orice operator cu acest rol."
+      },
+      "publish": {
+        "title": "Revizia {revision} a fost publicată",
+        "body": {
+          "factor_set": "Se folosește pentru perioadele de raportare cărora li se aplică. Organizațiile cu un raport deschis calculat după factorii înlocuiți sunt anunțate să recalculeze.",
+          "applicability": "Este în vigoare de acum. Organizațiile ale căror rapoarte deschise cer de acum alte întrebări sunt anunțate.",
+          "validation_rules": "Este în vigoare de acum. Rapoartele deschise se verifică după ea de la următoarea verificare."
+        }
+      },
+      "discard": {
+        "title": "Ciorna reviziei {revision} a fost ștearsă",
+        "body": "Ce este în vigoare nu s-a schimbat."
+      },
+      "revert": {
+        "title": "Revizia {revision} este din nou în vigoare",
+        "body": {
+          "factor_set": "Calculele noi folosesc factorii ei. Organizațiile cu un raport deschis calculat după revizia înlocuită sunt anunțate să recalculeze.",
+          "applicability": "Organizațiile ale căror rapoarte deschise cer de acum alte întrebări sunt anunțate.",
+          "validation_rules": "Rapoartele deschise se verifică după ea de la următoarea verificare."
+        }
+      }
+    },
+    "ask": {
+      "discard": {
+        "title": "Renunțați la ciornă?",
+        "consequence": "Schimbările din ciornă se pierd și nu pot fi recuperate.",
+        "retained": "Ce este în vigoare nu se schimbă.",
+        "confirm": "Renunțați la ciornă",
+        "cancel": "Păstrați ciorna"
+      },
+      "publish": {
+        "title": "Publicați revizia {to}?",
+        "consequence": {
+          "factor_set": "Rapoartele ale căror perioade încep în intervalul ei se calculează după factorii din revizia {to}. Organizațiile cu un raport deschis calculat după factorii înlocuiți sunt anunțate să recalculeze.",
+          "applicability": "Rapoartele deschise pun întrebările după regulile din revizia {to}. Organizațiile ale căror rapoarte cer de acum alte întrebări sunt anunțate.",
+          "validation_rules": "Rapoartele deschise se verifică după regulile din revizia {to}, de la următoarea verificare. Nimeni nu este anunțat."
+        },
+        "undo": "Puteți reveni apoi la revizia {from}, tot de pe această pagină.",
+        "confirm": "Publicați revizia {to}",
+        "confirmUnknown": "Publicați fără acest număr",
+        "cancel": "Înapoi la editare"
+      },
+      "revert": {
+        "title": "Reveniți la revizia {to}?",
+        "consequence": {
+          "factor_set": "Calculele noi folosesc factorii din revizia {to}. Organizațiile cu un raport deschis calculat după revizia {from} sunt anunțate să recalculeze.",
+          "applicability": "Rapoartele deschise pun întrebările după regulile din revizia {to}. Organizațiile ale căror rapoarte cer de acum alte întrebări sunt anunțate.",
+          "validation_rules": "Rapoartele deschise se verifică după regulile din revizia {to}, de la următoarea verificare. Nimeni nu este anunțat."
+        },
+        "draftKept": "Ciorna salvată rămâne.",
+        "undo": "Revizia {from} nu se șterge, dar ca să fie din nou în vigoare trebuie publicată ca revizie nouă.",
+        "confirm": "Reveniți la revizia {to}",
+        "confirmUnknown": "Reveniți fără acest număr",
+        "cancel": "Păstrați revizia {from}"
+      },
+      "retained": {
+        "factor_set": "Calculele făcute deja păstrează factorii după care au fost făcute, iar rapoartele depuse nu se schimbă.",
+        "applicability": "Răspunsurile date deja se păstrează, iar rapoartele depuse nu se schimbă.",
+        "validation_rules": "Perioadele blocate își păstrează verificarea, iar rapoartele depuse nu se schimbă."
+      },
+      "reach": {
+        "counting": "Se numără organizațiile și rapoartele deschise…",
+        "counted": "{reports, plural, =0 {Acum nu ajunge la niciun raport deschis, deci la nicio organizație.} other {Schimbarea ajunge la {organizations, plural, one {o organizație} few {# organizații} other {# de organizații}}, cu {reports, plural, one {un raport deschis} few {# rapoarte deschise} other {# de rapoarte deschise}}.}}",
+        "unknown": {
+          "title": "Nu se știe la câte organizații ajunge",
+          "body": "Platforma nu a putut număra la timp organizațiile și rapoartele deschise la care ajunge schimbarea. Puteți număra din nou sau continua fără acest număr.",
+          "again": "Numărați din nou"
+        }
+      },
+      "leave": {
+        "title": "Plecați fără să salvați?",
+        "consequence": "Schimbările nesalvate se pierd.",
+        "retained": "Ciorna salvată și ce este în vigoare rămân cum sunt.",
+        "confirm": "Plecați fără să salvați",
+        "cancel": "Rămâneți pe pagină"
+      }
+    }
+  },
+  "factors": {
+    "title": "Factorii din revizia {revision}",
+    "lede": "Scrieți valorile direct în tabel. Factorul e în tone de CO₂e pe MWh; conversia spune câți MWh are o unitate din ce introduce organizația. Deschideți un rând pentru conversii, domeniu și referință.",
+    "publishedLede": "O revizie publicată se citește și nu se mai schimbă. Factorul e în tone de CO₂e pe MWh; deschideți un rând pentru conversii și referință.",
+    "caption": "Factorii de emisie din revizia {revision}",
+    "sources": "{count, plural, one {# sursă} few {# surse} other {# de surse}}",
+    "unnamed": "Sursă fără denumire în această versiune",
+    "remove": "Eliminați sursa",
+    "factorOf": "Factorul de emisie pentru {source}, în tone CO₂e pe MWh",
+    "changes": "{revision, plural, =0 {{count, plural, =0 {Niciun factor schimbat încă.} one {# factor nou.} few {# factori noi.} other {# de factori noi.}}} other {{count, plural, =0 {Niciun factor schimbat încă.} one {# factor schimbat față de revizia {revision}.} few {# factori schimbați față de revizia {revision}.} other {# de factori schimbați față de revizia {revision}.}}}}",
+    "consequence": "Calculele făcute deja păstrează factorii după care au fost făcute, așa că niciun raport depus nu se schimbă. Organizațiile cu un raport deschis calculat după setul înlocuit sunt anunțate să recalculeze.",
+    "window": {
+      "replaces": "Revizia ia locul reviziei {revision} pentru aceleași perioade.",
+      "ends": "Revizia {revision} se aplică de atunci doar perioadelor care încep înainte de ziua de început a acesteia; factorii ei nu se schimbă.",
+      "uncovered": "Perioadele care încep de la {from} rămân fără factori până publicați o revizie și pentru ele.",
+      "overlaps": "Intervalul se suprapune cu revizia {revision}, așa că revizia nu poate fi publicată încă."
+    },
+    "scopes": {
+      "scope_1": "Domeniul 1 · combustibil ars",
+      "scope_2_location_based": "Domeniul 2 · electricitate cumpărată"
+    },
+    "groups": {
+      "new": "Adăugate în ciornă",
+      "scope_1": "Domeniul 1 · combustibil ars",
+      "scope_2_location_based": "Domeniul 2 · electricitate cumpărată"
+    },
+    "moves": {
+      "scope_1": "Trece la domeniul 1 la publicare",
+      "scope_2_location_based": "Trece la domeniul 2 la publicare"
+    },
+    "columns": {
+      "source": "Sursa",
+      "units": "Unități",
+      "factor": "Factor t CO₂e / MWh",
+      "reference": "Referința",
+      "actions": "Acțiuni"
+    },
+    "revisions": {
+      "title": "{scope, select, md {Reviziile setului pentru Moldova} other {Reviziile setului}}",
+      "lede": "Fiecare revizie se aplică perioadelor de raportare din intervalul ei. O revizie publicată nu se mai schimbă: o actualizare anuală se face într-o revizie nouă, pornită din cea în vigoare.",
+      "choose": "Revizia pe care o vedeți",
+      "name": "Revizia {revision} · {label}",
+      "unlabelled": "fără etichetă",
+      "unsaved": "Încă nesalvată",
+      "draft": "Ciornă",
+      "published": "Publicată",
+      "kept": "Calculele făcute după ea o păstrează"
+    },
+    "periods": {
+      "all": "Pentru toate perioadele",
+      "until": "Pentru perioadele de la început până la {to}",
+      "since": "Pentru perioadele care încep de la {from}",
+      "between": "Pentru perioadele care încep de la {from} până la {to}"
+    },
+    "fields": {
+      "label": "Eticheta",
+      "labelHelp": "Apare în PDF lângă cifrele calculate.",
+      "validFrom": "Pentru perioadele care încep de la",
+      "validFromHelp": "Gol: de la început, fără limită.",
+      "validTo": "Până la",
+      "validToHelp": "Gol: fără limită, până la revizia următoare."
+    },
+    "faults": {
+      "of": "{source} · {message}",
+      "uncovered": "Perioadele care încep de la {from} rămân fără factori până publicați o revizie și pentru ele.",
+      "overlaps": "Intervalul se suprapune cu revizia {revision}, așa că o perioadă ar avea două seturi de factori. Alegeți altă zi de început sau aceleași zile ca revizia {revision}.",
+      "endsFirst": "Sfârșitul este înaintea începutului, așa că revizia nu s-ar aplica nicio zi. Alegeți o zi de după început.",
+      "label": "Eticheta lipsește, așa că cifrele din PDF nu ar spune după ce factori sunt calculate. Scrieți una, de exemplu 2027.1.",
+      "reference": "Referința lipsește, așa că cifrele din PDF nu ar avea sursă. Scrieți de unde este luat factorul.",
+      "units": "Sursa nu are nicio unitate, așa că nicio organizație nu ar putea introduce o cantitate. Adăugați cel puțin una."
+    },
+    "scope": {
+      "label": "Domeniul",
+      "help": "Decide în ce rând din B3 intră emisiile sursei."
+    },
+    "reference": {
+      "label": "Referința",
+      "help": "Apare în PDF sub cifrele calculate după această sursă."
+    },
+    "conversions": {
+      "group": "Conversia în MWh pentru {source}",
+      "label": "Conversia în MWh",
+      "one": "1 {unit} =",
+      "of": "MWh într-o unitate de {unit} pentru {source}",
+      "megawattHours": "MWh",
+      "remove": "Eliminați unitatea {unit}",
+      "add": "Adăugați o unitate",
+      "whole": "1 {unit} = {value} MWh"
+    },
+    "add": {
+      "group": "Adăugați o sursă",
+      "source": "Sursa",
+      "choose": "Alegeți o sursă",
+      "help": "Se pot adăuga sursele pe care platforma le știe numi în toate limbile.",
+      "none": "Revizia are deja toate sursele pe care platforma le știe numi. O sursă nouă are nevoie de o denumire în fiecare limbă, care vine cu o versiune a platformei.",
+      "close": "Închideți"
+    },
+    "toolbar": {
+      "search": "Căutați o sursă",
+      "show": "Arătați sursele",
+      "add": "Adăugați o sursă",
+      "shows": {
+        "all": "Toate",
+        "scope-1": "Domeniul 1",
+        "scope-2": "Domeniul 2",
+        "changed": "Schimbate"
+      }
+    },
+    "published": {
+      "start": "Corectarea pornește o revizie nouă pentru aceleași perioade. Pentru anul următor, porniți revizia {revision} din factorii de aici.",
+      "drafted": "Revizia {revision} este deja în lucru. O găsiți între reviziile de mai sus.",
+      "correct": "Corectați revizia {revision}",
+      "next": "Începeți revizia {revision}"
+    }
+  },
+  "thresholds": {
+    "title": "Pragurile de aplicabilitate",
+    "lede": "Decid ce întrebări apar într-un raport, după răspunsurile lui. Schimbați un număr sau o listă direct în rând; publicarea face din schimbări revizia următoare.",
+    "consequence": "O regulă schimbată se aplică la următoarea deschidere a fiecărui raport nedepus. Organizațiile ale căror rapoarte deschise cer de acum alte întrebări sunt anunțate.",
+    "caption": "Pragurile de aplicabilitate din revizia {revision}",
+    "columns": {
+      "questions": "Întrebările cerute",
+      "when": "Se cer când",
+      "actions": "Acțiuni"
+    },
+    "groups": {
+      "new": "Adăugate în ciornă",
+      "employees": "Praguri după numărul de angajați",
+      "sector": "După sectorul de activitate",
+      "sites": "După amplasamente",
+      "other": "După un alt răspuns"
+    },
+    "rules": "{count, plural, one {# regulă} few {# reguli} other {# de reguli}}",
+    "toolbar": {
+      "search": "Căutați o întrebare",
+      "show": "Arătați regulile",
+      "add": "Adăugați o regulă",
+      "shows": {
+        "all": "Toate",
+        "employees": "Angajați",
+        "sector": "Sector",
+        "sites": "Amplasamente",
+        "other": "Alt răspuns",
+        "changed": "Schimbate"
+      }
+    },
+    "unnamed": "Regulă nouă",
+    "unknown": "Întrebare fără denumire în această versiune",
+    "others": "{count, plural, one {și încă o întrebare din același loc} few {și încă # întrebări din același loc} other {și încă # de întrebări din același loc}}",
+    "remove": "Eliminați regula",
+    "when": {
+      "atLeast": "<named>„{question}”</named> este cel puțin",
+      "thresholdOf": "Pragul pentru {name}",
+      "anyRow": "Un rând are completat oricare dintre: <named>{questions}</named>",
+      "sections": "Sectorul de activitate e într-una dintre aceste secțiuni NACE:",
+      "isTrue": "<named>„{question}”</named> are răspunsul <named>Da</named>",
+      "includes": "<named>„{question}”</named> include {count, plural, one {<named>{choices}</named>} other {oricare dintre <named>{choices}</named>}}",
+      "quoted": "„{name}”",
+      "unwritten": "Alegeți când se cer, în detaliile regulii.",
+      "unknown": "un răspuns fără denumire în această versiune"
+    },
+    "details": {
+      "kind": "Ce decide",
+      "kindHelp": "Felul răspunsului după care se cer întrebările.",
+      "kinds": {
+        "numeric_at_least": "Un număr cel puțin cât pragul",
+        "any_row_answered": "Un rând completat",
+        "member_within": "Una dintre variantele alese",
+        "is_true": "Răspunsul Da"
+      },
+      "anyOf": "Întrebările care decid",
+      "question": "Întrebarea care decide",
+      "elements": "Întrebările cerute",
+      "elementsHelp": "Apar în raport doar când regula se împlinește."
+    },
+    "members": {
+      "sections": "Secțiunile NACE care cer aceste întrebări",
+      "choices": "Răspunsurile la „{question}” care cer aceste întrebări",
+      "sectionsChosen": "{count} din {total} alese. O organizație cu cel puțin un cod dintr-o secțiune aleasă primește întrebările.",
+      "chosen": "{count} din {total} alese. Un raport cu cel puțin unul dintre răspunsurile alese primește întrebările."
+    },
+    "faults": {
+      "of": "{rule} · {message}",
+      "elements": "Regula nu cere nicio întrebare, așa că nu ar schimba niciun raport. Alegeți cel puțin una.",
+      "question": "Lipsește întrebarea care decide, așa că regula nu s-ar aplica niciodată. Alegeți-o.",
+      "threshold": "Pragul lipsește, așa că regula nu poate fi aplicată. Scrieți un număr.",
+      "anyOf": "Lipsesc întrebările care decid, așa că regula nu s-ar aplica niciodată. Alegeți cel puțin una.",
+      "members": "Nicio variantă nu este aleasă, așa că regula nu s-ar aplica niciodată. Bifați cel puțin una."
+    }
+  },
+  "validation": {
+    "title": "Regulile de verificare",
+    "lede": "Ce verifică platforma înainte ca un raport să fie complet, grupat pe module. Deschideți o regulă pentru a-i schimba întrebarea, condiția, rezultatul sau mesajul pe care îl citește organizația.",
+    "consequence": "Regulile se aplică la următoarea verificare a fiecărui raport; o perioadă blocată le păstrează pe cele după care a fost blocată. O regulă al cărei mesaj nu e scris în toate limbile este refuzată la publicare.",
+    "caption": "Regulile de verificare din revizia {revision}",
+    "columns": {
+      "check": "Verificarea",
+      "question": "Întrebarea",
+      "when": "Doar când",
+      "verdict": "Rezultatul",
+      "actions": "Acțiuni"
+    },
+    "groups": {
+      "new": "Adăugate în ciornă",
+      "report": "Pentru tot raportul",
+      "unplaced": "Întrebări fără modul în această versiune",
+      "module": "{code} · {name}"
+    },
+    "fold": "Regulile din grupul „{name}”",
+    "rules": "{count, plural, one {# regulă} few {# reguli} other {# de reguli}}",
+    "toolbar": {
+      "search": "Căutați o întrebare",
+      "show": "Arătați regulile după rezultat",
+      "add": "Adăugați o regulă",
+      "shows": {
+        "all": "Toate",
+        "missing": "De completat",
+        "inconsistency": "Neconcordanță",
+        "error": "Eroare",
+        "invalid_url": "Adresă invalidă",
+        "changed": "Schimbate"
+      }
+    },
+    "unnamed": "Regulă nouă",
+    "unknown": "Întrebare fără denumire în această versiune",
+    "anyFigure": "Orice cifră din raport",
+    "others": "{count, plural, one {și încă o întrebare} few {și încă # întrebări} other {și încă # de întrebări}}",
+    "remove": "Eliminați regula",
+    "kinds": {
+      "required": "Răspuns obligatoriu",
+      "required_any": "Cel puțin un răspuns",
+      "row_complete": "Rând complet",
+      "sum": "Sumă față de total",
+      "range": "Între două limite",
+      "url": "Adresă web validă",
+      "exclusive": "Răspunsuri care se exclud",
+      "year_over_year": "Față de anul trecut"
+    },
+    "verdicts": {
+      "missing": "De completat",
+      "inconsistency": "Neconcordanță",
+      "error": "Eroare",
+      "invalid_url": "Adresă invalidă"
+    },
+    "against": {
+      "equal": "suma este egală cu „{total}”",
+      "at_most": "suma nu trece de „{total}”",
+      "at_least": "suma ajunge cel puțin la „{total}”"
+    },
+    "changeOver": "se semnalează la o schimbare de peste",
+    "changeOverLabel": "Pragul de schimbare față de anul trecut, în procente",
+    "percent": "{value} %",
+    "percentSign": "%",
+    "when": {
+      "legend": "Doar când",
+      "always": "Mereu",
+      "isTrue": "<named>„{question}”</named> = Da",
+      "answered": "<named>„{question}”</named> are un răspuns",
+      "hasMember": "<named>„{question}”</named> include <named>„{choice}”</named>",
+      "unwritten": "Alegeți condiția în detaliile regulii.",
+      "unknown": "răspuns fără denumire în această versiune",
+      "kinds": {
+        "answered": "are răspuns",
+        "is_true": "este Da",
+        "has_member": "include"
+      }
+    },
+    "details": {
+      "kind": "Verificarea",
+      "verdict": "Rezultatul",
+      "verdictHelp": "Cum apare rândul în verificarea raportului.",
+      "everyFigure": "Regula compară fiecare cifră a raportului cu cea din perioada anterioară, așa că nu are o întrebare a ei. Pragul se scrie în rândul din tabel.",
+      "questions": {
+        "required": "Întrebarea",
+        "required_any": "Întrebările dintre care una ajunge",
+        "row_complete": "Întrebările unui rând",
+        "sum": "Cifrele care se adună",
+        "range": "Cifra",
+        "url": "Întrebarea",
+        "exclusive": "Întrebările care rămân fără răspuns",
+        "year_over_year": "Întrebarea"
+      },
+      "questionsHelp": "O regulă poate privi mai multe întrebări.",
+      "unknown": "Întrebare fără denumire în această versiune",
+      "rowOf": "Rândul din „{question}”",
+      "everyRow": "Toate rândurile",
+      "weightOf": "De câte ori se adună „{question}”",
+      "times": "ori",
+      "total": "Totalul",
+      "relation": "Cum se compară suma cu totalul",
+      "totalQuestion": "Cifra care este totalul",
+      "relations": {
+        "equal": "Egală cu",
+        "at_most": "Cel mult",
+        "at_least": "Cel puțin"
+      },
+      "bounds": "Limitele acceptate",
+      "min": "Cel puțin",
+      "max": "Cel mult",
+      "whenQuestion": "Întrebarea condiției",
+      "whenKind": "Felul condiției",
+      "whenMember": "Valoarea condiției",
+      "whenRemove": "Eliminați condiția",
+      "whenAlways": "Fără o întrebare aleasă, regula se aplică mereu.",
+      "choose": "Alegeți"
+    },
+    "message": {
+      "label": "Mesajul",
+      "help": "Ce citește organizația când regula găsește ceva. Se aleg mesaje scrise în platformă.",
+      "choose": "Alegeți un mesaj",
+      "parts": {
+        "happened": "Ce s-a întâmplat:",
+        "consequence": "De ce contează:",
+        "action": "Ce faceți:"
+      },
+      "everyLanguage": "Scris în toate limbile:",
+      "someLanguages": "Nu e scris în toate limbile:",
+      "written": "Scris în {language}",
+      "missing": "Lipsește în {language}",
+      "languages": {
+        "ro": {
+          "code": "RO",
+          "name": "română"
+        },
+        "en": {
+          "code": "EN",
+          "name": "engleză"
+        },
+        "ru": {
+          "code": "RU",
+          "name": "rusă"
+        }
+      }
+    },
+    "faults": {
+      "of": "{rule} · {message}",
+      "questions": "Regula nu are nicio întrebare, așa că nu ar verifica nimic. Alegeți cel puțin una.",
+      "when": "Lipsește întrebarea condiției, așa că regula nu s-ar aplica niciodată. Alegeți-o.",
+      "whenMember": "Lipsește răspunsul pe care îl așteaptă condiția. Alegeți-l.",
+      "total": "Lipsește totalul, așa că suma nu are cu ce se compara. Alegeți cifra care este totalul.",
+      "min": "Lipsesc limitele, așa că orice cifră ar trece. Scrieți cel puțin una dintre ele.",
+      "percent": "Pragul lipsește, așa că nicio schimbare nu ar fi semnalată. Scrieți un procent.",
+      "message": "Lipsește mesajul, așa că organizația nu ar afla ce are de făcut. Alegeți unul.",
+      "unfit": "Mesajul nu se potrivește cu această verificare sau nu e scris în toate limbile, așa că regula ar fi refuzată. Alegeți altul."
+    }
   }
 }

@@ -1,11 +1,11 @@
-import { getMessages, getTranslations } from 'next-intl/server';
-import { FOCUS_MEASURE, FocusColumn } from '@easyesg/ui';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
+import { FOCUS_MEASURE, FocusColumn, phoneCountries } from '@easyesg/ui';
 import type { CountryLegalForms } from '@easyesg/contracts';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { api } from '@/server/api/api-client';
+import { FocusHeading } from '@/shared/focus-heading';
 import { CreateOrganizationForm, type CountryOption } from './create-organization-form';
 import { CREATE_ORGANIZATION_MESSAGES } from './create-organization-messages';
-import styles from './create-organization.module.css';
 
 /**
  * S-04's one region (UC-49; cut out of the route by task 137, `shell-composes-only`): the countries the API accepts,
@@ -14,10 +14,11 @@ import styles from './create-organization.module.css';
  * `Accept-Language`, and a read issued first would bring back problem text in the wrong language.
  */
 export async function CreateOrganizationSection() {
-  const [outcome, t, messages] = await Promise.all([
+  const [outcome, t, messages, locale] = await Promise.all([
     api.getList<CountryLegalForms>('/organizations/legal-forms'),
     getTranslations(CREATE_ORGANIZATION_MESSAGES),
     getMessages(),
+    getLocale(),
   ]);
 
   /**
@@ -51,10 +52,9 @@ export async function CreateOrganizationSection() {
 
   return (
     <FocusColumn measure={FOCUS_MEASURE.WIDE}>
-      <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
-      <p className={`t-body ${styles.subtitle}`}>{t('subtitle')}</p>
-      <CreateOrganizationForm countries={countries} />
-      <p className={`t-caption ${styles.waiting}`}>{t('waitingForInvitation')}</p>
+      <FocusHeading title={t('title')} lede={t('subtitle')} />
+      {/* The calling codes are named here, once: `phoneCountries` says why the browser must not name them again. */}
+      <CreateOrganizationForm countries={countries} phoneCountries={phoneCountries(locale)} />
     </FocusColumn>
   );
 }

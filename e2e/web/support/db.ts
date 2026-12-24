@@ -760,6 +760,11 @@ export interface SeedReportInput {
    * before it.
    */
   readonly pins?: ReportPins;
+  /**
+   * The entity's activity codes as they are stored, each with its classifier revision — `2:56.10` (task 297). Omitted
+   * means none, every caller before it.
+   */
+  readonly activities?: readonly string[];
 }
 
 /** A taxonomy version and the EFRAG template release registered for it, as a period and its report pin them. */
@@ -799,6 +804,7 @@ async function seedFiling(input: {
   readonly sites?: readonly { readonly name: string; readonly locality: string }[];
   readonly dueDate?: string;
   readonly archived?: boolean;
+  readonly activities?: readonly string[];
   readonly comprehensive?: boolean;
   readonly pins?: ReportPins;
   readonly withReport: boolean;
@@ -814,6 +820,7 @@ async function seedFiling(input: {
     sites,
     dueDate,
     archived = false,
+    activities = [],
     comprehensive = false,
     pins = NEWEST_PINS,
     withReport,
@@ -830,8 +837,8 @@ async function seedFiling(input: {
       // Archived at insert where asked, with the time the CHECK pairs to the status: the period and report below are
       // then a filing opened before the archive, which is the only way one comes to exist (FR-20; task 187).
       `INSERT INTO core.reporting_entity (id, organization_id, name, nace_codes, status, archived_at)
-       VALUES ($1, $2, $3, '{}', $4, CASE WHEN $4 = 'archived' THEN now() END)`,
-      [entityId, organizationId, name, archived ? 'archived' : 'active'],
+       VALUES ($1, $2, $3, $5, $4, CASE WHEN $4 = 'archived' THEN now() END)`,
+      [entityId, organizationId, name, archived ? 'archived' : 'active', activities],
     );
     // The payload is `to_jsonb(row)`'s shape — whatever columns the entity had on the day — which
     // is what the api's reader tolerates by design (task 91.2).
@@ -851,7 +858,7 @@ async function seedFiling(input: {
             id: entityId,
             name,
             legal_form: 'srl',
-            nace_codes: ['10.71'],
+            nace_codes: ['2:10.71'],
             consolidation_basis: 'individual',
             sites: sites.map((site) => ({ name: site.name, locality: site.locality, country_code: 'MD' })),
           }),

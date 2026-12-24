@@ -2,6 +2,7 @@ import 'server-only';
 import type { OrganizationSupportAccess, OrganizationSupportAccessEntry } from '@easyesg/contracts';
 import { API_OUTCOME, type ListResult } from '@/lib/api-outcome';
 import { api } from '../api/api-client';
+import { TENANT_READ, isPermissionRefusal, type TenantReadRefusal } from './tenant-read';
 
 /**
  * Whether EasyESG support is asking to read the active organization's reports, or reading them now — the read
@@ -21,19 +22,26 @@ export const readSupportAccess = async (): Promise<OrganizationSupportAccess | n
   return outcome.status === API_OUTCOME.Ok ? outcome.value : null;
 };
 
+/** What the read of the organization's grants to support answers. */
+export type SupportAccessHistoryRead =
+  | { readonly status: typeof TENANT_READ.READY; readonly page: ListResult<OrganizationSupportAccessEntry> }
+  | TenantReadRefusal;
+
 /**
- * S-16's *Support access* (task 238; FR-79 behaviour 6 as amended): one page of every grant the organization has
+ * S-16's *Support access* (tasks 238, 289; FR-79 behaviour 6 as amended): one page of every grant the organization has
  * given, newest first, with every read made under each — an Organization Administrator's read, which the api refuses
- * anyone else. `null` where it could not be read, which is the region's partial state alone: the people above it do
- * not depend on it.
+ * anyone else. The refusal is its own arm since task 289, the view having an address anyone may type.
  */
 export const readSupportAccessHistory = async (window: {
   readonly page: number;
   readonly pageSize: number;
-}): Promise<ListResult<OrganizationSupportAccessEntry> | null> => {
+}): Promise<SupportAccessHistoryRead> => {
   const outcome = await api.getList<OrganizationSupportAccessEntry>('/support-access/history', {
     page: window.page,
     onpage: window.pageSize,
   });
-  return outcome.status === API_OUTCOME.Ok ? outcome.value : null;
+  if (isPermissionRefusal(outcome)) return { status: TENANT_READ.FORBIDDEN };
+  return outcome.status === API_OUTCOME.Ok
+    ? { status: TENANT_READ.READY, page: outcome.value }
+    : { status: TENANT_READ.UNREACHABLE };
 };

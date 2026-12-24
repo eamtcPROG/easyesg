@@ -1,6 +1,5 @@
-# The test stack — PostgreSQL and Redis for the suites, since task 44 the renderer and object storage, and since task 237
-# the malware scanner — and nothing
-# a developer works in (task 174; project owner, 28 Sep 2026; architecture.md §12.5.10).
+# The test stack — PostgreSQL and Redis for the suites, since task 44 the renderer and object storage, since task 237 the
+# malware scanner and since task 292 the address search — and nothing a developer works in (task 174; project owner, 28 Sep 2026; architecture.md §12.5.10).
 #
 # **Why it exists.** Every stack-bound gate used to connect to the dev stack's `esg` and Redis, so the suites and the
 # developer shared one store: task 172's suites overwrote an operator's own provider configuration, task 173's run
@@ -87,6 +86,20 @@ services:
     ports: !override
       - ${SCANNER_PORT:?set SCANNER_PORT in apps/api/.env.test}:3310
 
+  # The dev stack's address search over the committed cut (task 292), whatever a developer points theirs at, its index in
+  # memory and built again with each stack.
+  addresses:
+    extends:
+      file: docker-compose.yml
+      service: addresses
+    container_name: easyesg-test-addresses
+    ports: !override
+      - ${ADDRESS_SEARCH_PORT:?set ADDRESS_SEARCH_PORT in apps/api/.env.test}:2322
+    volumes: !override
+      - ./geo/fixture:/sources:ro
+    tmpfs:
+      - /index:uid=1000,gid=1000
+
   # veraPDF, the validator NFR-82 names, run by the export regression suite against every PDF it produces and never on
   # an export itself (§12.5.6's task-44 row (1)). A profile of its own, so `pnpm test:up` does not start it: the suite
   # runs it once per file, with `docker compose run --rm verapdf`, and the same pinned image answers locally and in CI.
@@ -104,7 +117,7 @@ services:
   calc:
     build:
       context: ./calc
-    image: easyesg-calc:test
+    image: easyesg-calc:26.8
     profiles: [validator]
     mem_limit: 768m
     network_mode: none

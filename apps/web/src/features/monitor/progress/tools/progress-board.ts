@@ -1,5 +1,5 @@
 import { PROGRESS_STATE, type ProgressEntry, type ProgressState } from '@easyesg/contracts';
-import { DEFAULT_PAGE_SIZE, STATUS_TONE, toPageSize, type IndexPage, type PageSize, type StatusTone } from '@easyesg/ui';
+import { DEFAULT_PAGE_SIZE, STATUS_MEANING, toPageSize, type IndexPage, type PageSize, type StatusMeaning } from '@easyesg/ui';
 import { matchesSearch } from '@/lib/search-match';
 
 /**
@@ -90,15 +90,15 @@ export const applyProgressView = (input: {
 export const mayOpenReport = (entry: ProgressEntry): boolean => entry.request.namedAt !== null;
 
 /**
- * Each state's chip: waiting on someone else is *pending*, a filed report *positive*, a due date passed *attention*, and a
- * report named but not begun *neutral* — the words carry the state, the tone only emphasises it.
+ * What each state means: an answer still to come is *waiting*, a report under way *attention*, a filed one *done*, a due
+ * date passed a *problem*, and a report named but not begun *inactive* — the words carry the state, the colour repeats it.
  */
-export const STATE_TONE: Readonly<Record<ProgressState, StatusTone>> = {
-  [PROGRESS_STATE.AWAITING_ANSWER]: STATUS_TONE.PENDING,
-  [PROGRESS_STATE.NOT_STARTED]: STATUS_TONE.NEUTRAL,
-  [PROGRESS_STATE.IN_PROGRESS]: STATUS_TONE.PENDING,
-  [PROGRESS_STATE.FILED]: STATUS_TONE.POSITIVE,
-  [PROGRESS_STATE.OVERDUE]: STATUS_TONE.ATTENTION,
+export const STATE_MEANING: Readonly<Record<ProgressState, StatusMeaning>> = {
+  [PROGRESS_STATE.AWAITING_ANSWER]: STATUS_MEANING.WAITING,
+  [PROGRESS_STATE.NOT_STARTED]: STATUS_MEANING.INACTIVE,
+  [PROGRESS_STATE.IN_PROGRESS]: STATUS_MEANING.ATTENTION,
+  [PROGRESS_STATE.FILED]: STATUS_MEANING.DONE,
+  [PROGRESS_STATE.OVERDUE]: STATUS_MEANING.PROBLEM,
 };
 
 /** The board's workbook, through the token-attaching pass-through (task 250.3; FR-227). */

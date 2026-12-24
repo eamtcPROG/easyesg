@@ -8,7 +8,7 @@ import { declineSupportAccessAction, grantSupportAccessAction } from '../../../a
 import { AnswerControls } from './answer-controls';
 
 /**
- * The banner's *Grant* and *Decline*, against stubbed actions (task 67.9).
+ * The card's *Decline* and *Grant*, against stubbed actions (task 67.9).
  *
  * The browser suite drives the journey; what is pinned here is what no journey can reach without contriving a
  * race — a refusal shown as the API worded it (another administrator answered first), the catalogue's copy when

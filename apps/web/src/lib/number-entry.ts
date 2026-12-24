@@ -15,7 +15,7 @@
  * only where its spelling in the reader's format differs from what was typed — `1240` shown as *1.240* — which the
  * caller decides, and dropped when the reader returns to the field or a different value arrives.
  *
- * In `lib/` beside `decimal-input.ts`, whose readings it holds, because `shared/number-field.tsx` reads it and the
+ * In `lib/`, holding the readings `@easyesg/i18n`'s `decimal-input.ts` answers, because `shared/number-field.tsx` reads it and the
  * folder rule keeps a pure module out of a files-only component leaf.
  */
 export const NUMBER_EVENT = {

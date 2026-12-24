@@ -120,8 +120,9 @@ export interface ReportingEntity {
   readonly reportContactEmail: string | null;
   /**
    * FR-17's "NACE code(s)" — plural, and an entity genuinely has several: a bakery that also runs a
-   * café carries both. Admitted against the classifier registered for the country (CAEM Rev.2 for
-   * Moldova), which is 1:1 with NACE to four characters, so what is stored is what B1 exports.
+   * café carries both. **Each with the classifier revision it was chosen from**, `2:10.71` (task 297,
+   * `nace-code.model.ts`): admitted against the revision in force for the country when it was chosen, and named, carried
+   * over and pre-filled into B1 by both halves afterwards.
    */
   readonly naceCodes: readonly string[];
   readonly status: EntityStatus;
@@ -192,15 +193,33 @@ export type ReportingEntityPatch = Partial<{
 }>;
 
 /**
- * One match from the activity classifier (FR-17, task 30.4.1) — the key that gets stored and the
+ * An entity as the screens read it: its record, and how many of its activity codes are of a classifier revision no
+ * longer in force (task 297) — what S-13's list marks a company by. Zero for an archived entity, whose master data
+ * nobody may change (FR-20), and zero where no revision is in force to measure against.
+ */
+export type ReportingEntityAsRead = ReportingEntity & { readonly activitiesToReview: number };
+
+/** An activity as a screen shows and stores it: the key it is stored by, the code a reader knows, and its name. */
+export interface NamedActivity {
+  /** What gets stored — the code with its classifier revision, `2.1:10.71`. */
+  readonly key: string;
+  readonly code: string;
+  readonly label: string;
+}
+
+/**
+ * One entry of the activity classifier (FR-17, task 30.4.1) — the key that gets stored and the
  * words the reader chose it by.
  *
  * In `models/` rather than beside the use case that produces it, for the reason the constants moved
  * too: the DTO renders it and the use case answers it, so it belongs to the module rather than to
  * either layer.
  */
-export interface NaceCodeMatch {
-  readonly code: string;
-  readonly label: string;
+export interface NaceCodeMatch extends NamedActivity {
+  /**
+   * `null` for a code of the revision in force. For an earlier one, what it became there (task 297): one entry where
+   * the change is clear, several where the activity was split, none where the correspondence does not say.
+   */
+  readonly successors: readonly NamedActivity[] | null;
 }
 

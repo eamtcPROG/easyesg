@@ -30,6 +30,9 @@ import {
  * control is a `type="submit"` button associated by `form=`, so a press the browser handles itself signs
  * out directly — a browser running no script has no queue to guard. Once hydrated the control cancels that
  * default and asks here instead, and this submits when the answer is known.
+ *
+ * **In `identity/shared/components/` because no one journey owns it**: `app-frame.tsx` mounts it around every signed-in
+ * screen, and the account corner and the compact drawer hand it their presses.
  */
 const SIGN_OUT_FORM = 'chrome-sign-out';
 

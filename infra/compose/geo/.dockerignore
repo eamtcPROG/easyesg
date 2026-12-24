@@ -1,0 +1,3 @@
+# The image is the program: what it searches is mounted, never built in.
+*
+!serve.sh

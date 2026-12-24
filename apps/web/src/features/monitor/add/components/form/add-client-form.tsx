@@ -1,19 +1,22 @@
 'use client';
 
 import { MONITOR_REQUEST_OUTCOME, type MonitorRequestAnswer } from '@easyesg/contracts';
-import { Button, BUTTON_VARIANT, ExpiringCallout, Panel, TextLink, useDismissible } from '@easyesg/ui';
+import { Button, BUTTON_VARIANT, ExpiringCallout, TextLink, useDismissible } from '@easyesg/ui';
 import { FormSummary, FormTextField } from '@easyesg/ui/forms';
+import { EyeOff, Mail, Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from '@/i18n/navigation';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
 import { EMAIL_SHAPE } from '@/lib/email-shape';
 import { noticeFromOutcome } from '@/lib/notice';
 import { ROUTES } from '@/lib/routes';
+import { RequestCard } from '@/shared/request-card';
+import { SendingSteps } from '@/shared/sending-steps';
 import { addMonitorClientAction } from '../../actions/actions';
 import { ADD_CLIENT_MESSAGES } from '../shared/add-client-messages';
-import styles from '../shared/add-client.module.css';
+import styles from './add-client.module.css';
 
 interface AddClientFields {
   name: string;
@@ -35,12 +38,16 @@ const NAME_MAX = 200;
  * **The refusals are the api's, as received** — 409 *already open*, 429 *too soon* or *today's invitations spent* — each
  * three-part in the problem's `detail`, so `failureNotice` adds no *what now*; every refusal leaves both fields as typed.
  * **One `useState` for the outcome**, success or refusal, never both; the fields are cleared on a success, ready for the
- * next client.
+ * next client — emptied, and not put back to the name *ask again* filled in, which has been asked.
  */
-export function AddClientForm() {
+export function AddClientForm({
+  name,
+}: {
+  /** The company's name, where S-44's *ask again* led here (task 293); empty otherwise. */
+  readonly name: string;
+}) {
   const t = useTranslations(ADD_CLIENT_MESSAGES);
   const tForms = useTranslations('forms');
-  const consequencesHeading = useId();
   const [pending, startTransition] = useTransition();
   const [outcome, setOutcome] = useState<ApiOutcome<MonitorRequestAnswer> | null>(null);
   // Leaves after a while, or when closed (design_spec.md §8.1, 28 Sep 2026); the next press's outcome is a new object.
@@ -48,7 +55,7 @@ export function AddClientForm() {
 
   const { control, handleSubmit, reset } = useForm<AddClientFields>({
     mode: 'onTouched',
-    defaultValues: { name: '', email: '' },
+    defaultValues: { name, email: '' },
   });
 
   const submit = handleSubmit((fields) => {
@@ -56,7 +63,7 @@ export function AddClientForm() {
     startTransition(async () => {
       const result = await addMonitorClientAction({ name: fields.name.trim(), email: fields.email.trim() });
       setOutcome(result);
-      if (result.status === API_OUTCOME.Ok) reset();
+      if (result.status === API_OUTCOME.Ok) reset({ name: '', email: '' });
     });
   });
 
@@ -96,56 +103,55 @@ export function AddClientForm() {
         </ExpiringCallout>
       )}
 
-      <Panel className={styles.panel}>
-        <div className={styles.fields}>
-          <FormTextField
-            control={control}
-            name="name"
-            label={t('nameLabel')}
-            help={t('nameHelp')}
-            autoComplete="off"
-            rules={{
-              required: t('nameRequired'),
-              maxLength: { value: NAME_MAX, message: t('nameTooLong') },
-            }}
+      <RequestCard
+        steps={
+          // What the request does, stated before it is sent (S-45): asked, nothing readable until granted, and a company
+          // not on the platform invited to register while the request waits.
+          <SendingSteps
+            title={t('consequences.title')}
+            steps={[
+              { key: 'asked', icon: Send, text: t('consequences.asked') },
+              { key: 'nothingUntilGranted', icon: EyeOff, text: t('consequences.nothingUntilGranted') },
+              { key: 'notRegistered', icon: Mail, text: t('consequences.notRegistered') },
+            ]}
           />
-          <FormTextField
-            control={control}
-            name="email"
-            type="email"
-            label={t('emailLabel')}
-            help={t('emailHelp')}
-            autoComplete="off"
-            inputMode="email"
-            rules={{
-              required: t('emailRequired'),
-              pattern: { value: EMAIL_SHAPE, message: t('emailInvalid') },
-            }}
-          />
-        </div>
-
-        {/* What the request does, stated before it is sent (S-45): asked, nothing readable until granted, and a company
-            not on the platform invited to register while the request waits. */}
-        <section className={styles.consequences} aria-labelledby={consequencesHeading}>
-          <h2 id={consequencesHeading} className={`t-heading-3 ${styles.consequencesTitle}`}>
-            {t('consequences.title')}
-          </h2>
-          <ul className={`t-body ${styles.consequenceList}`}>
-            <li>{t('consequences.asked')}</li>
-            <li>{t('consequences.nothingUntilGranted')}</li>
-            <li>{t('consequences.notRegistered')}</li>
-          </ul>
-        </section>
-
-        <div className={styles.actions}>
-          <Button type="submit" busy={pending}>
-            {t('submit')}
-          </Button>
-          <Button asChild variant={BUTTON_VARIANT.SUBTLE}>
-            <Link href={ROUTES.MONITOR_CLIENTS}>{t('cancel')}</Link>
-          </Button>
-        </div>
-      </Panel>
+        }
+        actions={
+          <>
+            <Button type="submit" busy={pending}>
+              {t('submit')}
+            </Button>
+            <Button asChild variant={BUTTON_VARIANT.SUBTLE}>
+              <Link href={ROUTES.MONITOR_CLIENTS}>{t('cancel')}</Link>
+            </Button>
+          </>
+        }
+      >
+        <FormTextField
+          control={control}
+          name="name"
+          label={t('nameLabel')}
+          help={t('nameHelp')}
+          autoComplete="off"
+          rules={{
+            required: t('nameRequired'),
+            maxLength: { value: NAME_MAX, message: t('nameTooLong') },
+          }}
+        />
+        <FormTextField
+          control={control}
+          name="email"
+          type="email"
+          label={t('emailLabel')}
+          help={t('emailHelp')}
+          autoComplete="off"
+          inputMode="email"
+          rules={{
+            required: t('emailRequired'),
+            pattern: { value: EMAIL_SHAPE, message: t('emailInvalid') },
+          }}
+        />
+      </RequestCard>
     </form>
   );
 }

@@ -1,9 +1,4 @@
-import {
-  RELATIONSHIP_STATE,
-  type ClientReportRequest,
-  type GrantMonitoringAccessRequest,
-  type MonitoringAccessEntry,
-} from '@easyesg/contracts';
+import type { ClientReportRequest, GrantMonitoringAccessRequest, MonitoringAccessEntry } from '@easyesg/contracts';
 import { legalDate } from '@/lib/legal-date';
 
 /**
@@ -31,19 +26,22 @@ export interface NamingSubject {
 }
 
 /**
- * The open request a naming dialogue is about (task 247.2; FR-222): one of a granted monitor's, as the region was read —
- * or none, for a request since withdrawn, a monitor no longer granted or an address naming nothing here, which the
- * dialogue says in one sentence rather than offering a naming the api would refuse.
+ * The open request a naming dialogue is about (task 247.2; FR-222), on the page of the access it belongs to — or none,
+ * for a request since withdrawn or an address naming nothing here, which the dialogue says in one sentence rather than
+ * offering a naming the api would refuse.
  */
 export const namingSubject = (input: {
-  readonly entries: readonly MonitoringAccessEntry[];
+  readonly entry: MonitoringAccessEntry;
   readonly requestId: string | null;
 }): NamingSubject | null => {
-  if (input.requestId === null) return null;
-  for (const entry of input.entries) {
-    if (entry.state !== RELATIONSHIP_STATE.ACTIVE) continue;
-    const request = entry.requests.find((candidate) => candidate.id === input.requestId);
-    if (request !== undefined) return { monitorName: entry.monitorName, request };
-  }
-  return null;
+  const request = input.entry.requests.find((candidate) => candidate.id === input.requestId);
+  return request === undefined ? null : { monitorName: input.entry.monitorName, request };
 };
+
+/** How many reports an organization has asked for, and how many of those requests a report was named for. */
+export const requestCounts = (
+  entry: Pick<MonitoringAccessEntry, 'requests'>,
+): { readonly asked: number; readonly named: number } => ({
+  asked: entry.requests.length,
+  named: entry.requests.filter((request) => request.namedReport !== null).length,
+});

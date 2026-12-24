@@ -58,4 +58,14 @@ describe('Pagination', () => {
     expect(screen.getByRole('combobox', { name: 'Rows per page' })).toHaveTextContent('25');
     expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
   });
+
+  /** Task 289: said beside the position and never inside what a page change announces. */
+  it('says one fact about the collection beside the position, on a single page too', () => {
+    render(
+      <Pagination page={1} pageSize={25} total={6} onPageChange={() => undefined} note="Seats in use: 6" labels={LABELS} />,
+    );
+
+    expect(screen.getByText('Seats in use: 6')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/^1–6 of 6$/);
+  });
 });

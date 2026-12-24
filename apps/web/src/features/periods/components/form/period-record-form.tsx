@@ -1,16 +1,11 @@
 'use client';
 
 import {
-  BUTTON_VARIANT,
   Button,
-  CALLOUT_INTENT,
-  Callout,
   ConsequenceDialogue,
   FormErrorSummary,
-  RecordShell,
+  RecordCard,
   ReportingPeriodPicker,
-  TextField,
-  VersionPinIndicator,
   periodRangeIsOrdered,
   reportingPeriodFieldIds,
   type ReportingPeriodValue,
@@ -25,7 +20,7 @@ import { GuardedLink, LeaveGuardContext, type LeaveGuard } from '@/shared/leave-
 import { RecordNotice } from '@/shared/record-notice';
 import { legalDate } from '@/lib/legal-date';
 import type { PeriodsFrom } from '@/lib/periods-from';
-import { entityPeriodsRoute, periodRoute } from '@/lib/routes';
+import { periodRoute } from '@/lib/routes';
 import {
   FIELD_PROBLEM,
   fieldProblems,
@@ -37,6 +32,7 @@ import {
   type PeriodField,
   type RequiredField,
 } from '../../tools/period-fields';
+import { periodStanding } from '../../tools/periods';
 import {
   INITIAL_PERIOD_RECORD_STATE,
   PERIOD_DIALOGUE,
@@ -45,6 +41,7 @@ import {
   periodRecordReducer,
   periodValueDiffers,
   visibleNotice,
+  type PeriodDialogue,
 } from '../../tools/record-state';
 import {
   lockPeriodAction,
@@ -52,12 +49,21 @@ import {
   reopenPeriodAction,
   updatePeriodAction,
 } from '../../actions/actions';
-import { PeriodsBreadcrumb } from '../shared/periods-breadcrumb';
+import { NewPeriodAside } from '../aside/new-period-aside';
+import { PeriodAside } from '../aside/period-aside';
+import { LockPeriodDialog } from '../dialogs/lock-period-dialog';
+import { ReopenPeriodDialog } from '../dialogs/reopen-period-dialog';
+import { LockedPeriodFacts } from '../locked/locked-period-facts';
+import { LockedPeriodNotice } from '../locked/locked-period-notice';
+import { PeriodStandingChip } from '../shared/period-standing-chip';
+import { PeriodsBackBar } from '../shared/periods-back-bar';
 import { PERIODS_MESSAGES } from '../shared/periods-messages';
-import styles from '../shared/periods.module.css';
 
 /**
  * S-14's Record (UC-56 … UC-58) — open a period, edit its shell, lock it, reopen it.
+ *
+ * **This file holds the period's values and commits them; what it draws is its parts'** — the side column's (`../aside/`),
+ * the two questions (`../dialogs/`) and a locked period read rather than edited (`../locked/`).
  *
  * **Lock and reopen are designed states rather than confirmations bolted on**, which is the task
  * row's own wording and UX-71's requirement: both are irreversible-class, so each is visually and
@@ -65,12 +71,8 @@ import styles from '../shared/periods.module.css';
  * happens. Locking says reopening is the only way back and that it is recorded; reopening says the
  * record is permanent.
  *
- * **The lock is not a role gate**, so this screen never says "you may not" to an administrator — it
- * says the period is locked and names the way through (FR-22 as amended, §12.5.6's task-31.2 row).
- *
- * **S-13's way back** (project owner, 30 Sep 2026): the trail above the title and the arrow before it,
- * up to the entity's periods, **and both ask before leaving unsaved changes** — this file answers the
- * guard (`shared/leave-guard.tsx`), because it is what knows whether anything is unsaved.
+ * **Both ways out ask before leaving unsaved changes** — this file answers the guard (`shared/leave-guard.tsx`),
+ * because it is what knows whether anything is unsaved.
  *
  * **The fiscal year is chosen from a list, and a save says which field is wrong** (project owner, 30 Sep
  * 2026). The years are the last five and the next, around Chișinău's current year, which the section
@@ -128,14 +130,11 @@ export function PeriodRecordForm({
   const [, startNavigation] = useTransition();
   const [state, dispatch] = useReducer(periodRecordReducer, INITIAL_PERIOD_RECORD_STATE);
   const [value, setValue] = useState<ReportingPeriodValue>(() => toValue(period));
-  const [reason, setReason] = useState('');
-  const [reasonMissing, setReasonMissing] = useState(false);
 
   const locked = period?.lockedAt != null;
   const ordered = periodRangeIsOrdered(value);
-  // What leaving would lose: the dates as they differ from what is stored, and a reopening's reason being written.
-  const edited = periodValueDiffers(value, toValue(period));
-  const dirty = edited || reason.trim() !== '';
+  // What leaving would lose. Nothing, once the period is locked: its record takes no edit.
+  const dirty = !locked && periodValueDiffers(value, toValue(period));
   const title = period ? t('record.titleYear', { year: String(period.fiscalYear) }) : t('record.createTitle');
 
   // A year as a string, never a number ICU would group ("2 026"); a taken year says why it cannot be chosen.
@@ -232,188 +231,99 @@ export function PeriodRecordForm({
     void (async () => settle(await lockPeriodAction({ periodId: period.id })))();
   };
 
-  const reopen = () => {
+  const reopen = (reason: string) => {
     if (!period) return;
-    if (reason.trim() === '') {
-      setReasonMissing(true);
-      return;
-    }
-    setReasonMissing(false);
     dispatch({ type: PERIOD_RECORD_EVENT.SUBMITTED });
-    void (async () => {
-      if (settle(await reopenPeriodAction({ periodId: period.id, reason: reason.trim() }))) {
-        setReason('');
-      }
-    })();
+    void (async () => settle(await reopenPeriodAction({ periodId: period.id, reason })))();
   };
+
+  const ask = (dialogue: PeriodDialogue) => dispatch({ type: PERIOD_RECORD_EVENT.DIALOGUE_REQUESTED, dialogue });
+  const dismiss = () => dispatch({ type: PERIOD_RECORD_EVENT.DISMISSED });
 
   return (
     <LeaveGuardContext.Provider value={guard}>
-      <RecordShell
-        breadcrumb={<PeriodsBreadcrumb entity={entity} record={title} from={from} linkComponent={GuardedLink} />}
-        back={{ href: entityPeriodsRoute(entityId, from), label: t('record.back') }}
-        linkComponent={GuardedLink}
+      <RecordCard
+        bar={<PeriodsBackBar entity={entity} record={title} from={from} linkComponent={GuardedLink} />}
         title={title}
-        summary={period ? t('record.lede') : t('record.createLede')}
+        state={period ? <PeriodStandingChip standing={periodStanding(period)} /> : null}
+        summary={t('record.lede')}
+        notice={locked ? <LockedPeriodNotice onReopenRequestedAction={() => ask(PERIOD_DIALOGUE.REOPEN)} /> : null}
+        // Derived, not stored: a success says *the record on screen is what was saved*, which stops being true the
+        // moment the picker differs — while a refusal stands until the next attempt (§8.1's Success row).
+        answer={<RecordNotice notice={visibleNotice(state, dirty)} />}
         actions={
-          locked ? (
-            <div className={styles.actions}>
-              <Button
-                type="button"
-                variant={BUTTON_VARIANT.DESTRUCTIVE}
-                onClick={() =>
-                  dispatch({
-                    type: PERIOD_RECORD_EVENT.DIALOGUE_REQUESTED,
-                    dialogue: PERIOD_DIALOGUE.REOPEN,
-                  })
-                }
-              >
-                {t('reopen.action')}
-              </Button>
-            </div>
+          locked ? null : (
+            // Never disabled for what is missing: a button that refuses in silence says nothing about which field is
+            // wrong, and a press here names them.
+            <Button type="button" busy={state.pending} onClick={save}>
+              {period ? t('record.save') : t('record.create')}
+            </Button>
+          )
+        }
+        aside={
+          period ? (
+            <PeriodAside
+              period={period}
+              reopenings={reopenings}
+              onLockRequestedAction={() => ask(PERIOD_DIALOGUE.LOCK)}
+            />
           ) : (
-            <div className={styles.actions}>
-              {/* Never disabled for what is missing: a button that refuses in silence says nothing about which field
-                  is wrong, and a press here names them. */}
-              <Button type="button" busy={state.pending} onClick={save}>
-                {period ? t('record.save') : t('record.create')}
-              </Button>
-              {period ? (
-                <Button
-                  type="button"
-                  variant={BUTTON_VARIANT.DESTRUCTIVE}
-                  onClick={() =>
-                    dispatch({
-                      type: PERIOD_RECORD_EVENT.DIALOGUE_REQUESTED,
-                      dialogue: PERIOD_DIALOGUE.LOCK,
-                    })
-                  }
-                >
-                  {t('lock.action')}
-                </Button>
-              ) : null}
-            </div>
+            <NewPeriodAside />
           )
         }
       >
-        {/* UX-13: a read-only state names which of the three causes applies, and names the way
-            through rather than implying none exists. */}
         {locked ? (
-          <Callout intent={CALLOUT_INTENT.INFO} title={t('locked.title')} action={null}>
-            {t('locked.body')}
-          </Callout>
-        ) : null}
-
-        {/* Derived, not stored: a success says *the record on screen is what was saved*, which stops
-            being true the moment the picker differs — while a refusal stands until the next attempt
-            (§8.1's Success row; the S-15 decision, applied here by task 134). */}
-        <RecordNotice notice={visibleNotice(state, edited)} />
-
-        <FormErrorSummary
-          title={tForms('summaryTitle')}
-          items={problems.map(({ field, problem }) => ({
-            fieldId: FIELD_IDS[field],
-            message: messageFor(field, problem),
-          }))}
-        />
-
-        <ReportingPeriodPicker
-          value={value}
-          onChange={(next) => setValue((previous) => withCalendarYearDates({ previous, next }))}
-          fiscalYears={fiscalYears}
-          placeholders={{ fiscalYear: t('record.fiscalYearPlaceholder') }}
-          errors={fieldErrors}
-          disabled={locked || state.pending}
-          labels={{
-            fiscalYear: t('record.fiscalYear'),
-            start: t('record.start'),
-            end: t('record.end'),
-            due: t('record.due'),
-          }}
-          help={{
-            fiscalYear: t('record.fiscalYearHelp'),
-            end: t('record.endHelp'),
-            due: t('record.dueHelp'),
-          }}
-          rangeMessage={t('record.rangeInvalid')}
-        />
-
-        {/* DR-4 made visible — task 32.3's deliverable says it plainly: the pin is only checkable
-            by a reader if it is on the screen. Absent in create mode, because nothing is pinned
-            until the period exists and showing today's registration would be a guess. */}
-        {period ? (
+          <LockedPeriodFacts period={period} />
+        ) : (
           <>
-            <div className={styles.pins}>
-              <VersionPinIndicator label={t('pins.taxonomy')} version={period.taxonomyVersion} />
-              <VersionPinIndicator label={t('pins.template')} version={period.templateVersion} />
-            </div>
-            <p className="t-caption">{t('pins.help')}</p>
-            <p className="t-caption">
-              {period.priorPeriodId === null ? t('record.prior.none') : t('record.prior.linked')}
-            </p>
-          </>
-        ) : null}
-
-        {/* UX-72: an amendment must look like an amendment, so the record is on the period rather
-            than behind a disclosure a reader can miss. */}
-        {period ? (
-          <section>
-            <h2 className="t-heading-3">{t('amendments.title')}</h2>
-            {reopenings.length === 0 ? (
-              <p className="t-caption">{t('amendments.none')}</p>
-            ) : (
-              <ul className={styles.amendments}>
-                {reopenings.map((entry) => (
-                  <li key={entry.id} className={styles.amendment}>
-                    <p className="t-label">
-                      {t('amendments.entry', { at: new Date(entry.reopenedAt).toISOString().slice(0, 10) })}
-                    </p>
-                    <p className={`t-body ${styles.amendmentReason}`}>{entry.reason}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ) : null}
-
-        {state.dialogue === PERIOD_DIALOGUE.REOPEN ? (
-          <div className={styles.reopen}>
-            <p className="t-body">{t('reopen.body')}</p>
-            <TextField
-              label={t('reopen.reasonLabel')}
-              help={t('reopen.reasonHelp')}
-              error={reasonMissing ? t('reopen.reasonRequired') : undefined}
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
+            <FormErrorSummary
+              title={tForms('summaryTitle')}
+              items={problems.map(({ field, problem }) => ({
+                fieldId: FIELD_IDS[field],
+                message: messageFor(field, problem),
+              }))}
             />
-            <div className={styles.actions}>
-              <Button type="button" busy={state.pending} onClick={reopen}>
-                {t('reopen.confirm')}
-              </Button>
-              <Button
-                type="button"
-                variant={BUTTON_VARIANT.SUBTLE}
-                onClick={() => dispatch({ type: PERIOD_RECORD_EVENT.DISMISSED })}
-              >
-                {t('reopen.cancel')}
-              </Button>
-            </div>
-          </div>
-        ) : null}
-      </RecordShell>
+
+            <ReportingPeriodPicker
+              value={value}
+              onChange={(next) => setValue((previous) => withCalendarYearDates({ previous, next }))}
+              fiscalYears={fiscalYears}
+              placeholders={{ fiscalYear: t('record.fiscalYearPlaceholder') }}
+              errors={fieldErrors}
+              disabled={state.pending}
+              labels={{
+                fiscalYear: t('record.fiscalYear'),
+                start: t('record.start'),
+                end: t('record.end'),
+                due: t('record.due'),
+              }}
+              help={{
+                fiscalYear: t('record.fiscalYearHelp'),
+                end: t('record.endHelp'),
+                due: t('record.dueHelp'),
+              }}
+              rangeMessage={t('record.rangeInvalid')}
+            />
+          </>
+        )}
+      </RecordCard>
 
       {period ? (
-        <ConsequenceDialogue
+        <LockPeriodDialog
+          entity={entity}
+          period={period}
           open={state.dialogue === PERIOD_DIALOGUE.LOCK}
-          object={t('record.titleYear', { year: String(period.fiscalYear) })}
-          title={t('lock.title', { year: String(period.fiscalYear) })}
-          consequence={t('lock.consequence')}
-          retained={`${t('lock.retained')} ${t('lock.compensating')}`}
-          confirmLabel={t('lock.confirm')}
-          cancelLabel={t('lock.cancel')}
           busy={state.pending}
-          onConfirm={lock}
-          onCancel={() => dispatch({ type: PERIOD_RECORD_EVENT.DISMISSED })}
+          onConfirmAction={lock}
+          onCancelAction={dismiss}
+        />
+      ) : null}
+      {locked ? (
+        <ReopenPeriodDialog
+          open={state.dialogue === PERIOD_DIALOGUE.REOPEN}
+          busy={state.pending}
+          onConfirmAction={reopen}
+          onCancelAction={dismiss}
         />
       ) : null}
 

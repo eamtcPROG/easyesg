@@ -31,8 +31,8 @@ export type WriteCalcSourceCommand = CalcSourceWrite;
  * form at all is the report's question, asked once the report is read.
  *
  * **The lock is not checked here.** FR-22 is the trigger's, which the repository turns into
- * `ReportNotEditableError` — `WriteDisclosureValues`' reasoning: a read-then-write check would lose the race the trigger
- * cannot.
+ * `ReportNotEditableError`: a check here would be a second copy of it. The trigger holds the report until this
+ * write commits, so a period locking meanwhile waits for the line (§12.5.6's task-303 row).
  */
 export class WriteCalcSource {
   constructor(

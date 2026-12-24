@@ -2,14 +2,20 @@ import type {
   NaceCode,
   OrganizationVocabulary,
 } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
+import {
+  RECORDED_WITHOUT_REVISION,
+  naceCodeKey,
+  naceCodeOf,
+  type NaceCodeRef,
+} from '@api/modules/core/organization/models/nace-code.model';
 import type { OrganizationStore } from '@api/modules/core/organization/interfaces/organization-store.interface';
 import { NACE_SEARCH_MAX_LIMIT } from '../constants/nace-search.constants';
 import { isClass } from '../domain/nace-code';
 import { rankOf, readQuery, type MatchRank } from '../domain/nace-match';
-import type { NaceCodeMatch } from '../models/reporting-entity.model';
+import type { NaceCodeMatch, NamedActivity } from '../models/reporting-entity.model';
 
 export interface ResolveNaceCodesCommand {
-  /** The codes a record already holds, exactly. Unknown ones are dropped rather than invented. */
+  /** The codes a record already holds, as it stores them. Unknown ones are dropped rather than invented. */
   readonly codes: readonly string[];
   readonly locale: string;
 }
@@ -30,14 +36,14 @@ export interface SearchNaceCodesCommand {
  * country resolution and the locale fallback. Neither is a UC of its own: both support UC-52 and
  * UC-53, which `ManageReportingEntity` owns.
  *
- * §9.6 registered CAEM Rev.2 as configuration and `ManageReportingEntity` admits a code against it,
+ * §9.6 registered CAEM as configuration and `ManageReportingEntity` admits a code against it,
  * but nothing let a screen *offer* one. Without this, S-13 has a free-text field for a classifier
  * no SME owner has memorised — and a raw code on the screen besides, which the user-facing-text
  * rule forbids.
  *
  * **It searches here rather than shipping the classifier to the browser**, and that is size rather
- * than taste: `/organizations/legal-forms` is ten keys and ships whole, this is 996 entries and
- * 260 KB across three locales. Putting that in a bundle is exactly what the root layout's
+ * than taste: `/organizations/legal-forms` is ten keys and ships whole, this is a thousand entries and
+ * 280 KB across three locales. Putting that in a bundle is exactly what the root layout's
  * `messages={null}` exists to prevent (NFR-43).
  *
  * **The country comes from the organization**, as it does for validation, and for the same reason
@@ -50,6 +56,10 @@ export interface SearchNaceCodesCommand {
  * each in turn would be one request per code *and* wrong, since a code match is by prefix: `10.7`
  * would answer three rows where one was asked for. It also answers in the caller's order rather
  * than the classifier's, because the caller is rendering a record's own list.
+ *
+ * **The two flows read different revisions of the classifier, and that is the point of task 297.** What may be chosen
+ * is the revision in force; what a record holds is named in the revision it was chosen from, whatever is in force since,
+ * and an earlier code comes back with what it became — which is what S-13 asks an Administrator to confirm.
  *
  * **An empty query answers the classifier's first classes** (project owner, 28 Sep 2026: the picker
  * shows ten on first focus, so a reader sees what it holds before typing). It answered nothing until
@@ -83,21 +93,49 @@ export class NaceCodeLookup {
    */
   async resolve(command: ResolveNaceCodesCommand): Promise<NaceCodeMatch[]> {
     if (command.codes.length === 0) return [];
+    const countryCode = await this.country();
+    if (countryCode === null) return [];
 
-    const classifier = await this.classifier();
-    if (!classifier) return [];
+    const { locale } = command;
+    const inForce = this.vocabulary.naceRevisionFor(countryCode);
+    // Each revision's names once, however many codes of it the record holds.
+    const byRevision = new Map<string, ReadonlyMap<string, NaceCode>>();
+    const named = (ref: NaceCodeRef): NamedActivity | null => {
+      const entries = byRevision.get(ref.revision) ?? this.entriesOf({ countryCode, revision: ref.revision });
+      byRevision.set(ref.revision, entries);
+      const entry = entries.get(ref.code);
+      return entry === undefined ? null : this.activity({ entry, revision: ref.revision, locale });
+    };
 
-    const byCode = new Map(classifier.map((entry) => [entry.code, entry]));
-    return command.codes.flatMap((code) => {
-      const entry = byCode.get(code);
-      return entry ? [{ code: entry.code, label: this.label(entry, command.locale) }] : [];
+    return command.codes.flatMap((text): NaceCodeMatch[] => {
+      const ref = naceCodeOf({ text, unqualified: RECORDED_WITHOUT_REVISION });
+      const activity = named(ref);
+      if (activity === null) return [];
+      if (inForce === null || ref.revision === inForce) return [{ ...activity, successors: null }];
+      const successors = this.vocabulary
+        .naceSuccessorsOf({ countryCode, code: ref, revision: inForce })
+        .flatMap((code) => named({ revision: inForce, code }) ?? []);
+      return [{ ...activity, successors }];
     });
   }
 
+  /** The revision new codes are taken from in the organization's country, or `null` where it adopts none. */
+  async revisionInForce(): Promise<string | null> {
+    const countryCode = await this.country();
+    return countryCode === null ? null : this.vocabulary.naceRevisionFor(countryCode);
+  }
+
   async search(command: SearchNaceCodesCommand): Promise<NaceCodeMatch[]> {
-    const classifier = await this.classifier();
+    const countryCode = await this.country();
+    const revision = countryCode === null ? null : this.vocabulary.naceRevisionFor(countryCode);
+    if (countryCode === null || revision === null) return [];
+    const classifier = this.vocabulary.naceClassifierFor({ countryCode, revision });
     if (!classifier) return [];
 
+    const offered = (entry: NaceCode): NaceCodeMatch => ({
+      ...this.activity({ entry, revision, locale: command.locale }),
+      successors: null,
+    });
     const limit = Math.min(Math.max(command.limit, 1), NACE_SEARCH_MAX_LIMIT);
     const query = command.query.trim();
 
@@ -105,7 +143,7 @@ export class NaceCodeLookup {
       return classifier
         .filter((entry) => isClass(entry.code))
         .slice(0, limit)
-        .map((entry) => ({ code: entry.code, label: this.label(entry, command.locale) }));
+        .map(offered);
     }
 
     // Somebody who typed a code wants that code first, and somebody who typed words wants the entry
@@ -115,7 +153,7 @@ export class NaceCodeLookup {
     const reading = readQuery(query);
     const ranked: { readonly match: NaceCodeMatch; readonly rank: MatchRank }[] = [];
     for (const entry of classifier) {
-      const match = { code: entry.code, label: this.label(entry, command.locale) };
+      const match = offered(entry);
       const rank = rankOf(reading, match);
       if (rank !== null) ranked.push({ match, rank });
     }
@@ -127,18 +165,29 @@ export class NaceCodeLookup {
   }
 
   /**
-   * The classifier registered for the **organization's** country, or null.
+   * The **organization's** country, or null.
    *
-   * Shared by both flows, and the country resolution is the reason it is a method rather than a
-   * parameter: an entity has sites which may be anywhere, but the classifier governing its activity
+   * Shared by both flows, and it is a method rather than a parameter for this reason:
+   * an entity has sites which may be anywhere, but the classifier governing its activity
    * codes is the one its organization is registered under — `ManageReportingEntity` states the same
    * rule for the write path. Read per call, so a country change (UC-50) applies to the next request
    * with nothing to invalidate.
    */
-  private async classifier(): Promise<readonly NaceCode[] | null> {
-    const organization = await this.organizations.findBoundOrganization();
-    if (!organization) return null;
-    return this.vocabulary.naceClassifierFor(organization.countryCode);
+  private async country(): Promise<string | null> {
+    return (await this.organizations.findBoundOrganization())?.countryCode ?? null;
+  }
+
+  private entriesOf(input: { readonly countryCode: string; readonly revision: string }): ReadonlyMap<string, NaceCode> {
+    return new Map((this.vocabulary.naceClassifierFor(input) ?? []).map((entry) => [entry.code, entry]));
+  }
+
+  private activity(input: { readonly entry: NaceCode; readonly revision: string; readonly locale: string }): NamedActivity {
+    const { entry, revision, locale } = input;
+    return {
+      key: naceCodeKey({ revision, code: entry.code }),
+      code: entry.code,
+      label: this.label(entry, locale),
+    };
   }
 
   /**

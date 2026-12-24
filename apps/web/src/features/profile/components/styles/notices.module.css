@@ -1,0 +1,150 @@
+/* S-27's two grids of notices, from the review's S-27 board (task 289): the column heads in the small capitals of a
+   list's day, above a bordered box of rows. A table has one box, so the box is drawn by its cells. */
+
+.table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table th,
+.table td {
+  text-align: start;
+  vertical-align: middle;
+}
+
+.table thead th {
+  padding: 0 var(--space-3) var(--space-3);
+  color: var(--text-muted);
+  font: 400 11px/16px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.table thead th:first-child,
+.table tbody th {
+  padding-inline-start: var(--space-5);
+}
+
+.table .channel {
+  inline-size: 7rem;
+  text-align: center;
+}
+
+.table tbody :is(th, td) {
+  border-block-end: 1px solid var(--border-default);
+  padding-block: var(--space-3);
+}
+
+.table tbody th {
+  border-inline-start: 1px solid var(--border-default);
+  padding-inline-end: var(--space-4);
+  font-weight: 400;
+}
+
+.table tbody td:last-child {
+  border-inline-end: 1px solid var(--border-default);
+}
+
+.table tbody tr:first-child :is(th, td) {
+  border-block-start: 1px solid var(--border-default);
+}
+
+.table tbody tr:first-child th {
+  border-start-start-radius: var(--radius-1);
+}
+
+.table tbody tr:first-child td:last-child {
+  border-start-end-radius: var(--radius-1);
+}
+
+.table tbody tr:last-child th {
+  border-end-start-radius: var(--radius-1);
+}
+
+.table tbody tr:last-child td:last-child {
+  border-end-end-radius: var(--radius-1);
+}
+
+/* A phone's two columns take what their boxes need, and their heads wrap over them: the names are what needs the room. */
+@media (max-width: 39.9375rem) {
+  .table .channel {
+    inline-size: 5rem;
+    padding-inline: var(--space-1);
+  }
+
+  /* *Электронной* is the longest word a head holds, and untracked it fits; a longer one breaks rather than push the
+     box past its card. */
+  .table thead .channel {
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .table thead th:first-child,
+  .table tbody th {
+    padding-inline-start: var(--space-4);
+  }
+}
+
+.name {
+  display: block;
+  color: var(--text-default);
+  font: 500 14px/20px var(--font-text);
+}
+
+.line {
+  display: block;
+  margin-block-start: var(--space-1);
+  color: var(--text-muted);
+  font: 400 13px/19px var(--font-text);
+}
+
+.always {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-block-start: var(--space-3);
+}
+
+/* Rows with one line and no box to press stand a step closer than the rows that have both. */
+.always tbody .name {
+  padding-block: var(--space-2);
+  font-weight: 400;
+}
+
+.alwaysHeading {
+  margin: 0;
+  color: var(--text-default);
+  font: 600 15px/22px var(--font-text);
+}
+
+.reason {
+  margin: 0;
+  color: var(--text-muted);
+  font: 400 13px/19px var(--font-text);
+}
+
+.tick {
+  display: inline-block;
+  inline-size: 16px;
+  block-size: 16px;
+  color: var(--accent);
+  vertical-align: middle;
+}
+
+.dash {
+  display: inline-block;
+  inline-size: 12px;
+  block-size: 12px;
+  color: var(--text-muted);
+  vertical-align: middle;
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

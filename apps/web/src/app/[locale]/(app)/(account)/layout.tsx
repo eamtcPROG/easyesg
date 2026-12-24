@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { AccountCompactMenu } from '@/shared/account-compact-menu';
 import { AccountRailSection } from '@/shared/account-rail-section';
 import { OrganizationChoiceGate } from '@/shared/organization-choice-gate';
 import { WorkspaceFooter } from '@/shared/workspace-footer';
@@ -32,6 +33,8 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
       <div className={styles.page}>
         <AccountRailSection />
         <div className={styles.scroll}>
+          {/* Outside `<main>`, as the rail it stands in for is; drawn only where that is not. */}
+          <AccountCompactMenu />
           <main id={MAIN_CONTENT_ID} tabIndex={-1} className={styles.main}>
             {children}
           </main>

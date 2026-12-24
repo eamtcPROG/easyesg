@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from '@tanstack/react-router';
 import { API_OUTCOME, type AdminRosterRow } from '@easyesg/contracts';
 import { Button } from '@easyesg/ui';
-import { useCallback, useId, useMemo, useReducer } from 'react';
+import { useCallback, useMemo, useReducer } from 'react';
 import { useTranslations } from 'use-intl';
 import type { SearchChange } from '~/shared/search-change';
 import { runAccountControl } from '../../../queries/account-actions';
@@ -16,11 +17,13 @@ import {
 import { controlDisclosesConsequence } from '../../../tools/account-controls';
 import {
   ACCOUNTS_PANEL,
+  ACCOUNTS_VIEW,
   withInvitePanel,
   withSelected,
   type AccountsSearch,
 } from '../../../tools/accounts-search';
 import { rosterTallyOf } from '../../../tools/roster-tally';
+import { AccountsPage } from '../../page/accounts-page';
 import { AccountConfirmation } from '../confirm/account-confirmation';
 import { InviteForm } from '../invite/invite-form';
 import { RosterList } from '../list/roster-list';
@@ -28,7 +31,7 @@ import { AccountNotice } from '../notice/account-notice';
 import { AccountRecord } from '../record/account-record';
 
 /**
- * A-08's account table, ready (task 67.4) — the header with its invitation control, the notice, the
+ * A-08's account table, ready (task 67.4) — the screen's title with its invitation control, the notice, the
  * table, the record or the invitation form, and the confirmation a suspension or removal asks for
  * (UX-70).
  *
@@ -42,8 +45,10 @@ import { AccountRecord } from '../record/account-record';
  * the table otherwise — one element, placed in one of the two.
  *
  * **Every action invalidates the roster and the log together**: the state column moves, and the log
- * gains the row `AuditInterceptor` wrote for it, so an operator sees what they did in both places
- * without a reload.
+ * gains the row `AuditInterceptor` wrote for it, so an operator who turns to it next sees what they did.
+ *
+ * **The reader's own row leads to A-19** (task 294), with this address to come back to — what an operator may do to
+ * their own account is there and not here.
  */
 export function RosterBoard({
   rows,
@@ -57,8 +62,8 @@ export function RosterBoard({
   readonly onSearchChange: SearchChange<AccountsSearch>;
 }) {
   const t = useTranslations('platform.accounts');
-  const titleId = useId();
   const queryClient = useQueryClient();
+  const router = useRouter();
   const [state, dispatch] = useReducer(accountActionReducer, INITIAL_ACCOUNT_ACTION_STATE);
   const { mutate: run } = useMutation({ mutationFn: runAccountControl });
 
@@ -87,6 +92,12 @@ export function RosterBoard({
       );
     },
     [run, settle],
+  );
+
+  // The address is read as the operator leaves rather than as the list is drawn, so opening a record redraws no row.
+  const onOwnCredentials = useCallback(
+    () => void router.navigate({ to: '/credentials', search: { from: router.state.location.href } }),
+    [router],
   );
 
   // Stable, because the record's buttons and every row's menu are rebuilt from it — and `reactCompiler`
@@ -122,20 +133,15 @@ export function RosterBoard({
   );
 
   return (
-    <section aria-labelledby={titleId} className="flex min-w-0 flex-col gap-[var(--space-5)]">
-      <header className="flex flex-wrap items-start justify-between gap-[var(--space-4)]">
-        <div className="flex flex-col gap-[var(--space-2)]">
-          <h1 id={titleId} className="t-heading-1">
-            {t('title')}
-          </h1>
-          <p className="t-body text-[var(--text-muted)]">{t('lede')}</p>
-          <p className="t-caption text-[var(--text-muted)]">{t('summary', { accounts: tally.accounts })}</p>
-        </div>
+    <AccountsPage
+      view={ACCOUNTS_VIEW.ROSTER}
+      accounts={tally.accounts}
+      action={
         <Button type="button" onClick={() => onSearchChange((current) => withInvitePanel(current, true))}>
           {t('invite')}
         </Button>
-      </header>
-
+      }
+    >
       {inviting || selected !== null ? null : notice}
 
       <RosterList
@@ -145,6 +151,7 @@ export function RosterBoard({
         busy={state.pending !== null}
         onOpen={onOpen}
         onControl={request}
+        onOwnCredentials={onOwnCredentials}
       />
 
       {inviting ? (
@@ -165,6 +172,7 @@ export function RosterBoard({
           pending={state.pending}
           notice={notice}
           onControl={request}
+          onOwnCredentials={onOwnCredentials}
           onClose={() => onSearchChange((current) => withSelected(current, null))}
         />
       )}
@@ -177,6 +185,6 @@ export function RosterBoard({
         }}
         onCancel={() => dispatch({ type: ACCOUNT_ACTION_EVENT.CONFIRMATION_CANCELLED })}
       />
-    </section>
+    </AccountsPage>
   );
 }

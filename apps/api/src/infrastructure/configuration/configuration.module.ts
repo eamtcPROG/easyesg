@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { ConfigurationHistory } from './configuration-history.service';
 import { ConfigurationDrafts } from './configuration-drafts.service';
 import { ConfigurationPublisher } from './configuration-publisher.service';
+import { ConfigurationRevisions } from './configuration-revisions.service';
 import { ConfigurationStore } from './configuration-store.service';
 
 /**
@@ -18,7 +19,7 @@ import { ConfigurationStore } from './configuration-store.service';
  */
 @Global()
 @Module({
-  providers: [ConfigurationStore, ConfigurationPublisher, ConfigurationHistory, ConfigurationDrafts],
-  exports: [ConfigurationStore, ConfigurationPublisher, ConfigurationHistory, ConfigurationDrafts],
+  providers: [ConfigurationStore, ConfigurationPublisher, ConfigurationHistory, ConfigurationDrafts, ConfigurationRevisions],
+  exports: [ConfigurationStore, ConfigurationPublisher, ConfigurationHistory, ConfigurationDrafts, ConfigurationRevisions],
 })
 export class ConfigurationStoreModule {}

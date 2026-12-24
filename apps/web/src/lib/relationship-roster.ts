@@ -1,5 +1,13 @@
 import { RELATIONSHIP_STATE, type RelationshipState } from '@easyesg/contracts';
-import { DEFAULT_PAGE_SIZE, toPageSize, type IndexPage, type PageSize } from '@easyesg/ui';
+import { searchFolded } from '@easyesg/i18n';
+import {
+  DEFAULT_PAGE_SIZE,
+  STATUS_MEANING,
+  toPageSize,
+  type IndexPage,
+  type PageSize,
+  type StatusMeaning,
+} from '@easyesg/ui';
 import { matchesSearch } from '@/lib/search-match';
 
 /**
@@ -9,7 +17,8 @@ import { matchesSearch } from '@/lib/search-match';
  * to Z, so nothing here re-sorts.
  *
  * **Pure, with no `server-only`**: rules over data a section fetched, each a unit spec (`relationship-roster.spec.ts`).
- * What a row offers stays with each roster, since the two differ in it.
+ * What a row offers stays with each roster, since the two differ in it; whether a closed entry may be asked again does
+ * not differ, and is here (task 293).
  */
 
 /** What a row needs for the facet and the search: its client's name, absent on an advisor's legacy row, and its state. */
@@ -92,4 +101,53 @@ export const applyRosterView = <T extends RosterEntryShape>(input: {
     page,
     pageSize: view.pageSize,
   };
+};
+
+/**
+ * What each state means, as the pill's colour (task 293; `design_spec.md` §11.5): an answer still to come is *waiting*,
+ * access in force *done*, and every ending *inactive* — a decline and a revocation are over, not something to put right.
+ */
+export const RELATIONSHIP_STATE_MEANING: Readonly<Record<RelationshipState, StatusMeaning>> = {
+  [RELATIONSHIP_STATE.PENDING]: STATUS_MEANING.WAITING,
+  [RELATIONSHIP_STATE.ACTIVE]: STATUS_MEANING.DONE,
+  [RELATIONSHIP_STATE.REVOKED]: STATUS_MEANING.INACTIVE,
+  [RELATIONSHIP_STATE.EXPIRED]: STATUS_MEANING.INACTIVE,
+  [RELATIONSHIP_STATE.DECLINED]: STATUS_MEANING.INACTIVE,
+  [RELATIONSHIP_STATE.ENDED]: STATUS_MEANING.INACTIVE,
+};
+
+/** An entry that is over: neither waiting for an answer nor in force. */
+export const isClosed = (state: RelationshipState): boolean =>
+  state !== RELATIONSHIP_STATE.PENDING && state !== RELATIONSHIP_STATE.ACTIVE;
+
+/** What *ask again* needs of an entry: whom it is with, by its organization or, before one exists, by its name. */
+interface AskableEntry extends RosterEntryShape {
+  /** Null while a monitor's request waits for a company that is not on easyESG yet. */
+  readonly clientOrganizationId: string | null;
+}
+
+// A company's name as the api compares it, folded; Romanian because the names are.
+const foldedName = (entry: RosterEntryShape): string => searchFolded({ text: entry.clientName ?? '', locale: 'ro' });
+
+/**
+ * The closed entries whose client may be asked again (task 293; `design_spec.md` S-40, S-44; FR-192, FR-215) — those
+ * whose client has **no waiting or granted entry**, which the api would refuse as already open. Their ids.
+ *
+ * **A client is its organization where both entries name one, and its name otherwise**: a monitor's request to a company
+ * not yet on easyESG names none, and its withdrawn record and a new request share only the name typed.
+ */
+export const askableAgain = <T extends AskableEntry & { readonly id: string }>(
+  entries: readonly T[],
+): ReadonlySet<string> => {
+  const live = entries.filter((entry) => !isClosed(entry.state));
+  const organizations = new Set(live.map((entry) => entry.clientOrganizationId));
+  const names = new Set(live.map(foldedName));
+  const unregistered = new Set(live.filter((entry) => entry.clientOrganizationId === null).map(foldedName));
+
+  const hasLiveEntry = (entry: T): boolean =>
+    entry.clientOrganizationId === null
+      ? names.has(foldedName(entry))
+      : organizations.has(entry.clientOrganizationId) || unregistered.has(foldedName(entry));
+
+  return new Set(entries.filter((entry) => isClosed(entry.state) && !hasLiveEntry(entry)).map((entry) => entry.id));
 };

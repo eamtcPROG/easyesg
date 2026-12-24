@@ -45,7 +45,6 @@ const setUp = (over: Partial<Parameters<typeof ChoiceSet>[0]> = {}) => {
         held={[]}
         draft=""
         onCommit={onCommit}
-        readOnly={false}
         labelledBy="field-label"
         label={LABEL}
         {...over}
@@ -128,13 +127,5 @@ describe('ChoiceSet (task 36.2)', () => {
     expect(within(chosen).getAllByText(WORDS.unnamed)).toHaveLength(2);
     expect(chosen.textContent).not.toContain('vsme:');
     expect(chosen.textContent).not.toContain('NACE_UNCODED');
-  });
-
-  it('read-only names what was chosen and offers nothing to change it (UX-13)', () => {
-    setUp({ readOnly: true, draft: 'nace:NACE_C1071 nace:NACE_G4711' });
-
-    expect(screen.getByText('Fabricarea pâinii, Comerț cu amănuntul')).toBeInTheDocument();
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: new RegExp(WORDS.choiceRemoveShort, 'u') })).not.toBeInTheDocument();
   });
 });

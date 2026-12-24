@@ -1,6 +1,7 @@
 import { LOCALES, type Locale } from '@easyesg/i18n';
 import { Select } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
+import { FormFields } from '~/shared/form-fields';
 import { LABEL_DIFF_MESSAGES } from '../shared/label-diff-messages';
 
 /**
@@ -18,7 +19,8 @@ export function LabelDiffLocale({
   const tLocales = useTranslations('platform.names.locales');
 
   return (
-    <Select
+    <FormFields>
+      <Select
       label={t('locale')}
       value={locale}
       options={LOCALES.map((candidate) => ({ value: candidate, label: tLocales(candidate) }))}
@@ -27,5 +29,6 @@ export function LabelDiffLocale({
         if (chosen !== undefined) onLocaleChange(chosen);
       }}
     />
+    </FormFields>
   );
 }

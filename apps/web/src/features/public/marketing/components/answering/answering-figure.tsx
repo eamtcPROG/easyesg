@@ -1,4 +1,4 @@
-import { DisclosureField, FIELD_TONE } from '@easyesg/ui';
+import { DisclosureField, FIELD_TONE, READ_ONLY_KIND, ReadOnlyValue } from '@easyesg/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { MARKETING_MESSAGES } from '../shared/marketing-messages';
 import styles from './answering.module.css';
@@ -25,13 +25,16 @@ export async function AnsweringFigure() {
         <DisclosureField
           label={t('leavers.label')}
           help={t('leavers.help')}
-          marker={tField('markers.missing')}
-          markerTone={FIELD_TONE.ATTENTION}
-          priorPeriod={tField('prior', { value: t('leavers.prior', { count: 14 }) })}
+          priorPeriod={tField.rich('prior', {
+            value: t('leavers.prior', { count: 14 }),
+            strong: (chunks) => <strong>{chunks}</strong>,
+          })}
           notAvailable={null}
           readOnly
         >
-          <p className={styles.empty}>{tField('unanswered')}</p>
+          <ReadOnlyValue kind={READ_ONLY_KIND.NOT_ANSWERED} lockLabel={null}>
+            {tField('unanswered')}
+          </ReadOnlyValue>
         </DisclosureField>
         <DisclosureField
           label={t('water.label')}
@@ -48,7 +51,9 @@ export async function AnsweringFigure() {
           notAvailable={null}
           readOnly
         >
-          <p className={styles.empty}>{tField('unanswered')}</p>
+          <ReadOnlyValue kind={READ_ONLY_KIND.NOT_ANSWERED} lockLabel={null}>
+            {tField('unanswered')}
+          </ReadOnlyValue>
         </DisclosureField>
         <DisclosureField
           label={t('accidents.label')}
@@ -60,7 +65,7 @@ export async function AnsweringFigure() {
           notAvailable={null}
           readOnly
         >
-          <p className={styles.value}>{format.number(0)}</p>
+          <ReadOnlyValue kind={READ_ONLY_KIND.ELSEWHERE}>{format.number(0)}</ReadOnlyValue>
         </DisclosureField>
       </div>
       <figcaption className={`t-caption ${styles.caption}`}>{t('caption')}</figcaption>

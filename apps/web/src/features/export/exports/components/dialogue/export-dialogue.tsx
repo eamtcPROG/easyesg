@@ -1,8 +1,9 @@
 'use client';
 
-import { EXPORT_FORMAT, isExportFormat, type ExportLanguage } from '@easyesg/contracts';
+import { EXPORT_FORMAT, isExportFormat, type ExportFormat, type ExportLanguage } from '@easyesg/contracts';
 import { LOCALES, isLocale, type Locale } from '@easyesg/i18n';
-import { BUTTON_VARIANT, Button, Callout, Panel, RadioGroup } from '@easyesg/ui';
+import { BUTTON_VARIANT, Button, CHOICE_ICON, Callout, ChoiceCards, Panel, RadioGroup, type ChoiceIcon } from '@easyesg/ui';
+import { Download } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useReducer, useTransition } from 'react';
 import { API_OUTCOME } from '@/lib/api-outcome';
@@ -19,15 +20,25 @@ import { carriesNoStanding, recommendedLanguage } from '../../tools/export-langu
 import { refusedFindings } from '../../tools/refused-findings';
 import { EXPORTS_MESSAGES } from '../shared/exports-messages';
 import styles from '../styles/exports.module.css';
+import { DecisionLabel } from './decision-label';
+import { ExportFoot } from './export-foot';
 import { ExportPending } from './export-pending';
 import type { ReadOnlyCause } from '@/lib/read-only-cause';
 import { FindingsWarning } from './findings-warning';
 import { LanguageCaveat } from './language-caveat';
 
+/** What each format's card is drawn with. */
+const FORMAT_ICON: Readonly<Record<ExportFormat, ChoiceIcon>> = {
+  [EXPORT_FORMAT.PDF]: CHOICE_ICON.DOCUMENT,
+  [EXPORT_FORMAT.XLSX]: CHOICE_ICON.SPREADSHEET,
+};
+
 /**
  * S-11's dialogue (tasks 47.2 … 47.4; UC-42, UC-43; UX-46, UX-47; FR-44, FR-52) — the Panel archetype, non-modal, in
  * place. **Exactly two decisions**: the format and the language, the second starting from the account's export language
- * and chosen apart from the interface's, with the caveat beside a language whose labels carry no EFRAG standing.
+ * and chosen apart from the interface's. What the reader has to weigh about them — a language whose labels carry no
+ * EFRAG standing, the findings the file would carry — stands between the two and the foot, which names the file they
+ * make (task 291).
  *
  * **The request is asked without the acknowledgement first** (§12.5.6's task-47 row (b)): a report holding unresolved
  * findings is refused with them listed, the warning draws that list, and *export with them* asks again with it. Once
@@ -59,7 +70,9 @@ export function ExportDialogue({
     () =>
       Object.values(EXPORT_FORMAT).map((format) => ({
         value: format,
-        label: t(`dialogue.formats.${format}.label`),
+        icon: FORMAT_ICON[format],
+        title: t(`history.formats.${format}`),
+        purpose: t(`dialogue.formats.${format}.purpose`),
         description: t(`dialogue.formats.${format}.description`),
       })),
     [t],
@@ -112,39 +125,32 @@ export function ExportDialogue({
     <Panel className={styles.panel}>
       <h2 className={`t-heading-3 ${styles.sectionTitle}`}>{t('dialogue.title')}</h2>
       <div className={styles.decisions}>
-        <RadioGroup
-          label={t('dialogue.format')}
+        <ChoiceCards
+          label={<DecisionLabel number={1}>{t('dialogue.format')}</DecisionLabel>}
           options={formats}
           value={state.format}
           onValueChange={(value) => {
             if (isExportFormat(value)) dispatch({ type: DIALOGUE_EVENT.FORMAT_CHOSEN, format: value });
           }}
         />
-        <div className={styles.region}>
-          <RadioGroup
-            label={t('dialogue.language')}
-            help={t('dialogue.languageHelp')}
-            options={locales}
-            value={state.language}
-            onValueChange={(value) => {
-              if (isLocale(value)) dispatch({ type: DIALOGUE_EVENT.LANGUAGE_CHOSEN, language: value });
-            }}
-          />
-          {carriesNoStanding({ languages, locale: state.language }) ? <LanguageCaveat recommended={recommended} /> : null}
-        </div>
+        <RadioGroup
+          joined
+          label={<DecisionLabel number={2}>{t('dialogue.language')}</DecisionLabel>}
+          help={t('dialogue.languageHelp')}
+          options={locales}
+          value={state.language}
+          onValueChange={(value) => {
+            if (isLocale(value)) dispatch({ type: DIALOGUE_EVENT.LANGUAGE_CHOSEN, language: value });
+          }}
+        />
       </div>
+      {carriesNoStanding({ languages, locale: state.language }) ? <LanguageCaveat recommended={recommended} /> : null}
       {failed === null ? null : (
         <Callout intent={failed.intent} title={failed.title} action={failed.action}>
           {failed.body}
         </Callout>
       )}
-      {findings === null ? (
-        <div className={styles.commit}>
-          <Button variant={BUTTON_VARIANT.PRIMARY} onClick={submit} aria-disabled={submitting || undefined}>
-            {submitting ? t('dialogue.submitting') : t('dialogue.submit')}
-          </Button>
-        </div>
-      ) : (
+      {findings === null ? null : (
         <FindingsWarning
           reportId={reportId}
           entityId={entityId}
@@ -154,6 +160,18 @@ export function ExportDialogue({
           onAcknowledge={submit}
         />
       )}
+      <ExportFoot
+        file={t('dialogue.file', { format: t(`history.formats.${state.format}`), language: tLocales(state.language) })}
+        action={
+          // The warning's own act asks again with the findings in it; a second one here would ask to be refused again.
+          findings === null ? (
+            <Button variant={BUTTON_VARIANT.PRIMARY} onClick={submit} aria-disabled={submitting || undefined}>
+              <Download aria-hidden="true" />
+              {submitting ? t('dialogue.submitting') : t('dialogue.submit')}
+            </Button>
+          ) : null
+        }
+      />
     </Panel>
   );
 }

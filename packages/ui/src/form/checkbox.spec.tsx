@@ -21,6 +21,12 @@ describe('Checkbox (§11.5)', () => {
     expect(screen.getByRole('checkbox', { name: 'Keep me signed in on this device' })).toBeInTheDocument();
   });
 
+  it('keeps its name when its label is not drawn — a box in a grid is still named (task 289)', () => {
+    render(<Checkbox label="Reminders — By email" labelHidden />);
+
+    expect(screen.getByRole('checkbox', { name: 'Reminders — By email' })).toBeInTheDocument();
+  });
+
   it('toggles by clicking the label text, not only the box', () => {
     render(<Checkbox label="Keep me signed in" defaultChecked={false} />);
     const box = screen.getByRole('checkbox');

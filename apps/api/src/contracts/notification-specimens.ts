@@ -136,7 +136,7 @@ export const NOTIFICATION_SPECIMEN: Readonly<Record<NotificationCategoryKey, Rea
   },
   // FR-228's notices (task 251.1): a report the monitor asked for, told to the client, with its year and due date.
   [NOTIFICATION_CATEGORY.MONITORING_RELATIONSHIP]: {
-    link: specimenLink('organization/users'),
+    link: specimenLink('organization/users/monitoring'),
     notice: MONITORING_NOTICE.REPORT_REQUESTED,
     side: MONITORING_NOTICE_SIDE.CLIENT,
     monitorName: 'Banca Verde SA',

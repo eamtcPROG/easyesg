@@ -3,7 +3,7 @@ import {
   PasswordPolicyViolationError,
   ReauthenticationFailedError,
 } from '../errors/account.errors';
-import { ACCOUNT_STATUS } from '../models/account.model';
+import { ACCOUNT_STATUS, APPEARANCE } from '../models/account.model';
 import { FakeAccountStore, FakePasswordHasher } from '../testing/account-store.fake';
 import { ChangePassword } from './change-password.use-case';
 
@@ -45,6 +45,7 @@ describe('ChangePassword (UC-10, FR-7)', () => {
       email: 'ana.popescu@example.md',
       status: ACCOUNT_STATUS.ACTIVE,
       locale: 'ro',
+      appearance: APPEARANCE.AUTOMATIC,
       givenName: null,
       familyName: null,
       verifiedAt: now,

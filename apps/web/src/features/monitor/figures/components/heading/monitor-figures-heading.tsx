@@ -1,14 +1,15 @@
 import { getTranslations } from 'next-intl/server';
+import { ROUTES } from '@/lib/routes';
+import { PortfolioHeading } from '../../../shared/portfolio-heading';
 import { MONITOR_FIGURES_MESSAGES } from '../shared/monitor-figures-messages';
-import styles from '../shared/monitor-figures.module.css';
 
-/** S-48's heading (task 250.2): the title and the lede, above whichever arm the section draws. */
+/**
+ * S-48's heading (tasks 250.2, 293), above whichever arm the section draws and in the loading state alike, so nothing moves when
+ * the figures arrive. At its end the way to S-47.
+ */
 export async function MonitorFiguresHeading() {
   const t = await getTranslations(MONITOR_FIGURES_MESSAGES);
   return (
-    <hgroup>
-      <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
-      <p className={`t-body ${styles.lede}`}>{t('lede')}</p>
-    </hgroup>
+    <PortfolioHeading title={t('title')} lede={t('lede')} sibling={{ href: ROUTES.MONITOR_PROGRESS, words: t('toProgress') }} />
   );
 }

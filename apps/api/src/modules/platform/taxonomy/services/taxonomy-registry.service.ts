@@ -278,7 +278,7 @@ export class TaxonomyRegistryService implements TaxonomyRegistry, TaxonomyMappin
         typed,
         defaultMember: typeof value.defaultMember === 'string' ? value.defaultMember : null,
         members:
-          external ??
+          external?.members ??
           local.map((member) => ({ key: member, code: null, hazardous: null, parent: null, labels: {} })),
         // **Carried since task 36.9**, and it was dropped before: the country axis's members are
         // ISO 3166 codes EFRAG references and does not word, so a caller has to know whose they are
@@ -330,8 +330,9 @@ export class TaxonomyRegistryService implements TaxonomyRegistry, TaxonomyMappin
         key: enumerationKey,
         taxonomy: value.taxonomy,
         external: typeof value.external === 'string' ? value.external : null,
+        revision: shipped?.revision ?? null,
         members:
-          shipped ?? local.map((member) => ({ key: member, code: null, hazardous: null, parent: null, labels: {} })),
+          shipped?.members ?? local.map((member) => ({ key: member, code: null, hazardous: null, parent: null, labels: {} })),
       });
     }
     if (dropped.length > 0) {
@@ -348,7 +349,7 @@ export class TaxonomyRegistryService implements TaxonomyRegistry, TaxonomyMappin
     domainVersion: string,
     key: string,
     revision: number,
-  ): TaxonomyMember[] | null {
+  ): { readonly revision: string | null; readonly members: TaxonomyMember[] } | null {
     const domainKind = externalDomainConfigKind(domainTaxonomy);
     const entry = this.configurationStore.get({ kind: domainKind, scope: domainVersion });
     if (!entry || !isRecord(entry.payload.members)) {
@@ -392,9 +393,10 @@ export class TaxonomyRegistryService implements TaxonomyRegistry, TaxonomyMappin
           `member(s), dropped: ${dropped.slice(0, 10).join(', ')}`,
       );
     }
-    return members
-      .sort((a, b) => a.order - b.order)
-      .map(({ order: _order, ...member }) => member);
+    return {
+      revision: typeof entry.payload.revision === 'string' ? entry.payload.revision : null,
+      members: members.sort((a, b) => a.order - b.order).map(({ order: _order, ...member }) => member),
+    };
   }
 }
 

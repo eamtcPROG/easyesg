@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Req, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { DEFAULT_ON_PAGE } from '@api/app/constants/pagination.constants';
@@ -20,6 +20,7 @@ const PROBLEM = { 'application/problem+json': {} };
 const RELATIONSHIP_ID = 'relationshipId';
 const REQUEST_ID = 'requestId';
 const NAMED_REPORT = `requests/:${REQUEST_ID}/named-report`;
+const MONITOR_ORGANIZATION_ID = 'monitorOrganizationId';
 
 const NOT_FOUND = {
   status: 404,
@@ -63,7 +64,8 @@ export class MonitoringAccessController {
     summary: 'Who opened the organization’s report',
     description:
       'Each opening of the organization’s report by an officer of a monitoring organization, newest first: which ' +
-      'officer, of which organization, which report and when. Openings by an organization no longer following stay.',
+      'officer, of which organization, which report and when. Openings by an organization no longer following stay. ' +
+      'With `monitorOrganizationId`, that organization’s alone — one that never followed answers an empty page.',
   })
   @ApiQuery({ name: 'page', required: false, type: Number, description: '1-based.' })
   @ApiQuery({
@@ -72,11 +74,16 @@ export class MonitoringAccessController {
     type: Number,
     description: `Openings per page, ${DEFAULT_ON_PAGE} unless given. \`-1\` (every opening) is refused.`,
   })
+  @ApiQuery({ name: MONITOR_ORGANIZATION_ID, required: false, format: 'uuid', description: 'One monitoring organization’s openings.' })
   @ApiListResponse(ReportOpeningDto, { status: 200, description: 'One page of openings.' })
-  async openings(@Req() request: Request): Promise<ResultListDto<ReportOpeningDto>> {
+  @ApiResponse({ status: 400, description: 'Not a well-formed id (problem type bad-request).', content: PROBLEM })
+  async openings(
+    @Req() request: Request,
+    @Query(MONITOR_ORGANIZATION_ID, new ParseUUIDPipe({ optional: true })) monitorOrganizationId: string | undefined,
+  ): Promise<ResultListDto<ReportOpeningDto>> {
     const list = request.requestList ?? new RequestListDto();
     const take = list.take ?? DEFAULT_ON_PAGE;
-    const page = await this.access.openings({ skip: list.skip, take });
+    const page = await this.access.openings({ skip: list.skip, take, monitorOrganizationId: monitorOrganizationId ?? null });
     return new ResultListDto({
       objects: page.openings.map((opening) => new ReportOpeningDto(opening)),
       total: page.total,

@@ -148,6 +148,12 @@ export const AUDIT_ACTION = {
   ADMIN_TAXONOMY_MIGRATION_RUN_REVERTED: 'admin.taxonomy.migration_run_reverted',
   /** A factor set, the applicability thresholds or the validation rule set published on A-05 (task 67.8). The target is the version. */
   ADMIN_RULES_PUBLISHED: 'admin.rules.published',
+  /** One of the three saved as its draft on A-05 (task 295; FR-71). The target is the draft's version. */
+  ADMIN_RULES_DRAFT_SAVED: 'admin.rules.draft_saved',
+  /** One of the three's draft given up on A-05 (task 295). The target is the draft's version, which no longer exists. */
+  ADMIN_RULES_DRAFT_DISCARDED: 'admin.rules.draft_discarded',
+  /** One of the three put back to the revision before it on A-05 (task 295; NFR-85). The target is the version put back. */
+  ADMIN_RULES_REVERTED: 'admin.rules.reverted',
   /** A-06's metrics exported as a CSV (task 69; FR-81 behaviour 3; 182/56) — a read, recorded by its service. No target. */
   ADMIN_METRICS_EXPORTED: 'admin.metrics.exported',
   /** A search chosen for S-32's *Others searched for* on A-23 (task 232). The target is the chip. */

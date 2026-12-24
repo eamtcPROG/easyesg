@@ -30,7 +30,6 @@ set -eu
 DEPLOY_DIR="${DEPLOY_DIR:-$HOME/easyesg-deploy}"
 ENV_FILE=infra/compose/.env.staging
 REGISTRY=ghcr.io/eamtcprog
-IMAGES="api web admin renderer"
 HEALTH_ATTEMPTS=60
 HEALTH_INTERVAL=2
 
@@ -61,8 +60,17 @@ fi
 PREVIOUS="$(grep -E '^IMAGE_TAG=' "$ENV_FILE" | cut -d= -f2)"
 echo "deploy: ${PREVIOUS:-<nothing>} -> ${SHA}"
 
+git fetch --quiet origin
+
 # **Every image must exist before anything running is touched.** A commit whose gates were red was never published, and
-# it fails here with the stack still serving the previous release.
+# it fails here with the stack still serving the previous release. Which images those are is that commit's own stack
+# file's to say (task 292): a release from before the address search has four, and going back to one must still work.
+IMAGES="$(git show "${SHA}:infra/compose/docker-compose.staging.yml" |
+  sed -n "s|^[^#]*${REGISTRY}/easyesg-\([a-z]*\):.*|\1|p" | sort -u)"
+if [ -z "$IMAGES" ]; then
+  echo "deploy: ${SHA} names no image of ours in its stack file" >&2
+  exit 3
+fi
 for image in $IMAGES; do
   if ! docker manifest inspect "${REGISTRY}/easyesg-${image}:${SHA}" >/dev/null 2>&1; then
     echo "deploy: ${REGISTRY}/easyesg-${image}:${SHA} not found — did the image job publish this commit?" >&2
@@ -116,7 +124,6 @@ roll_back() {
 BEFORE="$(applied_migrations)"
 
 # The compose file, the vhost and this script travel with the code, so the tree moves too — not only the tag.
-git fetch --quiet origin
 git checkout --quiet --detach "$SHA"
 pin "$SHA"
 
@@ -141,6 +148,6 @@ compose ps
 
 # Keep this release's images and the previous one's, so a rollback needs no pull; the host's disk is shared.
 docker image ls --format '{{.Repository}}:{{.Tag}}' |
-  grep -E "^${REGISTRY}/easyesg-(api|web|admin|renderer):" |
+  grep -E "^${REGISTRY}/easyesg-(api|web|admin|renderer|addresses):" |
   grep -v -e ":${SHA}\$" ${PREVIOUS:+-e ":${PREVIOUS}\$"} |
   xargs -r docker image rm >/dev/null 2>&1 || true

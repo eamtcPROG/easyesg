@@ -4,7 +4,7 @@ import type { CalcFactorSource, CalcSite } from '@easyesg/contracts';
 import { useFormatter, useTranslations } from 'next-intl';
 import { memo, useCallback, useEffect, useId, useReducer } from 'react';
 import { loadSpreadsheetReaders, readSpreadsheet, SPREADSHEET_OUTCOME } from '@/client/spreadsheet/read-spreadsheet';
-import { decimalForEditing } from '@/lib/decimal-input';
+import { decimalForEditing } from '@easyesg/i18n';
 import { IMPORT_LIMITS } from '../../../tools/import-plan';
 import { IMPORT_EVENT, IMPORT_STAGE, importReducer, INITIAL_IMPORT_STATE } from '../../../tools/import-state';
 import styles from '../../styles/calculator.module.css';

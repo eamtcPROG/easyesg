@@ -10,6 +10,7 @@
   flex-direction: column;
   flex-shrink: 0;
   inline-size: 240px;
+  border-inline-end: 1px solid var(--consolenav-divider);
   background: var(--consolenav-surface);
 }
 
@@ -54,7 +55,7 @@
 .foot {
   flex-shrink: 0;
   padding: var(--space-3);
-  border-block-start: 1px solid var(--consolebar-divider);
+  border-block-start: 1px solid var(--consolenav-divider);
 }
 
 .nav[data-strip='true'] .foot {
@@ -94,7 +95,7 @@
   inline-size: 24px;
   block-size: 1px;
   margin-block-end: var(--space-4);
-  background: var(--consolebar-divider);
+  background: var(--consolenav-divider);
 }
 
 .list {
@@ -144,7 +145,7 @@
    `aria-current` on the anchor carries it to assistive technology besides. */
 .current :is(a) {
   background: var(--consolenav-current-surface);
-  color: var(--consolenav-text-strong);
+  color: var(--consolenav-current-text);
   font-weight: 600;
 }
 
@@ -166,6 +167,11 @@
   flex-shrink: 0;
   inline-size: 20px;
   block-size: 20px;
+}
+
+/* Every icon but the current destination's is quieter than its label (task 294). */
+.item .icon {
+  color: var(--consolenav-heading);
 }
 
 .label {

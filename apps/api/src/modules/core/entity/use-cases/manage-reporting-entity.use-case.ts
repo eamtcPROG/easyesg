@@ -2,6 +2,7 @@ import { validateIdno, validateLei } from '@easyesg/validation';
 import type { DomainError } from '@api/app/filters/domain.error';
 import type { Clock } from '@api/contracts/clock.port';
 import type { OrganizationVocabulary } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
+import { naceCodeKey, naceCodeOf } from '@api/modules/core/organization/models/nace-code.model';
 import type { OrganizationStore } from '@api/modules/core/organization/interfaces/organization-store.interface';
 import { holdsReports } from '@api/modules/core/organization/domain/organization-type';
 import { OrganizationHoldsNoReportsError } from '@api/modules/core/organization/errors/organization.errors';
@@ -83,9 +84,9 @@ export class ManageReportingEntity {
       basis: command.entity.consolidationBasis,
       members: command.entity.consolidationMembers,
     });
-    await this.admitNaceCodes(command.entity.naceCodes);
+    const naceCodes = await this.admitNaceCodes({ codes: command.entity.naceCodes, held: [] });
     await this.admitLegalForm(command.entity.legalForm);
-    return this.store.create({ entity: command.entity, at: this.now() });
+    return this.store.create({ entity: { ...command.entity, naceCodes }, at: this.now() });
   }
 
   async update(command: UpdateEntityCommand): Promise<ReportingEntity> {
@@ -97,7 +98,10 @@ export class ManageReportingEntity {
 
     admitIdentifiers({ identifiers: command.patch, refusals: ENTITY_REFUSALS });
     if (command.patch.consolidationMembers !== undefined) admitMemberIdentifiers(command.patch.consolidationMembers);
-    if (command.patch.naceCodes !== undefined) await this.admitNaceCodes(command.patch.naceCodes);
+    const naceCodes =
+      command.patch.naceCodes === undefined
+        ? undefined
+        : await this.admitNaceCodes({ codes: command.patch.naceCodes, held: existing.naceCodes });
     if (command.patch.legalForm !== undefined) await this.admitLegalForm(command.patch.legalForm);
 
     // FR-19, against the state the patch *results in* rather than the state it arrived at — the
@@ -116,8 +120,9 @@ export class ManageReportingEntity {
     });
 
     const at = this.now();
-    const updated = await this.store.update({ entityId: command.entityId, patch: command.patch, at });
-    if (!updated) throw new EntityNotFoundError();
+    const patch = naceCodes === undefined ? command.patch : { ...command.patch, naceCodes };
+    const updated = await this.store.update({ entityId: command.entityId, patch, at });
+    if (!updated) throw await this.unwritten(command.entityId);
     await this.snapshots.followRecord({ reportingEntityId: command.entityId, at });
     return updated;
   }
@@ -130,8 +135,13 @@ export class ManageReportingEntity {
     if (existing.status === ENTITY_STATUS.ARCHIVED) throw new EntityArchivedError();
 
     if (!(await this.store.archive({ entityId: command.entityId, at: this.now() }))) {
-      throw new EntityNotFoundError();
+      throw await this.unwritten(command.entityId);
     }
+  }
+
+  /** Why a write found no active entity where the read before it had: archived in between, or gone. */
+  private async unwritten(entityId: string): Promise<EntityArchivedError | EntityNotFoundError> {
+    return (await this.store.findEntity(entityId)) === null ? new EntityNotFoundError() : new EntityArchivedError();
   }
 
   /**
@@ -151,25 +161,42 @@ export class ManageReportingEntity {
   }
 
   /**
-   * Every submitted code must be in the classifier registered for the organization's country.
+   * The submitted codes as they are stored — each with the classifier revision it is of, once each — where every one is
+   * in the revision in force for the organization's country, **or is one the entity already holds** (task 297). An
+   * earlier revision's code stays until the Administrator replaces it, so it never stops them saving something else;
+   * one the entity does not hold is a new choice, and a new choice is made from the classifier in force. A code sent
+   * without a revision is read as the one in force, which is all a caller choosing today can mean.
    *
    * **A country registering no classifier admits nothing**, which is deliberate rather than an
    * oversight: it is the same fail-closed answer `legalFormsFor` gives, and an organization can only
-   * exist in a country that registers a legal-form vocabulary anyway (§7.2). An empty `naceCodes`
+   * exist in a country that registers a legal-form vocabulary anyway (§7.2). A country adopting no revision is the same
+   * answer. An empty `naceCodes`
    * is permitted — FR-17 does not require one, and an entity may be classified later.
    */
-  private async admitNaceCodes(codes: readonly string[]): Promise<void> {
-    if (codes.length === 0) return;
+  private async admitNaceCodes(input: {
+    readonly codes: readonly string[];
+    readonly held: readonly string[];
+  }): Promise<readonly string[]> {
+    if (input.codes.length === 0) return [];
 
     const organization = await this.organizations.findBoundOrganization();
     if (!organization) throw new EntityNotFoundError();
 
-    const registered = this.vocabulary.naceCodesFor(organization.countryCode);
+    const { countryCode } = organization;
+    const inForce = this.vocabulary.naceRevisionFor(countryCode);
+    if (inForce === null) throw new NaceCodeUnknownError();
+    const registered = this.vocabulary.naceCodesFor({ countryCode, revision: inForce });
     if (!registered) throw new NaceCodeUnknownError();
-    // A `Set`, so this is one membership test per code rather than a scan of 996 entries per code.
-    for (const code of codes) {
-      if (!registered.has(code)) throw new NaceCodeUnknownError();
+
+    const held = new Set(input.held);
+    const admitted = new Set<string>();
+    for (const text of input.codes) {
+      const ref = naceCodeOf({ text, unqualified: inForce });
+      const key = naceCodeKey(ref);
+      if (!held.has(key) && !(ref.revision === inForce && registered.has(ref.code))) throw new NaceCodeUnknownError();
+      admitted.add(key);
     }
+    return [...admitted];
   }
 }
 

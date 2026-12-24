@@ -225,6 +225,22 @@ test('the user menu carries S-28 and the language choice, and signs out (§4.2, 
     page.getByRole('navigation').getByRole('link', { name: 'Credențiale', exact: true }),
   ).toHaveCount(0);
 
+  // Every row, in the review's order (task 288): the account, how the interface reads and looks — each with the value that
+  // holds now at its end — then help, and the way out.
+  await expect(page.getByRole('menuitem')).toHaveText([
+    'Profil',
+    'Credențiale',
+    /^Limba interfeței\s*Română$/u,
+    /^Aspect\s*Automat$/u,
+    'Scrieți asistenței',
+    'Ieșiți din cont',
+  ]);
+  // A request from the menu carries the screen it was pressed on, as the bands' *Help centre* does (task 235).
+  await expect(page.getByRole('menuitem', { name: 'Scrieți asistenței', exact: true })).toHaveAttribute(
+    'href',
+    /\/help\/contact\?from=%2Fhome$/u,
+  );
+
   // Language is a submenu of this menu, not a separate control (§4.2). Switching is navigation to
   // the same address in another locale (UX-4), so the band comes back in Russian.
   //
@@ -252,6 +268,50 @@ test('the user menu carries S-28 and the language choice, and signs out (§4.2, 
 
   await page.goto('/home');
   await page.waitForURL('**/sign-in?**');
+});
+
+/**
+ * UX-124's *Appearance* (task 288; project owner, 21 Dec 2026: *kept on the account*). **What a browser proves here is
+ * the ground's colour, and that the document arrives with it**: the next page is asked for without running its scripts,
+ * so a choice kept in the browser alone and applied on hydration, which would flash the other scheme, fails there. The
+ * value's own store is `account-profile.e2e-spec.ts`'s.
+ */
+test('the interface keeps the appearance the reader chose, on the next page and at the phone frame (UX-124)', async ({
+  page,
+}) => {
+  const email = addressFor('appearance');
+  await registerAndVerify(page, email);
+  organizations.push(await grantMembership({ email, organizationName: `${RUN_PREFIX} Aspect` }));
+  await page.emulateMedia({ colorScheme: 'light' });
+  await signIn(page, email);
+  const ground = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const light = await ground();
+
+  // By keyboard, for the reason the language's submenu above gives.
+  await accountTrigger(page, { email }).click();
+  await page.getByRole('menuitem', { name: /^Aspect/u }).click();
+  const choices = page.getByRole('menu', { name: /^Aspect/u });
+  await expect(choices.getByRole('menuitemradio')).toHaveText(['Luminos', 'Întunecat', 'Automat']);
+  await expect(choices.getByRole('menuitemradio', { name: 'Automat' })).toHaveAttribute('aria-checked', 'true');
+  await choices.getByRole('menuitemradio', { name: 'Întunecat' }).press('Enter');
+  await expect.poll(ground).not.toBe(light);
+  const dark = await ground();
+
+  // The document as the server wrote it: dark, on a computer set to light. Polled, since the press answers before the
+  // account has it.
+  await expect.poll(async () => (await page.request.get('/reports')).text()).toContain('data-appearance="dark"');
+  await page.goto('/reports');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect(await ground()).toBe(dark);
+
+  // The drawer carries the menu's choices at the phone frame (UX-76), and says which one stands.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Meniu' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Meniu' });
+  await expect(drawer.getByRole('button', { name: 'Întunecat' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(drawer.getByRole('link', { name: 'Scrieți asistenței' })).toBeVisible();
+  await drawer.getByRole('button', { name: 'Luminos' }).click();
+  await expect.poll(ground).toBe(light);
 });
 
 /**

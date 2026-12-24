@@ -54,7 +54,7 @@ const SELECTORS = {
   'vocab-union-alias': `TSTypeAliasDeclaration > TSUnionType > TSLiteralType > Literal[raw=/^['"]/]`,
   'vocab-union-property': `TSPropertySignature > TSTypeAnnotation > TSUnionType > TSLiteralType > Literal[raw=/^['"]/]`,
   'vocab-comparison': `BinaryExpression[operator=/^[!=]==$/][left.operator!="typeof"] > Literal[raw=/^['"]/][value!='']`,
-  'vocab-jsx-attribute': `JSXAttribute[name.name=/^(intent|variant|tone)$/] > Literal[raw=/^['"]/]`,
+  'vocab-jsx-attribute': `JSXAttribute[name.name=/^(intent|variant|tone|meaning)$/] > Literal[raw=/^['"]/]`,
   'vocab-client-module': `Program:has(> ExpressionStatement[directive='use client']) > ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > TSAsExpression`,
   'slot-import': `Program:has(> ExpressionStatement[directive='use client']) > ImportDeclaration:matches([source.value='@radix-ui/react-slot'], [source.value='radix-ui']:has(ImportSpecifier[imported.name='Slot']))`,
   'slot-namespace': `Program:has(> ExpressionStatement[directive='use client']) :matches(MemberExpression, JSXMemberExpression)[property.name='Slot']`,
@@ -180,6 +180,25 @@ const EXPECTED_BLOCKS = [
       ...CLIENT_BOUNDARY,
       ...FORMS,
     ],
+  },
+  {
+    // The countries' names in the reader's language (task 286), which only `Intl.DisplayNames` holds. Proved here for
+    // the reason above: a fixture would have to be written over the module itself.
+    name: 'packages/ui/src/form/phone-countries.ts (NFR-26 Intl carve-out)',
+    files: ['packages/ui/src/form/phone-countries.ts'],
+    selectors: [
+      ...FORMATTING.filter((id) => id !== 'format-intl'),
+      ...TEXT,
+      ...VOCABULARY,
+      ...CLIENT_BOUNDARY,
+      ...FORMS,
+    ],
+  },
+  {
+    // The specimen page's words are a fixture's, read by axe alone; its call sites are real, so only the text half goes.
+    name: 'packages/ui/specimens (the parts, drawn for the axe scan)',
+    files: ['packages/ui/specimens/**/*.{ts,tsx}'],
+    selectors: [...FORMATTING, ...VOCABULARY, ...CLIENT_BOUNDARY, ...FORMS],
   },
 ];
 
@@ -371,7 +390,7 @@ const NEGATIVES = [
       `export type FixtureOmitted = Omit<FixtureRow, 'a'>;\n`,
   },
   {
-    what: 'a JSX attribute outside the intent|variant|tone allowlist',
+    what: 'a JSX attribute outside the intent|variant|tone|meaning allowlist',
     file: 'packages/ui/src/__eslint_fixture_neg_align.tsx',
     content:
       `function FixtureMenu(props: { align: string }) {\n` +

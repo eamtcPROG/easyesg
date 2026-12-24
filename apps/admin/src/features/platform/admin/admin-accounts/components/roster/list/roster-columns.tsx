@@ -1,7 +1,9 @@
 import { ADMIN_ROSTER_KIND, type AdminRosterRow } from '@easyesg/contracts';
-import { COLUMN_ALIGN, type DataTableColumn } from '@easyesg/ui';
+import { COLUMN_ALIGN, COLUMN_SIZE, type DataTableColumn } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
+import { EmailAddress } from '~/shared/email-address';
+import { wholeDate } from '~/shared/whole-date';
 import type { AccountAction } from '../../../tools/account-action-state';
 import { StandingChip } from '../shared/standing-chip';
 import { RosterRowActions } from './roster-row-actions';
@@ -38,12 +40,15 @@ export function useRosterColumns({
   busy,
   onOpen,
   onControl,
+  onOwnCredentials,
 }: {
   readonly operatorId: string;
   /** A control is in flight — the menus' items are disabled until it settles. */
   readonly busy: boolean;
   readonly onOpen: (id: string) => void;
   readonly onControl: (action: AccountAction) => void;
+  /** Leads to A-19, from the reader's own row. */
+  readonly onOwnCredentials: () => void;
 }): readonly DataTableColumn<AdminRosterRow, RosterColumn>[] {
   const t = useTranslations('platform.accounts.table');
   const tRealm = useTranslations('realm.chrome.realm');
@@ -55,7 +60,11 @@ export function useRosterColumns({
       {
         key: ROSTER_COLUMN.ACCOUNT,
         header: t('account'),
-        cell: (row: AdminRosterRow) => <span className="t-body-strong">{row.email}</span>,
+        cell: (row: AdminRosterRow) => (
+          <span className="t-body-strong">
+            <EmailAddress email={row.email} />
+          </span>
+        ),
       },
       {
         key: ROSTER_COLUMN.REALM,
@@ -71,8 +80,9 @@ export function useRosterColumns({
       {
         key: ROSTER_COLUMN.LAST_SIGN_IN,
         header: t('lastSignIn'),
+        size: COLUMN_SIZE.SNUG,
         cell: (row: AdminRosterRow) =>
-          row.lastSignInAt === null ? t('neverSignedIn') : format.dateTime(row.lastSignInAt, 'stamp'),
+          row.lastSignInAt === null ? t('neverSignedIn') : wholeDate(format.dateTime(row.lastSignInAt, 'stamp')),
       },
       {
         key: ROSTER_COLUMN.SUPPORT_ACCESS,
@@ -85,12 +95,14 @@ export function useRosterColumns({
       {
         key: ROSTER_COLUMN.STATE,
         header: t('state'),
+        size: COLUMN_SIZE.FIT,
         cell: (row: AdminRosterRow) => <StandingChip standing={row.standing} />,
       },
       {
         key: ROSTER_COLUMN.ACTIONS,
         header: tChrome('header'),
         align: COLUMN_ALIGN.END,
+        size: COLUMN_SIZE.FIT,
         cell: (row: AdminRosterRow) => (
           <RosterRowActions
             row={row}
@@ -98,10 +110,11 @@ export function useRosterColumns({
             busy={busy}
             onOpen={onOpen}
             onControl={onControl}
+            onOwnCredentials={onOwnCredentials}
           />
         ),
       },
     ],
-    [t, tRealm, tChrome, format, operatorId, busy, onOpen, onControl],
+    [t, tRealm, tChrome, format, operatorId, busy, onOpen, onControl, onOwnCredentials],
   );
 }

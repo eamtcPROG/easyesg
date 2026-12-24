@@ -4,6 +4,7 @@ import { STACK_API_BASE } from '../stack';
 import { settleAnimations } from '../web/support/animations';
 import { restoreSlot, snapshotPlatformStatus, type SlotSnapshot } from '../web/support/provider-config';
 import { OPERATOR_ROLE, cleanupOperators, provisionOperator } from './support/provision';
+import { openSystemLog } from './support/system-log';
 import { currentTotpCode } from './support/totp';
 
 /**
@@ -72,11 +73,11 @@ test('an operator announces a degraded state and planned maintenance, and the he
 
   await page.getByRole('radio', { name: /Funcționare afectată/u }).check();
   // A translation with no Romanian is stopped at the field, before any round trip.
-  await page.getByLabel('Mesajul în engleză').fill('Exports are slow.');
+  await page.getByLabel('Engleză', { exact: true }).fill('Exports are slow.');
   await page.getByRole('button', { name: 'Publicați starea' }).click();
-  await expect(page.getByLabel('Mesajul în română')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByLabel('Română', { exact: true })).toHaveAttribute('aria-invalid', 'true');
 
-  await page.getByLabel('Mesajul în română').fill(MESSAGE);
+  await page.getByLabel('Română', { exact: true }).fill(MESSAGE);
   await page.getByRole('checkbox', { name: 'Anunțați o mentenanță planificată' }).check();
   await page.getByLabel('Începe în ziua').fill(WINDOW_DAY);
   await page.getByLabel('Începe la ora').fill('02:00');
@@ -108,12 +109,7 @@ test('an operator announces a degraded state and planned maintenance, and the he
   });
 
   // The log names the publication, filtered to this run's operator — the log is append-only.
-  await page
-    .getByRole('navigation', { name: 'Secțiunile consolei' })
-    .getByRole('link', { name: 'Conturi de administrator' })
-    .click();
-  await page.waitForURL('**/accounts');
-  const log = page.getByRole('table', { name: 'Intrările jurnalului de sistem, cele mai noi primele' });
+  const log = await openSystemLog(page);
   await expect(
     log.getByRole('row').filter({ hasText: 'A publicat starea platformei' }).filter({ hasText: OPERATOR }),
   ).toHaveCount(1);

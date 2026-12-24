@@ -1,11 +1,10 @@
 'use client';
 
 import type { ReportRequest } from '@easyesg/contracts';
-import { OverflowMenu } from '@easyesg/ui';
+import { OverflowMenu, RowActions } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { REQUEST_PANEL } from '../../tools/report-requests';
 import { MONITOR_REQUESTS_MESSAGES } from '../shared/monitor-requests-messages';
-import styles from '../shared/monitor-requests.module.css';
 import { useRequestPanel } from '../shared/use-request-panel';
 
 /**
@@ -18,8 +17,9 @@ export function MonitorRequestRowActions({ request }: { readonly request: Report
   const { openPanel } = useRequestPanel();
 
   return (
-    <div className={styles.actions}>
-      <OverflowMenu
+    <RowActions
+      menu={
+        <OverflowMenu
         label={t('menu', { client: request.clientName, year: String(request.fiscalYear) })}
         items={[
           {
@@ -34,7 +34,8 @@ export function MonitorRequestRowActions({ request }: { readonly request: Report
             onSelect: () => openPanel({ panel: REQUEST_PANEL.WITHDRAW, request: request.id }),
           },
         ]}
-      />
-    </div>
+        />
+      }
+    />
   );
 }

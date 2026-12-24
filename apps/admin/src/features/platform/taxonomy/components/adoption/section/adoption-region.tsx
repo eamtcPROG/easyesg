@@ -1,6 +1,8 @@
 import type { TaxonomyConsole } from '@easyesg/contracts';
 import { useTranslations } from 'use-intl';
-import { TaxonomyRegion } from '../../shared/taxonomy-region';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
+import { ScreenCardTable } from '~/shared/screen-card-table';
 import { AdoptionForm } from '../form/adoption-form';
 import { AdoptionSchedule } from '../schedule/adoption-schedule';
 import { ADOPTION_MESSAGES } from '../shared/adoption-messages';
@@ -15,9 +17,13 @@ export function AdoptionRegion({ console }: { readonly console: TaxonomyConsole 
   const t = useTranslations(ADOPTION_MESSAGES);
 
   return (
-    <TaxonomyRegion id="taxonomy-adoption" title={t('title')} lede={t('lede')}>
-      <AdoptionSchedule adoption={console.adoption} />
-      <AdoptionForm console={console} />
-    </TaxonomyRegion>
+    <ScreenCard id="taxonomy-adoption" title={t('title')} description={t('lede')}>
+      <ScreenCardTable>
+        <AdoptionSchedule adoption={console.adoption} />
+      </ScreenCardTable>
+      <ScreenCardBody>
+        <AdoptionForm console={console} />
+      </ScreenCardBody>
+    </ScreenCard>
   );
 }

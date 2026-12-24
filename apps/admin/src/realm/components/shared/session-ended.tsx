@@ -24,9 +24,8 @@ import { ADMIN_SESSION_QUERY_KEY } from '../../queries/session';
  * `/sign-in?redirect=…` and nested it in the next `?redirect=`, over and over, until React stopped it at its update
  * limit — and the operator still landed on A-01, which is why `e2e/admin/session.spec.ts` stayed green on it.
  *
- * **In `components/shared/` on one test: is it read by more than one surface?** Six, across both
- * bounded contexts and the realm itself — A-02, A-08, A-18, A-07's two, and A-19's recovery codes —
- * which is also why it is in `realm/` rather than in a feature: `admin-realm-is-a-leaf` runs the
+ * **In `components/shared/` on one test: is it read by more than one surface?** The features' sections and the realm's
+ * own A-19 all draw it, which is also why it is in `realm/` rather than in a feature: `admin-realm-is-a-leaf` runs the
  * other way, and a realm screen may not reach into `features/`.
  */
 export function SessionEnded() {

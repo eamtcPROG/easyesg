@@ -4,9 +4,9 @@ import { useTranslations } from 'use-intl';
 import { CONSOLE_ROLE_LABEL, CONSOLE_ROLES } from '../../../tools/console-role-labels';
 
 /**
- * The console roles to hold, as a checklist (task 67.13; FR-80 behaviour 10) — read by the invitation form and by the
- * record's role editor, which ask the same question of the same five roles. Each role says what it opens, so a choice
- * is made from what the person will be able to do rather than from a name.
+ * The console roles to hold, as a checklist (task 67.13; FR-80 behaviour 10) — in `shared/` because the invitation form
+ * and the record's role editor both ask it of the same five roles. Each role says what it opens, so a choice is made
+ * from what the person will be able to do rather than from a name.
  *
  * **`id` lands on the first role's box**, so a form summary's link to this choice has an element to reach and to focus:
  * a checklist has no single control, and the first box is where the choice begins. A form that binds the choice passes

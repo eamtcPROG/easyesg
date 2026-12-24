@@ -5,7 +5,7 @@ import {
   Callout,
   CALLOUT_INTENT,
   COLUMN_SIZE,
-  SORT_DIRECTION,
+  StatusChip,
   toPageSize,
   type DataTableColumn,
 } from '@easyesg/ui';
@@ -16,8 +16,13 @@ import { ListSearch } from '@/shared/list-search';
 import { useRouter } from '@/i18n/navigation';
 import { calendarDay } from '@/lib/legal-date';
 import { ROUTES, withQuery } from '@/lib/routes';
-import { ROSTER_FILTER_ANY, rosterViewQuery, type RosterView } from '@/lib/relationship-roster';
-import type { RosterEnding, RosterPage } from '../../tools/roster';
+import {
+  RELATIONSHIP_STATE_MEANING,
+  ROSTER_FILTER_ANY,
+  rosterViewQuery,
+  type RosterView,
+} from '@/lib/relationship-roster';
+import type { RosterEnding, RosterPage, RosterRow } from '../../tools/roster';
 import { ROSTER_MESSAGES } from '../../../shared/roster-messages';
 import { RosterRowActions } from './roster-row-actions';
 import { RosterToolbar } from './roster-toolbar';
@@ -37,10 +42,6 @@ const ROSTER_COLUMN = {
 
 type RosterColumnKey = (typeof ROSTER_COLUMN)[keyof typeof ROSTER_COLUMN];
 
-/** The shell asks for a sort; this list has one order and no sortable column, so a change of it changes nothing. */
-const FIXED_SORT = { column: ROSTER_COLUMN.CLIENT, direction: SORT_DIRECTION.ASCENDING } as const;
-const KEEP_ORDER = (): void => undefined;
-
 /** What the last ending was, for the notice above the list — one value, the ending and whom it ended. */
 type Ended = { readonly ending: RosterEnding; readonly client: string } | null;
 
@@ -51,7 +52,7 @@ type Ended = { readonly ending: RosterEnding; readonly client: string } | null;
  * **The view lives in the address** (UX-4), as S-06's does; the one other state is the notice an ending leaves, which
  * nothing else moves with. **An entry's entities are named only while it is active** (§12.5.6's task-118 row (2)): a
  * pending entry opens nothing yet, a closed one says how many it had opened, and an active one whose names could not be
- * read says so rather than claiming none.
+ * read says so rather than claiming none. What was opened and until when is quieter on an entry that is not in force.
  */
 export function RosterList({
   page,
@@ -79,10 +80,12 @@ export function RosterList({
   );
   const clearFilters = useCallback(() => setView({ state: ROSTER_FILTER_ANY, q: '' }), [setView]);
 
-  const columns = useMemo<DataTableColumn<AdvisorRosterEntry, RosterColumnKey>[]>(() => {
+  const columns = useMemo<DataTableColumn<RosterRow, RosterColumnKey>[]>(() => {
+    const inForce = (entry: AdvisorRosterEntry): boolean => entry.state === RELATIONSHIP_STATE.ACTIVE;
+    const weight = (entry: AdvisorRosterEntry): string | undefined => (inForce(entry) ? undefined : styles.quiet);
     const entities = (entry: AdvisorRosterEntry): string => {
       if (entry.state === RELATIONSHIP_STATE.PENDING) return t('entities.pending');
-      if (entry.state !== RELATIONSHIP_STATE.ACTIVE) return t('entities.closed', { count: entry.entityCount });
+      if (!inForce(entry)) return t('entities.closed', { count: entry.entityCount });
       if (entry.entities === null) return t('entities.unreadable');
       if (entry.entities.length === 0) return t('entities.none');
       return format.list(
@@ -94,23 +97,27 @@ export function RosterList({
       {
         key: ROSTER_COLUMN.CLIENT,
         header: t('columns.client'),
-        cell: (entry) => <span className={styles.client}>{entry.clientName ?? t('unnamed')}</span>,
+        cell: (entry) => <span className={styles.name}>{entry.clientName ?? t('unnamed')}</span>,
       },
       {
         key: ROSTER_COLUMN.STATE,
         header: t('columns.state'),
-        cell: (entry) => <span>{t(`state.${entry.state}`)}</span>,
+        size: COLUMN_SIZE.FIT,
+        cell: (entry) => (
+          <StatusChip meaning={RELATIONSHIP_STATE_MEANING[entry.state]}>{t(`state.${entry.state}`)}</StatusChip>
+        ),
       },
       {
         key: ROSTER_COLUMN.ENTITIES,
         header: t('columns.entities'),
-        cell: (entry) => <span>{entities(entry)}</span>,
+        cell: (entry) => <span className={weight(entry)}>{entities(entry)}</span>,
       },
       {
         key: ROSTER_COLUMN.EXPIRY,
         header: t('columns.expiry'),
+        size: COLUMN_SIZE.FIT,
         cell: (entry) => (
-          <span className="t-numeric">
+          <span className={weight(entry)}>
             {entry.expiresOn === null
               ? t('expiry.none')
               : t('expiry.until', { date: format.dateTime(calendarDay(entry.expiresOn), 'calendar') })}
@@ -122,8 +129,8 @@ export function RosterList({
         header: t('columns.plan'),
         // The client's plan, an active entry's alone (182/146). The api answers none until the billing context names
         // plans (task 54.4), and a plan's name has no words here before then: the cell says *no plan* for an active
-        // entry and nothing for any other.
-        cell: (entry) => (entry.state === RELATIONSHIP_STATE.ACTIVE ? <span>{t('plan.none')}</span> : null),
+        // entry and a dash for any other.
+        cell: (entry) => <span className={weight(entry)}>{inForce(entry) ? t('plan.none') : t('plan.notShown')}</span>,
       },
       {
         key: ROSTER_COLUMN.ACTIONS,
@@ -146,16 +153,19 @@ export function RosterList({
           {t(`ending.${ended.ending}.success.body`, { client: ended.client })}
         </Callout>
       )}
-      <ListSearch value={view.q} label={t('searchLabel')} onSearchAction={(q) => setView({ q })} />
-      <RosterToolbar view={view} counter={counter} onViewChangeAction={setView} />
-
-      <IndexView<AdvisorRosterEntry, RosterColumnKey>
+      <IndexView<RosterRow, RosterColumnKey>
+        toolbar={
+          <RosterToolbar
+            search={<ListSearch value={view.q} label={t('searchLabel')} onSearchAction={(q) => setView({ q })} />}
+            view={view}
+            counter={counter}
+            onViewChangeAction={setView}
+          />
+        }
         page={page}
         caption={t('caption')}
         columns={columns}
         rowKey={(entry) => entry.id}
-        sort={FIXED_SORT}
-        onSortChange={KEEP_ORDER}
         onPageChange={(next) => setView({ page: next })}
         onPageSizeChange={(size) => setView({ pageSize: toPageSize(size) })}
         empty={{

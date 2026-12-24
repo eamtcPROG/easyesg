@@ -4,14 +4,22 @@ import { useMemo } from 'react';
 import { useTranslations } from 'use-intl';
 import { FilterBar } from '~/shared/filter-bar';
 import type { SearchChange } from '~/shared/search-change';
-import { ANY_SEGMENT, metricsIsFiltered, metricsSearchFromForm, type MetricsSearch } from '../../tools/metrics-search';
+import {
+  ANY_SEGMENT,
+  metricsFiltersFromForm,
+  metricsIsFiltered,
+  metricsQueryString,
+  withMetricsFilters,
+  type MetricsSearch,
+} from '../../tools/metrics-search';
 import { METRICS_MESSAGES } from '../shared/metrics-messages';
 
 /**
  * A-06's period and segment (task 69; §12.5.6's task-69 row (5), (7)), held in the URL — the console's filter row, as
  * A-08's log draws it: two days and three segments, *Filtrați*, and while a filter is in force *Ștergeți filtrele*. The
  * days show the period read, the api's default included; a segment offers what the period's events hold, the plan
- * *no plan* alone while billing answers none. Keyed on the address, so an uncontrolled form resets when it moves.
+ * *no plan* alone while billing answers none. Keyed on what is read, so an uncontrolled form
+ * resets when that moves and not when a view is opened.
  */
 export function MetricsFiltersForm({
   metrics,
@@ -33,11 +41,11 @@ export function MetricsFiltersForm({
 
   return (
     <FilterBar
-      key={JSON.stringify(search)}
+      key={metricsQueryString(search)}
       label={t('region')}
       action={(data) => {
-        const filters = metricsSearchFromForm(data);
-        onSearchChange(() => filters);
+        const filters = metricsFiltersFromForm(data);
+        onSearchChange((current) => withMetricsFilters(current, filters));
       }}
       actions={
         <>
@@ -45,7 +53,7 @@ export function MetricsFiltersForm({
             {t('submit')}
           </Button>
           {metricsIsFiltered(search) ? (
-            <Button type="button" variant={BUTTON_VARIANT.SUBTLE} onClick={() => onSearchChange(() => ({}))}>
+            <Button type="button" variant={BUTTON_VARIANT.SUBTLE} onClick={() => onSearchChange((current) => withMetricsFilters(current, {}))}>
               {t('clear')}
             </Button>
           ) : null}

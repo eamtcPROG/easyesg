@@ -72,16 +72,16 @@
 }
 
 /*
- * ── The card form, `RecordCard` (28 Sep 2026) ────────────────────────────────────────────────────
+ * ── The card form, `RecordCard` (28 Sep 2026; the review's form screen since task 288) ───────────────────────────────
  *
- * In this stylesheet rather than its own because it draws `RecordSection` — one section, two frames —
- * and a section's classes are this module's. Inside the card a section loses its box and is ruled off
- * from the one above it: the artboard draws one surface with its groups inside, not a box per group.
+ * In this stylesheet rather than its own because it draws `RecordSection` — one section, two frames — and a section's
+ * classes are this module's. Inside the card a section loses its box and is ruled off from the one above it, the rule
+ * running the card's whole width: one surface with its groups inside, not a box per group.
  */
 
 /* A container, so the side column is placed by the room the card has rather than by the viewport: no breakpoint wider
    than `wide` has a value (OQ-13), and beside a column the surface's width is what matters. No width cap — the
-   workspace column is fluid, and at 1440 the surface lands on the artboard's own 1000px. */
+   workspace column is fluid, and at 1440 the surface lands on the boards' own 1000px. */
 .card {
   container: record-card / inline-size;
   display: flex;
@@ -96,69 +96,118 @@
   align-items: start;
 }
 
-/* The side column beside the surface once the surface keeps 40rem beside its 22rem — 64rem of card — and beneath it
-   otherwise, so a narrow window never squeezes the form to make room for the column. */
-@container record-card (min-width: 64rem) {
+/* The boards' 320px column beside the card once the card keeps 35rem beside it — the page at `wide`, where the review
+   puts S-15 on one screen — and beneath it otherwise, so a narrow window never squeezes the form for the column. */
+@container record-card (min-width: 56.5rem) {
   .layoutWithAside {
-    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-columns: minmax(0, 1fr) 20rem;
   }
 }
 
+/* The card with what is said of the whole record above it. */
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-inline-size: 0;
+}
+
+/* The width of its row, above the buttons in a foot and above the card where there is none — and no row at all until
+   there is something to say. */
+.answer {
+  flex: 1 1 100%;
+}
+
+.answer:empty {
+  display: none;
+}
+
+/* A container of its own: the fields inside it are laid out by its width (`record-fields.module.css`). */
 .surface {
+  container: record-surface / inline-size;
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-2);
   background: var(--surface-default);
-  box-shadow: var(--elevation-1);
+
+  --record-inset: var(--space-5);
+}
+
+@media (min-width: 40rem) {
+  .surface {
+    --record-inset: var(--space-7);
+  }
 }
 
 .surfaceBody {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  padding: var(--space-5);
 }
 
-@media (min-width: 40rem) {
-  .surfaceBody {
-    padding: var(--space-7);
-  }
+/* What stands above the first group — the form's error summary — inset as the groups are. */
+.surface .surfaceBody > * {
+  margin: var(--record-inset) var(--record-inset) 0;
 }
 
-.surfaceBody > .section {
+/* And the whole of the card where no group follows it: a read that failed, a state with nothing to fill in. */
+.surface .surfaceBody > :last-child {
+  margin-block-end: var(--record-inset);
+}
+
+.surface .surfaceBody > .section {
+  margin: 0;
   border: 0;
   border-radius: 0;
   background: none;
-  padding: 0;
+  padding: var(--record-inset);
+  gap: var(--space-5);
 }
 
-.surfaceBody > .section + .section {
+.surface .surfaceBody > .section + .section {
   border-block-start: 1px solid var(--border-default);
-  padding-block-start: var(--space-6);
 }
 
-/* The surface's foot: the record's commit, at the end, as the artboard draws it. */
+.surfaceBody .sectionHeader {
+  gap: var(--space-2);
+}
+
+.surfaceBody .sectionDescription {
+  font: 400 14px/20px var(--font-text);
+}
+
+/* The card's foot: the record's commit, at the end, as the boards draw it. */
 .surfaceActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-4);
-  padding: var(--space-5);
+  padding: var(--space-5) var(--record-inset);
   border-block-start: 1px solid var(--border-default);
+  border-end-start-radius: var(--radius-2);
+  border-end-end-radius: var(--radius-2);
+  background: var(--surface-default);
+}
+
+/* The foot kept at the window's while the card's own is below it — UX-86's sticky bar. It needs no script: a sticky
+   element rests in its own place as soon as that place is in view. */
+.surface[data-foot='sticky'] .surfaceActions {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  box-shadow: var(--elevation-1);
+}
+
+/* And a field reached by the keyboard is brought clear of it (WCAG 2.2 SC 2.4.11): the bar's height at one row of
+   buttons, twice that below `medium`, where its buttons may take two. */
+.surface[data-foot='sticky'] .surfaceBody :is(input, textarea, button, a, [tabindex]) {
+  scroll-margin-block-end: 9rem;
 }
 
 @media (min-width: 40rem) {
-  .surfaceActions {
-    padding: var(--space-5) var(--space-7);
+  .surface[data-foot='sticky'] .surfaceBody :is(input, textarea, button, a, [tabindex]) {
+    scroll-margin-block-end: 6rem;
   }
-}
-
-.aside {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  min-inline-size: 0;
 }

@@ -16,11 +16,18 @@
   background: var(--surface-sunken);
 }
 
-.action[aria-current] {
+.action[aria-current],
+.action[aria-pressed='true'] {
   font-weight: 600;
 }
 
-/* Names the locale rows that follow it. Not a heading: the panel's landmark is the section list
+/* Three rows of the one list, under the words that name them. */
+.choices {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Names the locale or the appearance rows that follow it. Not a heading: the panel's landmark is the section list
    above, and a second heading level here would imply a structure the specimen does not draw. */
 .group {
   margin: 0;

@@ -25,6 +25,7 @@ const field = (over: Partial<DisclosureField> = {}): DisclosureField => ({
   dimensionLabel: null,
   origin: DISCLOSURE_ORIGIN.REPORTED,
   derived: false,
+  summed: false,
   derivedFrom: [],
   explanation: null,
   overriddenBy: null,
@@ -67,7 +68,6 @@ const setUp = (over: Partial<DisclosureField> = {}) => {
       <span id="field-label">{NARRATIVE_LABEL}</span>
       <DisclosureControl
         field={field(over)}
-        readOnly={false}
         labelledBy="field-label"
         describedBy=""
         onCommit={onCommit}
@@ -129,23 +129,41 @@ describe('DisclosureControl — a country the picker does not offer (task 260)',
   const ROMANIA = { value: 'country:RO', label: null, code: 'RO', hazardous: null };
   const countryField = (over: Partial<DisclosureField>) =>
     field({ elementKey: 'CountryOfSite', kind: DISCLOSURE_KIND.ENUMERATION, label: COUNTRY_LABEL, options: [MOLDOVA], held: [ROMANIA], ...over });
-  const mount = (over: Partial<DisclosureField>, readOnly: boolean) =>
+  const mount = (over: Partial<DisclosureField>) =>
     render(
       <NextIntlClientProvider locale="ro" messages={{ organization: ro.organization }}>
         <span id="field-label">{COUNTRY_LABEL}</span>
-        <DisclosureControl field={countryField(over)} readOnly={readOnly} labelledBy="field-label" describedBy="" onCommit={vi.fn()} />
+        <DisclosureControl field={countryField(over)} labelledBy="field-label" describedBy="" onCommit={vi.fn()} />
       </NextIntlClientProvider>,
     );
 
-  it('names a stored foreign country by its code, read-only, rather than as no choice', () => {
-    mount({ valueText: 'country:RO' }, true);
-    expect(screen.getByText('RO')).toBeInTheDocument();
-    expect(screen.queryByText(ro.organization.wizard.field.unnamed)).toBeNull();
-  });
-
   it('shows a pre-filled foreign country chosen in the select, which stays a select', () => {
-    mount({ defaultValue: { valueText: 'country:RO', valueNumeric: null, valueBoolean: null, valueDate: null } }, false);
+    mount({ defaultValue: { valueText: 'country:RO', valueNumeric: null, valueBoolean: null, valueDate: null } });
     expect(screen.getByRole('combobox', { name: COUNTRY_LABEL })).toHaveTextContent('RO');
     expect(screen.queryByRole('radiogroup')).toBeNull();
+  });
+});
+
+describe('an answer that arrives from outside the control (tasks 35.2, 292)', () => {
+  const DEFAULTED = { kind: DISCLOSURE_KIND.TEXT, defaultValue: { valueNumeric: null, valueText: 'Orhei', valueBoolean: null, valueDate: null } };
+  const element = (over: Partial<DisclosureField>) => (
+    <NextIntlClientProvider locale="ro" messages={{ organization: ro.organization }}>
+      <span id="label">{NARRATIVE_LABEL}</span>
+      <DisclosureControl field={field(over)} labelledBy="label" describedBy="help" onCommit={vi.fn()} />
+    </NextIntlClientProvider>
+  );
+
+  it('replaces a default nobody touched — the town the record gave, once an address in another is chosen', () => {
+    const { rerender } = render(element(DEFAULTED));
+    expect(screen.getByRole('textbox')).toHaveValue('Orhei');
+    rerender(element({ kind: DISCLOSURE_KIND.TEXT, valueText: 'Bălți' }));
+    expect(screen.getByRole('textbox')).toHaveValue('Bălți');
+  });
+
+  it('never replaces what is being typed', () => {
+    const { rerender } = render(element(DEFAULTED));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Cahul' } });
+    rerender(element({ kind: DISCLOSURE_KIND.TEXT, valueText: 'Bălți' }));
+    expect(screen.getByRole('textbox')).toHaveValue('Cahul');
   });
 });

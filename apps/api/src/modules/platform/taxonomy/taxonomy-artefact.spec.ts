@@ -285,12 +285,29 @@ describe('the shipped VSME taxonomy artefacts', () => {
       expect(nace?.external).toBeNull();
       // Sections A–V, divisions, groups and classes: NACE Rev. 2.1's own structure.
       expect(nace?.members).toHaveLength(1047);
+      // Which revision they are, said by the registry (task 297): a code names nothing without it.
+      expect(nace?.revision).toBe('2.1');
       const cereals = nace?.members.find((m) => m.key === 'NACE_A0111');
-      // The pointed code is what CAEM prints and what `nace-code.md.json` is keyed by.
+      // The pointed code is what CAEM prints and what `nace-code.md.2.1.json` is keyed by.
       expect(cereals?.code).toBe('01.11');
       expect(cereals?.labels.en).toBe('Growing of cereals, other than rice, leguminous crops and oil seeds');
       expect(nace?.members.find((m) => m.key === 'NACE_A')?.code).toBe('A');
       expect(errors).not.toHaveBeenCalled();
+    });
+
+    it('holds exactly the codes of the classifier that names them, in every registered version (task 297)', () => {
+      // A member the classifier of its own revision lacks shows a Romanian reader English; one it holds and EFRAG
+      // does not is a code S-13 stores and B1 cannot say.
+      const versions = registry().registeredVersions({ standard: TAXONOMY_STANDARD.VSME });
+      expect(versions.length).toBeGreaterThan(1);
+      for (const version of versions) {
+        const nace = registry().enumeration({ ...at, version, key: 'nace:NACE_AllEconomicActivitiesNAMember' });
+        const named = entries.find((entry) => entry.kind === 'nace_code' && entry.scope === `md.${nace?.revision}`);
+        expect(named).toBeDefined();
+        expect((nace?.members.map((member) => member.code) ?? []).sort()).toEqual(
+          Object.keys(named?.payload.codes as Record<string, unknown>).sort(),
+        );
+      }
     });
   });
 
@@ -307,8 +324,9 @@ describe('the shipped VSME taxonomy artefacts', () => {
    * the extractor.
    *
    * Asserted on **every registered version**, like the B3/C3 guard above: both shipped artefacts
-   * carry the same 38, and a re-extraction that broke one would otherwise be caught only on
-   * whichever version a constant happened to name.
+   * carry the same 40, and a re-extraction that broke one would otherwise be caught only on
+   * whichever version a constant happened to name. Two of the 40 are the Digital Template's
+   * (`digital-template-artefact.spec.ts` holds them to it); the label role states the other 38.
    */
   it('carries the units EFRAG admits per element, in every version', () => {
     const taxonomy = registry();
@@ -324,6 +342,8 @@ describe('the shipped VSME taxonomy artefacts', () => {
       AmountOfWaterWithdrawnAtSitesLocatedInAreasOfHighWaterStress: 'm3',
       AreaOfSiteInBiodiversitySensitiveArea: 'ha sqkm',
       EnergyConsumptionFromElectricity: 'MWh',
+      EnergyConsumptionFromFuels: 'MWh',
+      EnergyConsumptionFromSelfGeneratedElectricity: 'MWh',
       GrossLocationBasedScope2GreenhouseGasEmissions: 'tCO2e',
       GrossMarketBasedScope2GreenhouseGasEmissions: 'tCO2e',
       GrossScope1GreenhouseGasEmissions: 'tCO2e',
@@ -408,7 +428,7 @@ describe('the shipped VSME taxonomy artefacts', () => {
       stated: stated.length,
       fixed: stated.filter((element) => element.unitCodes.length === 1).length,
       chosen: stated.filter((element) => element.unitCodes.length > 1).length,
-    }).toEqual({ stated: 38, fixed: 25, chosen: 13 });
+    }).toEqual({ stated: 40, fixed: 27, chosen: 13 });
 
     // B4's three, which is the module that made this task precede 36.5.
     for (const key of ['AmountOfEmissionToAir', 'AmountOfEmissionToWater', 'AmountOfEmissionToSoil']) {
@@ -417,6 +437,25 @@ describe('the shipped VSME taxonomy artefacts', () => {
         units: ['kg', 't'],
       });
     }
+  });
+
+  /**
+   * What S-48 assumes (`architecture.md` §12.5.6's task-250 row (6)): its columns are the newest adopted version's, and
+   * the monitor's copy does not say which version a figure was reported under. **A version that changes an element's
+   * units fails here**, and the copy then has to carry the report's version before that version is adopted.
+   */
+  it('gives an element the same units in every registered version', () => {
+    const taxonomy = registry();
+    const unitsByElement = new Map<string, Set<string>>();
+    const versions = taxonomy.registeredVersions({ standard: TAXONOMY_STANDARD.VSME });
+    for (const version of versions) {
+      for (const element of taxonomy.taxonomy({ standard: TAXONOMY_STANDARD.VSME, version })?.elements ?? []) {
+        const units = unitsByElement.get(element.key) ?? new Set<string>();
+        unitsByElement.set(element.key, units.add(element.unitCodes.join(' ')));
+      }
+    }
+    expect(versions.length).toBeGreaterThan(1);
+    expect([...unitsByElement].filter(([, units]) => units.size > 1)).toEqual([]);
   });
 
   it('pins new reports to a version that is actually registered', () => {

@@ -22,7 +22,7 @@ import { PasswordForm } from './password-form';
  * is reachable, and from there both a provider sign-in and a password link serve it. For the same
  * reason there is no sign-out here: nothing is signed in to leave.
  */
-export function GrantPasswordStep({ email }: { readonly email: string }) {
+export function GrantPasswordStep() {
   const t = useTranslations(SETUP_MESSAGES);
   // S-01's own words for the same choice (OQ-35): one control, one sentence.
   const tSignIn = useTranslations('identity.signIn');
@@ -36,7 +36,6 @@ export function GrantPasswordStep({ email }: { readonly email: string }) {
 
   return (
     <PasswordForm
-      intro={t('passwordIntroGrant', { email })}
       submit={(password) => setFirstPasswordByGrantAction({ password, remember })}
       staleAction={toSignIn(t('signInAgain'))}
       lapsed={

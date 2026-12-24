@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
+import { CheckboxMark } from './checkbox-mark';
 import styles from './checkbox.module.css';
 
 /**
@@ -34,6 +35,9 @@ import styles from './checkbox.module.css';
  */
 export interface CheckboxProps extends Omit<ComponentPropsWithRef<'input'>, 'id' | 'type'> {
   label: ReactNode;
+  /** Hides the label visually while keeping it for assistive technology — for a box in a grid whose row and column
+   *  already say it (task 289). Never simply omitted: the label is still the control's name, and its press. */
+  labelHidden?: boolean;
   /** Visible by default, one to two sentences (UX-17). */
   help?: ReactNode;
   /** Three-part, localized, from the caller. Renders the invalid state when present. */
@@ -44,6 +48,7 @@ export interface CheckboxProps extends Omit<ComponentPropsWithRef<'input'>, 'id'
 
 export function Checkbox({
   label,
+  labelHidden = false,
   help,
   error,
   id,
@@ -63,16 +68,14 @@ export function Checkbox({
 
   return (
     <div className={[styles.field, className].filter(Boolean).join(' ')}>
-      <label className={styles.row} htmlFor={fieldId}>
-        <input
+      <label className={labelHidden ? `${styles.row} ${styles.bare}` : styles.row} htmlFor={fieldId}>
+        <CheckboxMark
           {...input}
           id={fieldId}
-          type="checkbox"
-          className={styles.input}
           aria-invalid={error ? true : undefined}
           aria-describedby={description}
         />
-        <span className={styles.label}>{label}</span>
+        <span className={labelHidden ? styles.labelHidden : styles.label}>{label}</span>
       </label>
       {help ? (
         <span id={helpId} className={styles.help}>

@@ -1,0 +1,387 @@
+/* An invoice line's card (task 291), as `S-09-calculator` draws it: its head, one bar, four cells in the same columns on
+   every card, and beneath them whatever is open, each part ruled from the one above. Token values only (UX-127). */
+
+.card {
+  /* The cells are laid out by the card's own width, which the rail takes from at `wide`, and not by the window's. */
+  container: line / inline-size;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-2);
+  background: var(--surface-default);
+}
+
+.card p,
+.card dl,
+.card dd {
+  margin: 0;
+}
+
+/* The head: what the line is, then its marks and ⋯ at the far side. On a phone the marks go beneath the name and ⋯ keeps
+   its corner. */
+.head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'icon identity menu' '. marks marks';
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-5);
+}
+
+@container line (min-width: 30rem) {
+  .head {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'icon identity marks menu';
+  }
+}
+
+.menu {
+  --overflow-trigger-size: 36px;
+
+  grid-area: menu;
+}
+
+.sourceIcon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+.sourceIcon svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.identity {
+  grid-area: identity;
+  min-inline-size: 0;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.name {
+  margin: 0;
+  color: var(--text-default);
+  font: 600 16px/22px var(--font-text);
+  overflow-wrap: anywhere;
+}
+
+.rename {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-1);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.rename:hover {
+  background: var(--surface-sunken);
+  color: var(--text-default);
+}
+
+.rename svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.renaming {
+  max-inline-size: 22rem;
+}
+
+.source {
+  color: var(--text-muted);
+  font: 400 13.5px/20px var(--font-text);
+}
+
+.marks {
+  grid-area: marks;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Which half of B3 the line counts toward: a fact about it, outlined, where a state's pill is filled. */
+.scope {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  color: var(--text-body);
+  font: 500 13px/20px var(--font-text);
+  white-space: nowrap;
+}
+
+/* The bar over the cells: how the line is entered, and whose tonnes it reports. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-block-start: 1px solid var(--border-default);
+}
+
+/* The control is drawn a step shorter than a field in a bar of its own, through the height every control reads. */
+.entry {
+  --field-block-size: 34px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.entryCaption {
+  color: var(--text-muted);
+  font: 400 13.5px/20px var(--font-text);
+}
+
+/* Its words end where the cells' edge is, and its ground reaches past them. */
+.barAction {
+  margin-inline: auto calc(var(--space-4) * -1);
+}
+
+.barNote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-muted);
+  font: 400 13.5px/20px var(--font-text);
+}
+
+.barNote svg {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+/* Four columns where the card holds four and two where it holds two — by the one rule, so the columns of one card stand
+   under another's; on a phone the invoice's field and the period each take the row. The hairline between them is the gap. */
+.cells {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border-block-start: 1px solid var(--border-default);
+  border-end-start-radius: var(--radius-2);
+  border-end-end-radius: var(--radius-2);
+  background: var(--border-default);
+}
+
+@container line (max-width: 29.999rem) {
+  .cell:first-child,
+  .cell:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@container line (min-width: 54rem) {
+  .cells {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface-default);
+}
+
+.cellLabel {
+  color: var(--text-muted);
+  font: 500 11px/16px var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The value stands on a field's height whether it is typed or read, so the four sit on one line. */
+.cellValue {
+  color: var(--text-default);
+  font: 500 16px/24px var(--font-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cellValue > p:first-child,
+.monthlyFigure > p,
+.emissions {
+  min-block-size: var(--field-block-size);
+  align-content: center;
+}
+
+.cellNote.cellNote {
+  margin-block-start: var(--space-2);
+  color: var(--text-muted);
+  font: 400 13px/19px var(--font-text);
+}
+
+.monthlyFigure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.emissions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+}
+
+.tonnes {
+  font-weight: 600;
+}
+
+.how {
+  color: var(--accent);
+  font: 400 13.5px/20px var(--font-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* What stands beneath the cells: the months, the derivation, a substitute — or, in their place, why there is no figure,
+   which is the card's own answer rather than something opened under it. */
+.area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border-block-start: 1px solid var(--border-default);
+  background: var(--surface-sunken);
+}
+
+.area:has(> .reason) {
+  background: var(--surface-default);
+}
+
+.area:last-child {
+  border-end-start-radius: var(--radius-2);
+  border-end-end-radius: var(--radius-2);
+}
+
+.cells:not(:last-child) {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.areaNote.areaNote {
+  color: var(--text-muted);
+  font: 400 13px/19px var(--font-text);
+}
+
+.areaActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.superseded {
+  color: var(--text-muted);
+  font-size: 13px;
+  text-decoration: line-through;
+  text-decoration-color: var(--border-strong);
+}
+
+.reason {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The twelve months: the area is their ground, so the group draws none of its own. */
+.months.months {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.monthGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(112px, calc((100% - 5 * var(--space-4)) / 6)), 1fr));
+  gap: var(--space-4);
+  padding-block-start: var(--space-3);
+}
+
+.monthValue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.monthValue dt {
+  color: var(--text-muted);
+  font: 400 13px/18px var(--font-text);
+}
+
+.monthValue dd {
+  color: var(--text-default);
+  font-variant-numeric: tabular-nums;
+}
+
+.monthFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-5);
+  padding-block-start: var(--space-3);
+}
+
+.monthTotal {
+  color: var(--text-default);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* UX-42's four steps. */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-4);
+}
+
+.stepTitle {
+  color: var(--text-default);
+  font-weight: 500;
+}
+
+.stepDetail {
+  grid-column: 1;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.stepValue {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--text-default);
+  white-space: nowrap;
+}

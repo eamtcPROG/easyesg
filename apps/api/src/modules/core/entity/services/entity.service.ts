@@ -2,7 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { commaSeparatedKeys } from '@api/contracts/types/comma-separated';
 
 import { requestLocale } from '@api/infrastructure/persistence/request-context';
-import type { ReportingEntity } from '../models/reporting-entity.model';
+import { supersededCount } from '../domain/nace-code';
+import { ENTITY_STATUS, type ReportingEntity, type ReportingEntityAsRead } from '../models/reporting-entity.model';
 import {
   REPORTING_ENTITY_STORE,
   type ReportingEntityStore,
@@ -30,6 +31,10 @@ import type { NaceCodeMatch } from '../models/reporting-entity.model';
  * statement, no rule applies, and a class wrapping one query would be the pass-through CLAUDE.md
  * warns about rather than the seam it requires. The writes carry UC-52, UC-53 and UC-55, which is
  * where `ManageReportingEntity` earns its place.
+ *
+ * **Every entity it answers says how many of its activity codes need checking** (task 297), measured here against the
+ * revision in force once per request: the record holds what was chosen and when, and whether that is still the
+ * classifier's current word changes on a date with no write.
  */
 @Injectable()
 export class EntityService {
@@ -60,22 +65,38 @@ export class EntityService {
       : this.naceCodes.search({ query: input.query, limit: input.limit, locale });
   }
 
-  list(): Promise<ReportingEntity[]> {
-    return this.store.listEntities();
+  async list(): Promise<ReportingEntityAsRead[]> {
+    return this.asRead(await this.store.listEntities());
   }
 
-  async view(entityId: string): Promise<ReportingEntity> {
+  async view(entityId: string): Promise<ReportingEntityAsRead> {
     const entity = await this.store.findEntity(entityId);
     if (!entity) throw new EntityNotFoundError();
-    return entity;
+    return this.oneAsRead(entity);
   }
 
-  create(command: CreateEntityCommand): Promise<ReportingEntity> {
-    return this.manage.create(command);
+  async create(command: CreateEntityCommand): Promise<ReportingEntityAsRead> {
+    return this.oneAsRead(await this.manage.create(command));
   }
 
-  update(command: UpdateEntityCommand): Promise<ReportingEntity> {
-    return this.manage.update(command);
+  async update(command: UpdateEntityCommand): Promise<ReportingEntityAsRead> {
+    return this.oneAsRead(await this.manage.update(command));
+  }
+
+  private async oneAsRead(entity: ReportingEntity): Promise<ReportingEntityAsRead> {
+    const [read] = await this.asRead([entity]);
+    return read;
+  }
+
+  private async asRead(entities: readonly ReportingEntity[]): Promise<ReportingEntityAsRead[]> {
+    const inForce = await this.naceCodes.revisionInForce();
+    return entities.map((entity) => ({
+      ...entity,
+      activitiesToReview:
+        inForce === null || entity.status === ENTITY_STATUS.ARCHIVED
+          ? 0
+          : supersededCount({ codes: entity.naceCodes, inForce }),
+    }));
   }
 
   archive(command: ArchiveEntityCommand): Promise<void> {

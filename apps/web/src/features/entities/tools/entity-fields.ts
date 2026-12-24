@@ -1,5 +1,5 @@
 import type { CreateReportingEntityRequest, NaceCodeMatch, ReportingEntity } from '@easyesg/contracts';
-import { COORDINATES, formatCoordinates, parseCoordinates } from './coordinates';
+import { COORDINATES, formatCoordinates, parseCoordinates } from '@/lib/coordinates';
 import type { ConsolidationBasis } from './entities';
 
 /**
@@ -123,7 +123,8 @@ export const toFields = (entity: ReportingEntity | null): EntityFields => ({
  *
  * The activity codes arrive beside the fields rather than inside them: a `useFieldArray` of codes
  * would put the words in form state where nothing edits them, so the form tracks the list on its
- * own and hands it here.
+ * own and hands it here. Each is sent by its key, the code with the classifier revision it is from, as it is stored
+ * (task 297) — so an old code nobody has replaced goes back exactly as it came.
  */
 export const toRequest = (
   fields: EntityFields,
@@ -141,7 +142,7 @@ export const toRequest = (
   registeredPostalCode: orNull(fields.registeredPostalCode),
   reportContactName: orNull(fields.reportContactName),
   reportContactEmail: orNull(fields.reportContactEmail),
-  naceCodes: codes.map((code) => code.code),
+  naceCodes: codes.map((code) => code.key),
   consolidationBasis:
     fields.consolidationBasis === '' ? null : (fields.consolidationBasis as ConsolidationBasis),
   sites: fields.sites.filter(kept).map((site) => {

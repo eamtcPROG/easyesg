@@ -31,6 +31,9 @@ export interface ChangeReportScopeCommand {
  * snapshot follows the entity until it is (task 180.2) — a row written here would end that for a report whose reporter
  * never looked. The field's default is the scope's, so opening B1 commits the new option as it always did.
  *
+ * **An answer being saved is waited for** (task 302): the save holds the report, so the update below lands after it and
+ * `followBasis` reads what it stored; one arriving later is judged by the new scope.
+ *
  * **The lock is checked here and enforced below**, as the creation's is: a scope change inside a locked period is
  * refused by `core.report`'s own trigger, and an archived entity's by its own (task 214), for whoever arrives between
  * this read and the write. Both triggers reach the B1 write too, through the shared report-scoped guard.

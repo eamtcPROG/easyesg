@@ -41632,3 +41632,1237 @@ invariant cases green on both; `pnpm lint`; `pnpm --filter @easyesg/api typechec
 3,881 tests); `pnpm boundaries`; `pnpm docs:check`; and `pnpm e2e`, 64 suites two at a time and 56 alone, 3,415 tests.
 Skipped, by the same table: `openapi:check` and `e2e:worker`, no controller or consumer having changed, and every front-end
 suite. Staging's rows were not looked at.
+
+## Three defects a drawing of every screen found · 2026-12-16
+
+Task 285, asked for by the project owner. Every screen of both applications was captured from the built bundles for a
+design review, and three things were wrong that no gate had said. A fourth came out of repairing the first.
+
+**The console's typefaces took two repairs, and the first passed everything but its own test.** The faces were imported
+where `apps/web` imports them, in `globals.css`. The build succeeded, the lint and the unit suite passed, and 64 of the
+console's 65 journeys passed with the operating system's font still on the screen. The new test asks the built bundle to load
+each face, and it failed on the first. Vite inlines an `@import` before PostCSS runs, then `@tailwindcss/postcss` rebuilds
+every rule without the file it came from, so Vite could not place `./files/…`, warned, and shipped no font. Next.js's loader
+does it in an order that works, which is why the same lines are right in `apps/web`. In a stylesheet with nothing of
+Tailwind's in it the plugin does nothing, so the faces have their own, `typefaces.css`. Moving the console to
+`@tailwindcss/vite` would also do it, and is a pin and a pipeline changed for six lines.
+
+**The fourth defect was there already and the font showed it.** The account button sets its text on a line of height 1
+and hides what overflows, so Onest's *g* and *y* lost their tails. It is `packages/ui`'s, so the tenant's band did the same
+to a name. An address at easyesg.md holds both letters, and it was seen in a screenshot taken to check the margin. A line
+of 20px inside the same 40px button moves nothing.
+
+**The missing end date was the advisor's too.** The capture met it on a monitoring grant. The advisor's grant, which a change
+of an active one also sends, has the same two lines. `@ValidateNested()` passes a missing value over, and the use case asked
+it for its date. Both applications' forms always send the field, so no screen reached it. `@IsObject()` is what every
+other required nested field in the api carries. The contract had always marked the field required and does not change.
+
+**Searched for.** Every `@ValidateNested` in the api: the two grants were the only ones with no presence rule. The inset of
+each of the console's captured screens: A-19 was the only one without it. Every stylesheet's relative `url()`: the typefaces
+are the only ones. Every label in either application and in `packages/ui` that hides its overflow: the account button's is
+the only one on a line of height 1.
+
+**Failing first.** Both grants answered 500 for a 400, A-19's inset differed from A-02's, the faces did not load, and the
+address overflowed its line, each before its change. The typeface test was also red on the first repair, as above.
+
+**Found and not changed.** The drawing also showed unrounded figures (34.9168437216) and stored codes in some of the wizard's
+prior-period lines. The owner has been told, and no row was opened.
+
+**Verified**, by the close table's rows for the three workspaces, one suite at a time with no dev server running: `pnpm lint`;
+`pnpm typecheck`; the unit suites of `@easyesg/api` (493 suites, 3,881 tests), `@easyesg/ui` (535), `@easyesg/web` (2,930) and
+`@easyesg/admin` (665); `pnpm openapi:check`; `pnpm routes:check`; `pnpm boundaries`; `pnpm image:check`; `pnpm docs:check`;
+`pnpm e2e`, 64 suites two at a time and 56 alone, 3,417 tests; and `pnpm e2e:web` whole, 312 journeys two at a time and 181
+alone. `pnpm e2e` ran before the changes to the stylesheets, which it does not read. Skipped, by the same table:
+`e2e:worker` and `migrations:check`, no consumer or migration having changed.
+
+## The design review's shared parts · 2026-12-21
+
+Task 286. The review redrew 166 boards on a handful of shared conventions; this puts the conventions in `design_spec.md`
+§4.6 and §11.5 and the parts in `packages/ui`, so tasks 287 … 295 compose their screens from them. No screen is laid out
+again here. **Every pill and callout already on screen did change**, being moved onto the two vocabularies.
+
+**Four questions went to the project owner before anything was written**, each where a board and the inventory disagreed: the
+callouts' two ambers are one and *success* stays beside *tool*; an ending is grey, whoever ended it; the phone's countries are
+a table of ours, named by the reader's own system; and the choice card is S-11's alone. The last corrected this row and 293's:
+S-41 and S-39 are drawn with the Radio group, which the row had read as choice cards.
+
+**What moved, state by state.** *In progress* was grey on S-05 and S-06 and blue on S-47 and is amber on all three. *Overdue* on S-05 and
+S-47, a failed export, a bill line that did not save and a locked or suspended operator went from amber to red. A
+lapsed invitation, a tenant's or an operator's, went from amber to grey: S-16's own comment had argued for amber, and the rule for endings
+answers it, *Resend* being the row's what-next. A draft on A-03 went from grey to amber. The calculator's way in on S-07 is a
+*tool* and green. Former *attention* callouts are *warning*, so a screen reader hears them at once, as it did the other
+warnings; a Banner stays polite whatever its colour.
+
+**Two states the rule does not name.** *Ready to file* was blue, which now says somebody else acts next. It is amber: the answers are
+complete and the filing is still the reader's to do, and green would tell someone with a deadline that they had finished. A
+data request answered late is amber too, since red is for what can still be put right.
+
+**Where a board and the rule disagree, the rule won.** S-05's board draws a passed deadline in amber and S-22's an overdue invoice in red;
+S-42's draws *in progress* in blue and S-47's in amber. Tasks 288 and 293 meet both when they redraw those screens.
+
+**The specimen page is a test's, and it earned its place before any screen used a part.** `packages/ui/specimens/` is built in
+memory by `e2e/web/shared-parts.spec.ts` and scanned with axe in both schemes at two widths. jsdom had passed every part, and the page found five
+faults: a Banner's action ran past the edge of a phone, as it had on real screens since 2 Sep 2026; the phone field's
+two letters touched the calling code; its tick was drawn off its line; the choice cards' two edges did not meet the grid; and the back
+bar, tried in a region with its own padding, stood over the heading. The last is a rule about where the bar may sit, written in its docblock.
+
+**One axe rule is off for one scan.** `scrollable-region-focusable` asks a scrolling region to be reachable by Tab, and axe
+exempts a listbox but not the viewport Radix puts inside one. The arrow keys move and scroll it. The rule stays on for the page.
+
+**Parts read their container through custom properties.** The list card sets `--table-edge`, `--pager-inset`,
+`--button-block-size` and their like; the table, the pager, the button and the ⋯ read them with their own look as the
+fallback. The alternative was a prop on four components saying they are in a card.
+
+**Smaller calls, each the boards leaving something open.** The icon stands at the message's start, superseding 24 Oct 2026's
+centring. The pill has no dot, five boards drawing one and the rest none. The search's glyph is its submit, where S-47's
+board draws a glyph and a button. There is one stepper, S-28's, though S-36's board draws no *Step 2 of 3*. The phone field drops the
+trunk zero a national number is written with. Callouts keep the full-strength edge the boards soften.
+
+**Read against the skills.** `vercel-react-best-practices` found one thing: Radix keeps a closed list's rows rendered, so two
+hundred countries were drawn again at every digit typed; the list is memoised. Declined: a map over the countries, for one
+lookup in a list that short. `one-kind-per-folder` had nothing to judge, no file being added or moved in either application.
+
+**The lint guard grew by one word, and by two exemptions.** `meaning` joins `intent`, `variant` and `tone`, so a pill's meaning
+written as a literal fails; the fifteen selectors stay fifteen. `phone-countries.ts` may construct an `Intl` object, being where the countries'
+names come from and holding no format pattern, and the specimen page may hold words, as a spec may. Both are blocks in the
+config, so `eslint:prove`'s matrix reads seven where the root file still said four.
+
+**Searched for.** Every `STATUS_TONE`, `StatusTone` and `CALLOUT_INTENT.ATTENTION` in both applications and their specs, none left;
+every comment calling a pill's meaning a tone; every spec finding a callout by `role=status`: two browser journeys and two unit specs had to follow one that became an alert.
+
+**Owed.** The parts' specimens in `EasyESG Components.dc.html`, with the locked entry's; the file is the design's, and the
+specification says so.
+
+**Verified**, by the close table's rows for the three workspaces, one suite at a time with no dev server running:
+`@easyesg/ui` 603 tests; `@easyesg/admin` 664 of 665 and `@easyesg/web` 2,929 of 2,930, each one failure being a spec that looked
+for a callout by its old role, corrected and its folder rerun green (26 and 39) rather than the whole suite again; typecheck in all three;
+`pnpm lint`; `pnpm eslint:prove`; `pnpm boundaries`; `pnpm routes:check`; `pnpm image:check`; `pnpm docs:check`; and `pnpm e2e:web`
+whole, 320 journeys two at a time and 181 alone, eight of them the specimen page's. Skipped, by the same table: the api's
+suites, `openapi:check` and `migrations:check`, nothing under `apps/api` or the contract having changed.
+
+## Identity, public and organization-choice screens as the review drew them · 2026-12-21
+
+Task 287. Ten screens a person meets before their workspace now share one layout: a title, one white card, one button across its foot. It is
+three parts in `apps/web/src/shared/` and `design_spec.md` §4.6; the console draws nothing like it, so nothing went to `packages/ui` but `RadioMark`'s export.
+
+**Four questions went to the project owner first**, and each took the recommended option. S-01, S-02 and registration take the
+layout though their boards still draw the old card. English writes *organisation* on every surface a person reads (UX-143). The four
+reasons an invitation cannot be used are its titles. And on a phone, with no organization open, the bar holds *Help centre* and the initials.
+
+**The last answer was given on an estimate that measured wrong, in the reader's favour.** The question said the words would not fit at about 320 px
+in Romanian and Russian. On the built screens they fit in all three languages with at least 14 px to spare, so help moves into the menu below 320 px alone.
+
+**The 404 asked for its links without end, and had since before this task.** One open Romanian page with a two-part address and no route sent
+825 requests in four seconds. A visual script that waited for the network to rest never saw it rest, and that was the only
+symptom. The cause and the switch that stops it are §12.5.6's task-287 row (1); `address-states.spec.ts` counts the requests.
+
+**S-04's page was taller than its window**, scrolling into blank space: the phone field's hidden label and native `<select>` are absolutely
+positioned, and the region that scrolls was not positioned, so they answered to the document. It is task 179.1's defect in the
+wizard, one layer up. Searched for in every stylesheet that scrolls: the four frames' regions, S-11's and S-49's had it and are positioned
+now; the history and notice panels are fixed or popovers already, and the account rail and the legal tables hold nothing hidden.
+
+**A Russian title broke inside a word.** At 320 px *Приглашение* did not fit beside the mascot; the narrowest phones give the mascot's inset to the
+title. `invitation.spec.ts` reads each word's own boxes and names any that a line break falls inside.
+
+**Left as it was: a link cut short in the mail says the server cannot be reached.** The api refuses an invitation token that is not 43
+characters, S-03 reads any failed preview as an outage, and the reader is told to try again with a link that will never work. The title for it exists
+now — *Link not recognised*. It predates this task, whose row keeps the wording, so it is recorded and put to the owner, who asked for it the same day (the next entry). S-02's and
+S-38's links do not share it: their routes admit a shortened token and answer that the link is not valid.
+
+**Smaller calls.** S-04's joined list is a component of this app over the inventory's radio mark, no second screen drawing kinds that way. S-37's
+initials are the api's own function, moved to `packages/i18n`, so an email and the screen cannot disagree. The 404 and the identity
+screens share one frame that reads nothing about the request, or every page under `[locale]` would stop being static. The leaf is a file rather
+than markup for the same reason, and `<img>` rather than `next/image`, which has nothing to optimise in an SVG.
+
+**Read against the skills.** The section reads and the parts render on S-03 and S-35, whose title moved into the arm that knows it. `shared/` took five files, each
+naming its readers. Declined: a compound card, the slots being two and every caller passing them as elements.
+
+**For a person to read.** The new sentences were written in Romanian, then in English and Russian, by the implementer. The row asks that a
+person author them; nobody has read them yet.
+
+**Verified**, one suite at a time with no dev server running: `pnpm lint`; `pnpm typecheck`; `pnpm boundaries`; `pnpm image:check`;
+`pnpm routes:check`; `pnpm openapi:check`; `pnpm docs:check`; the unit suites of `@easyesg/i18n` (192 tests), `@easyesg/ui` (603), `@easyesg/web`
+(2,935), `@easyesg/admin` (665) and `@easyesg/api` (3,878); `pnpm e2e`, 3,417 tests; `pnpm e2e:worker`, 40; and `pnpm e2e:web` whole, 323
+journeys two at a time and 181 alone, each with its axe scan where it has one. The screens were photographed at 1440, 390 and 320 px and read against their
+boards. The last pictures, after that run, found the help centre's *current page* plate touching the wordmark at 320 px, in a band with no organization: below 360 px
+the mark is an underline, and the web build, `stylesheet-order.spec.ts` and the band's, the help centre's and S-04's journeys ran again for it. Skipped: `migrations:check`, no migration having changed.
+
+## An invitation link cut short is not an outage · 2026-12-21
+
+Asked for by the project owner, on task 287's finding; no row of its own. `design_spec.md` S-03 has said since 25 Aug 2026 that a truncated link is
+the *not found* sentence. The screen never did it. The api refuses a token that is not 43 characters before it looks an invitation up, as
+`validation-failed`, and S-03 folded every failed preview into one `null` that meant the server was out of reach.
+
+**The view reads the answer rather than a `null`.** `invitationView` takes the preview's whole outcome, so which failure it was reaches the branch that
+decides, and `validation-failed` is the unknown link. The preview sends the token and nothing else, so that refusal can only be about the link.
+Every other refusal and every outage stays *could not be reached*, each with its case. No wording changed.
+
+**Declined: loosening the api's bound.** Admitting any length would answer `unknown` with no change here, but the bound keeps an
+unauthenticated route from hashing whatever it is sent. Counting to 43 in the browser would be a second copy of that rule.
+
+**Searched for the shape.** The console's invitation takes any token up to 128 characters and answers that the link is not valid; S-02's and S-38's
+links do the same. The two other requests held to 43 characters, registration's and the first password's, take the token from S-03's own link and from a
+sealed cookie, never from the mail.
+
+**The browser test failed first**, against the build that shipped with task 287, reading *Ați fost invitat* where it now reads *Link nerecunoscut*.
+
+**Verified**, one suite at a time: `pnpm lint`; `pnpm typecheck`; `pnpm routes:check`; `pnpm docs:check`; the unit suites of `@easyesg/web` (2,937 tests) and
+`@easyesg/admin` (665); and `pnpm e2e:web` whole, 324 journeys two at a time and 181 alone. Skipped: the api's suites, nothing in it having changed.
+
+## Home, reports, entities and periods as the review drew them · 2026-12-21
+
+Task 288. The workspace a member returns to — S-05, S-06, S-39, S-13, S-14, S-15 and the account menu — is drawn as the design review drew it: a
+grey page, white cards, one solid button per screen. The parts that needed more than one screen are `packages/ui`'s and `design_spec.md` §11.5's.
+
+**Four questions went to the project owner first.** Each was a place where the review contradicted a rule the documents had already closed. A support
+request floats over the page, the one card that does (UX-86). The menu carries the appearance and the way to support, the appearance kept on the
+account (OQ-14). S-39 asks its three questions from the start. The entity's record keeps its foot in view.
+
+**The second answer widened the row.** *Kept on the account* is a column, a route, a contract and the member's data export, so a row whose scope said `web`
+carries a migration. §12.5.6's task-288 row (1) and (2) say why it has a route of its own and why it reaches the cascade as an element. **The privacy
+notice does not name the choice among what an account holds.** Its text is counsel's, so it was left and is recorded here.
+
+**Two of the new lists threw away their own markup.** S-06's and S-14's ranges were written with next-intl's `dateTimeRange`. Node's ICU sets a thin
+space either side of the dash, Chromium's an ordinary one, so the server's text and the browser's differed by two characters nobody can see and React
+discarded the page (error 418). The browser suite's own fixture, which since task 243 fails a journey whose page did not hydrate, said so as the lists were
+photographed. `lib/date-range.ts` writes every range now, and the search for the shape moved the four older callers: S-05's resume card, S-07's identity,
+S-09's lines and S-32's maintenance window.
+
+**A Russian date ended eight sentences twice.** *Г.* is part of a long Russian date, and a catalogue sentence closing on one put a second full stop
+after it. The eight on screens are corrected. **The same fault stands in `packages/i18n`'s Russian mails**, twenty-one places in the deadline, advisor and monitoring notices;
+it predates this task and no screen here sends them, so it is put to the owner rather than fixed in passing.
+
+**The support bar was wrong twice, and only pictures showed it.** Its control fell to a second line at 1440 px, and its ticket was set in the muted grey,
+which `tokens.css` says is under 4.5:1 on a tint. The bar is one line at 1440 px in all three languages now, measured, its Romanian and
+Russian sentences cut to fit and its ticket opening who asked and why; and four
+pairings are measured that were not: a link on either tint, and the two marks of the consequence dialogue.
+
+**What reaches further than the row.** The consequence dialogue's new form — the object in a box, then what stops, what stays and, where a caller says so, the
+way back — is drawn by every caller in both apps. The record card's foot, side column and fields are S-13's, S-14's and S-15's; S-27 and S-28 keep their
+column until their own redraw, task 289. The menu's rows are the console's too, which has no appearance to choose and follows its device.
+
+**Declined.** Disabling S-39's confirm until the three questions are answered: it says what is missing instead (UX-111). An attribute on `<html>`, which would have made the
+prerendered home dynamic. A *Who, and why* control beside the ticket, which did not fit the bar's line.
+
+**Unlike the boards on purpose.** Home's row control is a little wider than drawn, one width holding *Open* and *Start* in all three languages; and the list card
+keeps its caption row, which §11.5 requires.
+
+**Owed.** `design/screens/EasyESG Components.dc.html` does not hold the redrawn parts; the specimen page does. And the new sentences were written in Romanian, then in
+English and Russian, by the implementer; nobody has read them yet.
+
+**Verified**, one suite at a time with no dev server running: `pnpm lint`; `pnpm typecheck`; `pnpm boundaries`; `pnpm image:check`; `pnpm routes:check`;
+`pnpm events:check`; `pnpm openapi:check`; `pnpm docs:check`; `pnpm migrations:check`; the unit suites of `@easyesg/i18n` (192 tests), `@easyesg/ui` (624), `@easyesg/web` (2,971),
+`@easyesg/admin` (665) and `@easyesg/api` (3,880); `pnpm e2e`, 3,427 tests; `pnpm e2e:worker`, 40; and `pnpm e2e:web` whole, 325 journeys two at a time and 181 alone,
+with their axe scans. The screens were photographed at 1440 and 390 px, in the three languages and in dark, and read against their boards.
+
+**Four of those tests were red on the first run and green on a rerun of their files.** S-04's journey looked for the entity by the link its name
+was, where the row now ends in *Open*: missed when the locators moved, and corrected. The outbox prune's suite met four mails the photographing had left waiting
+in the test stack; they are gone from it. S-16's invitation spec asserts the dialogue's closing the moment after the press, and lost that race once on a loaded machine;
+alone it passed three times, and then with the whole suite.
+
+**A-07's journey could not be run twice in an hour once it had failed.** It read *the* countdown of a region that lists every request, so a grant left running
+by anything else — the photographs, then its own failed run — made it ambiguous until the hour was out. It reads its own request's row now, and passed with two other
+grants still running. After the last wording change to the bar, that journey, S-04's, S-05's, S-13's and the specimen page's ran again on the build that ships.
+
+## A Russian notice ends its sentence once · 2026-12-21
+
+Asked for by the project owner, on task 288's finding; no row of its own. A long Russian date closes on an abbreviation, *30 апреля 2027 г.*, and
+twenty-one arms of the deadline, advisor and monitoring notices added a full stop after one. Mails and the notification centre both read *г..*. The
+twenty-one stops are gone, and Romanian and English are unchanged: neither language's date ends in one.
+
+**The check reads the wording, not a rendered notice.** Rendering is what missed it: a category's specimen fills one arm of a `select`, and `notice-date-endings.spec.ts`
+holds every arm. It takes which values are dates from the specimens and whether a language's date ends in a full stop from the formatter the notices use, and
+it names the categories it found, so matching nothing is a failure. It failed on all eight strings before they were corrected.
+
+**Searched for the shape.** The rest of the Russian catalogue, and the screens' own, which task 288 corrected: every other sentence that closes on a moment
+closes on its hour, and the help centre's day carries no year. The console is Romanian alone. The screens have no such check, since there the date's format is
+chosen where it is drawn and the catalogue cannot say which value is one.
+
+**Verified** by the api's, the web's, the console's and `packages/i18n`'s unit suites, `pnpm e2e` and `pnpm e2e:worker`, with lint and types. The browser suite
+was not run: no journey reads one of these sentences, and nothing drawn changed. Every arm was also rendered in Russian with a real date and read.
+
+## The Calc gate moves to LibreOffice 26.8 · 2026-12-21
+
+Decided by the project owner on a red pipeline; no row of its own. Two pushes to `dev` failed at *Build the Calc image* in both jobs that need the stack, so none of
+their suites ran and no image was published. Debian's security updates had taken trixie's LibreOffice from 25.2 to 26.8, and the image refuses a line the gate was
+not measured on. **The refusal did its work; what was wrong was the sentence beside it**, that the base image fixes the version. It does not, and `architecture.md`
+§12.1 and the two Dockerfiles that said so are corrected, the renderer's for pikepdf among them.
+
+**No machine that had built the image could see it.** Compose builds one only where none exists, so this one went on opening every export in 25.2 and passed. The tag
+names the line now, `easyesg-calc:26.8`, and a move of it builds a new image everywhere.
+
+**Measured before the pin moved.** Both EFRAG templates were opened in both versions and compared cell by cell. 26.8 computes what 25.2 answered with `Err:508`: four
+cells of `1.2.0` and two of `1.3.0`, in B1's table of sites, whose map link is EFRAG's own `#REF!`. In a file under our name it also
+shows eleven of `1.3.0`'s guidance cells without their line breaks, 25 of them, so sentences of EFRAG's help run together; the cells still hold the breaks, and the
+23 narrative answers the map places, written with two lines each, show both in either version. Row (4)'s measurement holds: turnover reads `10%` in a file naming the platform and `-` in the
+same file naming Microsoft Excel. A damaged file and one that is no workbook still fail the gate, on 26.8 by LibreOffice's own exit code.
+
+**Verified** by `golden-reports` and `xlsx-export`, the two suites that open files in Calc, 26 tests on 26.8 with no expectation changed, `packages/xlsx-patch`'s own
+tests, `pnpm image:check` and `pnpm docs:check`. The other suites do not reach Calc and were not run.
+
+## Users and access, notifications, profile and credentials as the review drew them · 2026-12-21
+
+Task 289. S-16 is four views and a page for each firm and monitoring organization with access, S-26 is a list by day, S-27 one card with a grid of what reaches
+the reader, and S-28 sets two-step verification up in three steps. `design_spec.md` holds each under its own screen; S-16's addresses, the links that lead
+to them and the api's one new parameter are §12.5.6's task-289 row.
+
+**Four questions went to the project owner first, and each took the recommended option.** S-16 is cut as drawn, and a link in a notice already sent keeps
+working. On a phone the two account pages sit in a menu above the title, holding those two alone. Each organization's page lists its own openings and the
+Monitoring tab ends with the whole record. A declined request stays, last in its table and grey.
+
+**The third answer widened the row.** A page about one organization needs that organization's openings, and the api answered only the whole record, so a row whose scope said
+`web` carries a parameter, a contract and three modules' links.
+
+**S-28's row says four steps and the screen has three.** The fourth board is the finished row, which is a state of the list and not a step anyone takes. The strip, its *Step 2 of
+3* and the catalogue say three.
+
+**Two things only the walked flow showed.** The button that opens the flow leaves the row while the steps are open, *Cancel* being the way out, and focus was left
+on nothing; each step's heading takes it now and the row's own heading takes it at the end, while a reader who has moved to another row is left where they are. And the
+notice at the codes step told them *nothing is left to do* above ten codes still to be saved.
+
+**The profile's refusal of a phone number was advice about a box that no longer exists.** The api's sentence said to begin with *+* and the country code; the country is a
+picker beside the number now, and `069 123 456` is accepted. What the api still refuses is a number that is not whole, and the sentence says that, in the three languages. The rule itself did not move.
+
+**Parts, and where each went.** `packages/ui`: the Enrolment code's symbol and key are parts of their own, so S-28 may stand them in two boxes, and the console draws the grouped key with
+no change of its own; the Badge has two more tones; Pagination and the Index shell carry one fact beside the position; an Index may have no sort; a Checkbox may hide its label; a
+read-only text field has the sunken ground. `apps/web`: the row of tabs, the side-card frame and the phone's account menu, which the console does not draw. `record-controls`
+lost its last reader and is gone.
+
+**Smaller calls on S-16.** The tabs are links in a named navigation, not an ARIA tablist, since each opens a page. A tab whose read failed counts nothing. A page whose relationship is not
+running answers with one state rather than *not found*, a notice being opened after what it told of has changed. A role is changed in a dialogue. *Clear filters* clears the
+search too. The companies' cell names three and counts the rest, and support's reads fold past three. The code's card says *a few days*, the hours being
+the configuration's.
+
+**On S-26.** The unread count sits in its tab, not beside the title. The category and the order are selects that change the address, so they need scripting where the links
+they replace did not. A toolbar is not drawn over a read that failed.
+
+**On S-27 and S-28.** The name colleagues see is the one stored, never a guess at the one being typed. The strip is the inventory's Stepper, its words above the
+steps where the board puts them at the row's end. The warning is a callout. The board says *10 codes* beside the password; the list of what to have ready leaves the number out, so
+it cannot come to disagree with the policy.
+
+**Read against the skills.** `one-kind-per-folder` moved the frame, the role and the poll into folders of their own; `vercel-composition-patterns` split the enrolment
+code rather than give it a layout prop. Declined: one table component for Advisors and Monitoring, whose second columns and controls answer different questions.
+
+**Searched for the shape.** Every reader of `/organization/users` in both workspaces, the notice specimens and the browser journeys; every comment calling a view a region, where the
+api's own descriptions keep the old words, being the contract's; every locator that found a preference by its group, now a checkbox named by category and channel.
+
+**Owed.** `design/screens/EasyESG Components.dc.html` does not hold these parts either.
+
+**For a person to read.** The new sentences were written in Romanian, then in English and Russian, by the implementer. The row asks that a person author them; nobody has
+read them yet.
+
+**Verified**, one suite at a time with no dev server running: `pnpm lint`; the typecheck of every workspace it reaches; `pnpm boundaries`;
+`pnpm routes:check`; `pnpm image:check`; `pnpm openapi:check`; `pnpm docs:check`; the unit suites of `@easyesg/ui` (631 tests), `@easyesg/i18n` (192),
+`@easyesg/contracts`, `@easyesg/web` (3,026), `@easyesg/admin` (665) and `@easyesg/api` (3,885); `pnpm e2e`, 3,428 tests; `pnpm e2e:worker`, 40; and
+`pnpm e2e:web` whole, 506 of 509 journeys with their axe scans. Skipped: `pnpm migrations:check`, no migration having been written.
+
+**The three browser journeys that failed were this task's own, and wrong about the screen.** Two looked for the seats' dot, which the stylesheet
+draws; one pressed *Profil* in the phone's menu, which the closed menu holds twice, as its summary and as its link. Each was corrected and both files ran
+again, 17 journeys, on a build carrying every change. Two unit specs and the console's enrolment spec had failed the same way, on the old filter
+parameters, the dash and the key now drawn in groups; corrected, both suites passed whole.
+
+
+## The report's module step as the review drew it · 2026-12-22
+
+Task 290. S-07's step is a card per question under one line that counts the answers, its energy and waste totals are worked out as EFRAG's workbook works them out, and nothing
+on it shows a stored code. `design_spec.md` S-07, S-08 and §11.5 hold what it is now; how the totals are derived is §12.5.6's task-290 row.
+
+**Four questions went to the project owner first.** A total made of its parts is worked out and typed by nobody. A field the company's record filled stays editable, with a tag and a
+link to the record. The answered line counts every question asked. Of the smaller changes, *Use last year's answer* and the check staying in view were taken, and dropping the
+characters count was not, so it stays under a long text where the boards have none.
+
+**The first answer widened the row to the api.** The row said `web` and `packages/ui`; a total nobody types is a derivation, so the seed, the step's contract, the Excel map and
+the golden reports moved with it. A total typed before today stands until one of its parts is written.
+
+**Carrying last year's *Yes* forward had been saving *No*.** The act copied the stored word and the control read another. Found when *Prior period* was given words, since the same
+conversion was missing from both; one function words an answer now, for the comparison, the read-only step and the carry.
+
+**The order of a sum is the step's, not the formula's.** The store keeps an artefact as `jsonb`, which sorts its names, so B7 said *300 + 4.200* under fields asked the other way
+round. `derivation-sources.ts` promised the formula's order and says now that there is none to rely on.
+
+**A sum said nothing on a row the reporter had just named.** The line beneath a total looked for its parts among the figures the step was read with, and a kind of waste chosen in the
+browser is not one of them: the total arrived and *Worked out* did not, until the page was read again. That is B7's ordinary path, and the photographs were all of stored rows. The
+corrected B7 journey found it. The answered line had met the same case and handled it.
+
+**What only the photographs showed.** A basis given for a width was read as a height once the figure tile stacked, leaving 14rem of nothing between a figure and last year's on a phone. Russian's
+*Use last year's answer* was wider than a 320px card. A rule meant to part B7's columns from their title named the wrong child and did nothing. The note about added questions
+said *these questions* of one. The answered card and the worked-out box each sat one step of the spacing scale tighter than drawn, seen only when the last six boards were
+laid beside their photographs.
+
+**Unlike the boards on purpose.** C3 keeps its sentences for the change sought and the change so far, on every emission, where the board has an arrow on the totals alone. A column with no answer says
+*Not answered*, not a dash. The sentence under the Basic group's heading folds away with it. The electricity total reads *500,00*, the places FR-29 gives a figure in MWh and the PDF prints; the fuels' reads *500*, since the standard states no unit to round by. B7's totals
+keep EFRAG's own help, the sum's line beneath the box and not in its place. *Total energy consumption* and B7's three totals of waste generated are still typed.
+
+**Left open: OQ-22.** The boards draw MWh beside fuels and self-generated energy. The taxonomy states no unit for either; the Digital Template's own heading does. The boxes show none, and the
+finding is in the register for the owner to decide.
+
+**Parts, and where each went.** `packages/ui`: the Switch, `FieldColumns`, a field's foot and its quiet pill, a module group that folds, a Callout with a mark of its own, a Figure tile
+named by the card around it. `apps/web`: the figure worked out from its neighbours, which only this application draws. The marketing home's two pictures are made of the same parts and
+moved with them.
+
+**Read against the skills.** `rerender-` shaped the answered line: it selects two numbers from the queue, so an answer re-renders the count and not the questions beneath it. `one-kind-per-folder`
+moved the link to the company's record to the `shared/` its two readers surround. Declined: a prop telling a field it stands in a column, which every caller would have to remember; the
+stylesheet reads where it stands.
+
+**Searched for the shape.** Every reader of a stored yes or no, after the carry; every place that printed a member's name; every locator that found an energy total by its text box; every other
+flex basis under a direction that changes.
+
+**Owed.** `design/screens/EasyESG Components.dc.html` does not hold these parts; the specimen page does.
+
+**For a person to read.** The new sentences were written in Romanian, then in English and Russian, by the implementer. The row asks that a person author them; nobody has
+read them yet.
+
+**Verified**, one suite at a time with no dev server running: `pnpm lint`; the typecheck of every workspace it reaches; `pnpm boundaries`; `pnpm routes:check`; `pnpm image:check`;
+`pnpm facade:check`; `pnpm events:check`; `pnpm openapi:check`; `pnpm docs:check`; the unit suites of `@easyesg/ui` (646 tests), `@easyesg/i18n`, `@easyesg/contracts`, `@easyesg/validation`,
+`@easyesg/web` (3,088), `@easyesg/admin` (665) and `@easyesg/api` (3,911); `pnpm e2e`, 3,429 of 3,430 tests; and `pnpm e2e:web`, 66 console journeys, then the 443 of `identity` and `expansion`
+whole with their axe scans, on a build carrying every change. Skipped: `pnpm migrations:check`, no migration having been written, and `pnpm e2e:worker`, no consumer having changed.
+
+**The one api test that failed was not the product's.** `outbox-prune` counted a notice raised for an organization this task's own photograph run had left on the test stack. The stack was
+discarded, and that suite and the two beside it passed on a fresh one, 24 tests. The whole run was not repeated.
+
+**Nine browser journeys failed first, all describing the old step.** A picker now drawn as tick tiles, a folded group of modules, a total that was a text box, a sentence that moved. Each was
+corrected to what `design_spec.md` says now. Eight then passed. The ninth, B7's, was right to fail again, and found the sum that said nothing.
+
+## B3's fuels and self-generated electricity are in MWh · 2026-12-22
+
+`design_spec.md` OQ-22 closed, on the question task 290 ended with. The project owner chose MWh over leaving the two without a unit. The decision is §12.5.6's task-290 row, item (6).
+
+**The unit is EFRAG's, from the other of its two publications.** The taxonomy's label role says MWh for the electricity row and nothing for the two beside it; the Digital Template heads all three
+*(in MWh)*, in both registered versions. The platform's own help for fuels had asked for megawatt-hours since task 94. `digital-template-artefact.spec.ts` reads the heading out of each workbook, so the
+declared unit is held to its source and not to this entry.
+
+**It is data, so nothing that reads a unit changed.** S-07's box, the refusal of another unit, two places on the total, the PDF and the Excel notes followed from two lines in each taxonomy artefact.
+
+**The extractor could not be run.** EFRAG's package is not on this machine and was not downloaded. `TEMPLATE_UNITS` was added to the extractor, its block was run alone against three stand-in releases — today's, one that
+states a unit, one that drops an element — and the artefacts were written as it would write them. They round-trip byte for byte apart from those lines. The next regeneration is the first full run.
+
+**A check began to answer.** `b3-energy-breakdown` compares the three sources with *Total energy consumption* and had given no verdict on any report that filled in fuels, since a figure with no unit is not compared with one in MWh
+(Stage 2's close, item (1)). The new case in `validation.e2e-spec.ts` takes each unit from the field the api serves, as the browser does; with the unit written out by hand it would have passed before the change.
+
+**A sentence in the record was wrong.** Task 290's row (1) said two parts in different units are not added. No code compares them. None can differ today, each total's parts admitting one unit and the same
+one, and the row says that now.
+
+**Found, not changed: S-48 shows the stored unit.** The PDF, the Excel file and S-07 read a figure stored with none as its element's one unit; the monitor's combined figures do not. So a worked-out figure has no unit there,
+and one client's calculated Scope 1 is totalled apart from another's typed in tonnes. It has been so since task 250 for B3's scopes, and task 290 added the energy and waste totals to it. Put to the project owner.
+
+**Searched for the shape.** Every reader of `unitCodes` and of a stored unit; every sentence that counted the elements without one, in the specification, the notes and the code.
+
+**Verified**, one suite at a time: `pnpm lint`; the typecheck of `validation`, `vsme`, `api`, `web` and `admin`; `pnpm docs:check`; `pnpm facade:check` and `pnpm openapi:check`, neither changing a generated file; the unit suites of
+`@easyesg/validation` (312 tests), `@easyesg/vsme`, `@easyesg/api` (3,913) and `@easyesg/web` (3,088); `pnpm e2e` whole, 3,431 tests; `pnpm e2e:web`'s `identity` and `expansion`, 326 and 117 journeys. The four artefact
+cases and the validation case were seen to fail on the artefacts as they were; the step read's and the browser's were changed with them and not run against the old ones. B3 was photographed on the shipped build at 1440 and 390, one of its figures saved with no unit: it reads in MWh. Skipped: `pnpm e2e:worker` and `pnpm migrations:check`, no consumer and no
+migration having changed, and the console's journeys, which no part of this reaches.
+
+## The combined figures read a worked-out figure in its unit · 2026-12-22
+
+The defect the entry above found on S-48 and left, fixed on the project owner's *"Fix it here"*. The decision is §12.5.6's task-250 row (6), amended; FR-224 and FR-29 cite it.
+
+**The rule was there and one reader had not taken it.** `presentedUnit`, a stored unit or else the element's one, has served the PDF and the Excel file since task 46 and S-07's rounding since 211. S-48 came with task 250, read the
+stored column, and no spec gave it a figure without a unit. It calls the same function now, and a column carries the units its element admits. The wire did not change.
+
+**It was worse than the entry above says.** That entry has the figure *totalled apart*. Two more effects came out of writing the tests. A waste total worked out in kilograms was shown unconverted beside tonnes. And where one
+report's rows at a column were some stored with no unit and some in kilograms, the rows after the first unit were left out of that client's figure: 1,500 where the report says 2,000. The guard that drops them is for two currencies
+and stays; the unit is settled before it now.
+
+**The copy still holds no unit, deliberately.** Writing it there would have been the shorter change, and the night's check compares the copy with the client's report unit for unit, so every such figure would have been reported as a
+disagreement. The end-to-end case asserts both halves: the copy's `null` and the table's MWh.
+
+**One assumption, with a check that fails when it stops holding.** A column's units are the newest adopted taxonomy version's, and the copy does not say which version a figure was reported under. Both registered versions agree
+on every element. `taxonomy-artefact.spec.ts` now says so, and was seen to fail with one element's unit changed in one of them.
+
+**Searched for the shape**: every reader of a stored unit in the api and the web. The change history shows the unit as stored, and is left: it records what a write stored. The checks that compare units were settled with OQ-22.
+
+**Verified**, one suite at a time: `pnpm lint`; the api's typecheck; `pnpm docs:check`; `pnpm openapi:check`, the contract unchanged; the api's unit suite, 3,917 tests; `pnpm e2e` whole, 3,432. Two of the three new unit cases and the
+end-to-end case were seen to fail before the fix. The third, an element that admits several units, passed before it and holds what must not change. Skipped: `pnpm e2e:web`, since no file of the web changed and S-48 draws whatever unit it is
+served; `pnpm e2e:worker` and `pnpm migrations:check`, no consumer and no migration having changed.
+
+## The calculator, preview, export, history and migration as the review drew them · 2026-12-22
+
+Task 291. S-09's lines are cards under what they add up to, S-10 marks the page on screen, S-11 names the file before it is asked for, S-12 is a timeline, and S-49 stands its two versions and its two
+decisions side by side. `design_spec.md` holds each screen and §11.5 the shared parts; how S-10 reads its document is §12.5.6's task-291 row.
+
+**Two questions went to the project owner first**, and both took the recommended answer. In S-10's list only *Omissions and findings* is counted, not each B and C page. On S-09, choosing *One figure* keeps the twelve months
+until another figure is typed, where it used to discard them at the press.
+
+**The second answer moved a rule out of the row and into a spec.** What each edit gives up was spread over the handlers of a table row. `tools/line-edits.ts` says it in one place: only a different figure gives up the months, so
+*353,50* typed over 353.5 keeps them, and so does a unit changed beneath them.
+
+**The first widened the row to the api.** The count is the document's own. The omissions page carries it as data, written beside the sentence that words it, so the list and the page cannot disagree. A report no check has run on
+has no count of findings, which is not a zero, and neither is drawn as one.
+
+**Renaming a line lost the keyboard twice, and nothing on screen showed it.** Enter closed the field and moved the focus to the pencil, and the rest of the same key press then clicked the pencil, so the field opened again: the component's test found it. With
+that fixed, the focus was still lost in the browser, because the card's head keyed the name by its own text and a rename rebuilt it. No test of the name alone could see that; the journey did, and failed on it before the key went.
+
+**S-09 had no accessibility scan.** The other four screens did, and the row's result asks for one. The new case scans it empty, and with a derivation, the replacement's form, the twelve months and a line with no figure all open, at 1440 and stacked at 390.
+
+**What only the photographs showed.** On S-09 the note about kept months sat too close under its figure, and the derivation's steps carried the browser's own list indent. On S-11 the format not chosen had its glyph in the accent, which the
+board keeps for the chosen card, and the empty history kept an empty box where its action would have been.
+
+**Unlike the boards on purpose.** S-11 keeps the caveat on a language whose labels have no EFRAG standing and the warning that lists the findings, which its boards leave out, both between the decisions and the foot. While the
+warning stands there is no second *Export*. S-49's pills are the Status chip by meaning: changed and new are amber, since both leave something to do, and removed is grey, since it does not. Its button for going back is described by what
+it loses, and the confirmation before it stays. S-09's *Enter as* is there only where the period offers months, and *Replace with my own figure* stays while its form is open, so the focus has somewhere to be. S-12's × is still named *Close*. S-10's
+list below `wide` stays one strip.
+
+**Parts, and where each went.** `packages/ui`: *subtle* in a tinted weight, the joined radio list, a Badge tone, an empty state with an icon and without an action, a wizard step at the body's width, and Document pages in groups with a mark
+and a count. Nothing new was named there, so the inventory's list is as long as it was. `apps/web`: the line's card and its parts, the summary's cells, the filing offer, S-49's versions and choices.
+
+**Read against the skills.** `one-idea-per-file` cut the calculator's table row into a card, a head, a name, a bar, cells and a reason. `client-event-listeners` is why S-10 watches the frame with an observer and not a scroll handler.
+`architecture-avoid-boolean-props` was weighed for `joined` and `wide`, and declined: each is one class on one anatomy and changes no behaviour, and a second component would be a second copy of the radios. `rerender-memo` was
+declined for the card: a keystroke stays in the field's own draft, and a settled write changes the figures every card reads.
+
+**Searched for the shape.** Every key handler in the five features, after Enter; every comment that placed S-09's summary in the wizard's side panel; every locator that found the monthly form by its old button; unused styles and wording, which
+found one dead class.
+
+**Owed.** `design/screens/EasyESG Components.dc.html` does not hold these parts; the specimen page does, and the browser suite scans it in both schemes.
+
+**For a person to read.** The new sentences were written in Romanian, then in English and Russian, by the implementer. The row asks that a person author them; nobody has read them yet.
+
+**Verified**, one suite at a time with no dev server running: `pnpm lint`; the typecheck of `ui`, `web` and `admin`; `pnpm boundaries`; `pnpm routes:check`; `pnpm docs:check`; the unit suites of `@easyesg/ui` (658 tests), `@easyesg/web`
+(3,133), `@easyesg/admin` (665) and `@easyesg/api` (3,918); `pnpm e2e` whole, 3,432; and `pnpm e2e:web` over all three projects, 510 of 511. The one that failed was the rename, above. It was fixed, the applications were built again, and the
+calculator's 23 journeys passed, then the scan written after them; the other journeys were not repeated on that build. Skipped: `pnpm e2e:worker`, `pnpm migrations:check` and `pnpm openapi:check`, no consumer, migration, controller or DTO having
+changed. The three review agents run when the Stage ends.
+
+## A site found by its address and placed on a map · 2026-12-22
+
+Task 292. Each of B1's sites is one card: a search that finds its address, a map with its pin, and the standard's five fields, which either fills and anybody may type. A subsidiary's
+registered address has the same search and no map. The choice of service is §12.5.6's task-292 row, the screen is `design_spec.md` S-07's amendment, and the host's half is
+`docs/runbooks/address-search-and-map.md`.
+
+**Four questions went to the project owner first, then one for the downloads**, and each took the recommended answer. The first decided the shape of the rest: the search and the map are the
+platform's own, so no address leaves it, no processor is added and the privacy notice stands as counsel approved it.
+
+**What it finds, measured on the full files with the code as shipped.** Forty real addresses in Romanian: 37 found, 36 of them first. Thirty-five in Russian: 34, of which 33 first. Thirty-eight typed without
+their town, with another of the company's sites near: 33, of which 31 first. The four missed with a town: a number OpenStreetMap does not have (*Ștefan cel Mare 62* in Bălți, asked in both languages, where
+only *62/A* exists), a street spelt two ways (*Tretiakov*, *Tretiacov*), and one address in Telenești it does not hold.
+
+**The Russian names are the files' own, not rules.** Respelling letter by letter finds *Хынчешты*, and never *Кишинёв* or *улица Мира*, which are different words. OpenStreetMap names both languages for most of
+the country, so the list was made from it: 612 towns, 276 streets. It is generated, and a wrong name is corrected at its source.
+
+**The town decides the order because the search engine would not.** Photon ranks by its own importance, so *Independenței 12* in Chișinău stood above the one in the town typed beside it. The api asks for more than
+it shows and orders them itself: the town among the words first, then the number.
+
+**A choice fills five fields and is kept nowhere else.** Nothing on record says an address was *found*. Moving the pin afterwards changes the coordinates and leaves the street alone, since a wrong street written silently is
+worse than one left to the member.
+
+**What only a real browser showed.** Four things, each now held by a test that was seen to fail:
+
+- The map's canvas is a tab stop even with its keyboard turned off, inside what is hidden from a screen reader.
+- The place names were drawn in a fallback font: the library reads the weight out of one name and hands the list to the browser as families, where that name matches nothing.
+- The canvas had no height, the library's own stylesheet having set its position over ours.
+- The card's title changed under the reader when an address was chosen. It keeps the company's own name for the site now, and follows the address only where there is none.
+
+**What the suites caught before the commit.** The permission table wanted the three new addresses written into it with who may use them. The specimen page was 10px too wide on a phone: the Combobox counted its padding outside
+its width. No screen had shown it, because the applications' reset hides it, and two stylesheets' comments said there was no such reset. They say what is true now.
+
+**Going back to an older release would have been refused.** `deploy.sh` checked a fixed list of images, and a commit from before this one has no fifth. It reads the list from the commit's own stack file now. The first
+pattern missed the api, whose image is named through a YAML alias; it was tried on the old and the new file, with both `sed`s, and the script itself has not run on the host since.
+
+**Found, and left.** The build writes copies of the map library nobody asks for (4.5 MB beside the 1.5 MB that is served); no page refers to them. MapLibre 6.23.1 was a day old, so the release-age policy installed 6.23.0.
+
+**Unlike the board on purpose.** The fields keep the names the api serves them under, longer than the board's *City* and *Postal code*. A match's second line is town, district, postal code and country, the order
+an address is said in. Five empty fields in one card do not each say *not answered*. *Edit in the company record* is said once.
+
+**Parts, and where each went.** The Combobox took five slots rather than a second control, since the keyboard and the roles are the same. Field columns took a second arrangement. The map is `apps/web`'s, S-07
+being its one reader. The coordinates' reading moved to `lib/`, S-13 and S-07 both needing it.
+
+**Read against the skills.** `bundle-conditional` and task 276.1's rule: the library is fetched when a reader comes near a map, and `first-load.spec.ts` names any chain that brings it back.
+`rerender-defer-reads` is why the search asks where the company's other sites are as it leaves, and the card does not follow them. `architecture-avoid-boolean-props` is why the Combobox's slots are nodes.
+`one-idea-per-file` cut the card, its field, its foot, its history and its declaration apart. `nestjs-best-practices`' `di-use-interfaces-tokens`: two ports, each with one reader of its vendor.
+
+**Searched for the shape.** Every place that counted the images or the services; every reader of a pair of coordinates; every locator that found a site's fields by a repeated marker, one of which now counts exactly one; every
+script outside `tools/` that lint did not read, of which this task had added two.
+
+**Owed.** Staging has neither the index nor the map until the runbook is followed on its host. Until then its site cards say both are unavailable, and the fields work. The workflow's fifth image has run on no CI yet.
+OQ-34's policy, when it is written, must let the map's worker run; the row says so. `design/screens/EasyESG Components.dc.html` does not hold these parts; the specimen page does.
+
+**For a person to read.** The new sentences were written in Romanian, then in English and Russian, by the implementer. The row's sources ask that a person author them; nobody has read them yet.
+
+**Verified**, one suite at a time with no dev server running: `pnpm lint`; every workspace's typecheck; `pnpm boundaries`, `pnpm boundaries:prove` and `pnpm eslint:prove`; `pnpm image:check`; `pnpm facade:check`; `pnpm events:check`;
+`pnpm openapi:check`; `pnpm routes:check`; `pnpm docs:check`; the unit suites of `@easyesg/ui` (677 tests), `@easyesg/i18n` (192), `@easyesg/contracts`, `@easyesg/web` (3,276), `@easyesg/admin` (665) and `@easyesg/api` (3,981); `pnpm e2e`, 3,461 of
+3,462; `pnpm e2e:worker`, 40; and `pnpm e2e:web` over all three projects, 514 of 515. The failures were three, each fixed or explained and run again alone: the permission table; the specimen page's width; and `outbox-prune`, which counted
+the notices of an organization this task's own photographs had left on the test stack, and passed on a fresh one. After the last change to a stylesheet both applications were built again and 58 journeys passed, B1's three
+among them; the other journeys and the api's whole run were not repeated. The screens were photographed on the shipped build in both schemes, at 1440 and 390, in three languages. Skipped: `pnpm migrations:check`, no migration having been
+written. The three review agents run when the Stage ends.
+
+## The advisor and monitoring screens as the review drew them · 2026-12-22
+
+Task 293. Eight screens redrawn: the client roster, the request and the board of a firm (S-40 … S-42), and the monitor's roster, request, report requests, progress board and combined figures (S-44 … S-48). What each
+draws is `design_spec.md`'s amendment under that screen; what they read and how they are addressed is §12.5.6's task-293 row.
+
+**Four questions went to the project owner first**, and each took the recommended answer. *Ask again* goes through the request form and sends nothing by itself. Completion has a thin bar beside its percentage. *Open the report*
+stands disabled on a row with no report, and says why. S-48's totals are a view of their own, saying they are added up before rounding. The fifth thing the review had left open, the sentence itself, was part of the last answer.
+
+**The api changed, and the row's scope said `web`.** S-48's figures were to be rounded as FR-29's behaviour 4 rounds, and the browser had nothing to round by: `GET /monitor/figures` served exact values alone. It serves the places
+beside them now, chosen by the function S-07 and the exports already use. This was in the plan the owner was shown, and was not put as a question, since FR-29 leaves no choice in it.
+
+**S-48 does not fit at the narrowest `wide`.** The row asks for no sideways scroll at `wide`, which starts at 1024 px. The seven default columns fit from 1366 px in Romanian, English and Russian; at 1024 the table scrolls inside its card and
+the page does not. Nine columns with a figure and a unit in each have no room there without dropping one or shrinking the text. `design_spec.md` S-48 states the widths it holds at.
+
+**What only the photographs showed.** Ten views, in three languages, at five widths and in both schemes, with their empty, failed and partly failed states:
+
+- S-42 in Russian ran 52 px past its card at 1440. Two of its headings wrap now, and the wrapping columns stand closer below 1440.
+- S-48's source filter broke its own words over two lines at the width every filter has. A screen may give one filter its own width now.
+
+**What writing the journey showed.** A report just named holds no figure. *Totals* then said that no client matched, and offered to clear filters nobody had set. It has a state of its own now, whose way on is S-47.
+
+**What the api's suites caught, and one of them was not this task's.** `outbox-prune` counted six rows where it had written four. The two others were the verification mail of the accounts task 292's `location` suite signs in, which it
+never removed: every other suite that signs an account in does. The same suite failed at 292's close for other rows, which that task's photographs had left, and passed when it was run again alone; alone is where this second cause cannot
+show, so it stayed hidden. The `location` suite calls the helper's own cleanup now, and the whole run was repeated rather than the suites that had failed. The other
+failure was this task's: `monitor-portfolio` held a total to its exact shape, which now carries its places.
+
+**Unlike the board on purpose.**
+
+- S-42's *in progress* is amber, as the meaning of a state is everywhere else, and no pill carries a dot.
+- S-41's client count falls to a second line under the buttons where the language's words are too long for the card: in Romanian, and in Russian on a phone.
+- S-47's and S-48's link to each other stands beside the title, as the row says; the board draws it on the line below.
+- S-44's closed row beside a live one of the same company has no ⋯, though the row says every row has one. A new request to that company would be refused.
+- S-47 keeps *Send a reminder*, which its board does not draw.
+
+**Parts, and where each went.** `packages/ui` gained the row control, a column whose heading wraps, and a filter's own width: each is a part of the list card, which both applications draw. The bar, the percentage, the request page with
+its card and steps, and the one workbook export are `apps/web`'s `shared/`, each read by both features. Whether a client may be asked again is one function in `lib/`, S-40 and S-44 both asking it.
+
+**Read against the skills.** `patterns-explicit-variants` is why the row control stands beside `RowActions` rather than as a flag on it. `async-defer-await`: S-45 reads the roster only when the address asks again. `rerender-derived-state-no-effect`:
+S-48's two views derive from one read. `one-kind-per-folder` cut S-48's `views/` from its table and its totals. **Considered and left:** S-40's and S-44's ending dialogues are alike; each names its own act and its own words, and one component
+would take both as properties, so they stay two.
+
+**Searched for the shape.** Every workbook export, of which three had two implementations and have one; every place that decided whether a relationship is closed, which found a copy in S-16's staff list; every document that still said the monitoring screens have no artboard, of
+which `design_spec.md` OQ-28, five screen blocks, FR-213 and `task.md` did; every locator on the words that changed.
+
+**Owed.** `design/screens/EasyESG Components.dc.html` does not hold the new parts; the specimen page does.
+
+**For a person to read.** The new sentences were written in Romanian, then in English and Russian, by the implementer. The row asks that a person author them; nobody has read them yet.
+
+**Verified**, one suite at a time with no dev server running: `pnpm lint`; the web, api, ui and browser-suite typechecks; `pnpm boundaries`; `pnpm routes:check`; `pnpm openapi:check`; `pnpm docs:check`; the unit suites of `@easyesg/ui` (680 tests),
+`@easyesg/web` (3,285), `@easyesg/admin` (665) and `@easyesg/api` (3,982); `pnpm e2e`, twice — 3,460 of 3,462, then all 3,462 once the two causes above were fixed; and `pnpm e2e:web` over all three projects, 515 of 516. The one was the new specimen check, which
+measured a heading where it had room and expected it to break; it measures where there is none now, and that file's nine tests passed when run again alone. The journeys that hold these screens ask a client again from both rosters, read S-47's
+disabled control with its reason, and open S-48's *Totals* and keep it through a reload. Skipped: `pnpm e2e:worker` and `pnpm migrations:check`, no consumer and no migration having changed. The three review agents run when the Stage ends.
+
+## The console as the review drew it · 2026-12-22
+
+Task 294. Every signed-in console screen on one page frame, seven of them cut into views, and the sign-in and invitation cards. What each draws is `design_spec.md`'s amendment under that screen, §4.7 for the menu and the views, §5.2 for the frame.
+A-05's tables, revisions and editors are task 295's; this one gave them their three views.
+
+**Four questions went to the project owner first**, and each took the recommended answer. The bar is the tenant's green over a light sidebar, with no realm chip: what the dark surface was for, telling the operator which application this is, is
+now said in words. The menu stands in four groups. All six screens drawn with tabs have them, each view an address and only the open one drawn. The operator's own row on A-08 has a ⋯ holding *Datele de autentificare*, which opens A-19.
+
+**What only the photographs showed.** Every screen, at four widths and in both schemes, beside its board:
+
+- Six tables scrolled sideways at 1024 px, where the sidebar leaves them 736 px. No heading could break, a moment held one line, and every table kept room for a ⋯ that none of its rows had. A column may be `snug` now, headings break below 1280 px, and the slot is
+  kept only where some row has a menu.
+- On a phone the operator's address covered the wordmark. The wordmark holds its size and the address is cut.
+
+**The check that stands behind the first of them**, `e2e/admin/page-frame.spec.ts`, opens every console address at 1024 px. On its first run it failed: a long word in an organization's name pushed A-02 three pixels over, which no photograph had shown, since no
+photographed name was long enough. Names and addresses share one part that breaks inside its column.
+
+**What the suites caught.** The console's words check found A-24's route without the operators' names its new *published now* card prints. The contrast record was stale for the console's new pairs, and its spec wrote it again; every pair passes.
+
+**One failure was not this task's, and it depends on the hour.** S-32's platform-status journey compares a maintenance window two hours long with the text of the page. From 22:00 to midnight that window ends on the next day, the formatter then sets its dash between
+thin spaces, and the page writes ordinary ones on purpose (task 288). The spec writes them the same way now, and was run again at 23:53, while the window still crossed midnight. It is the only expectation in the browser suite that formats a range.
+
+**Unlike the board on purpose.**
+
+- A section's title is 21 px where the boards draw 20; §11.6's scale has no 20.
+- A list's pager stands in the card's foot on every screen. Two boards drew it beneath the card, and §4.6 governs.
+- The foot of the sign-in card is in body ink. The board has it muted, which falls short of the contrast minimum on that ground.
+- A-24's note says the message and the maintenance appear *beneath* the state. The board's order is not the one S-32 draws.
+- A-22's request actions take two rows below 1280 px. The row asks for one, and there is no room for one there.
+
+**A-19 lost two things on the way to S-28's shape**: task 151's one password field for all three credentials, and an enrolment open beside a set of codes. One card is open at a time and asks for the password itself, so each write still carries it.
+
+**Parts, and where each went.** `packages/ui` gained `ViewTabs`, which was `apps/web`'s until the console read it, and smaller options on parts both applications draw (§11.5). The frame's own parts are `apps/admin`'s `shared/`, whose README lists them.
+
+**Read against the skills.** `one-idea-per-file` gave each screen a page file, so a route holds its address and no layout. `one-kind-per-folder` cut A-24's record into its form and what stands beside it. `patterns-explicit-variants` is why a caption's and a
+heading's looks are named values. `client-swr-dedup` and `async-parallel`: a view's section starts its own read, and the route starts only the open view's. **Considered and left:** a list's and a
+record's loading stay two parts, since one holds a table's place in its card and the other a form's groups.
+
+**Searched for the shape.** Every mention of the realm chip and of the dark bar in the documents and the source; every `DataTable` whose caption repeats the heading above it; every moment printed in a table's cell; every list that passes an empty menu to its rows.
+
+**Owed.** `design/screens/EasyESG Components.dc.html` does not hold the new parts; the specimen page does.
+
+**For a person to read.** The console's new sentences are Romanian, written by the implementer; nobody has read them yet.
+
+**Verified**, one suite at a time with no dev server running: `pnpm lint`; `pnpm boundaries`; `pnpm routes:check`; `pnpm docs:check`; the ui, admin, web and browser-suite typechecks; the unit suites of `@easyesg/ui` (688 tests), `@easyesg/admin` (701) and
+`@easyesg/web` (3,285); `pnpm e2e:web`'s console project, 70 of 70, axe among them; and its tenant projects, 449 of 450, the one being the journey above, which passed when run again alone. Skipped: `pnpm e2e`, `pnpm e2e:worker`, `pnpm openapi:check` and
+`pnpm migrations:check`, since nothing in the api, the contract or the database changed. The three review agents run when the Stage ends.
+
+## A-05 edited as tables, a revision at a time · 2026-12-23
+
+Task 295. A-05's three JSON boxes are three tables, each set saved as a shared draft and published later, and a published
+revision can be gone back from. What it does is `design_spec.md`'s A-05 block, FR-71 … FR-74 and FR-166; why is
+`architecture.md` §12.5.6's task-295 row, whose items (1), (3), (4) and (5) are the project owner's four answers of
+23 Dec 2026, each the recommended one.
+
+**Why the boards were not enough.** They draw a factor revision for next year, and the store refused any window that
+overlapped one in force. The seeded set ends as 2027 begins, so next year's fits beside it today; a set an operator
+publishes with no end, which the board's own *optional end* invites, would have refused every one after it. The owner's
+answer is that the open set ends on the day the new one starts, and its own factors do not change. `openWindow`, which the
+taxonomy uses for the same move, restates the closed window as a new revision; for a factor set that would have cut every
+stored run off from the revision it is pinned to, so the narrowing touches the schedule row alone.
+
+**Defects this found, all fixed here.**
+
+- **The first press on *Publicați* could be lost.** A number that cannot be read says so as its field is left, and
+  pressing a button leaves it: the sentence was drawn between the press and its release, the button moved 82 px, and the
+  click landed on the card, with nothing said. The journey found it as a failed expectation, and a trace of the pointer
+  events showed where the click went. S-05's *Remove* had met the same (29 Sep 2026), and the remedy is the same: the
+  control takes no focus, `keepFocus` in `packages/ui` since both applications need it. **The shape is wider**: every
+  form that validates as a field is left has its submit beneath those fields. There the first press shows the errors and
+  the second submits, a lost press but never a silent one, so it is recorded here and not changed.
+- **The foot counted with the wrong number.** *9 regulă schimbată față de revizia 9* for one change: in a plural inside a
+  plural, `#` is the inner one's value. The factors' screen read right only because its count and its revision were both 1.
+- **A changed row's quiet words were 4.49:1 on its ground**, a hundredth under the minimum. The row says once that they
+  take the body's ink.
+- **`factor-sets.e2e-spec.ts` left a test country in force** in the stack the browser suite shares, and A-05, which now
+  lists every set, showed it as a second table. The suite clears up after its last test.
+- **The journey left S-32's worksheet computing next year's factors.** `energy-worksheet.e2e-spec.ts` failed twice when it
+  followed the browser suite and passed on every rerun, which put it back. The browser run has had a worker since task
+  150: it wrote the worksheet from the set the journey published, and the journey put the set back by its rows, which
+  announces nothing. It puts the worksheet back too now. Both suites run in the failing order are green.
+
+**Unlike the board on purpose.**
+
+- The sectors are NACE Rev. 2.1's twenty-two, which is what a report stores; the board has the national classifier's
+  twenty-one (row (9)).
+- *Schimbate* is a filter on all three sets; the board has it on the factors alone. The thresholds and the rules can be
+  saved as a draft too, so what the draft changed has to be findable there.
+- A unit is added from a list, where the board has a text button, and a message is chosen, where the board could be read
+  as writing one: names ship with a release (OQ-43).
+- *Neconcordanță* and *Adresă invalidă* take the red of what must be put right. The board has an orange between it and the
+  amber of *De completat*, which the design system does not hold.
+- A row's ⋯ is the console's bordered one, and the headings are the console's, not the board's capitals.
+
+**What an operator is told that is not on the boards.** A save or a publication over something another operator changed
+meanwhile is refused, what was typed stays, and undoing it shows theirs. Leaving with something unsaved is asked about, to
+another screen or out of the page. A revision with an end of its own that starts inside an open one says from when no set
+will apply. A revision in force can be gone back from while a draft is waiting, and the draft stays.
+
+**Read against the skills.** `one-idea-per-file`: a set is read into rows that hold text and written from them in `tools/`,
+apart from what draws them, so what a half-typed number becomes is tested with no screen. `one-kind-per-folder`: one
+folder per family, and what two of them read in `shared/{table,set,fields}`. `patterns-explicit-variants`: a table that is
+only read is a component of its own rather than the edited one with a flag. `rerender-memo`: the tables are long, and a
+key press redraws one row's fields, not sixty rows. **Considered and left:** the table stays in the console, where only
+A-05 has rows that open and are typed in (UX-89).
+
+**Searched for the shape.** Every nested plural in the three applications' catalogues and the api's; every field that says
+what is wrong as it is left; every reader of a typed decimal, which found the web's five and moved the one reading to
+`packages/i18n`; every e2e suite that publishes under a test country; every journey that puts configuration back by its
+rows, of which A-04's is the only other and nothing is written from what it publishes; every breakpoint that sizes a
+column inside an opened row, where three were wrong at 1024 px, since the navigation takes a quarter of the window.
+
+**Found and not fixed here: S-07 names an activity by the older classification's code** (task 297). From section J on it
+calls some activities by another's name, and 225 of the 867 codes the two share are worded differently: *38.32* is
+*Landfilling* to EFRAG and *Recuperarea materialelor reciclabile sortate* on the screen. Task 91.1 recorded the assumption
+that the wording may differ; it did not say that the activity does.
+
+**Owed.** `design/screens/EasyESG Components.dc.html` does not hold a segment's count or a text field's glyph.
+
+**For a person to read.** The console's new sentences are Romanian, written by the implementer, and so are the sections'
+names in Russian; nobody has read them yet.
+
+**Verified**: by Stage 7's close, below.
+
+## Stage 7 closes · 2026-12-23
+
+**Stage 7 — The design review's screens — is empty, and closes with task 295.** It began as the edge, the deploy and the
+runbooks, which moved to Stage 10 on 18 Dec 2026. What closed in it is the record, the erasure and the export of a
+person's data (196 … 198), what is cut and pruned by the night (262, 279), the rows earlier Stages left it (264 … 266,
+269, 270 and 280), the performance rows (273 … 278), those the release and its reviews found (271, 272, 281 … 285), and
+the design review's ten (286 … 295).
+
+**The Stage diff** runs from `28a72d95`, the commit that ended Stage 6 (task 251's), to the commit carrying this entry,
+task 295's (`git log --grep '^A-05 edited as tables'`): 66 commits before that one. The next Stage's diff starts there.
+
+**The order was Stage 6's**: the three reviews over the Stage diff with task 295 uncommitted in the tree, then every fix
+and record, then one `pnpm gates:clean` over the final tree.
+
+### The three review agents, on `opus`, over the whole Stage diff
+
+- **`spec-review` — eight findings.** (1) thresholds and rules refused any date, where FR-72, FR-73 and AD-4's table call
+  them effective-dated, unrecorded; (2) the way back hidden while a draft is saved; (3) a factor revision with an end,
+  starting inside an open one, leaving the periods after it with no factors and nobody told; (4) UX-123's counts of
+  organizations and reports missing before a publication, since task 67.8; (5) one success sentence for three sets,
+  promising a recalculation that only a factor set asks for; (6) *CAEM* on the sections of NACE; (7) task 292's address
+  search and map in no requirement, use case or coverage row; (8) stale text in five places.
+- **`gate-integrity-review` — fourteen findings.** The largest: A-05's four new routes missing from the permission table,
+  so its spec was red; the revert's use case, the closing window's notice, the worksheet's undated case and the draft's
+  refusal of a moved set each without a test that fails when it is removed; the colleague's draft, the leave question and
+  the published window untested in a browser; `.last()` and `.first()` standing for a named row in this task's journey;
+  and hand-written lists in two of the console's browser suites.
+- **`convention-review` — eleven findings.** A vocabulary's question answered at its callers (`isConditionKind`,
+  `takesCondition`, `selectsMembers`, a number's kind, a maintenance window's phase); adjacent parameters of one type;
+  a named day read three ways in the web; what both applications need held in one (`keepFocus`, a frame's document); six
+  files of this task defining more than one component; and files in a `shared/` not saying what admitted them.
+
+### What was done with them
+
+**Fixed** — spec 2, 3, 5 … 8, and 1 as a recorded decision with its cost (§12.5.6's task-295 row (10)); every test finding
+on this task's own code; and all eleven convention findings on it. The vocabulary's questions moved beside the
+vocabularies for every caller, A-24's and S-32's included.
+
+**Recorded as rows of their own**, each Stage 8, appended 23 Dec 2026: task **296**, how many a publication reaches
+(spec 4), whose shape is the owner's to decide; task **297**, the activity's name, above; task **298**, the hand lists and
+the ambiguous locators of the Stage's other suites; task **299**, the Stage's other files with more than one component or
+an unexplained place in a `shared/`.
+
+**Declined, with the reason**: three boards that begin alike, since what they share is already in `shared/` and what is
+left is each family's own; and `rule-questions.ts` reading a core module's `domain/`, which the boundary rules allow and
+which keeps one reading of what a rule may ask.
+
+**The one break that reached the Stage's end** is the permission table. The close's narrower runs had not included
+`route-permissions.spec.ts`, and the review found it before the full run did. Four lines put it right, so it does not
+falsify the per-change rule.
+
+### `pnpm gates:clean`
+
+**Green over the final tree, in one cold run**, the third started. All seventeen: the api's 4,004 unit tests, the web's
+3,276, the console's 827, `packages/ui`'s 689 and the other packages', each floor met; `migrations:check` on both stacks;
+`pnpm e2e` in its two passes, 1,256 and 2,254; `pnpm e2e:worker`, 40; `pnpm e2e:web` in its two, 331 and 189.
+
+**The two before it stopped, each with a cause.** The first at lint, on a sentence this task wrote three times, now a
+constant. The second at `test:coverage`, where `list-redraws.spec.tsx`'s A-02 case waited past its limit on a loaded
+machine; it passes alone and passed here, unchanged. That run was ended by hand, since the permission table was by then
+known to be red and the fixes were not in.
+
+**What the run printed besides its results**, read and not defects: *The destination stream closed early* from the web
+server, 198 times, a browser leaving a page still streaming; the calculator's *revision 999999*, a mail address reported
+as suppressed and an export *not enqueued*, each a suite's own refusal; and the partition job naming rows its suite had
+put outside every range.
+
+## Task 296 — How many a publication reaches, said before it is confirmed · 2026-12-23
+
+The first row of Stage 8, and the fourth finding of Stage 7's specification review: UX-123 asks for *preview → how many
+organizations and reports → confirm*, and A-05 had published in one press since task 67.8. The decisions are
+`architecture.md` §12.5.6's task-296 row, the console's behaviour `design_spec.md` A-05's amendment, the acceptance
+criteria FR-71's, FR-72's and FR-73's.
+
+**Asked, in one batch before anything was written**: when the count is made, what confirms, which families have one, and
+what happens when there is no number. The owner took the recommended option on all four: the worker on *Publicați*, a
+dialogue, all three families and a revert, and going on without the number once told.
+
+**What shaped it**
+
+- **The number is the notice's, not an estimate beside it.** The notice already knew whom it would tell, in two places: a
+  statement for factor sets and a comparison for thresholds. Each became one function that both the notice and the count
+  call (`reports-on-factor-set.ts`, `find-obliged-reports.ts`), so a rule changed there changes both. A second reading
+  written for the dialogue would have been right until the first time either moved.
+- **A preview is refused as the act is.** `ConfigurationRevisions` judged and wrote in one step; the judging came out as
+  its own functions, called by the act and by the preview. So a colleague's publication in between is found as the
+  dialogue opens and not after it is confirmed.
+- **One read of a report's answers now serves both rule sets.** The threshold comparison read every open report twice,
+  once per rule set. It reads each once, which the notice gains too.
+- **The answer has three standings, not two.** *Unknown* is drawn as a warning beside a button that says it goes on
+  without the number. An api that cannot be reached is unknown; one that refuses the change is a refusal. They must not
+  be mixed: the first may be passed, the second may not.
+- **The dialogue holds what it will send.** The question carries the content that was counted, so what is confirmed is
+  what the number is about.
+
+**In `packages/ui`**: `ConsequenceDialogue` gained `confirmable`. It is not `busy`, which locks the way out as well: here
+nothing has been asked for yet, so leaving stays the reader's.
+
+**Searched for the same gap**: every other screen whose act reaches across organizations. A-03 says how many
+organizations a set reaches, A-04 shows a run's blast radius, A-17 counts the people whose choice stops counting, A-18
+says whom a disable reaches. A-05 was the one without. A-09, not built, already has it in its specification.
+
+**What the number does not say**, recorded in the row's (5): work saved between the count and the publication, an
+organization with nobody to tell (counted, and told nothing), and a person's own switched-off category.
+
+**Two mistakes of the build, both in tests.** The console's new spec first waited for ever on a clock it had stopped
+itself: `user-event` waits on a timer, so a spec that holds the clock presses with `fireEvent`. And `packages/ui`'s new
+case looked for focus on *Cancel* after pressing the disabled button, a press that moves focus to the dialogue; it now
+looks before.
+
+**For a person to read.** The dialogue's Romanian was written by the implementer and nobody has read it yet. No artboard
+draws the dialogue; it was looked at in the built console, counting and counted. A count that takes two lines moves the
+buttons down by half a line as it arrives.
+
+**Ran, each green, one suite at a time**: `pnpm lint`, `pnpm typecheck`, `pnpm boundaries`, `pnpm routes:check`,
+`pnpm docs:check`; the units of `packages/i18n`, `packages/ui` (690), the api (4,020), the console (837) and the web
+(3,276); `pnpm openapi:check`; `pnpm migrations:check` on both stacks; `pnpm e2e`, 1,271 and 2,263; `pnpm e2e:worker`,
+40; `pnpm e2e:web`, 331 and 189. After them the counting sentence was shortened and one comment corrected, and the
+console's and the design system's specs of the dialogue ran again, not the browser suite. **Not run**, for the Stage's end
+or for CI: `eslint:prove`, `boundaries:prove`, `image:check`, `events:check`, `facade:check`, the coverage floors, a cold
+tree and the three reviews.
+
+## Task 297 — An activity named in its own revision, and an entity's codes carried to the new one · 2026-12-23
+
+Found by task 295, wanted before the pilot: B1 offered EFRAG's NACE Rev. 2.1 members under the Romanian and Russian
+names CAEM Rev. 2 gives the same codes, and so did every export. The decisions are `architecture.md` §12.5.6's task-297
+row, the screen `design_spec.md` S-13's amendment, the acceptance criteria FR-17's and FR-27's.
+
+**Asked, in two batches before anything was written**: which published names, what an old code pre-fills, what becomes of
+S-13, and who replaces the old codes. The answers were the recommended ones but for S-13, recommended as a row of its own
+and taken into this one by the owner. The reason to ask at all surfaced on the way: the Bureau of Statistics had approved
+CAEM Rev. 2.1 in August, in force on 1 January 2027, nine days after this task opened.
+
+**What was measured, not assumed**
+
+- **227 codes, where the row says 225**, are worded differently in English of the 867 both revisions hold. The count was
+  made again from the two artefacts; the row was left as it was written.
+- **The old pre-fill was wrong more often than the picker was.** Of 615 classes, 23 pre-filled another activity and 110
+  nothing. By what each became, 563 pre-fill and 52 are left to the reporter.
+- **The Bureau's codes are EFRAG's**, all 1,047, in both registered taxonomy versions, and its correspondence is the
+  EU's published table but for one row naming no code. Its reverse sheet contradicts its forward one in 20 places, so
+  only the forward one is read.
+
+**What shaped it**
+
+- **The revision is in the code, not beside it.** `2:10.71` in the column there was, held by a `CHECK`. A second column
+  would have to stay in step with the first, and a bare code is wrong silently: read in the wrong revision it is an
+  ordinary code for another activity. A bare code is therefore read by where it stands, and only a record made before
+  this task may hold one.
+- **The migration says which revision a code is from and converts nothing.** 161 classes were split. The trail would have
+  shown changes nobody made, and a guess in the company's record.
+- **Three questions became three artefacts**: the names, the date, what became what. The date is a schedule, so
+  1 January needs nobody.
+- **A new kind of slot rather than windows over the old one.** The seed loader refuses to turn an unbounded slot into
+  windows, so each revision has its own scope. **A store seeded before today keeps the slot `nace_code/md`**: nothing
+  reads it and a published version is never deleted.
+- **The web decides nothing about revisions.** `successors` says it: `null`, one, several, none.
+
+**Found and closed in passing: a failed read could empty a company's activities.** S-13's record dropped a code whose
+name it could not resolve, and a save sends back the codes the form holds. With the classifier unreadable, the next save
+of anything else would have deleted them all. A code with no name is now shown as itself and kept.
+
+**Searched for the same shape**: every place that names a classification's member by a bare code — B1's picker, both
+exports, the change trail, S-13's list and record, A-05's sections, the sector rules of the thresholds. The sector rules
+already matched Rev. 2.1's own members (task 80.1). The waste list and the countries have one edition each.
+
+**The date is a trap for the suites, and nine days away.** A test that types a Rev. 2 code passes until 31 December.
+Every suite here now uses codes both revisions hold, and the two that need a revision in force publish it, put back what
+they found and run alone. **Proven on both sides**: the whole api e2e suite and the four browser specs that
+touch activities also ran with the adoption's date moved back to 1 December in the seed, on a fresh test stack, and passed;
+the seed was then restored.
+
+**Not regenerated**: EFRAG's package is not on this machine, so the `revision` its NACE artefacts state was written by a
+script into the two committed files, and the extractor writes it from now on.
+
+**Read against the web's checklist.** `rerender-move-effect-to-event` was declined for one effect: focus moves to the
+list of activities after a replacement has been drawn, which no handler can know. No artboard draws these states; the
+warning, the rows, the open choice and the list's mark were looked at in the built application at 1280 and 390 pixels.
+
+**For a person to read.** The Romanian of S-13's new sentences was written by the implementer, as were the Russian and the
+English, and nobody has read them yet. The search's empty answer no longer suggests *the code from the certificate*: a
+certificate issued before 2027 carries a Rev. 2 code, which the search may not find.
+
+**What ran, all green**: `pnpm lint`, `typecheck`, `boundaries`, `image:check`, `openapi:check`, `facade:check`,
+`routes:check`, `migrations:check` on both stacks; the unit suites — api 4,045, web 3,287, admin 837, ui 690, i18n 206;
+`pnpm e2e` 1,271 and 2,273, `e2e:worker` 40; `pnpm e2e:web` whole, 331 and 190. **Not run**: `events:check`, the two
+`*:prove` gates, `test:coverage` and a cold `gates:clean`, which are the Stage's end's. The three review agents are too.
+
+**Seen and left**: the api's unit run prints *A FileHandle object was closed during garbage collection* and passes. It is
+`pmtiles-map-tiles.spec.ts` (task 292), whose cases open the map file and never close it; the application holds one for
+its life.
+
+## Task 298 — Hand lists and ambiguous locators in the suites, held to what they stand for · 2026-12-23
+
+Four suites opened what somebody had written in a list, three told two controls apart by where they stood, and two guards
+of the database could be removed with every test green. Nothing a reader sees changed but one Romanian button.
+
+**What the lists had left out, once they were read from the sources**
+
+- **The console's**: `page-frame.spec.ts` had every screen and lacked a migration run's page. What it measured was the
+  gap: on a fresh stack the help searches, the fallback queue, the migration runs, the rule firings, the support access
+  log and the data-subject records are empty, so CI had been measuring a sentence where a table goes. All of them fit
+  once they had rows, and so does `/rules` with a draft open. `recorded-reads.spec.ts` lacked five views: A-03's queue
+  and locales, A-05's thresholds and validation rules, A-06's firings. None records a read on return.
+- **The web's**: three states that are a whole screen were drawn by no spec — S-03's unusable invitation, and S-16's
+  page of a grant that is not running and the same page while it is read. All three had their heading.
+
+**What shaped it**
+
+- **The addresses come from the generated route tree**, which `routes:check` holds current, and the views from the tabs
+  the open screen draws. A count of the screens that draw tabs, read from the sources, is what notices a walk that found
+  none.
+- **What is left out is named with why, and checked both ways**: an address said to open no screen is opened to see that
+  it still opens none, and a view said to draw no table fails the day it draws one. The eight billing addresses will
+  fail there as their screens are built, which is when they should be measured.
+- **`screen-opening.spec.ts` was a third list of the same kind**, not in the row. It keeps its list, because each entry
+  says what the screen reads, and one test now holds the list to the route tree.
+- **The rows a fresh stack lacks are written as the owner** (`filled-lists.ts`). Three of them stay in the test stack: a
+  firing, a request for support access and a data-subject record are append-only for the owner too.
+
+**One of the ambiguous buttons was a defect in the product, not in the test.** The erasure dialogue had two buttons
+called *Închideți*, its × and its foot's, so a screen reader announced the same name for both. The foot's now says
+*Închideți fără ștergere*. It is the implementer's Romanian and **nobody has read it yet**.
+
+**Each check was seen to fail**, by hand and once: a screen named as opening none; the fallback queue left empty; a view
+taken out of the no-table list; a screen taken out of `screen-opening.spec.ts`'s list; a new `StandInScreen` nobody
+draws; `field_change_acting_through_array` dropped on the test stack; the erasure's column scan answering a fixed list;
+and `requester-erasure` taken out of the list of suites that run alone, which it joined because its new case issues DDL.
+
+**The red pipeline, closed in passing.** Gates run 51299075263 failed on `help.spec.ts`'s attachment journey, which read
+the scanner's verdict once, straight after the page had answered. The verdict is the worker's and comes when it comes,
+so the journey waits for it now. `e2e/playwright.config.ts` still said no worker is started, which is corrected.
+
+**Searched for the same shape**: every `.first()`, `.last()`, `.nth()` in `e2e/` (74 lines when it opened) and every indexed
+`getAllBy…` in the unit suites. Most are a check whose subject is the order. Four that may not be were left, being
+outside the row: `registration.spec.ts:37`, `accessibility.spec.ts:604`, `users-access.spec.ts:110` and
+`packages/ui/src/forms/forms.spec.tsx:117`. The erasure's was the only dialogue with two buttons of one name.
+
+**The first whole browser run failed, and what it met is the api's, not this task's.** About 130 journeys in, the api
+stopped answering and nearly everything after it timed out. All ten connections of its `core` pool were held by requests whose
+transaction `TenantTransactionGuard` had opened, each waiting for a second connection from the same pool: a store that
+opens a transaction of its own, `GET /memberships`' among them, asks for one while the request still holds the first, and
+the wait has no limit. A probe reproduced it alone — 12 such requests at once were answered, 20 were not, and nor was
+one sent by itself afterwards. No file under `apps/api/src` is in this diff. The second whole run, on a fresh test stack, met no
+such wait. The defect stands, and its fix is a task of its own, taken next.
+
+**What ran, all green**: `pnpm lint`, `docs:check`, `routes:check`; `typecheck` for the web, the console and the api, and
+over `e2e/`; the unit suites — api 4,045, web 3,291, admin 837; `pnpm e2e` 1,262 and 2,285; `pnpm e2e:web` whole, 331 and
+191, the second run. **Not run**: `e2e:worker`, `migrations:check`, `openapi:check`, `facade:check`, `events:check`,
+`boundaries`, `image:check`, the two `*:prove` gates, `test:coverage` and a cold `gates:clean` — no consumer, controller,
+migration or package changed, and the Stage's end runs them all. The three review agents are the Stage's end's too.
+
+## Task 300 — An api that stops answering when enough requests arrive at once · 2026-12-23
+
+Task 298's first browser run met it: about 130 journeys in, the api stopped answering and stayed so. The owner asked for
+it to be fixed next. The decision, its measurements and what was declined are `architecture.md` §12.5.6's task-300 row.
+
+**What shaped it**
+
+- **Three cases failed first, each alone, on the code as it was**: forty requests at once all timed out, and so did one
+  sent afterwards; forty reads under a support-access grant never finished; and with every `core` connection held, a
+  request was still waiting when `apps/web` would have given up.
+- **The time limit alone is not the fix, which was measured rather than argued.** With both takers put back on `core` and
+  the limit kept, one of the forty requests was answered and thirty-nine were refused.
+- **The leak check would have gone quiet.** `tenant-context.e2e-spec.ts` counted transactions left open on
+  `easyesg-http-core`, and the request's transaction has left that pool. With a commit made to leave its connection open,
+  the check as it stood passed; it counts every pool of the api's now, and fails on the same leak.
+- **The support-access case calls the port**, not the route, which would need an operator, a grant and a report to reach
+  the same two connections. Its log rows stay in the test stack, the log being append-only.
+
+**Searched for the same shape**: a temporary probe, kept outside the repository, recorded every connection asked for
+while its caller held another, over the whole api suite. No transaction on `core` asked for a second `core` connection,
+which is the order the decision rests on. It found 30 places where two `core` reads overlap, and those are reads started
+side by side by one `Promise.all`, each giving its connection back when it ends. The probe was seen to catch the nesting
+first, with the support-access read put back on `core`. What it cannot see is a path no api test takes. The worker does
+nest one unit inside another on its one pool, and was left as it is: its two queues, `OUTBOX_QUEUE` and `EXPORT_QUEUE`,
+set no concurrency, so BullMQ gives each one job at a time and ten connections are never all held.
+
+**What the change does not settle.** The connection count in §12.5 was, and is, for one replica of each process; §10.3's
+four of `api` and three of `worker` pass PostgreSQL's default of 100 with this pool or without it. The row says what has
+to happen before then. And task 54.5's entitlement answer must not take a `core` connection of its own, since an
+invitation's acceptance asks for it inside one.
+
+**What ran, all green**: the api's 4,055 unit tests; `pnpm e2e`, 1,266 and 2,285, the four new cases among them;
+`pnpm e2e:worker`, 40; `pnpm e2e:web` whole, where the freeze was met, over a fresh test stack, 331 and 191, the first
+run; `pnpm lint`, the api's `typecheck`, `boundaries`, `docs:check`, and `openapi:check` with no change to the contract.
+**Not run**: the web's and the console's unit suites, `migrations:check`, `facade:check`, `events:check`, `routes:check`,
+`image:check`, the two `*:prove` gates, `test:coverage` and a cold `gates:clean` — no migration, package, screen or
+generated artefact changed, and the Stage's end runs them all. The three review agents are the Stage's end's too.
+
+## Task 299 — Stage 7's files, one idea each · 2026-12-23
+
+The row named seven places from Stage 7. Its expected result says *each file* and *every file in a `shared/`*, so both
+front ends were measured whole, and files older than the Stage were put right with the rest. Nothing a reader sees changed.
+
+**What was found and done**
+
+- **Thirteen files declared more than one component** and hold one now, each part with a docblock of its own. One had
+  hidden from a search for JSX: `last-way-in-note.tsx`'s second component answers a sentence and no element.
+- **86 files under a `shared/` did not say why they were there.** Each names its folder and its readers now, read from its
+  imports rather than from what the old docblock claimed. Several claimed wrongly: `overview-messages.ts` named folders
+  that had moved, `account-sections.ts` counted three readers and has four, `record-card-controls.tsx` named S-14, which
+  does not use it.
+- **Six files had one sibling reading them**, which writing the readers down is what showed. Each moved to it:
+  `request-access.module.css`, `add-client.module.css`, `setup-steps.tsx`, `migration-heading.tsx`, `choose-action.tsx`
+  and `grant-failure.tsx`.
+
+**The rule has a failing state now**: `src/test/file-shape.spec.ts` in each app, beside `folder-shape.spec.ts`, refuses a
+second component in a file, and a file under a `shared/` whose docblock names neither the folder nor the admission test.
+Seen to fail in both apps on a stray file breaking both. **What it cannot see** is whether the readers a docblock names are
+its readers, so a file that loses all but one still passes; the two skills say so. A stylesheet is exempt, being its
+component's.
+
+**Left as they are**: the lowercase functions that fill a catalogue's rich text (`strong` in `report-openings.tsx`,
+`optional` in `identity-section.tsx`), which are not components; and a component beside its own `memo`, or a context
+beside its provider, which is one idea.
+
+**`packages/ui` was measured and not touched**, the row being the two front ends'. `one-idea-per-file` binds it too, and
+fourteen of its files hold more than one component — `record-shell.tsx`, `record-aside.tsx`, `record-fields.tsx`,
+`list-card.tsx`, `data-table.tsx`, `figure-tile.tsx`, `choice-cards.tsx`, `phone-field.tsx`, `account-menu.tsx`,
+`account-menu-row.tsx`, `breadcrumb.tsx`, `stepper.tsx`, `wizard-step-mark.tsx` and `overflow-menu.tsx`. Some are a
+compound a caller composes, which may be one idea; nobody has decided.
+
+**One check caught a move**: `stand-in-screens.spec.tsx` (task 298) takes a file in `states/` that draws an `<h1>` for a
+whole screen, and `migration-heading.tsx` is only the heading two of them draw. It is named there with that reason.
+
+**The first browser run was red, and the failure is not this task's.** `wizard.spec.ts`'s C1 journey (UC-183) typed its
+narrative and read *Salvarea nu a reușit*: the failure task 268's entry left unexplained, met a second time in the same
+pass. No trace was kept, a local run keeping none. What the log does say is that the indicator read *failed* on every
+one of its 34 polls, without the seconds of retrying an unreachable api gets, so the api most likely answered and refused
+the write. In this diff only comments changed on that path. The journey passed 24 times of 24 by itself, two at a time, and the whole
+pass was green on the same build the second time, with `CI=1` set so that a failure would have kept its trace. **The cause
+is still not known**, and a refused save is worth finding: a reader would lose the acknowledgement, not only a test.
+
+**What ran**: `pnpm lint`, the web's and the console's `typecheck`, `routes:check`, `docs:check`; the unit suites — web
+3,303, admin 848; `pnpm e2e:web` over `identity`, `expansion` and `admin` — the together pass 330 of 331 and then 331, the
+alone pass 191. The web server's *destination stream closed early* lines carry the one digest earlier closes recorded.
+**Not run**: the api's suites, `migrations:check`, `openapi:check`, `facade:check`, `events:check`, `boundaries`,
+`image:check`, the two `*:prove` gates, `test:coverage` and a cold `gates:clean` — nothing outside the two front ends
+changed but documents, and the Stage's end runs them all. The three review agents are the Stage's end's too.
+
+## Task 301 — A report's modules changed after what is still being saved · 2026-12-23
+
+The failure tasks 268 and 299 left unexplained: C1's journey reading *Salvarea nu a reușit*, once in a whole browser run
+and never alone. The project owner asked for the cause.
+
+**The cause.** Opening B1 saves the answers it shows, *Option A (Basic Module only)* among them. *Add C1 – C9* changed the
+scope without waiting for that save. When the save reached the api second, the api refused it, rightly, since the basis
+is the scope's (the task-78 row (1)); the browser set it aside, and C1 read *failed* whatever was typed there. It needed a
+slow machine to lose the race, which is why it came only under the whole suite. **A reader on a slow connection would meet
+it too**, so it was a defect of the product and not of the test.
+
+**How it was shown.** A throwaway probe logged each request and its answer. With B1's save held three seconds: the press,
+the save, the scope change, then 409 on the basis. With nothing held and the processor six times slower: the same order
+and the same 409. The strongest guess before that, a 503 from the pass-through read as a refusal, was not it.
+
+**The same shape, searched for.** Every act S-07 and S-09 send was read. *Remove the Comprehensive Module* had it, and
+lost more: an answer just given in C1 was refused after the dialogue said every answer is kept. *Check my report*, the
+exit, the organization switch and the calculator's run already waited or asked; replacing, explaining and restoring a
+figure change nothing an unsent answer is judged by. One comment in the code had given the wrong reason for not waiting —
+*the queue drains on the next step's mount*, which is true and is exactly what arrives too late.
+
+**What was done** is `architecture.md` §12.5.6's task-301 row: one hook, `useScopeChange`, read by both controls. Two
+journeys were written first and seen red, one per control, and each guard in the hook was removed in turn and seen to fail
+its spec. **That found a spec that could not fail**: a press over a standing failure passed with the guard gone, because
+the test's queue published at once where the provider publishes after its commit. The test publishes as the provider does now.
+
+**A second failure of the same journeys, found by the first whole run and fixed in the tests.** The scope control's journey
+in `reports.spec.ts` waited out its time on B1 with no request sent. The trace put the press where the cookie banner
+stands. The banner is drawn once the page has hydrated, over the strip a control below the fold is scrolled to: it arrived
+between the press and its release, and the browser gave the click to `BODY`. With the processor six times slower two
+presses in three were lost, and none in three with the banner awaited. `support/cookie-banner.ts` is that wait, used at the
+four places that press *Add C1 – C9*, and the banner's name is declared there once in place of three times. **About twenty
+other journeys press soon after a load** and were left: most press at the top of the window, and none has failed so.
+
+**Two things found and left**
+
+- **The api can still store a basis the scope does not allow**, where two people or two tabs act at once: the write reads
+  the scope, the raise commits, and the write then stores *Option A*. Forced statement by statement in SQL it happens;
+  sixty overlapping pairs of requests did not meet it. Row (4) says so.
+- **The indicator says *saved* while a save is inside its quarter-second budget**, as designed, so the journeys ask the
+  store before they ask the indicator.
+
+**What ran**: `pnpm lint`, the web's `typecheck`, `docs:check`; the web's unit suite, 3,316; `pnpm e2e:web` over `identity`
+and `expansion` — 332 of 333 and 120, the one failure being the lost press above, then the whole again with the journeys
+corrected, 333 and 120. Before that the five journeys that change a report's modules, five times each and two at a time, 25
+of 25. **Not run**: the console's suites and `routes:check`, the api's suites, `migrations:check`, `openapi:check`,
+`facade:check`, `events:check`, `boundaries`, `image:check`, the two `*:prove` gates, `test:coverage` and a cold
+`gates:clean` — only `apps/web`, its journeys and documents changed, and the Stage's end runs them all. The three review
+agents are the Stage's end's too.
+
+## Task 302 — An answer's write holds the report it is judged by · 2026-12-23
+
+Task 301's row (4), left open that morning: the api could still store a basis the report's modules do not allow, where
+two people or two tabs act at once. The project owner asked for it to be fixed.
+
+**What was done** is `architecture.md` §12.5.6's task-302 row: `ReportStore.holdReport`, read by both of the writes S-07's
+queue sends. No migration, no contract change, one more short statement per save.
+
+**The order was forced, not raced.** Task 301 had only reached it in SQL, and sixty overlapping pairs of requests had
+missed it. `test/report-write-order.e2e-spec.ts` holds the row a save is about to write, so the save stops after reading
+the report, and then sends the other request; who waits on whom is read from PostgreSQL. Four of its five cases were red
+on the code as it was, through the api's own routes. The fifth, two people saving at once, was green before and is there
+to stay so.
+
+**Reading the guard found a second gap, and the same lock closes it.** Two comments and a row of §12.5.6 said the
+database's lock trigger cannot lose this race. It can: it reads the report's status as it stands, so a save it had passed
+could reach the report after its period locked. The three sentences are corrected.
+
+**Each part was weakened and seen to fail**: either write reading without holding; `FOR KEY SHARE`, which a change of scope
+does not wait for; and `FOR NO KEY UPDATE`, which fails the fifth case alone.
+
+**The same shape, searched for**: every reader of a report's scope or status that then writes, and every table beneath the
+guard. A validation run, an export and the filed mark are left: none is undone by the change that lands beside it, and
+the lock's guard exempts them. Two others have the gap, were shown by a throwaway probe, and are row (4)'s: an invoice
+line landing after the period locks, and a report named for a monitor's Comprehensive request while it is being lowered.
+Both were left because each needs a different change — a migration, and a different order of locks.
+
+**What ran**: `pnpm lint` and the api's `typecheck`; the api's unit suite, 4,055; `pnpm e2e`, 2,285 and 1,271, with no
+deadlock in PostgreSQL's log; `pnpm e2e:worker`; `docs:check`. **Not run**: `e2e:web` and the front ends' suites, since
+nothing on the wire changed; `openapi:check`, `migrations:check`, `facade:check`, `events:check`, `routes:check`,
+`boundaries`, `image:check`, the two `*:prove` gates, `test:coverage` and a cold `gates:clean`, which the Stage's end runs
+with the three review agents.
+
+## Task 303 — Every write beneath the lock guard holds its report, and so does a naming · 2026-12-23
+
+Task 302's row (4), two gaps it had found and left. The project owner asked for both.
+
+**What was done** is `architecture.md` §12.5.6's task-303 row: one line in the guard's function, by a migration, and a
+hold on the period and the report at the head of `NameReport`. No contract change. The migration's two bodies are
+written from one text, so its revert restores task 214's; the two were compared in the database after a revert and
+differ by that line.
+
+**Eight cases joined `test/report-write-order.e2e-spec.ts`**, seven of them on the calculator and on a naming. Six were
+red on the code as it was, the first with an invoice line landing in a locked report. The seventh, that a naming takes
+the period before the report, was written with the fix. A calculation is written by the suite's own session and rolled
+back, since a report a run rests on cannot be deleted; the routes' own run is `calculator.e2e-spec.ts`'s.
+
+**The older cases had to change what they hold.** They stopped a save by writing its value row from the suite's own
+session, and the guard now gives that session the report as well, so the second request would have waited on the suite
+and proved nothing. They wait on the metering lock both saves take at their end, the two-people case on an answer
+already stored, and the invoice line on its own id, taken by another report. **The new guard had also hidden what one
+of them proved**: with task 302's hold taken out of the derived figures' inputs the suite stayed green, though the hold
+is still what judges an input by the report's modules. The eighth case is that one, and fails without it.
+
+**Each part was weakened and seen to fail**: the guard on `FOR NO KEY UPDATE`, which fails the two-people case alone;
+the naming without the period's hold, without the report's, with the report first, and with both after the request's
+row.
+
+**A third gap, found and left**: the guard's other question, whether the entity is archived, is asked the same way and
+holds nothing. A save held open while its entity was archived was stored after it. It is row (4)'s, and was not among
+the two the owner had approved.
+
+**One failure of this task's own making.** The first full `pnpm e2e` failed in the outbox prune's suite: 27 rows waited
+that it had not written. A naming's notice is filed under the company and this suite's cleanup named only the monitor,
+so each run left two. Reproduced alone, corrected, and the shared helper's comment, which said every such row is the
+monitor's, says otherwise now.
+
+**What ran**: `pnpm lint`, red once on an untyped query result in the new suite and then clean; the api's `typecheck`;
+its unit suite, 4,055; `pnpm migrations:check`, 97 on the test stack after a revert and 97 on the dev stack; `pnpm
+e2e`, 2,285 and 1,278, with no deadlock in PostgreSQL's log, and after it the eighth case, with its own suite of 13 and
+the prune's run alone; `pnpm e2e:worker`, 40; `docs:check`. **Not run**: `e2e:web` and the front ends' suites, since
+nothing on the wire changed; `openapi:check`, `facade:check`, `events:check`, `routes:check`, `boundaries`,
+`image:check`, the two `*:prove` gates, `test:coverage` and a cold `gates:clean`, which the Stage's end runs with the
+three review agents.
+
+## Task 304 — An archive and what it refuses wait for each other, and so do a lock and a new report · 2026-12-24
+
+Task 303's row (4), the gap it had found and left. The project owner asked for it.
+
+**What was done** is `architecture.md` §12.5.6's task-304 row: a migration that makes the archive's question hold the
+entity and an archive take the lock that waits for it, two holds in the stores, and one conditional update. No contract
+change, and no refusal a client had not met, but for a second archive arriving during the first, which answered 404.
+
+**The lock was chosen by reading what an edit goes on to write.** The first shape was `FOR SHARE` on the entity, the
+hold tasks 302 and 303 take on the report, and it needs no trigger. An edit of the entity's record carries on into its
+periods, a period's lock into its report, and a save already holds the report when it asks about the entity, so the
+three could each wait on the next. That circle was read from the statements and never produced; what a case does hold
+is the simpler half, that an edit and a save do not wait on each other, and it fails under `FOR SHARE`.
+
+**The search was for every rule that reads the archive and then writes.** Eight were found. The three the database asks
+were the owner's; a new period, a new report, an edit of the record and a second archive had the same fault and the
+same remedy, and are closed with them. The eighth, a migration run, is row (5)'s and stays, with a reminder, which
+writes nothing.
+
+**It found a worse one beside it.** `CreateReport` said a trigger refuses a report whose period locks after the read.
+No such trigger exists on an insert, so the report was created `open` in a locked period, where every write reads the
+lock from the report's own status. The dev database holds no such report, of seven; staging was not looked at.
+
+**Fifteen cases joined `test/report-write-order.e2e-spec.ts`**, two in the lock's group and thirteen in the archive's,
+and two the unit spec of the entity's use case. Twelve were red on the code as it was, each for its own reason. Two had
+their red seen by putting the old behaviour back: the second archive's, written with the fix, and the lock that comes
+after a new report, whose first run failed in its own setup. The fifteenth, the edit and the save, was green and is
+there for the lock's strength. One older case moved a period to 2044, a year the longer suite now reaches, and moves it
+to 2099.
+
+**Each part was removed and seen to fail its own cases**: the question's hold; the question filtered on the status,
+which locks nothing; `FOR SHARE` in its place; the archive's trigger; the new period's hold; the new report's, on the
+entity and on the period apart; the edit's condition; and the second archive's word. Parts reaching separate cases were
+removed together, four at once at most.
+
+**What ran**: `pnpm lint` and the api's `typecheck`; its unit suite, 4,057; `pnpm migrations:check`, 97 on the test
+stack after a revert and 97 on the dev stack; `pnpm e2e`, 2,285 and 1,294, with no deadlock in PostgreSQL's log; `pnpm
+e2e:worker`, 40; `docs:check`. **Not run**: `e2e:web` and the front ends' suites, since nothing on the wire changed;
+`openapi:check`, `facade:check`, `events:check`, `routes:check`, `boundaries`, `image:check`, the two `*:prove` gates,
+`test:coverage` and a cold `gates:clean`, which the Stage's end runs with the three review agents.

@@ -78,4 +78,27 @@ describe('the shipped Digital Template registrations', () => {
       expect(Object.keys(template?.map.elements ?? {}).sort()).toEqual(every);
     },
   );
+
+  /**
+   * **B3's energy breakdown is in the unit its own sheet is headed with** (`design_spec.md` OQ-22, project owner,
+   * 22 Dec 2026). The taxonomy's label role states MWh for the electricity row and nothing for the other two, so their
+   * unit rests on this heading alone — and a template that came to say another would leave the export writing a figure
+   * under a unit the reporter never saw.
+   */
+  it.each(registrations.map((entry) => [entry.scope, entry] as const))(
+    'heads B3’s breakdown in %s with the unit the taxonomy artefact gives its three rows',
+    async (version, entry) => {
+      const registered = readDigitalTemplateEntry(entry.payload);
+      const template = await registry.templateFor({ templateVersion: version, taxonomyVersion: registered?.taxonomyVersion ?? '' });
+      const strings = template === null ? '' : (readPart(template.content, 'xl/sharedStrings.xml') ?? '');
+      const headed = /B3 - Breakdown of energy consumption \(in (\w+)\)/.exec(strings)?.[1];
+      expect(headed).toBe('MWh');
+
+      const taxonomy = entries.find((candidate) => candidate.kind === VSME_TAXONOMY_CONFIG_KIND && candidate.scope === registered?.taxonomyVersion);
+      const elements = (taxonomy?.payload.elements ?? {}) as Record<string, { unitCodes?: string[] }>;
+      for (const row of ['EnergyConsumptionFromElectricity', 'EnergyConsumptionFromSelfGeneratedElectricity', 'EnergyConsumptionFromFuels']) {
+        expect({ version, row, units: elements[row].unitCodes }).toEqual({ version, row, units: [headed] });
+      }
+    },
+  );
 });

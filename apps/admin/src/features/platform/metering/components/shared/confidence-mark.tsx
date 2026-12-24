@@ -1,4 +1,4 @@
-import { STATUS_TONE, StatusChip } from '@easyesg/ui';
+import { STATUS_MEANING, StatusChip } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
 import { METRICS_MESSAGES } from './metrics-messages';
 
@@ -12,7 +12,7 @@ export function ConfidenceMark({ contributing, lowConfidence }: { readonly contr
   return (
     <span className="inline-flex flex-wrap items-center gap-[var(--space-2)]">
       <span className="t-caption text-[var(--text-muted)]">{t('confidence.contributing', { count: contributing })}</span>
-      {lowConfidence ? <StatusChip tone={STATUS_TONE.ATTENTION}>{t('confidence.low')}</StatusChip> : null}
+      {lowConfidence ? <StatusChip meaning={STATUS_MEANING.ATTENTION}>{t('confidence.low')}</StatusChip> : null}
     </span>
   );
 }

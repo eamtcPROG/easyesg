@@ -2,8 +2,8 @@
  * A-06 — Adoption metrics · PA · UC-83, UC-84 · Dashboard (task 69)
  *
  * FR-83's four figures, the module funnel and the top rule firings, each with its confidence mark, for a period and a
- * segment held in the URL (`?from`, `?to`, `?plan`, `?locale`, `?legalForm`), exportable as a CSV the api records. The
- * screen is `features/platform/metering/`; this route reads the address and hands it over.
+ * segment held in the URL (`?from`, `?to`, `?plan`, `?locale`, `?legalForm`) with which of the two views is open
+ * (`?view`, task 294), exportable as a CSV the api records. The screen is `features/platform/metering/`; this route reads the address and hands it over.
  *
  * **The realm guard admits any operator; the api decides who reads** — `metrics.read`, the Operations role's. An
  * operator without it sees §5.2's permission state, drawn from the api's 403.
@@ -30,9 +30,7 @@ function AdoptionMetricsRoute() {
   const onSearchChange = useSearchChange(Route.useNavigate());
   return (
     <ScreenWords platform={WORDS}>
-      <div className="flex flex-col gap-[var(--space-7)] p-[var(--space-6)]">
-        <MetricsSection search={search} onSearchChange={onSearchChange} />
-      </div>
+      <MetricsSection search={search} onSearchChange={onSearchChange} />
     </ScreenWords>
   );
 }

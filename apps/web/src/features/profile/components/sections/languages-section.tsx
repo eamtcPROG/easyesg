@@ -10,6 +10,7 @@ import { useOfferedLocales } from '@/shared/offered-locales';
 import { languageChoices } from '../../tools/language-choices';
 import type { ProfileFields } from '../../tools/profile-fields';
 import { PROFILE_MESSAGES } from '../shared/profile-messages';
+import styles from '../styles/profile.module.css';
 
 /**
  * Three languages, chosen independently (task 52.3; FR-10, FR-52, FR-169; §12.5.6's task-52.3 row (3)) — the artboard's
@@ -35,27 +36,29 @@ export function LanguagesSection({
 
   return (
     <RecordSection id="languages" heading={t('languages.heading')} description={t('languages.lede')}>
-      <FormSelect
-        control={control}
-        name="locale"
-        label={t('languages.interface')}
-        help={t('languages.interfaceHelp')}
-        options={optionsFor(profile.locale)}
-      />
-      <FormSelect
-        control={control}
-        name="exportLocale"
-        label={t('languages.export')}
-        help={t('languages.exportHelp')}
-        options={optionsFor(profile.exportLocale)}
-      />
-      <FormSelect
-        control={control}
-        name="emailLocale"
-        label={t('languages.email')}
-        help={t('languages.emailHelp')}
-        options={optionsFor(profile.emailLocale)}
-      />
+      <div className={styles.languages}>
+        <FormSelect
+          control={control}
+          name="locale"
+          label={t('languages.interface')}
+          help={t('languages.interfaceHelp')}
+          options={optionsFor(profile.locale)}
+        />
+        <FormSelect
+          control={control}
+          name="exportLocale"
+          label={t('languages.export')}
+          help={t('languages.exportHelp')}
+          options={optionsFor(profile.exportLocale)}
+        />
+        <FormSelect
+          control={control}
+          name="emailLocale"
+          label={t('languages.email')}
+          help={t('languages.emailHelp')}
+          options={optionsFor(profile.emailLocale)}
+        />
+      </div>
     </RecordSection>
   );
 }

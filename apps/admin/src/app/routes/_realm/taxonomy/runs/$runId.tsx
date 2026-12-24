@@ -20,9 +20,7 @@ function MigrationRunRoute() {
   const { runId } = Route.useParams();
   return (
     <ScreenWords platform={WORDS}>
-      <div className="p-[var(--space-6)]">
-        <RunScreen runId={runId} />
-      </div>
+      <RunScreen runId={runId} />
     </ScreenWords>
   );
 }

@@ -123,9 +123,9 @@
   gap: var(--space-3);
   min-inline-size: 0;
   padding: var(--space-4) var(--space-5);
-  border-block-end: 1px solid var(--consolebar-divider);
+  border-block-end: 1px solid var(--consolenav-divider);
   font: 400 13px/18px var(--font-text);
-  color: var(--consolebar-text-muted);
+  color: var(--consolenav-heading);
 }
 
 /* The panel's one scrolling region. `min-block-size: 0` lets it shrink below its content inside the

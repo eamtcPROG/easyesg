@@ -5,36 +5,23 @@ import { ACCESS_PANEL } from '../../../tools/access-panel';
 import { AccessDialog } from '../../shared/access-dialog';
 import { MONITOR_ACCESS_MESSAGES } from '../shared/monitor-access-messages';
 
+/** The dialogues about one request, and where each one's words are: the naming and its end share theirs. */
+const WORDS = {
+  [ACCESS_PANEL.MONITOR_REVIEW]: 'review',
+  [ACCESS_PANEL.MONITOR_NAME]: 'nameDialog',
+  [ACCESS_PANEL.MONITOR_UNNAME]: 'nameDialog',
+} as const;
+
 /**
- * A review or a revocation whose entry is no longer in the state that dialogue acts on (task 246.2): answered,
- * withdrawn, revoked or expired since the page was read, or an address naming no entry here. Said in one sentence with
- * the way back, rather than a form the api would refuse — the advisor's rule. Since task 247 a naming whose request was
- * withdrawn, or whose monitor no longer has access, the same way.
+ * A review whose request no longer waits (task 246.2), or a naming whose report request is no longer open (task 247):
+ * answered or withdrawn since the page was read, or an address naming nothing here. Said in one sentence with the way
+ * back, rather than a form the api would refuse — the advisor's rule.
  */
-export function MonitorGone({
-  panel,
-}: {
-  readonly panel:
-    | typeof ACCESS_PANEL.MONITOR_REVIEW
-    | typeof ACCESS_PANEL.MONITOR_REVOKE
-    | typeof ACCESS_PANEL.MONITOR_NAME
-    | typeof ACCESS_PANEL.MONITOR_UNNAME;
-}) {
-  const t = useTranslations(MONITOR_ACCESS_MESSAGES);
-  if (panel === ACCESS_PANEL.MONITOR_NAME || panel === ACCESS_PANEL.MONITOR_UNNAME) {
-    return (
-      <AccessDialog panel={panel} title={t('nameDialog.headingAnyone')}>
-        <p className="t-body">{t('nameDialog.gone')}</p>
-      </AccessDialog>
-    );
-  }
-  return panel === ACCESS_PANEL.MONITOR_REVIEW ? (
-    <AccessDialog panel={panel} title={t('review.headingAnyone')}>
-      <p className="t-body">{t('review.gone')}</p>
-    </AccessDialog>
-  ) : (
-    <AccessDialog panel={panel} title={t('revoke.title')}>
-      <p className="t-body">{t('revoke.gone')}</p>
+export function MonitorGone({ panel }: { readonly panel: keyof typeof WORDS }) {
+  const t = useTranslations(`${MONITOR_ACCESS_MESSAGES}.${WORDS[panel]}`);
+  return (
+    <AccessDialog panel={panel} title={t('headingAnyone')}>
+      <p className="t-body">{t('gone')}</p>
     </AccessDialog>
   );
 }

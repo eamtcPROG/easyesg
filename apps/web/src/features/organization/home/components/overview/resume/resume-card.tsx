@@ -7,6 +7,7 @@ import { groupCount, moduleChecksOf, modulesInScope } from '@/features/wizard/to
 import { moduleLabel } from '@/features/wizard/tools/module-words';
 import { reportIdentity } from '@/features/wizard/tools/report-identity';
 import { Link } from '@/i18n/navigation';
+import { dateRange } from '@/lib/date-range';
 import { calendarDay } from '@/lib/legal-date';
 import { reportOpeningRoute } from '@/lib/routes';
 import { mayWrite } from '@/lib/membership';
@@ -60,11 +61,12 @@ export async function ResumeCard({
   const strip = moduleStrip({ modules, checks, scope: report.scope, current });
   const { done, counted } = groupCount({ modules: asked, checks });
   const { title } = reportIdentity({ report, t: tWizard, tReports, format });
-  const period = format.dateTimeRange(
-    calendarDay(report.subject.periodStart),
-    calendarDay(report.subject.periodEnd),
-    'calendar',
-  );
+  const period = dateRange({
+    format,
+    from: calendarDay(report.subject.periodStart),
+    to: calendarDay(report.subject.periodEnd),
+    as: 'calendar',
+  });
   const continues = mayWrite(membership) && !row.periodLocked && row.standing !== OVERVIEW_STANDING.LOCKED;
   const strong = (chunks: ReactNode) => <strong>{chunks}</strong>;
 

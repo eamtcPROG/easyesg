@@ -1,0 +1,37 @@
+/* The review's form grid (task 288): 24px between two fields of a row, 20px between rows on the boards, `--space-5` here
+   so the compact density moves it with everything else. */
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5) var(--space-6);
+}
+
+.help {
+  margin: 0;
+  color: var(--text-muted);
+  font: 400 13px/19px var(--font-text);
+}
+
+/* Beneath its field while the card is one column, and near it: the row gap is what separates two fields. */
+.fields:has(> .help) {
+  row-gap: var(--space-3);
+}
+
+/* 36rem of card is two fields of 244px beside the insets. The nearest container is `RecordCard`'s surface, unnamed here
+   because a stylesheet of its own may be given its own spelling of that name. */
+@container (min-width: 36rem) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Level with the control rather than its label: the label's line and the gap under it, then the control's height with
+     the words centred in it, so one line and two sit alike. */
+  .help {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--field-block-size);
+    margin-block-start: calc(20px + var(--space-3));
+  }
+}

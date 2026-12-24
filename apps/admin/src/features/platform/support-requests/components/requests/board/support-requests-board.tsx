@@ -7,7 +7,7 @@ import {
   type SupportRequestStatus,
 } from '@easyesg/contracts';
 import { SegmentedControl, useDismissible, type IndexPage } from '@easyesg/ui';
-import { useCallback, useId, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
 import type { SearchChange } from '~/shared/search-change';
@@ -40,9 +40,9 @@ interface RowDialog {
 }
 
 /**
- * A-22's board, ready (task 239; `design_spec.md` §5.2 A-22; `architecture.md` §12.5.6's task-239 row (5)): the heading,
- * the status filter held in the address — `packages/ui`'s segmented control since task 265 — the requests newest first,
- * and each row's marks. **A mark is the one write to a request**, reaching the sender's S-34 at once; a mark the api
+ * A-22's board, ready (task 239; `design_spec.md` §5.2 A-22; `architecture.md` §12.5.6's task-239 row (5)): the
+ * status filter held in the address — `packages/ui`'s segmented control since task 265 — the requests newest first, and
+ * each row's marks. **A mark is the one write to a request**, reaching the sender's S-34 at once; a mark the api
  * refused says so above the list and leaves after a while. The question itself is not here — it stays in support's
  * mailbox, and the reference is what finds it.
  *
@@ -62,7 +62,6 @@ export function SupportRequestsBoard({
   readonly onSearchChange: SearchChange<SupportRequestsSearch>;
 }) {
   const t = useTranslations(SUPPORT_REQUESTS_MESSAGES);
-  const titleId = useId();
   const queryClient = useQueryClient();
   const [failure, setFailure] = useState<ApiFailure | null>(null);
   const [shownFailure, dismissFailure] = useDismissible(failure);
@@ -101,14 +100,8 @@ export function SupportRequestsBoard({
   const showEvery = useCallback(() => onSearchChange((current) => withSupportRequestsStatus(current, null)), [onSearchChange]);
 
   return (
-    <section aria-labelledby={titleId} aria-busy={refreshing} className="flex flex-col gap-[var(--space-5)]">
-      <header className="flex flex-wrap items-end justify-between gap-[var(--space-4)]">
-        <div className="flex flex-col gap-[var(--space-1)]">
-          <h1 id={titleId} className="t-heading-1">
-            {t('title')}
-          </h1>
-          <p className="t-body text-[var(--text-muted)]">{t('lede')}</p>
-        </div>
+    <div aria-busy={refreshing} className="flex flex-col gap-[var(--space-5)]">
+      <div className="flex">
         <SegmentedControl
           label={t('filter')}
           options={FILTERS.map((status) => ({
@@ -118,7 +111,7 @@ export function SupportRequestsBoard({
           value={view.status}
           onValueChange={(status) => onSearchChange((current) => withSupportRequestsStatus(current, status))}
         />
-      </header>
+      </div>
 
       {shownFailure === null ? null : (
         <ExpiringRefusal
@@ -155,6 +148,6 @@ export function SupportRequestsBoard({
       {dialog?.kind === ROW_DIALOG.ERASE ? (
         <RequesterErasureDialog reference={dialog.request.reference} onClose={closeDialog} onErased={openRecords} />
       ) : null}
-    </section>
+    </div>
   );
 }

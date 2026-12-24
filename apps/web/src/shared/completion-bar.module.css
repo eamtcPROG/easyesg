@@ -1,0 +1,15 @@
+/* The ground and the fill of S-05's and S-06's bar (task 288), S-42's and S-47's since task 293. */
+.bar {
+  display: block;
+  inline-size: 100%;
+  block-size: 6px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--border-default);
+}
+
+.done {
+  display: block;
+  block-size: 100%;
+  background: var(--wizard-step-complete);
+}

@@ -5,10 +5,11 @@ import { SocialNoticeCallout } from '../../social/components/social-notice';
 import { SocialProviders } from '../../social/components/social-providers';
 import styles from '../../shared/styles/identity-screens.module.css';
 import { RegisterForm } from './register-form';
+import { FocusHeading } from '@/shared/focus-heading';
 
 /**
  * S-01's registration region: the address's three query parameters read, and the heading, the
- * provider callback's notice, the credential form and the provider choices drawn from them
+ * provider callback's notice and the credential form — with the provider choices inside its card — drawn from them
  * (`section-reads-parts-render`; the page is a shell since task 157).
  *
  * `?notice=` is the provider callback's outcome report, which `SocialNoticeCallout` validates against
@@ -28,18 +29,23 @@ export async function RegisterSection({
 
   return (
     <>
-      <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
-      <p className={`t-body ${styles.subtitle}`}>{t('subtitle')}</p>
+      <FocusHeading title={t('title')} lede={t('subtitle')} />
       <div className={styles.notice}>
         <SocialNoticeCallout notice={notice} />
       </div>
-      <RegisterForm invitationToken={invitation} returnTo={returnTo} />
-      {/* Streams behind the form (async-suspense-boundaries): the provider list is an API
-          round trip, and S-01's credential form must not wait on it — with the api
-          unreachable, the component renders null and password sign-in stands alone. */}
-      <Suspense fallback={null}>
-        <SocialProviders intent={SOCIAL_SIGN_IN_INTENT.REGISTER} returnTo={returnTo} />
-      </Suspense>
+      {/* The providers go inside the form's card, below the rule, as sign-in's do (task 287) — handed in as a slot,
+          because a Client Component cannot import the Server Component that reads them. Still streamed
+          (async-suspense-boundaries): the list is an API round trip, and the credential form must not wait on it — with
+          the api unreachable the component renders null and password registration stands alone. */}
+      <RegisterForm
+        invitationToken={invitation}
+        returnTo={returnTo}
+        providers={
+          <Suspense fallback={null}>
+            <SocialProviders intent={SOCIAL_SIGN_IN_INTENT.REGISTER} returnTo={returnTo} />
+          </Suspense>
+        }
+      />
     </>
   );
 }

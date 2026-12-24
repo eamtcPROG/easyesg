@@ -5,6 +5,7 @@ import { FormDateField, FormSelect, FormSummary, FormTextField, fieldElementId, 
 import { useId, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useFormatter, useTranslations } from 'use-intl';
+import { instantOfLegalDay, legalToday } from '~/i18n/legal-day';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
 import { DATA_SUBJECT_REQUESTS_QUERY_KEY, recordDataSubjectRequest } from '../../queries/data-subject-requests';
 import {
@@ -18,7 +19,6 @@ import {
   type DataRequestFields,
   type DataRequestSubject,
 } from '../../tools/data-request-fields';
-import { instantOfLegalDay, legalToday } from '../../tools/legal-day';
 import { PersonalDataChoice } from './personal-data-choice';
 import { DATA_REQUESTS_MESSAGES } from './support-requests-messages';
 

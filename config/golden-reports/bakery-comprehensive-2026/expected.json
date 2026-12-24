@@ -185,6 +185,16 @@
   },
   "computed": [
     {
+      "element": "EnergyConsumptionFromElectricity",
+      "dimensionKey": "TotalRenewableAndNonRenewableEnergyMember",
+      "cell": "Environmental Disclosures!K12"
+    },
+    {
+      "element": "TotalWasteRecycledReusedAndDirectedToDisposalMass",
+      "dimensionKey": "W-020601-Non-Hazardous-MaterialsUnsuitableForConsumptionOrProcessingMember",
+      "cell": "Environmental Disclosures!L323"
+    },
+    {
       "element": "TotalGrossLocationBasedScope1AndScope2GHGEmissions",
       "cell": "Environmental Disclosures!D25"
     },

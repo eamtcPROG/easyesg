@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
-import { Panel, Spinner } from '@easyesg/ui';
+import { RecordCard, Spinner } from '@easyesg/ui';
 import { PROFILE_MESSAGES } from '@/features/organization/profile/components/shared/profile-messages';
-
+import styles from '@/features/organization/profile/components/styles/organization-profile.module.css';
 
 /**
  * The screen's **loading — initial** (§8.1, UX-90), on S-16's precedent: the whole body blocks on
@@ -15,16 +15,12 @@ export default async function OrganizationProfileLoading() {
   const t = await getTranslations(PROFILE_MESSAGES);
 
   return (
-    <div>
-      <hgroup>
-        <h1 className="t-heading-1">{t('title')}</h1>
-        <p className="t-body">{t('lede')}</p>
-      </hgroup>
-      <Panel>
+    <div className={styles.screen} data-sunken-ground>
+      <RecordCard title={t('title')} summary={t('lede')}>
         <p className="t-body" role="status">
           <Spinner /> {t('loading')}
         </p>
-      </Panel>
+      </RecordCard>
     </div>
   );
 }

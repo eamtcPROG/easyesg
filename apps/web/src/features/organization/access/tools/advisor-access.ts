@@ -3,7 +3,7 @@ import {
   type GrantAdvisorAccessRequest,
   type RelationshipState,
 } from '@easyesg/contracts';
-import { STATUS_TONE, type StatusTone } from '@easyesg/ui';
+import { STATUS_MEANING, type StatusMeaning } from '@easyesg/ui';
 import { legalDate } from '@/lib/legal-date';
 
 /**
@@ -27,10 +27,10 @@ export interface NamedEntity {
  * A waiting request asks something of the reader; a grant is running; a decline is history — a firm's or, since task
  * 246, a monitoring organization's.
  */
-export const relationshipToneOf = (state: RelationshipState): StatusTone => {
-  if (state === RELATIONSHIP_STATE.PENDING) return STATUS_TONE.PENDING;
-  if (state === RELATIONSHIP_STATE.ACTIVE) return STATUS_TONE.POSITIVE;
-  return STATUS_TONE.NEUTRAL;
+export const relationshipMeaningOf = (state: RelationshipState): StatusMeaning => {
+  if (state === RELATIONSHIP_STATE.PENDING) return STATUS_MEANING.WAITING;
+  if (state === RELATIONSHIP_STATE.ACTIVE) return STATUS_MEANING.DONE;
+  return STATUS_MEANING.INACTIVE;
 };
 
 /**

@@ -1,18 +1,21 @@
 'use client';
 
-import { Button, BUTTON_VARIANT, ExpiringCallout, Panel, RadioGroup, TextLink, useDismissible } from '@easyesg/ui';
+import { Button, BUTTON_VARIANT, ExpiringCallout, RadioGroup, TextLink, useDismissible } from '@easyesg/ui';
 import { FormSummary, FormTextField } from '@easyesg/ui/forms';
+import { Building2, EyeOff, Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId, useState, useTransition } from 'react';
+import { useState, useTransition, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from '@/i18n/navigation';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
 import { EMAIL_SHAPE } from '@/lib/email-shape';
 import { noticeFromOutcome } from '@/lib/notice';
 import { ROUTES } from '@/lib/routes';
+import { RequestCard } from '@/shared/request-card';
+import { SendingSteps } from '@/shared/sending-steps';
 import { requestClientAccessAction } from '../../actions/actions';
 import { REQUEST_ACCESS_MESSAGES } from '../shared/request-access-messages';
-import styles from '../shared/request-access.module.css';
+import styles from './request-access.module.css';
 
 /**
  * S-41's form (task 116.7; UC-198, FR-192; `design_spec.md` S-41): how the firm identifies the client — the client's
@@ -54,10 +57,14 @@ type RequestWay = (typeof REQUEST_WAY)[keyof typeof REQUEST_WAY];
 const isRequestWay = (value: string): value is RequestWay =>
   (Object.values(REQUEST_WAY) as readonly string[]).includes(value);
 
-export function RequestAccessForm() {
+export function RequestAccessForm({
+  counter,
+}: {
+  /** The client counter, drawn by the section on the server; absent where its read failed, the form usable without it. */
+  readonly counter: ReactNode;
+}) {
   const t = useTranslations(REQUEST_ACCESS_MESSAGES);
   const tForms = useTranslations('forms');
-  const consequencesHeading = useId();
   const [pending, startTransition] = useTransition();
   const [way, setWay] = useState<RequestWay>(REQUEST_WAY.EMAIL);
   const [outcome, setOutcome] = useState<{ readonly result: ApiOutcome<null>; readonly way: RequestWay } | null>(null);
@@ -116,7 +123,31 @@ export function RequestAccessForm() {
         </ExpiringCallout>
       )}
 
-      <Panel className={styles.panel}>
+      <RequestCard
+        steps={
+          // What the request does, stated before it is sent (S-41): asked, nothing readable until granted, none opened
+          // until chosen.
+          <SendingSteps
+            title={t('consequences.title')}
+            steps={[
+              { key: 'asked', icon: Send, text: t('consequences.asked') },
+              { key: 'nothingUntilGranted', icon: EyeOff, text: t('consequences.nothingUntilGranted') },
+              { key: 'noneUntilChosen', icon: Building2, text: t('consequences.noneUntilChosen') },
+            ]}
+          />
+        }
+        actions={
+          <>
+            <Button type="submit" busy={pending}>
+              {t('submit')}
+            </Button>
+            <Button asChild variant={BUTTON_VARIANT.SUBTLE}>
+              <Link href={ROUTES.CLIENTS}>{t('cancel')}</Link>
+            </Button>
+          </>
+        }
+        note={counter}
+      >
         <RadioGroup
           label={t('way')}
           value={way}
@@ -124,8 +155,8 @@ export function RequestAccessForm() {
             if (isRequestWay(value)) setWay(value);
           }}
           options={[
-            { value: REQUEST_WAY.EMAIL, label: t('wayEmail') },
-            { value: REQUEST_WAY.CODE, label: t('wayCode') },
+            { value: REQUEST_WAY.EMAIL, label: t('wayEmail'), description: t('wayEmailDetail') },
+            { value: REQUEST_WAY.CODE, label: t('wayCode'), description: t('wayCodeDetail') },
           ]}
         />
         {way === REQUEST_WAY.CODE ? (
@@ -154,29 +185,7 @@ export function RequestAccessForm() {
             }}
           />
         )}
-
-        {/* What the request does, stated before it is sent (S-41): asked, nothing readable until granted, none opened
-            until chosen. */}
-        <section className={styles.consequences} aria-labelledby={consequencesHeading}>
-          <h2 id={consequencesHeading} className={`t-heading-3 ${styles.consequencesTitle}`}>
-            {t('consequences.title')}
-          </h2>
-          <ul className={`t-body ${styles.consequenceList}`}>
-            <li>{t('consequences.asked')}</li>
-            <li>{t('consequences.nothingUntilGranted')}</li>
-            <li>{t('consequences.noneUntilChosen')}</li>
-          </ul>
-        </section>
-
-        <div className={styles.actions}>
-          <Button type="submit" busy={pending}>
-            {t('submit')}
-          </Button>
-          <Button asChild variant={BUTTON_VARIANT.SUBTLE}>
-            <Link href={ROUTES.CLIENTS}>{t('cancel')}</Link>
-          </Button>
-        </div>
-      </Panel>
+      </RequestCard>
     </form>
   );
 }

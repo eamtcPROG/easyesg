@@ -626,7 +626,17 @@ function dayCellsOf(name) {
 const groups = {};
 const elements = {};
 const gatesOut = [];
-const derived = new Set(derivations.map(({ element }) => element));
+const derivationOf = new Map(derivations.map((derivation) => [derivation.element, derivation]));
+
+/**
+ * Whether the platform works a computed cell's figure out from the very cells the export writes, so the two agree and
+ * no note is owed. **Not where the template computes the parts too** (task 290): B3's fuels come from its own Fuel
+ * Converter, which the export fills nothing of, so the total there adds two empty cells.
+ */
+const isDerived = (elementKey, computed = []) => {
+  const derivation = derivationOf.get(elementKey);
+  return derivation !== undefined && !Object.values(derivation.operands).some(({ member }) => member !== undefined && computed.includes(member));
+};
 
 /** A table's key column: its axis's own name, or for B5 the column whose list is B1's site identifiers. */
 function groupFor(axis, range) {
@@ -691,7 +701,7 @@ for (const [elementKey, element] of placed) {
       if (isFormula(range.sheet, range.start)) computed.push(dimension);
       else encoding ??= encodingFor(elementKey, element, range.sheet, range.start);
     }
-    elements[elementKey] = { kind: 'members', cells, computed, derived: derived.has(elementKey), encoding: encoding ?? { as: 'number' } };
+    elements[elementKey] = { kind: 'members', cells, computed, derived: isDerived(elementKey, computed), encoding: encoding ?? { as: 'number' } };
     continue;
   }
 
@@ -737,14 +747,14 @@ for (const [elementKey, element] of placed) {
     const group = groupFor(axis, own);
     const formula = isFormula(own.sheet, own.start);
     elements[elementKey] = formula
-      ? { kind: 'computed', at: nameAt(elementKey), group, derived: derived.has(elementKey) }
+      ? { kind: 'computed', at: nameAt(elementKey), group, derived: isDerived(elementKey) }
       : { kind: 'rows', group, at: nameAt(columnName(elementKey, own)), encoding: encodingFor(elementKey, element, own.sheet, own.start), unit: unitFor(elementKey) };
     continue;
   }
 
   if (isFormula(own.sheet, own.start)) {
     const unit = unitFor(elementKey);
-    elements[elementKey] = { kind: 'computed', at: nameAt(elementKey), derived: derived.has(elementKey), ...(unit && !unit.computed ? { unit } : {}) };
+    elements[elementKey] = { kind: 'computed', at: nameAt(elementKey), derived: isDerived(elementKey), ...(unit && !unit.computed ? { unit } : {}) };
     continue;
   }
   elements[elementKey] = { kind: 'cell', at: nameAt(elementKey), encoding: encodingFor(elementKey, element, own.sheet, own.start), unit: unitFor(elementKey) };

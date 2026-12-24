@@ -1,6 +1,7 @@
 import { DISCLOSURE_ORIGIN, type DisclosureField as DisclosureFieldShape, type DisclosureState } from '@easyesg/contracts';
 import { FIELD_TONE, type FieldTone } from '@easyesg/ui';
 import type { Verdict } from '@easyesg/validation';
+import { isUnanswered } from './answered';
 import { TONE_OF_STATE, hasMarker } from './field-tone';
 
 /**
@@ -23,8 +24,11 @@ import { TONE_OF_STATE, hasMarker } from './field-tone';
  * company record*, after calculated and carried forward, because each of those says more about where the figure came
  * from.
  *
- * **Last the answer's own kind** — declared not available, a nil return — since 182/17 the only states a field's row
+ * **Then the answer's own kind** — declared not available, a nil return — since 182/17 the only states a field's row
  * holds; `ok` is the absence of a marker.
+ *
+ * **Last, since task 290, that a question holds nothing yet** — a quiet grey tag, beneath every other: a rule that needs
+ * the answer says *To answer* above it, in the amber of something to do.
  */
 export function markerFor(input: {
   readonly field: DisclosureFieldShape;
@@ -36,15 +40,18 @@ export function markerFor(input: {
   // whole of what that rule is about.
   readonly provenance: {
     readonly carried: string;
-    readonly calculated: string;
+    /** `null` where the figure's own box says it is worked out — a total beside the parts it adds (task 290). */
+    readonly calculated: string | null;
     readonly overridden: string;
     readonly record: string;
   };
+  /** The word for a question nobody has answered, or `null` on a read-only step, where the value itself says it. */
+  readonly unanswered: string | null;
 }): { readonly label: string; readonly tone: FieldTone } | undefined {
-  const { field, verdict, labels, provenance } = input;
+  const { field, verdict, labels, provenance, unanswered } = input;
   if (verdict !== null) return { label: labels[verdict], tone: TONE_OF_STATE[verdict] };
   if (field.origin === DISCLOSURE_ORIGIN.CALCULATED) {
-    return { label: provenance.calculated, tone: FIELD_TONE.NEUTRAL };
+    return provenance.calculated === null ? undefined : { label: provenance.calculated, tone: FIELD_TONE.NEUTRAL };
   }
   // A substituted figure (task 39.3): amber and resolved — the artboard's *"a decision recorded, never a problem
   // outstanding"*. The superseded figure and the reason are the field's control, beside it (UX-43).
@@ -53,6 +60,7 @@ export function markerFor(input: {
   }
   if (field.carriedForward) return { label: provenance.carried, tone: FIELD_TONE.NEUTRAL };
   if (field.fromRecord) return { label: provenance.record, tone: FIELD_TONE.NEUTRAL };
-  if (!hasMarker(field.state)) return undefined;
-  return { label: labels[field.state], tone: TONE_OF_STATE[field.state] };
+  if (hasMarker(field.state)) return { label: labels[field.state], tone: TONE_OF_STATE[field.state] };
+  if (unanswered !== null && isUnanswered(field)) return { label: unanswered, tone: FIELD_TONE.UNANSWERED };
+  return undefined;
 }

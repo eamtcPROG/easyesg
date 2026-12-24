@@ -88,6 +88,9 @@ export const COLUMN_OF_KIND: Readonly<Record<DisclosureKind, ValueColumn>> = {
   [DISCLOSURE_KIND.ENUMERATION_SET]: VALUE_COLUMN.TEXT,
 };
 
+/** Whether an answer of this kind is a number a rule can compare or add — a year is not, and is stored as text. */
+export const isNumberKind = (kind: DisclosureKind): boolean => COLUMN_OF_KIND[kind] === VALUE_COLUMN.NUMERIC;
+
 /**
  * Where a report stands. `open` and `locked` follow the reporting period's lock, which is their
  * only writer (FR-22); the other two are written by tasks 41.3 and 47 and not yet reachable.
@@ -211,6 +214,10 @@ export const APPLICABILITY_CONDITION = {
 } as const;
 
 export type ApplicabilityCondition = (typeof APPLICABILITY_CONDITION)[keyof typeof APPLICABILITY_CONDITION];
+
+/** Whether a value read out of the thresholds' own content names one — A-05 reads that content as the store holds it. */
+export const isApplicabilityCondition = (value: unknown): value is ApplicabilityCondition =>
+  Object.values(APPLICABILITY_CONDITION).some((condition) => condition === value);
 
 /**
  * How a derivation input is answered (task 79.8) — a number, or a yes or a no — the mirror of `apps/api`'s

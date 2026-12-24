@@ -8,8 +8,8 @@
 #   /data/out/round-trip/<file>.xlsx the workbook as Calc saves it again — its defined names, data validations,
 #                                   formulas and notes, which the suite compares with the template's own round trip
 #
-# **A file Calc cannot open is a failure, not an empty answer**: soffice reports a load error on stderr and exits 0, so
-# the outputs' presence is what is checked.
+# **A file Calc cannot open is a failure, not an empty answer**: LibreOffice 26.8 reports a load error on stderr and exits
+# 1, which ends this script; 25.2 exited 0, so the outputs' presence is checked as well.
 set -eu
 
 # **What it writes, the host's user can remove.** The container runs as root and /data is the suite's own temporary

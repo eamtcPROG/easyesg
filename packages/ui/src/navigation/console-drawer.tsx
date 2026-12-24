@@ -10,8 +10,8 @@ import styles from './console-drawer.module.css';
 /**
  * The console navigation below `medium` (task 170; UX-77 as amended 24 Sep 2026, and again 25 Oct 2026, when the
  * sidebar's icon strip took the frames from `medium` to `wide`): a menu control in the console's bar that opens the
- * sidebar's headed sections in a panel across the frame on the navigation's own dark surface, arriving from the edge
- * the sidebar stands on.
+ * sidebar's headed sections in a panel across the frame on the navigation's own surface, arriving from the edge the
+ * sidebar stands on.
  *
  * **`ChromeDrawer`'s decisions, for the console's anatomy.** That component is the tenant chrome's at
  * `compact`: flat destinations on the light surface, below 40rem. This one holds headed sections, on

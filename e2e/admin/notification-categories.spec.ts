@@ -8,6 +8,7 @@ import {
   type SlotSnapshot,
 } from '../web/support/provider-config';
 import { OPERATOR_ROLE, cleanupOperators, provisionOperator } from './support/provision';
+import { openSystemLog } from './support/system-log';
 import { currentTotpCode } from './support/totp';
 
 /**
@@ -136,12 +137,7 @@ test('an operator stops the reminder travelling in-app past a disclosure, and re
   await expect(record).toHaveCount(0);
 
   // A-08 names both writes by the category, filtered to this run's operator: the log is append-only.
-  await page
-    .getByRole('navigation', { name: 'Secțiunile consolei' })
-    .getByRole('link', { name: 'Conturi de administrator' })
-    .click();
-  await page.waitForURL('**/accounts');
-  const log = page.getByRole('table', { name: 'Intrările jurnalului de sistem, cele mai noi primele' });
+  const log = await openSystemLog(page);
   const mine = log.getByRole('row').filter({ hasText: OPERATOR });
   await expect(mine.filter({ hasText: 'A publicat setările unei categorii de notificări' })).toContainText('Mementouri');
   await expect(mine.filter({ hasText: 'A readus setările anterioare ale unei categorii de notificări' })).toContainText(

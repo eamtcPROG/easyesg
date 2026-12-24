@@ -1,4 +1,6 @@
 import type { Locale } from '@easyesg/i18n';
+import { DISCLOSURE_KIND } from '@easyesg/vsme';
+import type { ElementPrecision, PresentationPrecision } from '@api/contracts/presentation-precision.port';
 import { FakeOrganizationStore, anOrganization } from '@api/modules/core/organization/testing/organization.fakes';
 import { columnKey, DEFAULT_FIGURE_COLUMNS } from '../domain/figure-column';
 import type { FigureVocabulary } from '../interfaces/figure-vocabulary.interface';
@@ -47,7 +49,7 @@ export class FakePortfolioReads implements PortfolioReads {
 /** The one offered column the fake says does not add up. */
 const NOT_ADDED = { element: 'PayGap', member: '' } as const;
 
-/** Offers the seven defaults and every held member, labelled by their key, each adding up but `PayGap`. */
+/** Offers the seven defaults and every held member, labelled by their key, each adding up but `PayGap`, none with a unit of its own. */
 export class FakeFigureVocabulary implements FigureVocabulary {
   readonly locales: Locale[] = [];
 
@@ -58,7 +60,20 @@ export class FakeFigureVocabulary implements FigureVocabulary {
       label: column.element,
       memberLabel: column.member === '' ? null : column.member,
       additive: column.element !== NOT_ADDED.element,
+      kind: column.element === NOT_ADDED.element ? DISCLOSURE_KIND.PERCENT : DISCLOSURE_KIND.NUMERIC,
+      unitCodes: [],
     }));
+  }
+}
+
+/** The places configuration as seeded for the units and the element these specs read (`presentation_precision`). */
+export class FakePrecision implements PresentationPrecision, ElementPrecision {
+  places(): Readonly<Record<string, number>> {
+    return { tCO2e: 2, MWh: 2 };
+  }
+
+  elementPlaces(): Readonly<Record<string, number>> {
+    return { [NOT_ADDED.element]: 2 };
   }
 }
 

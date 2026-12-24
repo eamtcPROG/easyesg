@@ -16,7 +16,12 @@ export function CategoryChannelsText({ inForce }: { readonly inForce: ConsoleCat
   if (inForce === null) return t('notPublished');
   if (inForce.channels === null) return t('unreadable');
   return format.list(
-    inForce.channels.map((channel) => t(`channels.${channel}`)),
+    // Each on one line, since a browser breaks *E-mail* at its hyphen.
+    inForce.channels.map((channel) => (
+      <span key={channel} className="whitespace-nowrap">
+        {t(`channels.${channel}`)}
+      </span>
+    )),
     'enumeration',
   );
 }

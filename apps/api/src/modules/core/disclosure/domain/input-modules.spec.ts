@@ -6,10 +6,11 @@ const derivation = (element: string, inputKey: string): Derivation => ({
   element,
   formula: Object.values(DERIVATION_FORMULA)[0],
   operands: {
-    a: { from: OPERAND_SOURCE.INPUT, key: inputKey, fallback: null },
-    b: { from: OPERAND_SOURCE.DISCLOSURE, key: 'Other', fallback: null },
+    a: { from: OPERAND_SOURCE.INPUT, key: inputKey, fallback: null, member: null },
+    b: { from: OPERAND_SOURCE.DISCLOSURE, key: 'Other', fallback: null, member: null },
   },
   along: null,
+  member: null,
 });
 
 const derivations = new Map<string, Derivation>([

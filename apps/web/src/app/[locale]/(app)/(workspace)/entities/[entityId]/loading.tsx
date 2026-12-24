@@ -1,7 +1,9 @@
 import { getTranslations } from 'next-intl/server';
-import { Panel, Spinner } from '@easyesg/ui';
-import { ENTITY_RECORD_MESSAGES } from '@/features/entities/components/shared/entity-messages';
+import { RecordCard, Spinner } from '@easyesg/ui';
+import { ENTITIES_MESSAGES, ENTITY_RECORD_MESSAGES } from '@/features/entities/components/shared/entity-messages';
 import styles from '@/features/entities/components/styles/entities.module.css';
+import { ROUTES } from '@/lib/routes';
+import { PageBackBar } from '@/shared/page-back-bar';
 
 /**
  * S-13's record, in its edit mode — its **loading — initial** (§8.1, UX-90; task 137), on S-16's precedent: the whole body waits
@@ -11,16 +13,27 @@ import styles from '@/features/entities/components/styles/entities.module.css';
  * `force-dynamic`.
  */
 export default async function EntityRecordLoading() {
-  const t = await getTranslations(ENTITY_RECORD_MESSAGES);
+  const [t, tEntities] = await Promise.all([
+    getTranslations(ENTITY_RECORD_MESSAGES),
+    getTranslations(ENTITIES_MESSAGES),
+  ]);
 
   return (
-    <div className={styles.screen}>
-      <h1 className="t-heading-1">{t('title')}</h1>
-      <Panel>
+    <div className={styles.screen} data-sunken-ground>
+      <RecordCard
+        bar={
+          <PageBackBar
+            back={{ href: ROUTES.ENTITIES, label: t('back') }}
+            trail={[{ href: ROUTES.ENTITIES, label: tEntities('title') }]}
+            current={t('title')}
+          />
+        }
+        title={t('title')}
+      >
         <p className="t-body" role="status">
           <Spinner /> {t('loading')}
         </p>
-      </Panel>
+      </RecordCard>
     </div>
   );
 }

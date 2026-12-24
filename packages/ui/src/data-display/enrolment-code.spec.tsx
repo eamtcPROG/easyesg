@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { EnrolmentCode } from './enrolment-code';
 import { EnrolmentCodeLoading } from './enrolment-code-loading';
+import { EnrolmentKey } from './enrolment-key';
 
 const SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
 const URI = `otpauth://totp/EasyESG:ana%40example.md?issuer=EasyESG&secret=${SECRET}&algorithm=SHA1&digits=6&period=30`;
@@ -40,13 +41,17 @@ const pathsOf = (container: HTMLElement) => {
 };
 const modulesOf = (container: HTMLElement) => pathsOf(container)[1]?.getAttribute('d') ?? null;
 
+/** The printed key — found by its face, since its groups are elements of their own. */
+const keyOf = (container: HTMLElement) => container.querySelector('.t-code');
+
 describe('EnrolmentCode (§11.5, task 143)', () => {
   it('draws the symbol beside the secret, and names the symbol for a screen reader', () => {
-    renderCode({ uri: URI, heading: 'Scan or enter this code' });
+    const { container } = renderCode({ uri: URI, heading: 'Scan or enter this code' });
 
     expect(screen.getByRole('img', { name: 'QR code for your authenticator app' })).toBeInTheDocument();
     expect(screen.getByText('Scan or enter this code')).toBeInTheDocument();
-    expect(screen.getByText(SECRET)).toHaveAttribute('translate', 'no');
+    expect(keyOf(container)).toHaveTextContent(SECRET);
+    expect(keyOf(container)).toHaveAttribute('translate', 'no');
     expect(screen.getByText('Add it to your authenticator app.')).toBeInTheDocument();
   });
 
@@ -88,8 +93,23 @@ describe('EnrolmentCode (§11.5, task 143)', () => {
 
     expect(container.querySelector('svg')).toBeNull();
     expect(screen.getByText('Enter this key')).toBeInTheDocument();
-    expect(screen.getByText(SECRET)).toBeInTheDocument();
+    expect(keyOf(container)).toHaveTextContent(SECRET);
     expect(screen.getByText('Add it to your authenticator app.')).toBeInTheDocument();
+  });
+});
+
+describe('EnrolmentKey (task 289)', () => {
+  it('sets the key out in groups of four without typing a space between them', () => {
+    const { container } = render(<EnrolmentKey secret="ABCDEFGHIJ" action={<button type="button">Copy</button>} />);
+
+    expect([...container.querySelectorAll('.t-code > span')].map((group) => group.textContent)).toEqual([
+      'ABCD',
+      'EFGH',
+      'IJ',
+    ]);
+    // What a selection carries into an authenticator: the key and nothing else.
+    expect(keyOf(container)?.textContent).toBe('ABCDEFGHIJ');
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
   });
 });
 

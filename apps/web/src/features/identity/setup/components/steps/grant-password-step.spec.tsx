@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -27,7 +27,6 @@ const withIntl = (node: React.ReactNode) => (
   </NextIntlClientProvider>
 );
 
-const EMAIL = 'ion.rusu@example.md';
 const PASSWORD = 'Parola-Noua1!';
 const REMEMBER = 'Țineți-mă autentificat pe acest dispozitiv';
 
@@ -41,12 +40,13 @@ beforeEach(() => {
  * and the lapsed notice drawn in place of the form once the grant has run out.
  */
 describe('S-36 · the password step a confirmation link opens', () => {
-  it('names the address, and sends the password with the keep-me-signed-in answer', async () => {
+  it('heads the card with the first of the two steps, and sends the password with the keep-me-signed-in answer', async () => {
     const user = userEvent.setup();
     submit.mockResolvedValue(undefined);
-    render(withIntl(<GrantPasswordStep email={EMAIL} />));
+    render(withIntl(<GrantPasswordStep />));
 
-    expect(screen.getByText(EMAIL, { exact: false })).toBeInTheDocument();
+    const steps = screen.getByRole('list', { name: ro.identity.setup.title });
+    expect(within(steps).getByText('Parola').closest('[aria-current="step"]')).not.toBeNull();
     await user.type(screen.getByLabelText('Parola', { selector: 'input' }), PASSWORD);
     await user.click(screen.getByRole('checkbox', { name: REMEMBER }));
     await user.click(screen.getByRole('button', { name: 'Salvați parola' }));
@@ -57,7 +57,7 @@ describe('S-36 · the password step a confirmation link opens', () => {
   it('asks for the shorter lifetime unless the box is ticked', async () => {
     const user = userEvent.setup();
     submit.mockResolvedValue(undefined);
-    render(withIntl(<GrantPasswordStep email={EMAIL} />));
+    render(withIntl(<GrantPasswordStep />));
 
     await user.type(screen.getByLabelText('Parola', { selector: 'input' }), PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Salvați parola' }));
@@ -68,7 +68,7 @@ describe('S-36 · the password step a confirmation link opens', () => {
   it('replaces the form with the lapsed notice once the grant has run out', async () => {
     const user = userEvent.setup();
     submit.mockResolvedValue({ status: SETUP_GRANT_LAPSED });
-    render(withIntl(<GrantPasswordStep email={EMAIL} />));
+    render(withIntl(<GrantPasswordStep />));
 
     await user.type(screen.getByLabelText('Parola', { selector: 'input' }), PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Salvați parola' }));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completeAccountRoute, reportOpeningRoute, signInRoute } from './routes';
+import { completeAccountRoute, monitorAskAgainRoute, reportOpeningRoute, signInRoute } from './routes';
 
 /**
  * The two builders an ended session passes through (task 161): sign-in keeping the address asked for,
@@ -23,6 +23,12 @@ describe('reportOpeningRoute', () => {
 
   it('is the report’s own address, which decides for itself, where the list names none', () => {
     expect(reportOpeningRoute({ reportId: 'r1', module: null })).toBe('/reports/r1');
+  });
+});
+
+describe('monitorAskAgainRoute', () => {
+  it('names the entry to ask again and nothing of the company, which an address would keep', () => {
+    expect(monitorAskAgainRoute('rel-1')).toBe('/monitor/clients/add?again=rel-1');
   });
 });
 

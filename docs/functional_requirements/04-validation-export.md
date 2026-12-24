@@ -682,7 +682,7 @@ Each block's Status names the tasks. The blocks for those requirements state wha
 
 ### FR-54 — Who changed a field, when, and from what
 
-**Status.** Built — delivered 14, 30.3 (one reader), 34.1, 38.1, 84.1, 84.2
+**Status.** Built — delivered 14, 30.3 (one reader), 34.1, 38.1, 84.1, 84.2, 297 (an activity named with the classifier's revision it is from)
 
 **Obligation.** The system shall record, per field, who changed a value, when, and what the previous value was.
 

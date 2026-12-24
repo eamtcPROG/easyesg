@@ -22,8 +22,17 @@ import {
  *
  * **What the api filters, the export filters too**: the year, the columns, the source and the client's name travel to
  * `GET /monitor/figures` and to its export alike (`figuresApiQuery`), so the workbook is the table on the screen, its
- * totals included (`architecture.md` §12.5.6's task-250 row (9)). The order and the page are the screen's alone.
+ * totals included (`architecture.md` §12.5.6's task-250 row (9)). The order, the page and which of the two views is
+ * open are the screen's alone, so the workbook is the same from either.
  */
+
+/**
+ * S-48's two views of the one read (task 293; `design_spec.md` S-48): a row per client, and the totals across them. Each
+ * is its own address, keeping everything else the view holds.
+ */
+export const FIGURES_TAB = { CLIENTS: 'clients', TOTALS: 'totals' } as const;
+
+export type FiguresTab = (typeof FIGURES_TAB)[keyof typeof FIGURES_TAB];
 
 /** The figures' source facet: any, or only drafts, or only filed reports. */
 export const FROM_FILTER_ANY = 'any' as const;
@@ -39,6 +48,7 @@ export const CLIENT_SORT = 'client' as const;
 const COLUMN_SEPARATOR = ',';
 
 export interface FiguresView {
+  readonly tab: FiguresTab;
   /** The year asked, or `null` for the api's default — the latest year a report is shared for. */
   readonly year: number | null;
   /** The columns asked by key, or `null` for the api's seven defaults. */
@@ -52,6 +62,7 @@ export interface FiguresView {
 }
 
 export const DEFAULT_FIGURES_VIEW: FiguresView = {
+  tab: FIGURES_TAB.CLIENTS,
   year: null,
   columns: null,
   from: FROM_FILTER_ANY,
@@ -73,6 +84,7 @@ export const readFiguresView = (params: Record<string, string | string[] | undef
   const direction = single('dir') === SORT_DIRECTION.DESCENDING ? SORT_DIRECTION.DESCENDING : SORT_DIRECTION.ASCENDING;
   const sortColumn = single('sort')?.trim();
   return {
+    tab: single('view') === FIGURES_TAB.TOTALS ? FIGURES_TAB.TOTALS : DEFAULT_FIGURES_VIEW.tab,
     year: year !== undefined && /^\d{4}$/u.test(year) ? Number(year) : null,
     columns:
       columns === undefined
@@ -102,6 +114,7 @@ export const figuresApiQuery = (view: FiguresView): string => {
 /** The whole view as the address holds it, omitting whatever equals the default. */
 export const figuresViewQuery = (view: FiguresView): string => {
   const params = new URLSearchParams(figuresApiQuery(view));
+  if (view.tab !== DEFAULT_FIGURES_VIEW.tab) params.set('view', view.tab);
   if (view.sort.column !== CLIENT_SORT || view.sort.direction !== SORT_DIRECTION.ASCENDING) {
     params.set('sort', view.sort.column);
     params.set('dir', view.sort.direction);
@@ -194,6 +207,7 @@ export const columnName = (column: FigureColumn): string =>
 export interface TotalLine extends FigureTotal {
   readonly key: string;
   readonly figure: string;
+  readonly kind: FigureColumn['kind'];
 }
 
 /** The totals as their table lists them: the columns in the order shown, a line for each unit a column holds. */
@@ -202,13 +216,22 @@ export const totalLines = (figures: CombinedFigures): readonly TotalLine[] =>
     (figures.totals[index] ?? []).map((total) => ({
       key: `${column.key}/${total.unit ?? ''}`,
       figure: columnName(column),
+      kind: column.kind,
       ...total,
     })),
   );
 
-/** The unit a column's figures all hold — `null` for none — or `undefined` where they hold several (row (6)). */
-export const columnUnit = (input: { readonly rows: readonly FigureRow[]; readonly index: number }): string | null | undefined => {
+/**
+ * The unit a column's figures all hold — `null` for none — or `undefined` where they hold several (row (6)). **The
+ * column's own while no row holds a figure**, so an empty column still says what it counts in.
+ */
+export const columnUnit = (input: {
+  readonly column: FigureColumn;
+  readonly rows: readonly FigureRow[];
+  readonly index: number;
+}): string | null | undefined => {
   const units = new Set(input.rows.flatMap((row) => (row.figures[input.index] ? [row.figures[input.index]?.unit ?? null] : [])));
+  if (units.size === 0) return input.column.unit;
   return units.size > 1 ? undefined : ([...units][0] ?? null);
 };
 

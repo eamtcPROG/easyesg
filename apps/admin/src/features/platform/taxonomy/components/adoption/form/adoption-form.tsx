@@ -6,6 +6,8 @@ import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
+import { FormActions } from '~/shared/form-actions';
+import { FormFields } from '~/shared/form-fields';
 import { adoptTaxonomyVersion, taxonomyConsoleQuery } from '../../../queries/taxonomy-console';
 import { ADOPTION_MESSAGES } from '../shared/adoption-messages';
 
@@ -58,36 +60,38 @@ export function AdoptionForm({ console }: { readonly console: TaxonomyConsole })
 
   return (
     <>
-      <form method="post" noValidate className="flex flex-col gap-[var(--space-3)]" onSubmit={(event) => void submit(event)}>
+      <form method="post" noValidate className="flex flex-col gap-[var(--space-6)]" onSubmit={(event) => void submit(event)}>
         <FormSummary control={control} title={t('summaryTitle')} />
-        <FormSelect
-          control={control}
-          name="version"
-          label={t('version')}
-          options={console.versions.map((candidate) => ({ value: candidate.version, label: candidate.version }))}
-          rules={{
-            required: t('versionMissing'),
-            onChange: () => {
-              if (getValues('templateVersion') !== '') void trigger('templateVersion');
-            },
-          }}
-        />
-        <FormSelect
-          control={control}
-          name="templateVersion"
-          label={t('template')}
-          options={templatesOf(version).map((template) => ({ value: template, label: template }))}
-          rules={{
-            required: t('templateMissing'),
-            validate: (template, values) => templatesOf(values.version).includes(template) || t('templateMissing'),
-          }}
-        />
-        <FormDateField control={control} name="from" label={t('day')} help={t('dayHelp')} rules={{ required: t('dayMissing') }} />
-        <div>
+        <FormFields>
+          <FormSelect
+            control={control}
+            name="version"
+            label={t('version')}
+            options={console.versions.map((candidate) => ({ value: candidate.version, label: candidate.version }))}
+            rules={{
+              required: t('versionMissing'),
+              onChange: () => {
+                if (getValues('templateVersion') !== '') void trigger('templateVersion');
+              },
+            }}
+          />
+          <FormSelect
+            control={control}
+            name="templateVersion"
+            label={t('template')}
+            options={templatesOf(version).map((template) => ({ value: template, label: template }))}
+            rules={{
+              required: t('templateMissing'),
+              validate: (template, values) => templatesOf(values.version).includes(template) || t('templateMissing'),
+            }}
+          />
+          <FormDateField control={control} name="from" label={t('day')} help={t('dayHelp')} rules={{ required: t('dayMissing') }} />
+        </FormFields>
+        <FormActions>
           <Button type="submit" busy={isPending}>
             {t('adopt')}
           </Button>
-        </div>
+        </FormActions>
       </form>
       {shownFailure === null ? null : (
         <ExpiringRefusal failure={shownFailure} title={t('problemTitle')} fallback={t('problemBody')} onDismiss={dismissFailure} />

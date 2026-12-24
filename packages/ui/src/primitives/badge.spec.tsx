@@ -21,4 +21,11 @@ describe('Badge', () => {
     expect(container.firstElementChild).toHaveAttribute('data-tone', 'quiet');
     expect(container).toHaveTextContent('12');
   });
+
+  it('says that what it counts wants reading, in a tone of its own (task 291)', () => {
+    const { container } = render(<Badge tone={BADGE_TONE.ATTENTION} count={2} label="2 omissions" />);
+
+    expect(container.firstElementChild).toHaveAttribute('data-tone', 'attention');
+    expect(screen.getByText('2 omissions')).toBeInTheDocument();
+  });
 });

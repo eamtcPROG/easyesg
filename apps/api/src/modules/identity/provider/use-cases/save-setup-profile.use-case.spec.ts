@@ -1,4 +1,4 @@
-import { ACCOUNT_STATUS, type Account } from '@api/modules/identity/account/models/account.model';
+import { ACCOUNT_STATUS, APPEARANCE, type Account } from '@api/modules/identity/account/models/account.model';
 import { AccountSetupNotPendingError, SetupNamesRequiredError } from '../errors/account-setup.errors';
 import { FakeAccountSetupStore } from '../testing/account-setup-store.fake';
 import { SaveSetupProfile, type SaveSetupProfileCommand } from './save-setup-profile.use-case';
@@ -15,6 +15,7 @@ describe('SaveSetupProfile (task 155; FR-9, FR-10, S-36)', () => {
       email: 'ana.popescu@example.md',
       status: ACCOUNT_STATUS.AWAITING_SETUP,
       locale: 'ro',
+      appearance: APPEARANCE.AUTOMATIC,
       givenName: 'Ana Popescu',
       familyName: null,
       verifiedAt: registeredAt,

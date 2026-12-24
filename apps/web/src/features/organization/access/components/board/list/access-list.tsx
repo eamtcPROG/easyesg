@@ -6,14 +6,17 @@ import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 import { IndexView } from '@/shared/index-view';
 import { useAccess } from '../../shared/access-context';
+import { usePeople } from '../../shared/people-context';
+import { AccessToolbar } from '../regions/access-toolbar';
 import { AccessFirstUse } from '../states/access-first-use';
 import { AccessNoMatch } from '../states/access-no-match';
 import { useAccessColumns } from './access-columns';
+import { SeatCounter } from './seat-counter';
 import type { AccessColumnKey } from '../../../tools/access';
 import { ACCESS_FILTER_ANY, accessRowKey, type AccessRow, type AccessSort } from '../../../tools/access';
 
 /**
- * S-16's list, as an instance of the Index archetype (§4.6).
+ * *People*'s list, as an instance of the Index archetype (§4.6), its toolbar above the card and the seats in its foot.
  *
  * Everything that is not about *this* screen moved into `IndexShell` and the app's `IndexView`
  * binding: the empty-state choice and its rule, the table-and-pager composition, and the seven
@@ -27,11 +30,12 @@ import { ACCESS_FILTER_ANY, accessRowKey, type AccessRow, type AccessSort } from
  */
 export function AccessList() {
   const t = useTranslations(ACCESS_MESSAGES);
-  const { page, view, setView, openInvite } = useAccess();
+  const { openInvite } = useAccess();
+  const { page, view, setView } = usePeople();
   const columns = useAccessColumns();
 
   const clearFilters = useCallback(
-    () => setView({ role: ACCESS_FILTER_ANY, standing: ACCESS_FILTER_ANY }),
+    () => setView({ role: ACCESS_FILTER_ANY, standing: ACCESS_FILTER_ANY, q: '' }),
     [setView],
   );
 
@@ -41,6 +45,8 @@ export function AccessList() {
       caption={t('caption')}
       columns={columns}
       rowKey={accessRowKey}
+      toolbar={<AccessToolbar />}
+      note={<SeatCounter />}
       sort={{ column: view.sort, direction: view.direction }}
       onSortChange={(sort) =>
         setView({ sort: sort.column as AccessSort, direction: sort.direction })

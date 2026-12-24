@@ -1,15 +1,13 @@
 'use client';
 
-import { REPORT_SCOPE, type ApiFailure } from '@easyesg/contracts';
+import { REPORT_SCOPE } from '@easyesg/contracts';
 import { Callout, ConsequenceDialogue, type OverflowMenuItem } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useCallback, useState, useTransition, type ReactNode } from 'react';
-import { useRouter } from '@/i18n/navigation';
-import { API_OUTCOME } from '@/lib/api-outcome';
+import { useState, type ReactNode } from 'react';
 import { failureNotice } from '@/lib/notice';
 import { reportRoute } from '@/lib/routes';
-import { changeScopeAction } from '../../actions/actions';
 import { moduleLabel } from '../../tools/module-words';
+import { useScopeChange } from '../shared/use-scope-change';
 import { WIZARD_MESSAGES } from '../shared/wizard-messages';
 
 /** What lowering needs to know of a report — how to name it, and which Comprehensive modules hold answers. */
@@ -20,9 +18,6 @@ export interface LowerableReport {
   /** The Comprehensive modules holding an answer, by reference (`comprehensiveWithAnswers`). */
   readonly held: readonly string[];
 }
-
-/** The dialogue is closed, or open — with why the last confirmation failed, where it did. One value, not two. */
-type LoweringState = { readonly open: false } | { readonly open: true; readonly failure: ApiFailure | null };
 
 const LOWER_ITEM = 'remove-comprehensive';
 
@@ -36,6 +31,9 @@ const LOWER_ITEM = 'remove-comprehensive';
  * exported, and come back if the module is added again — row (10)'s whole rule, said where it is decided. The item is
  * not drawn destructive, since nothing is destroyed; the deletion below it is.
  *
+ * **An answer still on its way is among those kept** (task 301): what the step holds unsent goes before the change
+ * (`useScopeChange`), since the api refuses a C answer once the report is Basic.
+ *
  * **It lands at the report's resume point**, which the report's own address resolves to among the eleven, since the
  * step the reader stood on may be one the report no longer asks. **A refusal keeps the dialogue open with the api's
  * words**, the deletion's rule: the reader is looking there.
@@ -46,34 +44,29 @@ export function useScopeLowering(report: LowerableReport): {
 } {
   const t = useTranslations(WIZARD_MESSAGES);
   const format = useFormatter();
-  const router = useRouter();
-  const [state, setState] = useState<LoweringState>({ open: false });
-  const [lowering, startLowering] = useTransition();
-
-  const confirm = useCallback(() => {
-    startLowering(async () => {
-      const outcome = await changeScopeAction({ reportId: report.id, scope: REPORT_SCOPE.BASIC });
-      if (outcome.status === API_OUTCOME.Ok) {
-        router.push(reportRoute(report.id));
-        return;
-      }
-      setState({ open: true, failure: outcome });
-    });
-  }, [report.id, router]);
+  const [open, setOpen] = useState(false);
+  const { busy, failure, change, reopen } = useScopeChange({
+    reportId: report.id,
+    scope: REPORT_SCOPE.BASIC,
+    landing: reportRoute(report.id),
+  });
 
   const item: OverflowMenuItem = {
     key: LOWER_ITEM,
     label: t('bar.lowering.item'),
-    onSelect: () => setState({ open: true, failure: null }),
+    onSelect: () => {
+      reopen();
+      setOpen(true);
+    },
   };
 
   const failed =
-    state.open && state.failure !== null
-      ? failureNotice({
-          outcome: state.failure,
+    failure === null
+      ? null
+      : failureNotice({
+          outcome: failure,
           unreachable: { title: t('bar.lowering.unreachable.title'), body: t('bar.lowering.unreachable.body') },
-        })
-      : null;
+        });
 
   const consequence =
     report.held.length === 0
@@ -88,14 +81,14 @@ export function useScopeLowering(report: LowerableReport): {
 
   const dialogue = (
     <ConsequenceDialogue
-      open={state.open}
+      open={open}
       object={t('bar.lowering.object', { entity: report.entityName, year: String(report.fiscalYear) })}
       title={t('bar.lowering.title')}
       consequence={consequence}
       retained={t('bar.lowering.retained')}
       confirmLabel={t('bar.lowering.confirm')}
       cancelLabel={t('bar.lowering.cancel')}
-      busy={lowering}
+      busy={busy}
       failure={
         failed === null ? undefined : (
           <Callout intent={failed.intent} title={failed.title} action={failed.action}>
@@ -103,8 +96,8 @@ export function useScopeLowering(report: LowerableReport): {
           </Callout>
         )
       }
-      onConfirm={confirm}
-      onCancel={() => setState({ open: false })}
+      onConfirm={change}
+      onCancel={() => setOpen(false)}
     />
   );
 

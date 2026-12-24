@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { Callout, CALLOUT_INTENT, TextLink } from '@easyesg/ui';
+import { Button } from '@easyesg/ui';
 import { Link } from '@/i18n/navigation';
 import {
   INVITATION_REMEDY,
@@ -7,6 +7,7 @@ import {
   type InvitationRemedy,
   type UnusableStanding,
 } from '../../tools/invitation';
+import { DeadEnd } from '../../../shared/components/dead-end';
 import { INVITATION_MESSAGES } from '../shared/invitation-messages';
 
 /**
@@ -14,7 +15,7 @@ import { INVITATION_MESSAGES } from '../shared/invitation-messages';
  *
  * One component and four message keys, not four components: the shape is identical — what happened,
  * why it cannot be undone here, and who can issue a new one — and the only thing that varies is the
- * sentence. Building four would have been the one-off-component defect UX-89 names, in the small.
+ * wording — the title included, since task 287 gave each its own. Building four would have been the one-off-component defect UX-89 names, in the small.
  *
  * **The way out fits the reader** (task 114): a signed-in reader is offered their home page, where
  * the section resolved their session belongs, and a signed-out one sign-in. The already-used
@@ -32,18 +33,19 @@ export async function Unusable({
   const signedIn = remedy.kind === INVITATION_REMEDY.HOME;
 
   return (
-    <Callout
-      intent={CALLOUT_INTENT.ERROR}
+    <DeadEnd
       title={t(`standing.${standing}.title`)}
-      action={
-        <TextLink asChild>
-          <Link href={remedy.href}>{signedIn ? t('homeAction') : t('standingAction')}</Link>
-        </TextLink>
+      body={t(`standing.${standing}.body`)}
+      next={
+        signedIn && tellsTheReaderToSignIn(standing)
+          ? t(`standing.${standing}.nextSignedIn`)
+          : t(`standing.${standing}.next`)
       }
-    >
-      {signedIn && tellsTheReaderToSignIn(standing)
-        ? t(`standing.${standing}.bodySignedIn`)
-        : t(`standing.${standing}.body`)}
-    </Callout>
+      action={
+        <Button asChild>
+          <Link href={remedy.href}>{signedIn ? t('homeAction') : t('standingAction')}</Link>
+        </Button>
+      }
+    />
   );
 }

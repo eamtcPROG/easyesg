@@ -6,7 +6,7 @@ import { HELP_SEARCHES_MESSAGES } from '../shared/help-searches-messages';
 export function HelpSearchesForbidden() {
   const t = useTranslations(`${HELP_SEARCHES_MESSAGES}.forbidden`);
   return (
-    <Callout intent={CALLOUT_INTENT.ATTENTION} title={t('title')} action={null}>
+    <Callout intent={CALLOUT_INTENT.WARNING} title={t('title')} action={null}>
       {t('body')}
     </Callout>
   );

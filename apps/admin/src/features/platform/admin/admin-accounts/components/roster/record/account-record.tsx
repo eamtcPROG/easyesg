@@ -3,14 +3,14 @@ import { BUTTON_VARIANT, Button, Dialog } from '@easyesg/ui';
 import type { ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import type { AccountAction } from '../../../tools/account-action-state';
-import { accountControlsFor } from '../../../tools/account-controls';
+import { accountControlsFor, isOwnAccount } from '../../../tools/account-controls';
 import { StandingChip } from '../shared/standing-chip';
 import { AccountPowers } from './account-powers';
 import { AccountRoles } from './account-roles';
 
 /**
  * A-08's record (task 67.4) — one account or invitation: its facts, what its realm may do, and the
- * controls its state admits (`account-controls.ts`). **A control in flight disables the rest**, so a
+ * controls its state admits (`account-controls.ts`), the reader's own leading to A-19 as its row does. **A control in flight disables the rest**, so a
  * second click cannot race the first; the api decides both anyway.
  *
  * **In a dialogue over the roster since task 170** (`design_spec.md` §5.2's preamble), titled with the
@@ -24,6 +24,7 @@ export function AccountRecord({
   pending,
   notice,
   onControl,
+  onOwnCredentials,
   onClose,
 }: {
   readonly row: AdminRosterRow;
@@ -32,13 +33,17 @@ export function AccountRecord({
   /** What the last action did, or why it was refused — `AccountNotice`, drawn above the facts. */
   readonly notice: ReactNode;
   readonly onControl: (action: AccountAction) => void;
+  /** Leads to A-19, from the reader's own record. */
+  readonly onOwnCredentials: () => void;
   readonly onClose: () => void;
 }) {
   const t = useTranslations('platform.accounts');
   const tRealm = useTranslations('realm.chrome.realm');
+  const tRealmChrome = useTranslations('realm.chrome');
   const tChrome = useTranslations('chrome.dialog');
   const format = useFormatter();
   const controls = accountControlsFor({ row, operatorId });
+  const own = isOwnAccount({ row, operatorId });
 
   return (
     <Dialog
@@ -87,8 +92,13 @@ export function AccountRecord({
       {/* Keyed by the account, so opening another record starts its choice from what that account holds. */}
       <AccountRoles key={row.id} row={row} operatorId={operatorId} />
 
-      {controls.length === 0 ? null : (
+      {controls.length === 0 && !own ? null : (
         <div className="flex flex-wrap gap-[var(--space-3)]">
+          {own ? (
+            <Button type="button" variant={BUTTON_VARIANT.SECONDARY} onClick={onOwnCredentials}>
+              {tRealmChrome('credentials')}
+            </Button>
+          ) : null}
           {controls.map((control) => (
             <Button
               key={control}

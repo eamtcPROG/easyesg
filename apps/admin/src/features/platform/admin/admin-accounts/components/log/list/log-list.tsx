@@ -19,7 +19,7 @@ const entryKey = (entry: SystemAuditLogEntry): string => entry.id;
  * page's `total` against `matched`. **Numbered pages and a page size since task 170**, `IndexView`'s
  * footer: the log is append-only and unbounded, so it is the one list here that must page.
  *
- * **Memoized** (task 278.4): a record opened in the roster above redraws no entry.
+ * **Memoized** (task 278.4): a filter chosen above it redraws no entry until it is submitted.
  */
 export const LogList = memo(function LogList({
   page,

@@ -383,7 +383,7 @@
       "findings": []
     },
     {
-      "name": "a fuel figure with no unit beside electricity in MWh gives no verdict, until OQ-22 gives it a unit",
+      "name": "a fuel figure saved before it had a unit gives no verdict beside electricity in MWh",
       "rules": {
         "rules": [
           {
@@ -477,19 +477,19 @@
           "elementKey": "EnergyConsumptionFromFuels",
           "dimensionKey": "RenewableEnergyMember",
           "valueNumeric": "60",
-          "unitCode": null
+          "unitCode": "MWh"
         },
         {
           "elementKey": "EnergyConsumptionFromFuels",
           "dimensionKey": "NonRenewableEnergyMember",
           "valueNumeric": "50",
-          "unitCode": null
+          "unitCode": "MWh"
         },
         {
           "elementKey": "EnergyConsumptionFromFuels",
           "dimensionKey": "TotalRenewableAndNonRenewableEnergyMember",
           "valueNumeric": "100",
-          "unitCode": null
+          "unitCode": "MWh"
         }
       ],
       "findings": [
@@ -534,19 +534,19 @@
           "elementKey": "EnergyConsumptionFromFuels",
           "dimensionKey": "RenewableEnergyMember",
           "valueNumeric": "40",
-          "unitCode": null
+          "unitCode": "MWh"
         },
         {
           "elementKey": "EnergyConsumptionFromFuels",
           "dimensionKey": "NonRenewableEnergyMember",
           "valueNumeric": "50",
-          "unitCode": null
+          "unitCode": "MWh"
         },
         {
           "elementKey": "EnergyConsumptionFromFuels",
           "dimensionKey": "TotalRenewableAndNonRenewableEnergyMember",
           "valueNumeric": "100",
-          "unitCode": null
+          "unitCode": "MWh"
         }
       ],
       "findings": []
@@ -575,19 +575,19 @@
           "elementKey": "EnergyConsumptionFromFuels",
           "dimensionKey": "RenewableEnergyMember",
           "valueNumeric": "60",
-          "unitCode": null
+          "unitCode": "MWh"
         },
         {
           "elementKey": "EnergyConsumptionFromFuels",
           "dimensionKey": "NonRenewableEnergyMember",
           "valueNumeric": "40",
-          "unitCode": null
+          "unitCode": "MWh"
         },
         {
           "elementKey": "EnergyConsumptionFromFuels",
           "dimensionKey": "TotalRenewableAndNonRenewableEnergyMember",
           "valueNumeric": "100",
-          "unitCode": null
+          "unitCode": "MWh"
         }
       ],
       "findings": []

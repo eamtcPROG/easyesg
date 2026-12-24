@@ -1,0 +1,32 @@
+/*
+ * The design review's list (task 286), on S-06's and A-02's boards. Flat with a hairline: a card does not float
+ * (UX-86). Every value a token.
+ */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+/* The edge is the card's, so what it holds draws none — and none of its own where it stands in a card already, which
+   says so through the two properties; clipped, so the header row's ground keeps the card's corners. */
+.card {
+  overflow: hidden;
+  border: var(--list-card-edge, 1px solid var(--border-default));
+  border-radius: var(--list-card-radius, var(--radius-2));
+  background: var(--surface-default);
+
+  --table-edge: 0;
+  --table-radius: 0;
+  --table-cell-block: var(--list-row-inset-block);
+  --table-cell-inline: var(--list-row-inset-inline);
+  --table-caption-font: 600 15px/22px var(--font-text);
+  --table-caption-color: var(--text-default);
+  --pager-inset: var(--list-row-inset-block) var(--list-row-inset-inline);
+}
+
+.message {
+  padding: var(--list-row-inset-inline);
+}

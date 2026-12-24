@@ -37,6 +37,18 @@ describe('ConsequenceDialogue (UX-70, UX-69)', () => {
     expect(screen.getByText(/stay in the change history/)).toBeInTheDocument();
   });
 
+  it('gives assistive technology which one it is and the way back with the rest, and draws neither unasked (UX-71)', () => {
+    const { rerender } = render(<ConsequenceDialogue {...props} />);
+    const described = () => screen.getByRole('alertdialog').getAttribute('aria-describedby') ?? '';
+    const points = () => document.getElementById(described())?.querySelectorAll('svg').length;
+    expect(points()).toBe(2);
+
+    rerender(<ConsequenceDialogue {...props} detail="Editor since 2025" undo="Invite them again to give it back." />);
+    expect(document.getElementById(described())).toHaveTextContent('Editor since 2025');
+    expect(document.getElementById(described())).toHaveTextContent('Invite them again to give it back.');
+    expect(points()).toBe(3);
+  });
+
   it('says why the last confirmation failed, above its buttons, and nothing when it has not (task 192)', () => {
     const { rerender } = render(<ConsequenceDialogue {...props} />);
     expect(screen.queryByText('The service could not be reached.')).not.toBeInTheDocument();
@@ -66,6 +78,23 @@ describe('ConsequenceDialogue (UX-70, UX-69)', () => {
 
     await userEvent.keyboard('{Escape}');
     expect(onCancel).not.toHaveBeenCalled();
+  });
+
+  /** Task 296: what is awaited holds the act and not the reader. */
+  it('cannot be confirmed before its facts are in, and can still be left', async () => {
+    const onConfirm = vi.fn();
+    const onCancel = vi.fn();
+    const { rerender } = render(<ConsequenceDialogue {...props} confirmable={false} onConfirm={onConfirm} onCancel={onCancel} />);
+    expect(screen.getByRole('button', { name: 'Keep access' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(onConfirm).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Escape}');
+    expect(onCancel).toHaveBeenCalledOnce();
+
+    rerender(<ConsequenceDialogue {...props} onConfirm={onConfirm} onCancel={onCancel} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(onConfirm).toHaveBeenCalledOnce();
   });
 
   /**

@@ -21,15 +21,19 @@ import {
   ENTITY_STATUS,
   type ConsolidationBasis,
   type ConsolidationMember,
-  type ReportingEntity,
+  type NamedActivity,
+  type ReportingEntityAsRead,
   type Site,
 } from '../models/reporting-entity.model';
 
 /** Decimal degrees as a decimal string — never a float, for the column's own reason (NFR-58). */
 const DECIMAL_DEGREES = /^-?\d{1,3}(\.\d{1,6})?$/u;
 
-/** CAEM Rev.2 / NACE Rev.2: a section letter, or a division, group or class. */
-const NACE_SHAPE = /^([A-U]|\d{2}(\.\d{1,2})?)$/u;
+/**
+ * An activity code with its classifier revision, or without one: a section letter, or a division, group or class —
+ * `2.1:10.71`, `10.71`. Which codes exist is the classifier's to say; this keeps a request to their shape.
+ */
+const NACE_SHAPE = /^(\d(\.\d)?:)?([A-V]|\d{2}(\.\d{1,2})?)$/u;
 
 /**
  * Each text member's bound, in UTF-16 code units, as `@Length` measures them — named so that the request-body limit
@@ -321,10 +325,12 @@ class ReportingEntityFieldsDto {
 
   @ApiPropertyOptional({
     type: [String],
-    example: ['10.71', '56.10'],
+    example: ['2.1:10.71', '2.1:49.33'],
     description:
-      'CAEM Rev.2 codes — 1:1 with NACE Rev.2 to four characters, which is what B1 exports. Each ' +
-      'is admitted against the classifier registered for the organization’s country; an empty ' +
+      'Activity codes, each with the revision of the classifier it is from — the `key` GET ' +
+      '/entities/nace-codes answers. A code sent without a revision is read as the one in force. Each is ' +
+      'admitted against the revision in force for the organization’s country, or because the entity already ' +
+      'holds it: a code of an earlier revision stays until it is replaced. Repeats are kept once. An empty ' +
       'array means the entity is not classified yet, which FR-17 permits.',
   })
   @IsOptional()
@@ -464,7 +470,23 @@ export class ReportingEntityResponseDto {
   })
   reportContactName: string | null;
   @ApiProperty({ type: String, nullable: true, format: 'email' }) reportContactEmail: string | null;
-  @ApiProperty({ type: [String] }) naceCodes: string[];
+  @ApiProperty({
+    type: [String],
+    example: ['2.1:10.71'],
+    description:
+      'Its activity codes, each with the revision of the classifier it was chosen from. GET ' +
+      '/entities/nace-codes?codes= names them.',
+  })
+  naceCodes: string[];
+
+  @ApiProperty({
+    type: Number,
+    example: 0,
+    description:
+      'How many of its activity codes are of a classifier revision no longer in force, for an administrator ' +
+      'to check. Zero for an archived entity, whose master data is read-only.',
+  })
+  activitiesToReview: number;
 
   @ApiProperty({
     enum: Object.values(ENTITY_STATUS),
@@ -494,7 +516,7 @@ export class ReportingEntityResponseDto {
   @ApiProperty({ type: Number, description: 'Unix epoch milliseconds.' }) createdAt: number;
   @ApiProperty({ type: Number, description: 'Unix epoch milliseconds.' }) updatedAt: number;
 
-  constructor(entity: ReportingEntity) {
+  constructor(entity: ReportingEntityAsRead) {
     this.id = entity.id;
     this.name = entity.name;
     this.legalForm = entity.legalForm;
@@ -507,6 +529,7 @@ export class ReportingEntityResponseDto {
     this.reportContactName = entity.reportContactName;
     this.reportContactEmail = entity.reportContactEmail;
     this.naceCodes = [...entity.naceCodes];
+    this.activitiesToReview = entity.activitiesToReview;
     this.status = entity.status;
     this.archivedAt = entity.archivedAt?.getTime() ?? null;
     this.consolidationBasis = entity.consolidationBasis;
@@ -519,19 +542,18 @@ export class ReportingEntityResponseDto {
   }
 }
 
-/**
- * One activity code the picker offers (FR-17, task 30.4.1).
- *
- * **Both members, and the code is not decoration.** The label is what the reader recognises and the
- * code is what B1 exports, so the picker shows the pair and stores the key — a screen that showed
- * only the label would leave nobody able to check the code that reaches the report, and one that
- * showed only the code would ask an SME owner to know a classifier they have never opened.
- */
-export class NaceCodeResponseDto {
+/** An activity as a screen shows and stores it (FR-17, task 297). */
+export class NamedActivityDto {
+  @ApiProperty({
+    example: '2.1:10.71',
+    description: 'What an entity stores: the code with the revision of the classifier it is from.',
+  })
+  key: string;
+
   @ApiProperty({
     example: '10.71',
     description:
-      'CAEM Rev.2, 1:1 with NACE Rev.2 to four characters. Sections are one character, divisions ' +
+      'CAEM, 1:1 with NACE of the same revision to four characters. Sections are one character, divisions ' +
       'two, groups four and classes five including the dot.',
   })
   code: string;
@@ -539,13 +561,38 @@ export class NaceCodeResponseDto {
   @ApiProperty({
     example: 'Fabricarea pâinii; fabricarea prăjiturilor',
     description:
-      'The activity’s name in the request’s negotiated language, falling back to a language the ' +
-      'classifier does carry rather than hiding the entry.',
+      'The activity’s name in its own revision, in the request’s negotiated language, falling back to a ' +
+      'language the classifier does carry rather than hiding the entry.',
   })
   label: string;
 
+  constructor(activity: NamedActivity) {
+    this.key = activity.key;
+    this.code = activity.code;
+    this.label = activity.label;
+  }
+}
+
+/**
+ * One activity code the picker offers (FR-17, task 30.4.1), or one a record holds.
+ *
+ * **Both members, and the code is not decoration.** The label is what the reader recognises and the
+ * code is what B1 exports, so the picker shows the pair and stores the key — a screen that showed
+ * only the label would leave nobody able to check the code that reaches the report, and one that
+ * showed only the code would ask an SME owner to know a classifier they have never opened.
+ */
+export class NaceCodeResponseDto extends NamedActivityDto {
+  @ApiProperty({
+    type: [NamedActivityDto],
+    nullable: true,
+    description:
+      'Null for a code of the revision in force. For an earlier one, what it became there: one entry where the ' +
+      'change is clear, several where the activity was split, none where the correspondence does not say.',
+  })
+  successors: NamedActivityDto[] | null;
+
   constructor(match: NaceCodeMatch) {
-    this.code = match.code;
-    this.label = match.label;
+    super(match);
+    this.successors = match.successors?.map((successor) => new NamedActivityDto(successor)) ?? null;
   }
 }

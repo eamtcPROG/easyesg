@@ -46,12 +46,18 @@ export interface WizardShellProps {
   /** What the module covers, one sentence under the heading (task 179.3). */
   summary?: ReactNode;
   /**
-   * The step's state beside its heading (UX-11; task 179.3): the list's own state, its mark drawn from it, and its
-   * words — *In progress · 3 outstanding* — with a line under them where the words leave something unsaid.
+   * The step's state beside its position, above the name (UX-11; tasks 179.3, 290): the list's own state, its mark
+   * drawn from it, and its words — *In progress · 3 outstanding* — with a line under the summary where the words leave
+   * something unsaid.
    */
   status?: { readonly state: WizardStepState; readonly words: ReactNode; readonly note?: ReactNode };
   /** S-08 beside the step content, simultaneously visible at `wide` (§3.3). */
   panel?: ReactNode;
+  /**
+   * The step takes the body's width rather than the reading measure — S-09's cards of four cells (task 291), where a
+   * module's questions are a column to be read down.
+   */
+  wide?: boolean;
   /** The step's fields. */
   children: ReactNode;
   /** Under the fields: the way to the module before and after (task 179.3). */
@@ -74,6 +80,7 @@ export function WizardShell({
   summary,
   status,
   panel,
+  wide = false,
   children,
   foot,
   footer,
@@ -102,33 +109,34 @@ export function WizardShell({
             have none.
           */}
           <main id={MAIN_CONTENT_ID} tabIndex={-1} className={styles.main}>
-            {/* The Reporting Core frame's heading (task 179.3): the position, the name and what the module covers on one
-                side, the state on the other — beside them while they fit, beneath them when they do not. */}
+            {/* Where the step stands and how it stands on one line, then its name and what it covers (task 290): one
+                column, so a long name never competes with its own state for width. */}
             <header className={styles.header}>
-              <div className={styles.heading}>
-                {/* A `div`, not a `p`: S-09 passes its crumb here, a `nav` and a list, which a paragraph may not hold — the
-                    browser's parser closes the paragraph before it and hydration fails. A sentence reads the same. */}
-                {position ? <div className={styles.position}>{position}</div> : null}
-                <h1 className={styles.title}>{title}</h1>
-                {summary ? <p className={styles.summary}>{summary}</p> : null}
-              </div>
-              {status ? (
-                <div className={styles.status}>
-                  <p className={styles.state} data-state={status.state}>
-                    <WizardStepMark state={status.state} />
-                    <span>{status.words}</span>
-                  </p>
-                  {status.note ? <p className={styles.note}>{status.note}</p> : null}
+              {position || status ? (
+                <div className={styles.eyebrow}>
+                  {/* A `div`, not a `p`: S-09 passes its crumb here, a `nav` and a list, which a paragraph may not hold — the
+                      browser's parser closes the paragraph before it and hydration fails. A sentence reads the same. */}
+                  {position ? <div className={styles.position}>{position}</div> : null}
+                  {status ? (
+                    <p className={styles.state} data-state={status.state}>
+                      <WizardStepMark state={status.state} />
+                      <span>{status.words}</span>
+                    </p>
+                  ) : null}
                 </div>
               ) : null}
+              <h1 className={styles.title}>{title}</h1>
+              {summary ? <p className={styles.summary}>{summary}</p> : null}
+              {status?.note ? <p className={styles.note}>{status.note}</p> : null}
             </header>
 
-            <div className={styles.body}>
+            <div className={wide ? `${styles.body} ${styles.wide}` : styles.body}>
               <div className={styles.step}>{children}</div>
               {panel ? <aside className={styles.panel}>{panel}</aside> : null}
+              {/* In the step's own column, so its ends are the cards' (task 290); after the panel in the document, which
+                  is where the narrower frames stack it. */}
+              {foot ? <div className={styles.foot}>{foot}</div> : null}
             </div>
-
-            {foot ? <div className={styles.foot}>{foot}</div> : null}
           </main>
           {footer}
         </div>

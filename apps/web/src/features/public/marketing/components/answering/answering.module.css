@@ -52,20 +52,6 @@
   gap: var(--space-5);
 }
 
-/* The wizard's read-only arms (`step.module.css`): a value, and the word for none. */
-.value {
-  margin: 0;
-  padding: 10px 0;
-  color: var(--text-default);
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-.empty {
-  margin: 0;
-  padding: 10px 0;
-  color: var(--text-muted);
-}
-
 /* The wizard's line over a recorded reason — it is not a note to self; a reader of the export sees it. */
 .recorded {
   display: block;

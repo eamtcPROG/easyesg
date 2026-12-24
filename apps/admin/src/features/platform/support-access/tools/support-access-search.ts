@@ -1,9 +1,23 @@
 import { DEFAULT_PAGE_SIZE, readPageSize, type PageSize } from '@easyesg/ui';
 
 /**
- * A-07's addressable state (task 67.9; UX-4): the organization a request is being written for, the grant being
+ * A-07's two views (task 294; `design_spec.md` §4.7): the access — the request being written, what runs, the grants
+ * given with a request and the reports under one — which is the screen's own address, and the log.
+ */
+export const SUPPORT_ACCESS_VIEW = {
+  ACCESS: 'access',
+  LOG: 'log',
+} as const;
+
+export type SupportAccessView = (typeof SUPPORT_ACCESS_VIEW)[keyof typeof SUPPORT_ACCESS_VIEW];
+
+/**
+ * A-07's addressable state (task 67.9; UX-4): the view, the organization a request is being written for, the grant being
  * read with the report and module open under it, the log's open entry, and the log's page and page size — each in
  * the URL, so a link pasted into a support ticket reopens what the operator was looking at.
+ *
+ * **Each view holds what is its own and nothing of the other's**, and an address naming a log entry is the log's: the
+ * links pasted into tickets before the screen had views still open what they named.
  *
  * **Opening one thing closes what it replaces**: a request form and a grant's reports are one panel, a module
  * belongs to the report it was opened from, and the log's open entry belongs to the page it was opened from. The
@@ -11,6 +25,8 @@ import { DEFAULT_PAGE_SIZE, readPageSize, type PageSize } from '@easyesg/ui';
  */
 
 export interface SupportAccessSearch {
+  /** Absent is the access — a default is never written. */
+  readonly view?: typeof SUPPORT_ACCESS_VIEW.LOG;
   /** The organization the request form is for — A-02's exit. */
   readonly organization?: string;
   /** The running grant whose reports are open. */
@@ -49,24 +65,36 @@ const pageOf = (value: unknown): number | null => {
  * address opens the nearest view that makes sense rather than a read that cannot. A default is never written.
  */
 export const readSupportAccessSearch = (raw: Record<string, unknown>): SupportAccessSearch => {
+  const entry = uuidOf(raw.entry);
+  if (raw.view === SUPPORT_ACCESS_VIEW.LOG || entry !== null) {
+    const page = pageOf(raw.page);
+    return {
+      view: SUPPORT_ACCESS_VIEW.LOG,
+      ...(entry === null ? {} : { entry }),
+      ...(page === null ? {} : { page }),
+      ...readPageSize(raw.onpage),
+    };
+  }
+
   const request = uuidOf(raw.request);
   const report = request === null ? null : uuidOf(raw.report);
   const module = report !== null && typeof raw.module === 'string' && MODULE.test(raw.module) ? raw.module : null;
   // One panel: a grant being read wins over a request form, since the form can be reopened from A-02.
   const organization = request === null ? uuidOf(raw.organization) : null;
-  const entry = uuidOf(raw.entry);
-  const page = pageOf(raw.page);
 
   return {
     ...(organization === null ? {} : { organization }),
     ...(request === null ? {} : { request }),
     ...(report === null ? {} : { report }),
     ...(module === null ? {} : { module }),
-    ...(entry === null ? {} : { entry }),
-    ...(page === null ? {} : { page }),
-    ...readPageSize(raw.onpage),
   };
 };
+
+export const supportAccessViewOf = (search: SupportAccessSearch): SupportAccessView =>
+  search.view ?? SUPPORT_ACCESS_VIEW.ACCESS;
+
+/** Another view opens as it first stands: what the one before held stays behind with it. */
+export const withSupportAccessView = (view: SupportAccessView): SupportAccessSearch => readSupportAccessSearch({ view });
 
 export const logViewOf = (search: SupportAccessSearch): LogView => ({
   page: search.page ?? 1,
@@ -74,12 +102,10 @@ export const logViewOf = (search: SupportAccessSearch): LogView => ({
 });
 
 /**
- * The log's first page at the size the log is showing — what the in-progress and grant regions read (task 170).
- * **The size follows the log's** so that, whenever the log is on its first page, all three regions ask the same
- * question under the same key: arriving on A-07 costs one logged read and one poll, at every page size, as it did
- * before the size could be chosen.
+ * The log's first page, which the in-progress and grant regions read (task 170). **As the log first stands**, so moving
+ * between the two views finds the page already read rather than logging a second read of it.
  */
-export const firstLogPageOf = (search: SupportAccessSearch): LogView => ({ ...logViewOf(search), page: 1 });
+export const FIRST_LOG_PAGE: LogView = logViewOf({});
 
 /** The request form closed — after it was sent, or abandoned. */
 export const withoutRequestForm = (search: SupportAccessSearch): SupportAccessSearch =>

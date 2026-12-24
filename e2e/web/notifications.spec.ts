@@ -13,7 +13,7 @@ import {
  * FR-161, FR-162; §12.5.6's task-50.2 rows (1) … (5)).
  *
  * **The notices are seeded**, because no category reaches a centre until 50.3 (`support/db.ts` says so beside
- * `seedNotices`). Everything the reader does to them goes through the shipped routes: the tabs are addresses, the
+ * `seedNotices`). Everything the reader does to them goes through the shipped routes: the tabs and the choices are addresses, the
  * marks are Server Actions, opening one is the page's own link and its `keepalive` mark, and the band's count is the
  * browser's poll through the pass-through.
  *
@@ -63,7 +63,16 @@ async function memberWith(
 
 const bell = (page: Page, name: string) => page.getByRole('banner').getByRole('button', { name, exact: true });
 const panel = (page: Page) => page.getByRole('dialog', { name: 'Notificări' });
-const centreList = (page: Page) => page.getByRole('list', { name: 'Notificările dumneavoastră' });
+/** S-26's list — the card holding a list per day, each under the day's own heading (task 289). */
+const centreList = (page: Page) => page.getByRole('region', { name: 'Notificările dumneavoastră' });
+/** The unread tab, by the count its badge reads. */
+const unreadTab = (page: Page, count: string) =>
+  page.getByRole('navigation', { name: 'Afișați' }).getByRole('link', { name: new RegExp(`^Necitite.*${count}`, 'u') });
+/** One of the toolbar's two choices, taken. */
+const choose = async (page: Page, input: { readonly of: string; readonly option: string }) => {
+  await page.getByRole('combobox', { name: input.of, exact: true }).click();
+  await page.getByRole('option', { name: input.option, exact: true }).click();
+};
 /** One notice, by where it leads — every seeded notice is titled alike. */
 const notice = (page: Page, path: string) =>
   centreList(page)
@@ -92,7 +101,12 @@ test.describe('S-26 — the notification centre', () => {
     await expect(page.getByRole('link', { name: 'Mergeți la pagina principală' })).toBeVisible();
     // Nothing to mark, so *mark all* is not offered; the two views stay, as S-06's filters stay over an empty list.
     await expect(page.getByRole('button', { name: 'Marcați toate ca citite' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Necitite · 0' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Necitite', exact: true })).toHaveAttribute('aria-current', 'page');
+    // The card beside the list leads to what reaches the reader, whatever the list holds.
+    await expect(page.getByRole('link', { name: 'Setările notificărilor' })).toHaveAttribute(
+      'href',
+      '/account#notifications',
+    );
   });
 
   test("the band counts what is unread, the centre lists it, and the reader's own marks move both", async ({ page }) => {
@@ -111,12 +125,10 @@ test.describe('S-26 — the notification centre', () => {
     await page.goto('/notifications');
 
     // The unread tab is the bare address, newest first.
-    const unreadTab = page.getByRole('link', { name: 'Necitite · 3' });
-    await expect(unreadTab).toHaveAttribute('aria-current', 'page');
+    await expect(unreadTab(page, '3 notificări necitite')).toHaveAttribute('aria-current', 'page');
     await expect(centreList(page).getByRole('listitem')).toHaveCount(3);
     await expect(centreList(page).getByRole('link', { name: 'Notificare' })).toHaveCount(3);
     await expect(centreList(page).getByRole('link', { name: 'Notificare' }).nth(0)).toHaveAttribute('href', '/reports');
-    await expect(page.getByText('3 notificări necitite')).toBeAttached();
     // Task 163: how long a notice is kept, at the foot of the list, since the worker's purge makes it true.
     await expect(
       page.getByText(
@@ -142,7 +154,7 @@ test.describe('S-26 — the notification centre', () => {
     await notice(page, '/entities').getByRole('button', { name: 'Marcați ca citită' }).click();
     await expect(notice(page, '/entities').getByRole('button', { name: 'Marcați ca citită' })).toHaveCount(0);
     await expect(bell(page, 'Notificări, 2 necitite')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Necitite · 2' })).toBeVisible();
+    await expect(unreadTab(page, '2 notificări necitite')).toBeVisible();
 
     // One dismissed: out of the centre on every tab.
     await notice(page, '/organization/users').getByRole('button', { name: 'Ascundeți' }).click();
@@ -150,7 +162,7 @@ test.describe('S-26 — the notification centre', () => {
     await expect(notice(page, '/organization/users')).toHaveCount(0);
 
     // Mark all: the unread tab becomes the filtered empty state, whose one action is the other tab.
-    await page.getByRole('link', { name: 'Necitite · 2' }).click();
+    await unreadTab(page, '2 notificări necitite').click();
     await page.waitForURL(/\/notifications$/);
     await page.getByRole('button', { name: 'Marcați toate ca citite' }).click();
     await expect(page.getByText('Nimic necitit', { exact: true })).toBeVisible();
@@ -177,18 +189,39 @@ test.describe('S-26 — the notification centre', () => {
         .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
 
     await page.goto('/notifications?show=all');
-    await expect(page.getByRole('link', { name: 'Cele mai noi întâi' })).toHaveAttribute('aria-current', 'page');
+    const order = page.getByRole('combobox', { name: 'Ordinea', exact: true });
+    await expect(order).toHaveText('Cele mai noi întâi');
     await expect.poll(listed).toEqual(['/reports', '/entities', '/organization']);
 
-    await page.getByRole('link', { name: 'Cele mai vechi întâi' }).click();
+    await choose(page, { of: 'Ordinea', option: 'Cele mai vechi întâi' });
     await page.waitForURL('**/notifications?show=all&order=oldest');
-    await expect(page.getByRole('link', { name: 'Cele mai vechi întâi' })).toHaveAttribute('aria-current', 'page');
+    await expect(order).toHaveText('Cele mai vechi întâi');
     await expect.poll(listed).toEqual(['/organization', '/entities', '/reports']);
 
     // Another view keeps the order chosen.
-    await page.getByRole('link', { name: 'Necitite · 2' }).click();
+    await unreadTab(page, '2 notificări necitite').click();
     await page.waitForURL('**/notifications?order=oldest');
     await expect.poll(listed).toEqual(['/entities', '/reports']);
+  });
+
+  test('the list is grouped by the day each notice arrived, each saying its time alone', async ({ page }) => {
+    await memberWith(page, {
+      label: 'days',
+      notices: [
+        { deepLink: '/reports', minutesAgo: 0 },
+        { deepLink: '/entities', minutesAgo: 60 * 24 },
+        { deepLink: '/organization', minutesAgo: 60 * 24 * 40, read: true },
+      ],
+    });
+
+    await page.goto('/notifications?show=all');
+    const list = centreList(page);
+    await expect(list.getByRole('heading', { level: 2 })).toHaveCount(3);
+    await expect(list.getByRole('list', { name: 'Astăzi' }).getByRole('link')).toHaveAttribute('href', '/reports');
+    await expect(list.getByRole('list', { name: 'Ieri' }).getByRole('link')).toHaveAttribute('href', '/entities');
+    // An older day is its date, and the notice under it says the time and no day of its own.
+    await expect(list.getByRole('heading', { level: 2 }).nth(2)).toHaveText(/^\d{1,2} \p{L}+ \d{4}$/u);
+    await expect(notice(page, '/organization').locator('time')).toHaveText(/^\d{2}:\d{2}$/u);
   });
 
   test('opening a notice takes the reader to what raised it, and records it read', async ({ page }) => {
@@ -211,7 +244,7 @@ test.describe('S-26 — the notification centre', () => {
 
     await page.goto('/en/notifications');
     await expect(page.getByRole('heading', { name: 'Notifications', level: 1 })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Unread · 1' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Unread.*1 unread notification$/u })).toBeVisible();
     await expect(
       page.getByText(
         'Notifications are kept for as long as this organisation is on EasyESG, and removed automatically a year after it is deleted.',
@@ -227,7 +260,7 @@ test.describe('S-26 — the notification centre', () => {
 
     await page.goto('/ru/notifications');
     await expect(page.getByRole('heading', { name: 'Уведомления', level: 1 })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Непрочитанные · 1' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Непрочитанные.*1 непрочитанное уведомление$/u })).toBeVisible();
     await expect(
       page.getByText(
         'Уведомления хранятся, пока организация остаётся в EasyESG, и автоматически стираются через год после её удаления.',
@@ -341,10 +374,12 @@ test.describe('S-26 — the notification centre', () => {
     });
 
     await page.goto('/notifications');
-    const categories = page.getByRole('list', { name: 'Categoria' });
+    const category = page.getByRole('combobox', { name: 'Categoria', exact: true });
+    await expect(category).toHaveText('Toate categoriile');
+    await category.click();
     // Every category that travels in-app, read from the reader's preferences — FR-164's and FR-165's since task 51.2,
     // the finished export's since task 47.3, the advisor relationship's since task 121, the monitoring one's since 251.
-    await expect(categories.getByRole('link')).toHaveText([
+    await expect(page.getByRole('option')).toHaveText([
       'Toate categoriile',
       'Mementouri',
       'Actualizări ale rapoartelor',
@@ -354,11 +389,11 @@ test.describe('S-26 — the notification centre', () => {
       'Accesul firmelor de consultanță',
       'Organizații de monitorizare',
     ]);
-    await expect(categories.getByRole('link', { name: 'Toate categoriile' })).toHaveAttribute('aria-current', 'page');
 
     // The update is read, so on the unread tab its category holds nothing — and says so, with the way back.
-    await categories.getByRole('link', { name: 'Actualizări ale rapoartelor' }).click();
+    await page.getByRole('option', { name: 'Actualizări ale rapoartelor', exact: true }).click();
     await page.waitForURL(/category=reporting\.report_update/u);
+    await expect(category).toHaveText('Actualizări ale rapoartelor');
     await expect(page.getByText('Nimic în această categorie', { exact: true })).toBeVisible();
     await page.getByRole('link', { name: 'Arătați toate categoriile' }).click();
     await page.waitForURL((url) => !url.search.includes('category'));

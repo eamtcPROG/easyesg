@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { readAccountSetup } from '@/server/data/account-setup';
+import { FocusHeading } from '@/shared/focus-heading';
 import styles from '../../../shared/styles/identity-screens.module.css';
 import { SETUP_STEP, setupStepOf } from '../../tools/setup-step';
 import { SETUP_MESSAGES } from '../shared/setup-messages';
@@ -14,8 +15,8 @@ import { SessionPasswordStep } from '../steps/session-password-step';
  *
  * **The section reads; the parts render** (`section-reads-parts-render`). The step is decided from
  * what the API says the account holds — `setupStepOf`, a pure function with its own spec — so a reload,
- * a second tab or a password set elsewhere by a reset link all land on the step actually owed. Both
- * steps take what was read, the whole setup, never a projection of it.
+ * a second tab or a password set elsewhere by a reset link all land on the step actually owed. **The
+ * sentence under the title is the step's** (task 287) — what it asks, or nothing where no step is drawn.
  *
  * `searchParams` arrives unawaited from the shell and is read here, beside the setup it is read with.
  * Its `return` is the deep link S-36 was reached with — S-03's invitation, or the address the proxy
@@ -34,15 +35,25 @@ export async function CompleteAccountSection({
   ]);
 
   const step = setup.status === API_OUTCOME.Ok ? setupStepOf(setup.value) : null;
+  const lede =
+    setup.status !== API_OUTCOME.Ok
+      ? null
+      : step === SETUP_STEP.PASSWORD
+        ? t.rich('passwordIntro', {
+            email: setup.value.email,
+            address: (chunks) => <strong className={styles.emphasis}>{chunks}</strong>,
+          })
+        : step === SETUP_STEP.PROFILE
+          ? t('profileIntro')
+          : null;
 
   return (
     <>
-      <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
-      <p className={`t-body ${styles.subtitle}`}>{t('subtitle')}</p>
+      <FocusHeading title={t('title')} lede={lede} />
       {setup.status !== API_OUTCOME.Ok ? (
         <SetupUnavailable failure={setup} />
       ) : step === SETUP_STEP.PASSWORD ? (
-        <SessionPasswordStep setup={setup.value} returnTo={returnTo} />
+        <SessionPasswordStep returnTo={returnTo} />
       ) : step === SETUP_STEP.PROFILE ? (
         <ProfileStep setup={setup.value} returnTo={returnTo} />
       ) : (

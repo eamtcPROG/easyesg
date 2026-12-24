@@ -1,23 +1,31 @@
 import type { NotificationItem as Notice } from '@easyesg/contracts';
-import { STATUS_TONE, StatusChip } from '@easyesg/ui';
+import { BUTTON_VARIANT, Button } from '@easyesg/ui';
+import { ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { noticeTitleId } from '../tools/notice-title-id';
+import { NoticeIcon } from './notice-icon';
 import styles from './notification-item.module.css';
 import { NOTICE_MESSAGES } from './notice-messages';
 import { OpenNoticeLink } from './open-notice-link';
 
 /**
  * §11.5's Notification item — *category, subject link, read state* — built in the tenant application, the only one
- * with a centre (task 50.2.1; UX-89 as amended 14 Sep 2026; UX-62 … UX-64).
+ * with a centre (task 50.2.1; UX-89 as amended 14 Sep 2026; UX-62 … UX-64), and drawn as the design review drew it
+ * since task 289: an icon for the category, the category and the time on one line, the title and what it says, then its
+ * action at the start and the reader's own controls at the end.
  *
  * **Every notice is a link to what raised it** (UX-63, FR-162): its action words where the API sent them, *"Open
  * the findings"*, and otherwise its title. **Every part but the link may be absent**, since the API omits wording
- * nobody has written (§12.5.6's task-50.2 row (3)): no category chip without a name, no text without a body, and a
+ * nobody has written (§12.5.6's task-50.2 row (3)): no category without a name, no text without a body, and a
  * notice with no title is named by this app's own word for one rather than by nothing.
  *
  * **Read state is not colour alone** (UX-102): an unread notice carries the dot and a stronger title, and the word
  * *unread* for assistive technology.
+ *
+ * **The icon stands where the notice has room for it** — beside the list on a wide screen, and neither on a phone nor
+ * in the bell's panel, both of which are narrower than the words need. Asked of the notice's own box, so one component
+ * serves both surfaces and neither says which it is.
  *
  * Directive-free on purpose: S-26's list renders it on the server and the panel (task 50.2.2) inside a Client
  * Component — both are legal for a component with no hook of the browser's.
@@ -33,7 +41,7 @@ export function NotificationItem({
   controls,
 }: {
   readonly notice: Notice;
-  /** When it reached the reader, in words — decided on the server (`received-label.ts`). */
+  /** When it reached the reader, in words — the panel's day and time, or the time alone under a day's own heading. */
   readonly received: string;
   readonly controls?: ReactNode;
 }) {
@@ -45,37 +53,49 @@ export function NotificationItem({
   const link = { id: notice.id, readAt: notice.readAt, deepLink: notice.deepLink };
 
   return (
-    <div className={styles.notice} data-unread={unread ? '' : undefined}>
-      <span className={styles.marker} aria-hidden="true" />
-      <div className={styles.content}>
-        <div className={styles.top}>
-          <p className={styles.heading}>
+    <article className={styles.notice} aria-labelledby={titleId} data-unread={unread ? '' : undefined}>
+      <div className={styles.layout}>
+        <span className={styles.disc} aria-hidden="true">
+          <NoticeIcon category={notice.categoryKey} className={styles.icon} />
+        </span>
+        <div className={styles.content}>
+          <div className={styles.top}>
+            {notice.categoryName === undefined ? null : <p className={styles.category}>{notice.categoryName}</p>}
+            <p className={styles.when}>
+              {unread ? (
+                <>
+                  <span className={styles.dot} aria-hidden="true" />
+                  <span className={styles.assistive}>{t('unread')}</span>
+                </>
+              ) : null}
+              <time dateTime={new Date(notice.receivedAt).toISOString()}>{received}</time>
+            </p>
+          </div>
+          <h3 className={styles.title}>
             {notice.actionLabel === undefined ? (
-              <OpenNoticeLink id={titleId} className={styles.noticeTitle} notice={link}>
+              <OpenNoticeLink id={titleId} className={styles.titleLink} notice={link}>
                 {title}
               </OpenNoticeLink>
             ) : (
-              <span id={titleId} className={styles.noticeTitle}>
-                {title}
-              </span>
+              <span id={titleId}>{title}</span>
             )}
-            {unread ? <span className={styles.assistive}>{t('unread')}</span> : null}
-            {notice.categoryName === undefined ? null : (
-              <StatusChip tone={STATUS_TONE.NEUTRAL}>{notice.categoryName}</StatusChip>
-            )}
-          </p>
-          <time className={styles.time} dateTime={new Date(notice.receivedAt).toISOString()}>
-            {received}
-          </time>
+          </h3>
+          {notice.body === undefined ? null : <p className={styles.body}>{notice.body}</p>}
+          {notice.actionLabel === undefined && controls === undefined ? null : (
+            <div className={styles.acts}>
+              {notice.actionLabel === undefined ? null : (
+                <Button asChild variant={BUTTON_VARIANT.SECONDARY}>
+                  <OpenNoticeLink notice={link} describedBy={titleId}>
+                    {notice.actionLabel}
+                    <ChevronRight className={styles.chevron} aria-hidden="true" />
+                  </OpenNoticeLink>
+                </Button>
+              )}
+              {controls}
+            </div>
+          )}
         </div>
-        {notice.body === undefined ? null : <p className={`t-body ${styles.body}`}>{notice.body}</p>}
-        {notice.actionLabel === undefined ? null : (
-          <OpenNoticeLink className={styles.action} notice={link} describedBy={titleId}>
-            {notice.actionLabel}
-          </OpenNoticeLink>
-        )}
-        {controls === undefined ? null : <div className={styles.itemControls}>{controls}</div>}
       </div>
-    </div>
+    </article>
   );
 }

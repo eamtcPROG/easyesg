@@ -6,7 +6,7 @@ import { ENTITY_STATUS } from '@easyesg/contracts';
 import ro from '@/messages/ro.json';
 import { formats } from '@/i18n/formats';
 import { PERIODS_FROM } from '@/lib/periods-from';
-import { entityPeriodsRoute, entityRoute } from '@/lib/routes';
+import { entityPeriodsRoute } from '@/lib/routes';
 import type { EntityRow } from '../../tools/entities';
 import { EntityRowMenu } from './entity-row-menu';
 
@@ -20,6 +20,7 @@ const ROW: EntityRow = {
   idno: null,
   codes: [],
   activity: [],
+  activitiesToReview: 0,
   siteCount: 1,
   consolidationBasis: null,
   standing: ENTITY_STATUS.ACTIVE,
@@ -39,21 +40,13 @@ const open = async (row: EntityRow) => {
   return { user, items: screen.getAllByRole('menuitem') };
 };
 
-/** S-13's row ⋯ (19 Oct 2026, project owner): the row's actions in one menu, named for its entity. */
+/** S-13's row ⋯ (19 Oct 2026, project owner), named for its entity; the record is the row's own *Open* (task 288). */
 describe('EntityRowMenu', () => {
-  it('offers the record to edit, then its periods, and opens each', async () => {
+  it('offers the entity’s periods, and opens them saying where it came from', async () => {
     const { user, items } = await open(ROW);
-    expect(items.map((item) => item.textContent)).toEqual([WORDS.edit, WORDS.periods]);
-
-    await user.click(items[1]);
-    expect(push).toHaveBeenLastCalledWith(entityPeriodsRoute(ROW.id, PERIODS_FROM.ENTITIES));
-  });
-
-  it('offers an archived record to view rather than edit (FR-20)', async () => {
-    const { user, items } = await open({ ...ROW, standing: ENTITY_STATUS.ARCHIVED });
-    expect(items.map((item) => item.textContent)).toEqual([WORDS.view, WORDS.periods]);
+    expect(items.map((item) => item.textContent)).toEqual([WORDS.periods]);
 
     await user.click(items[0]);
-    expect(push).toHaveBeenLastCalledWith(entityRoute(ROW.id));
+    expect(push).toHaveBeenLastCalledWith(entityPeriodsRoute(ROW.id, PERIODS_FROM.ENTITIES));
   });
 });

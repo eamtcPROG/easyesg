@@ -1,6 +1,11 @@
 {
   "title": "Versiuni ale taxonomiei",
   "lede": "O versiune este un angajament față de fiecare raport depus deja după ea. Aici înregistrați versiunile livrate, stabiliți de când se adoptă, descrieți ce se schimbă între două versiuni și mutați rapoartele.",
+  "views": {
+    "versions": "Versiuni și adoptare",
+    "mapping": "Corespondențe",
+    "runs": "Rapoarte și mutări"
+  },
   "loading": "Se încarcă taxonomia",
   "forbidden": {
     "title": "Rolurile dumneavoastră nu includ taxonomia",

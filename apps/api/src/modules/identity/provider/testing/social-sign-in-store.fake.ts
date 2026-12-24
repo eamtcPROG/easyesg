@@ -4,7 +4,7 @@ import type {
   Account,
   NewVerificationToken,
 } from '@api/modules/identity/account/models/account.model';
-import { ACCOUNT_STATUS } from '@api/modules/identity/account/models/account.model';
+import { ACCOUNT_STATUS, APPEARANCE } from '@api/modules/identity/account/models/account.model';
 import type {
   FakeRefreshToken,
   FakeStoredSession,
@@ -208,6 +208,7 @@ export class FakeSocialSignInStore implements SocialSignInStore {
           // The adapter's mapping, modelled: a proven address enters setup (task 155).
           status: account.verifiedAt ? ACCOUNT_STATUS.AWAITING_SETUP : ACCOUNT_STATUS.UNVERIFIED,
           locale: account.locale,
+          appearance: APPEARANCE.AUTOMATIC,
           // Kept as given, as the column keeps it — a fake that dropped it could not show what a provider sign-up
           // stores (task 185's review found it holding `null` for every account).
           givenName: account.givenName,

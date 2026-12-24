@@ -1,10 +1,11 @@
 'use client';
 
-import { Button, BUTTON_VARIANT, Combobox, type ComboboxOption } from '@easyesg/ui';
+import { Combobox, type ComboboxOption } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useReducer, useRef, useTransition } from 'react';
 import type { NaceCodeMatch } from '@easyesg/contracts';
 import { searchActivityCodesAction } from '../../../actions/actions';
+import { acceptClearSuccessors, replaceActivity } from '../../../tools/activity-revision';
 import {
   ACTIVITY_SEARCH_EVENT,
   INITIAL_ACTIVITY_SEARCH,
@@ -13,6 +14,8 @@ import {
 } from '../../../tools/activity-search-state';
 import { ENTITY_RECORD_MESSAGES } from '../../shared/entity-messages';
 import styles from '../../styles/entities.module.css';
+import { ActivityList } from './activity-list';
+import { ActivityReview } from './activity-review';
 
 /**
  * FR-17's *NACE code(s)* — the classifier's Combobox composed into a list (task 30.4.3).
@@ -25,7 +28,7 @@ import styles from '../../styles/entities.module.css';
  * **The first focus offers ten classes before anything is typed** (project owner, 28 Sep 2026), which the record read
  * with the page — so the list is there at once, and a reader who does not know what to type sees what the classifier
  * holds. **Typing searches through a Server Action, debounced here**: every keystroke would otherwise be a request
- * against a 996-entry classifier; 250 ms is short enough that the list feels attached to the typing and long enough
+ * against a classifier of a thousand entries; 250 ms is short enough that the list feels attached to the typing and long enough
  * that a word costs one request rather than seven. Which answer is shown is `tools/activity-search-state.ts`'s — the
  * latest search's, never a slower earlier one's.
  *
@@ -33,11 +36,15 @@ import styles from '../../styles/entities.module.css';
  * would refuse — it would simply store a duplicate — so the control makes it unrepresentable
  * instead of refusing it afterwards.
  *
+ * **An old code's replacement is one more change to the list** (task 297; `tools/activity-revision.ts`), taken through
+ * `ActivityReview`'s one press or a row's own choice, and it removes the control that was pressed — so the list takes
+ * focus once the change is drawn.
+ *
  * **Its words are its own** (task 158), from the record's `identity` keys, which `IdentitySection`
  * used to resolve and pass in as a `labels` object.
  */
 export interface ActivityPickerProps {
-  /** The codes the entity holds, with the words for the ones the classifier still carries. */
+  /** The codes the entity holds, each with its name in its own revision and what it became where that is no longer in force. */
   readonly chosen: readonly NaceCodeMatch[];
   /** What the list offers before anything is typed. */
   readonly suggestions: readonly NaceCodeMatch[];
@@ -53,9 +60,8 @@ export function ActivityPicker({ chosen, suggestions, onChange }: ActivityPicker
   // Refs, not state: neither is drawn, and a timer or a counter in state re-renders the picker to hold a number.
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const asked = useRef(0);
-  // The Combobox echoes a chosen option's label into its box — right for a select, and wrong here, where choosing
-  // clears the box. Set by a choice and spent by the echo that follows it in the same press.
-  const chose = useRef(false);
+  const list = useRef<HTMLUListElement>(null);
+  const replaced = useRef(false);
 
   // A search still waiting to leave when the record unmounts has nobody to answer.
   useEffect(
@@ -65,11 +71,20 @@ export function ActivityPicker({ chosen, suggestions, onChange }: ActivityPicker
     [],
   );
 
+  // After the commit that drew the replacement: until then the control pressed is still there, and a menu closing hands
+  // focus back to its own trigger.
+  useEffect(() => {
+    if (!replaced.current) return;
+    replaced.current = false;
+    list.current?.focus();
+  }, [chosen]);
+
+  const replace = (activities: readonly NaceCodeMatch[]): void => {
+    replaced.current = true;
+    onChange(activities);
+  };
+
   const search = (query: string): void => {
-    if (chose.current) {
-      chose.current = false;
-      return;
-    }
     asked.current += 1;
     const number = asked.current;
     dispatch({ kind: ACTIVITY_SEARCH_EVENT.TYPED, query, asked: number });
@@ -86,7 +101,7 @@ export function ActivityPicker({ chosen, suggestions, onChange }: ActivityPicker
 
   const offered = offeredActivities({ state, suggestions, chosen });
   const options: ComboboxOption[] = offered.map((match) => ({
-    value: match.code,
+    value: match.key,
     label: match.label,
     description: match.code,
   }));
@@ -107,43 +122,26 @@ export function ActivityPicker({ chosen, suggestions, onChange }: ActivityPicker
         // Never holds a value: choosing ADDS to the list below and clears the box, which is what
         // makes this a picker for a set rather than a select with a stale-looking answer in it.
         value=""
-        onValueChange={(code) => {
-          const match = offered.find((option) => option.code === code);
+        onValueChange={(key) => {
+          const match = offered.find((option) => option.key === key);
           if (match) onChange([...chosen, match]);
+          // The box was given the option's label a moment ago, which asked for a search nobody typed: choosing empties
+          // the box here, and a choice has the last word on it.
           if (timer.current) clearTimeout(timer.current);
           asked.current += 1;
-          chose.current = true;
           dispatch({ kind: ACTIVITY_SEARCH_EVENT.CHOSEN, asked: asked.current });
         }}
         query={state.query}
         onQueryChange={search}
       />
 
-      {chosen.length === 0 ? (
-        <p className={`t-caption ${styles.sub}`}>{t('activityNone')}</p>
-      ) : (
-        <ul className={styles.chips}>
-          {chosen.map((match) => (
-            <li key={match.code} className={styles.chip}>
-              <span className={styles.chipCode} translate="no">{match.code}</span>
-              <span>{match.label}</span>
-              <Button
-                type="button"
-                variant={BUTTON_VARIANT.SUBTLE}
-                aria-label={t('activityRemove', { activity: match.label })}
-                onClick={() => onChange(chosen.filter((held) => held.code !== match.code))}
-              >
-                {/* A word, not a glyph. `lucide-react` is `packages/ui`'s dependency and not this
-                    app's — pnpm's strictness is right about that, and importing an icon here to
-                    say "remove" would be a dependency for a thing the catalogue already has. The
-                    visible word is short and the accessible name carries the activity, so a screen
-                    reader hears "remove Manufacture of bread" rather than "remove" three times. */}
-                {t('activityRemoveShort')}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ActivityReview activities={chosen} onAcceptAction={() => replace(acceptClearSuccessors(chosen))} />
+      <ActivityList
+        ref={list}
+        activities={chosen}
+        onReplaceAction={(replacement) => replace(replaceActivity({ activities: chosen, ...replacement }))}
+        onRemoveAction={(key) => onChange(chosen.filter((held) => held.key !== key))}
+      />
     </div>
   );
 }

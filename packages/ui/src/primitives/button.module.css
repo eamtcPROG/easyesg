@@ -3,17 +3,27 @@
 .button {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  /* A row whose controls share a width starts their words at one edge, and squares the corners a menu joins (task 293). */
+  justify-content: var(--button-justify, center);
   gap: var(--space-3);
-  min-height: 40px;
+  /* A list card's rows draw their controls shorter (task 286), through this rather than a size prop: which buttons are
+     a row's is the row's to say, not each caller's. */
+  min-height: var(--button-block-size, 40px);
   padding: 0 var(--space-5);
-  border-radius: var(--radius-1);
+  border-radius: var(--button-radius, var(--radius-1));
   border: 1px solid transparent;
   font: 600 14.5px/1 var(--font-text);
   cursor: pointer;
   transition: background-color var(--motion-instant) var(--motion-ease),
     border-color var(--motion-instant) var(--motion-ease),
     color var(--motion-instant) var(--motion-ease);
+}
+
+/* An icon beside the words (task 290), at the words' size unless its caller gave it a class of its own. */
+:where(.button) > :where(svg) {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
 }
 
 .button:disabled {
@@ -46,6 +56,24 @@
 }
 .subtle:hover:not(:disabled) {
   background: var(--accent-tint);
+}
+
+/* Subtle's hover ground at rest; under the pointer its edge answers, the tint having no darker step in the cascade. */
+.subtleTinted {
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+.subtleTinted:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.destructiveOutlined {
+  background: var(--surface-default);
+  border-color: var(--state-error);
+  color: var(--state-error);
+}
+.destructiveOutlined:hover:not(:disabled) {
+  background: var(--state-error-tint);
 }
 
 .destructive {

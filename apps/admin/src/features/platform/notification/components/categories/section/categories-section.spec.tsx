@@ -88,12 +88,13 @@ const renderSection = () => {
   );
 };
 
-/** The callout carrying a title — a notice is a `status` with no name of its own. */
-const noticeTitled = (title: string) =>
-  screen.queryAllByRole('status').find((element) => within(element).queryByText(title) !== null) ?? null;
+/** The callout carrying a title, by how it is announced: a result politely, a warning at once. It has no name of its own. */
+const noticeTitled = ({ role, title }: { readonly role: 'status' | 'alert'; readonly title: string }) =>
+  screen.queryAllByRole(role).find((element) => within(element).queryByText(title) !== null) ?? null;
 
 const PUBLISHED = 'Setările categoriei Mementouri au fost publicate și au efect în câteva secunde.';
 const REVERT = 'Reveniți la setările anterioare';
+const CHANGED = { role: 'alert', title: 'Setările s-au schimbat între timp' } as const;
 
 /** UX-123's preview → disclosure → confirm, for the in-app channel switched off. */
 async function publishWithoutInApp(user: ReturnType<typeof userEvent.setup>, record: HTMLElement) {
@@ -132,7 +133,7 @@ describe('A-17 · a write and the read after it', () => {
 
     reread.release(listed(reminder({ revision: 4, channels: ['email'], previous: BOTH })));
     await screen.findByText(PUBLISHED);
-    const result = noticeTitled('Setările sunt în vigoare');
+    const result = noticeTitled({ role: 'status', title: 'Setările sunt în vigoare' });
     expect(result).not.toBeNull();
 
     await user.click(within(result as HTMLElement).getByRole('button', { name: REVERT }));
@@ -163,13 +164,13 @@ describe('A-17 · a write and the read after it', () => {
     await waitFor(() => expect(mocks.read).toHaveBeenCalledTimes(2));
 
     // The notice says the record now shows what is in force — not true until the read lands.
-    expect(noticeTitled('Setările s-au schimbat între timp')).toBeNull();
+    expect(noticeTitled(CHANGED)).toBeNull();
 
     // The colleague took the email away, and left in-app on.
     reread.release(
       listed(reminder({ revision: 4, channels: ['in_app'], previous: BOTH, publishedBy: 'colleague@easyesg.md' })),
     );
-    await waitFor(() => expect(noticeTitled('Setările s-au schimbat între timp')).not.toBeNull());
+    await waitFor(() => expect(noticeTitled(CHANGED)).not.toBeNull());
     expect(within(record).getByRole('checkbox', { name: 'În aplicație' })).toBeChecked();
     expect(within(record).getByRole('checkbox', { name: 'E-mail' })).not.toBeChecked();
   });

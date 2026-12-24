@@ -24,7 +24,7 @@ export const anEntity = (overrides: Partial<ReportingEntity> = {}): ReportingEnt
   registeredPostalCode: null,
   reportContactName: null,
   reportContactEmail: null,
-  naceCodes: ['10.71'],
+  naceCodes: ['2:10.71'],
   status: ENTITY_STATUS.ACTIVE,
   consolidationBasis: null,
   consolidationMembers: [],
@@ -48,6 +48,10 @@ export class FakeReportingEntityStore implements ReportingEntityStore {
 
   findEntity(entityId: string): Promise<ReportingEntity | null> {
     return Promise.resolve(this.rows.find((row) => row.id === entityId) ?? null);
+  }
+
+  holdEntity(entityId: string): Promise<ReportingEntity | null> {
+    return this.findEntity(entityId);
   }
 
   create(input: { entity: NewReportingEntity; at: Date }): Promise<ReportingEntity> {
@@ -82,7 +86,7 @@ export class FakeReportingEntityStore implements ReportingEntityStore {
     patch: ReportingEntityPatch;
     at: Date;
   }): Promise<ReportingEntity | null> {
-    const index = this.rows.findIndex((row) => row.id === input.entityId);
+    const index = this.rows.findIndex((row) => row.id === input.entityId && row.status === ENTITY_STATUS.ACTIVE);
     if (index === -1) return Promise.resolve(null);
     const { sites, consolidationMembers, ...fields } = input.patch;
     this.rows[index] = {

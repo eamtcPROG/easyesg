@@ -48,6 +48,9 @@ async function signedIn(page: Page, label: string): Promise<string> {
   return email;
 }
 
+/** The strip beneath the name's two halves, as the reader's team sees them (task 289). */
+const shownAs = (page: Page) => page.getByText('Echipa vă vede ca').locator('..');
+
 test('the account menu leads to S-27, which shows the record and passes axe', async ({ page }) => {
   const email = await signedIn(page, 'menu');
 
@@ -66,10 +69,13 @@ test('the account menu leads to S-27, which shows the record and passes axe', as
   // Exactly one control named for the address: the email language's select is named for what it is (found by this
   // journey — both were *E-mail*, which a screen reader could not tell apart either).
   await expect(page.getByLabel('E-mail', { exact: true })).toHaveValue(email);
-  await expect(page.getByText('Apare în aplicație ca: Ana Popescu')).toBeVisible();
-  // A category nobody may switch off is drawn locked, with its reason, and offers no control.
-  const reset = page.getByRole('group', { name: 'Resetarea parolei' });
-  await expect(reset.getByText(/Nu poate fi dezactivată/)).toBeVisible();
+  // It is the name of the sign-in address, so it is read here and changed nowhere.
+  await expect(page.getByLabel('E-mail', { exact: true })).not.toBeEditable();
+  await expect(shownAs(page)).toHaveText('Echipa vă vede caAna Popescu');
+  // A category nobody may switch off says where it arrives, in words, and offers no control (task 289).
+  const reset = page.getByRole('table', { name: 'Notificările trimise întotdeauna' }).getByRole('row', { name: /Resetarea parolei/ });
+  await expect(reset.getByText('Se trimite', { exact: true })).toHaveCount(1);
+  await expect(reset.getByText('Nu se trimite', { exact: true })).toHaveCount(1);
   await expect(reset.getByRole('checkbox')).toHaveCount(0);
 
   await settleAnimations(page);
@@ -83,24 +89,27 @@ test('a rename reaches the global tier at once, and the phone is kept in one spe
 
   await page.getByLabel('Prenume').fill('Ioana');
   await page.getByLabel('Funcția').fill('Contabilă-șefă');
-  await page.getByLabel('Telefon').fill('+373 69 123 456');
+  await page.getByLabel('Telefon').fill('069 123 456');
   await page.getByRole('button', { name: 'Salvați modificările' }).click();
 
   await expect(page.getByText('Profil salvat')).toBeVisible();
-  await expect(page.getByText('Apare în aplicație ca: Ioana Popescu')).toBeVisible();
-  await expect(page.getByLabel('Telefon')).toHaveValue('+37369123456');
+  await expect(shownAs(page)).toContainText('Ioana Popescu');
+  // Read back as the api keeps it: the country's own zero gone, the calling code in the picker beside it.
+  await page.reload();
+  await expect(page.getByLabel('Telefon')).toHaveValue('69123456');
+  await expect(page.getByRole('combobox', { name: 'Prefixul țării' })).toContainText('+373');
   await expect(accountTrigger(page, { email, displayName: 'Ioana Popescu' })).toBeVisible();
 });
 
-test('a phone number in no international form is refused in the api’s own words, and nothing is saved', async ({ page }) => {
+test('a phone number too short to be one is refused in the api’s own words, and nothing is saved', async ({ page }) => {
   await signedIn(page, 'phone');
   await page.goto('/account');
 
   await page.getByLabel('Funcția').fill('Controlor');
-  await page.getByLabel('Telefon').fill('069 123 456');
+  await page.getByLabel('Telefon').fill('12');
   await page.getByRole('button', { name: 'Salvați modificările' }).click();
 
-  await expect(page.getByText(/nu este în format internațional/)).toBeVisible();
+  await expect(page.getByText(/Numărul de telefon nu este un număr complet/)).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('Funcția')).toHaveValue('');
 });
@@ -113,30 +122,29 @@ test('a switch saved beside a refused profile stays saved, and the refusal says 
   await signedIn(page, 'partial');
   await page.goto('/account');
 
-  await page.getByRole('group', { name: 'Mementouri' }).getByLabel('Prin e-mail').uncheck();
-  await page.getByLabel('Telefon').fill('069 123 456');
+  await page.getByRole('checkbox', { name: 'Mementouri — Prin e-mail' }).uncheck();
+  await page.getByLabel('Telefon').fill('12');
   await page.getByRole('button', { name: 'Salvați modificările' }).click();
 
-  await expect(page.getByText(/nu este în format internațional/)).toBeVisible();
+  await expect(page.getByText(/Numărul de telefon nu este un număr complet/)).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('group', { name: 'Mementouri' }).getByLabel('Prin e-mail')).not.toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Mementouri — Prin e-mail' })).not.toBeChecked();
   await expect(page.getByLabel('Telefon')).toHaveValue('');
 });
 
 test('a switch-off survives a reload, and S-26 leads to it', async ({ page }) => {
   await signedIn(page, 'switch');
   await page.goto('/notifications');
-  await page.getByRole('link', { name: 'Alegeți ce vă parvine și unde' }).click();
+  await page.getByRole('link', { name: 'Setările notificărilor' }).click();
   await page.waitForURL('**/account#notifications');
 
-  const reminders = page.getByRole('group', { name: 'Mementouri' });
-  await reminders.getByLabel('Prin e-mail').uncheck();
+  await page.getByRole('checkbox', { name: 'Mementouri — Prin e-mail' }).uncheck();
   await page.getByRole('button', { name: 'Salvați modificările' }).click();
   await expect(page.getByText('Profil salvat')).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole('group', { name: 'Mementouri' }).getByLabel('Prin e-mail')).not.toBeChecked();
-  await expect(page.getByRole('group', { name: 'Mementouri' }).getByLabel('În aplicație')).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Mementouri — Prin e-mail' })).not.toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Mementouri — În aplicație' })).toBeChecked();
 });
 
 /**
@@ -148,7 +156,7 @@ test('a new interface language reloads the screen in it, keeps a switch saved wi
   await signedIn(page, 'language');
   await page.goto('/account');
 
-  await page.getByRole('group', { name: 'Mementouri' }).getByLabel('Prin e-mail').uncheck();
+  await page.getByRole('checkbox', { name: 'Mementouri — Prin e-mail' }).uncheck();
   await page.getByRole('combobox', { name: 'Limba interfeței' }).click();
   await page.getByRole('option', { name: 'English' }).click();
   await page.getByRole('button', { name: 'Salvați modificările' }).click();
@@ -156,8 +164,35 @@ test('a new interface language reloads the screen in it, keeps a switch saved wi
   await page.waitForURL('**/en/account');
   await expect(page.getByRole('heading', { level: 1, name: 'Profile and preferences' })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Interface language' })).toHaveText(/English/);
-  await expect(page.getByRole('group', { name: 'Reminders' }).getByLabel('By email')).not.toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Reminders — By email' })).not.toBeChecked();
 
   await page.goto('/home');
   await page.waitForURL('**/en/home');
+});
+
+/**
+ * The menu a phone has in place of the rail (task 289): the pair is offered once at either width, the page's own name
+ * on the closed menu, and it is closed again on the page it led to.
+ */
+test('on a phone the account’s two pages are a menu above the title, and the rail is gone', async ({ page }) => {
+  await signedIn(page, 'phone-menu');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/account');
+
+  const menu = page.getByRole('navigation', { name: 'Contul dumneavoastră' });
+  await expect(menu).toHaveCount(1);
+  await expect(page.getByRole('navigation', { name: 'Secțiunile organizației' })).toHaveCount(0);
+  await expect(menu.getByRole('link')).toHaveCount(0);
+  await settleAnimations(page);
+  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+
+  // The closed menu keeps its links in the document, so the page's name is there twice: the summary is what is pressed.
+  await menu.locator('summary').click();
+  await expect(menu.getByRole('link')).toHaveText(['Profil', 'Credențiale']);
+  await expect(menu.getByRole('link', { name: 'Profil' })).toHaveAttribute('aria-current', 'page');
+
+  await menu.getByRole('link', { name: 'Credențiale' }).click();
+  await page.waitForURL('**/account/credentials');
+  await expect(menu.getByRole('link')).toHaveCount(0);
+  await expect(menu.locator('summary')).toHaveText('Credențiale');
 });

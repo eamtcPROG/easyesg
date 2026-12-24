@@ -67,7 +67,7 @@ export const offeredActivities = ({
   readonly suggestions: readonly NaceCodeMatch[];
   readonly chosen: readonly NaceCodeMatch[];
 }): readonly NaceCodeMatch[] => {
-  const held = new Set(chosen.map((match) => match.code));
+  const held = new Set(chosen.map((match) => match.key));
   const source = state.query.trim() === '' ? suggestions : state.results;
-  return source.filter((match) => !held.has(match.code));
+  return source.filter((match) => !held.has(match.key));
 };

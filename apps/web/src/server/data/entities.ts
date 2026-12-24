@@ -34,10 +34,10 @@ export type EntityListRead =
     }
   | TenantReadRefusal;
 
-/** Resolves a set of codes to words, tolerating a failure by answering none of them. */
+/** Resolves a set of stored codes to what each is, by its key, tolerating a failure by answering none of them. */
 const resolveActivity = async (
   codes: readonly string[],
-): Promise<ReadonlyMap<string, string>> => {
+): Promise<ReadonlyMap<string, NaceCodeMatch>> => {
   if (codes.length === 0) return new Map();
   const outcome = await api.getList<NaceCodeMatch>(
     `/entities/nace-codes?codes=${encodeURIComponent(codes.join(','))}`,
@@ -46,7 +46,16 @@ const resolveActivity = async (
   // a label on it. An unreadable classifier leaves the words absent, which the row renders as the
   // codes it still holds — degraded and honest, rather than an error page over data that arrived.
   if (outcome.status !== API_OUTCOME.Ok) return new Map();
-  return new Map(outcome.value.items.map((match) => [match.code, match.label]));
+  return new Map(outcome.value.items.map((match) => [match.key, match]));
+};
+
+/**
+ * A code whose name could not be read, as itself. **Kept rather than left out**: the record sends back the codes it
+ * holds, so one missing from the form would be deleted from the entity by the next save of anything else (task 297).
+ */
+const unnamedActivity = (key: string): NaceCodeMatch => {
+  const code = key.slice(key.indexOf(':') + 1);
+  return { key, code, label: code, successors: null };
 };
 
 /** How many classes the activity picker offers before anything is typed (project owner, 28 Sep 2026). */
@@ -130,10 +139,7 @@ export async function readEntityRecord(entityId: string): Promise<EntityRecordRe
   return {
     status: TENANT_READ.READY,
     entity: entity.value,
-    activity: entity.value.naceCodes.flatMap((code) => {
-      const label = activity.get(code);
-      return label === undefined ? [] : [{ code, label }];
-    }),
+    activity: entity.value.naceCodes.map((key) => activity.get(key) ?? unnamedActivity(key)),
     suggestions,
     countries: vocabulary.status === API_OUTCOME.Ok ? vocabulary.value.items : [],
     countryCode: organization.status === API_OUTCOME.Ok ? organization.value.countryCode : null,

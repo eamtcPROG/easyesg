@@ -268,7 +268,7 @@ describe('the monitoring domain’s notices and reminders (task 251)', () => {
       expect(told[0].organization_id).toBe(clientId);
       expect(told[0].payload).toMatchObject({
         recipientUserIds: [people.client.accountId],
-        deepLink: '/organization/users',
+        deepLink: `/organization/users/monitoring?panel=monitor-review&relationship=${relationshipId}`,
         params: { side: MONITORING_NOTICE_SIDE.CLIENT, monitorName: MONITOR_NAME, clientName: CLIENT_NAME },
       });
     });
@@ -301,6 +301,7 @@ describe('the monitoring domain’s notices and reminders (task 251)', () => {
       expect((await toldOf(MONITORING_NOTICE.REPORT_REQUESTED)).map((row) => row.payload)).toEqual([
         expect.objectContaining({
           recipientUserIds: [people.client.accountId],
+          deepLink: `/organization/users/monitoring/${relationshipId}`,
           params: expect.objectContaining({ fiscalYear: '2026', scope: 'basic', dueDate: { calendarDate: day(1) } }) as unknown,
         }),
       ]);
@@ -314,7 +315,7 @@ describe('the monitoring domain’s notices and reminders (task 251)', () => {
       expect(deadlines[0].payload).toMatchObject({
         recipientUserIds: [people.client.accountId],
         subjectRef: monitorRequestDeadlineSubject({ requestId, leadTimeDays: 1 }),
-        deepLink: '/organization/users',
+        deepLink: '/organization/users/monitoring',
         params: { source: 'monitor', monitorName: MONITOR_NAME, daysRemaining: 1, started: 'no' },
       });
     });

@@ -151,6 +151,19 @@ export interface AppConfig {
     /** How long one file's scan may take before the attempt fails and the job retries — 20 MB is seconds, not this. */
     timeoutMs: number;
   };
+  addressSearch: {
+    /**
+     * Where the platform's address search listens (task 292; §12.5.6's task-292 row (1)) — the HTTP tier's alone. `null`
+     * where the deployment runs none, which S-07 says in words and works without, so nothing refuses to start for it.
+     */
+    url: string | null;
+    /** How long an answer is waited for, since it is read as the member types. */
+    timeoutMs: number;
+  };
+  map: {
+    /** The map file's path on this machine (task 292; row (3)); `null`, or a path holding nothing, is a map that is absent. */
+    file: string | null;
+  };
   admin: {
     /**
      * The console's exact origin — what CORS allows with credentials and what the Origin proof
@@ -268,6 +281,13 @@ export default (): AppConfig => ({
     port: Number.parseInt(process.env.SCANNER_PORT ?? '3310', 10),
     timeoutMs: Number.parseInt(process.env.SCANNER_TIMEOUT_MS ?? '60000', 10),
   },
+  // Neither has a default: an environment given no search or no map says so on the screen, where a guessed address
+  // would have it wait two seconds for each letter typed.
+  addressSearch: {
+    url: process.env.ADDRESS_SEARCH_URL || null,
+    timeoutMs: Number.parseInt(process.env.ADDRESS_SEARCH_TIMEOUT_MS ?? '2000', 10),
+  },
+  map: { file: process.env.MAP_FILE || null },
   // 3200 is `apps/admin`'s dev port, so a host run works with no .env entry (same convention
   // as `web.publicUrl` below).
   admin: { origin: process.env.ADMIN_ORIGIN ?? 'http://localhost:3200' },

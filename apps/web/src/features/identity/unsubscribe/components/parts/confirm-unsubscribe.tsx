@@ -1,13 +1,14 @@
 'use client';
 
 import type { UnsubscribeAnswer } from '@easyesg/contracts';
-import { Button, Callout, CALLOUT_INTENT, Panel, TextLink } from '@easyesg/ui';
+import { Button, Callout, CALLOUT_INTENT, TextLink } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, useTransition } from 'react';
 import { Link } from '@/i18n/navigation';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
 import { failureNotice } from '@/lib/notice';
 import { ROUTES } from '@/lib/routes';
+import { FocusCard } from '@/shared/focus-card';
 import { RecordNotice } from '@/shared/record-notice';
 import styles from '../../../shared/styles/identity-screens.module.css';
 import { unsubscribeAction } from '../../actions/actions';
@@ -87,7 +88,7 @@ export function ConfirmUnsubscribe({
           answered, and the bundled unreachable copy where it did not (task 52's close review). */}
       <RecordNotice notice={refusal} />
 
-      <Panel className={styles.formPanel}>
+      <FocusCard>
         <p className={styles.bodyText}>
           {categoryName === null
             ? t('introUnnamed', { recipient })
@@ -96,7 +97,7 @@ export function ConfirmUnsubscribe({
         <Button busy={pending} onClick={unsubscribe}>
           {t('confirm')}
         </Button>
-      </Panel>
+      </FocusCard>
     </div>
   );
 }

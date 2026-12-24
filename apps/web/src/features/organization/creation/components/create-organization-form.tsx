@@ -1,22 +1,19 @@
 'use client';
 
-import { Button, CALLOUT_INTENT, ExpiringCallout, Panel, RadioGroup, useDismissible } from '@easyesg/ui';
-import { FormSelect, FormSummary, FormTextField } from '@easyesg/ui/forms';
+import { Button, CALLOUT_INTENT, ExpiringCallout, useDismissible, type PhoneCountry } from '@easyesg/ui';
+import { FormPhoneField, FormSelect, FormSummary, FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
-import {
-  ORGANIZATION_TYPE,
-  isOrganizationType,
-  type CreateOrganizationRequest,
-  type OrganizationType,
-} from '@easyesg/contracts';
+import { ORGANIZATION_TYPE, type CreateOrganizationRequest, type OrganizationType } from '@easyesg/contracts';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { useRouter } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
-import { createOrganizationAction } from '../actions/actions';
-import styles from './create-organization.module.css';
 import { EMAIL_SHAPE } from '@/lib/email-shape';
+import { FocusCard } from '@/shared/focus-card';
+import { createOrganizationAction } from '../actions/actions';
+import { OrganizationKinds } from './organization-kinds';
+import styles from './create-organization.module.css';
 
 /**
  * S-04's form — UC-49, FR-13, D-1: creating grants the creator the Organization Administrator
@@ -42,9 +39,7 @@ import { EMAIL_SHAPE } from '@/lib/email-shape';
  * for its clients (FR-190; `architecture.md` §12.5.6's task-116 row (8)). The answer is the request's `type`; a firm is
  * founded with no reporting entity and its creator is its Administrator, and its exit is its *Clients* entry, S-41,
  * rather than S-05's overview of periods it does not hold. **Held beside the form rather than in it**, S-39's scope
- * reading: one value with a default and nothing to validate, which the option cards cannot leave unchosen. Only the
- * types this app gives a behaviour of their own are offered — a type the platform registers later arrives as data and
- * as an option here when a screen behaves for it. **Since task 245.3 the third is a monitoring organization** — one that
+ * reading: one value with a default and nothing to validate, which `OrganizationKinds` cannot leave unchosen. **Since task 245.3 the third is a monitoring organization** — one that
  * follows its clients' reporting, a lender or a buyer (FR-213; `architecture.md` §12.5.6's task-245 row (6), (9)) —
  * founded as the firm is, with no reporting entity, its exit S-44.
  *
@@ -79,6 +74,8 @@ export interface CountryOption {
 export interface CreateOrganizationFormProps {
   /** From `GET /organizations/legal-forms` — the countries this route accepts. */
   readonly countries: readonly CountryOption[];
+  /** `phoneCountries(locale)`, named once on the server. */
+  readonly phoneCountries: readonly PhoneCountry[];
 }
 
 /**
@@ -93,7 +90,7 @@ interface CreateOrganizationFields {
   contactPhone: string;
 }
 
-export function CreateOrganizationForm({ countries }: CreateOrganizationFormProps) {
+export function CreateOrganizationForm({ countries, phoneCountries }: CreateOrganizationFormProps) {
   const t = useTranslations('organization.create');
   const tCommon = useTranslations('identity');
   const tForms = useTranslations('forms');
@@ -179,83 +176,56 @@ export function CreateOrganizationForm({ countries }: CreateOrganizationFormProp
         </ExpiringCallout>
       ) : null}
 
-      <Panel className={styles.panel}>
-        {/* What is being set up — §11.5's option cards, as S-39 draws its scope. */}
-        <RadioGroup
-          label={t('typeLabel')}
-          value={type}
-          onValueChange={(value) => {
-            if (isOrganizationType(value)) setType(value);
+      <FocusCard
+        head={<OrganizationKinds value={type} onValueChange={setType} />}
+        beneath={<p>{t('waitingForInvitation')}</p>}
+      >
+        <FormTextField
+          control={control}
+          name="name"
+          label={t(TYPE_WORDS[type].nameLabel)}
+          help={t(TYPE_WORDS[type].nameHelp)}
+          autoComplete="organization"
+          rules={{
+            required: t('nameRequired'),
+            maxLength: { value: 200, message: t('nameTooLong') },
           }}
-          options={[
-            {
-              value: ORGANIZATION_TYPE.DIRECT_SME,
-              label: t('typeCompany'),
-              description: t('typeCompanyDescription'),
-            },
-            {
-              value: ORGANIZATION_TYPE.ADVISOR,
-              label: t('typeFirm'),
-              description: t('typeFirmDescription'),
-            },
-            {
-              value: ORGANIZATION_TYPE.MONITOR,
-              label: t('typeMonitor'),
-              description: t('typeMonitorDescription'),
-            },
-          ]}
         />
-        <div className={styles.fields}>
-          <FormTextField
-            control={control}
-            name="name"
-            label={t(TYPE_WORDS[type].nameLabel)}
-            help={t(TYPE_WORDS[type].nameHelp)}
-            autoComplete="organization"
-            rules={{
-              required: t('nameRequired'),
-              maxLength: { value: 200, message: t('nameTooLong') },
-            }}
-          />
-          <FormSelect
-            control={control}
-            name="countryCode"
-            label={t('countryLabel')}
-            help={t('countryHelp')}
-            placeholder={t('countryPlaceholder')}
-            options={countries.map((country) => ({ value: country.code, label: country.label }))}
-            rules={{ required: t('countryRequired') }}
-          />
-          <FormTextField
-            control={control}
-            name="contactEmail"
-            type="email"
-            label={t('contactEmailLabel')}
-            help={t('contactEmailHelp')}
-            autoComplete="email"
-            inputMode="email"
-            rules={{ pattern: { value: EMAIL_SHAPE, message: t('contactEmailInvalid') } }}
-          />
-          <FormTextField
-            control={control}
-            name="contactPhone"
-            type="tel"
-            label={t('contactPhoneLabel')}
-            help={t('contactPhoneHelp')}
-            autoComplete="tel"
-            inputMode="tel"
-            rules={{ maxLength: { value: 40, message: t('contactPhoneTooLong') } }}
-          />
-        </div>
-
-        <p className={`t-caption ${styles.reassurance}`}>
-          {t(TYPE_WORDS[type].note)}
-        </p>
+        <FormSelect
+          control={control}
+          name="countryCode"
+          label={t('countryLabel')}
+          help={t('countryHelp')}
+          placeholder={t('countryPlaceholder')}
+          options={countries.map((country) => ({ value: country.code, label: country.label }))}
+          rules={{ required: t('countryRequired') }}
+        />
+        <FormTextField
+          control={control}
+          name="contactEmail"
+          type="email"
+          label={t('contactEmailLabel')}
+          help={t('contactEmailHelp')}
+          autoComplete="email"
+          inputMode="email"
+          rules={{ pattern: { value: EMAIL_SHAPE, message: t('contactEmailInvalid') } }}
+        />
+        <FormPhoneField
+          control={control}
+          name="contactPhone"
+          label={t('contactPhoneLabel')}
+          countryLabel={t('contactPhoneCountry')}
+          countries={phoneCountries}
+          help={t('contactPhoneHelp')}
+          rules={{ maxLength: { value: 40, message: t('contactPhoneTooLong') } }}
+        />
 
         <Button type="submit" busy={pending}>
           {t('submit')}
         </Button>
-      </Panel>
+
+        <p className={`t-caption ${styles.note}`}>{t(TYPE_WORDS[type].note)}</p>
+      </FocusCard>
     </form>
   );
 }

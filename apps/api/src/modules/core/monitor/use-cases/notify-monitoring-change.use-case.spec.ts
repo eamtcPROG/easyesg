@@ -48,7 +48,7 @@ describe('NotifyMonitoringChange (task 251.1; FR-228)', () => {
         boundTo: CLIENT_ID,
         recipientUserIds: ['client-admin'],
         subjectRef: 'monitoring/rel-1/requested/job-1',
-        deepLink: '/organization/users',
+        deepLink: '/organization/users/monitoring/rel-1',
         params: expect.objectContaining({ monitorName: 'Banca Verde SA', clientName: 'Brutăria Lina SRL', fiscalYear: '2026' }) as unknown,
       }),
     ]);
@@ -69,7 +69,7 @@ describe('NotifyMonitoringChange (task 251.1; FR-228)', () => {
       occurrence: 'job-3',
     });
     expect(notifications.raised.map((raised) => [raised.boundTo, raised.recipientUserIds, raised.deepLink])).toEqual([
-      [CLIENT_ID, ['client-admin'], '/organization/users'],
+      [CLIENT_ID, ['client-admin'], '/organization/users/monitoring'],
       [MONITOR_ID, ['officer'], '/monitor/clients'],
     ]);
   });

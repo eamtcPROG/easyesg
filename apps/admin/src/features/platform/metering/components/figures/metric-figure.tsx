@@ -21,11 +21,11 @@ export function MetricFigure({
   readonly lowConfidence: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-[var(--space-2)] rounded-[var(--radius-3)] border border-[var(--border-default)] bg-[var(--surface-raised)] p-[var(--space-4)]">
-      <p className="t-heading-1 t-numeric" data-low-confidence={lowConfidence ? 'true' : undefined}>
+    <div className="flex flex-col gap-[var(--space-3)] rounded-[var(--radius-2)] border border-[var(--border-default)] bg-[var(--surface-default)] p-[var(--space-6)]">
+      <p className="t-heading-2 t-numeric" data-low-confidence={lowConfidence ? 'true' : undefined}>
         {value}
       </p>
-      <h3 className="t-label">{title}</h3>
+      <h3 className="t-body-strong">{title}</h3>
       <p className="t-caption text-[var(--text-muted)]">{caption}</p>
       <ConfidenceMark contributing={contributing} lowConfidence={lowConfidence} />
     </div>

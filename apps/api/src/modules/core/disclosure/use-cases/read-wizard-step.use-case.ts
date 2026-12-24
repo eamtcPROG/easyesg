@@ -5,11 +5,13 @@ import type { CountryNames } from '@api/contracts/country-names.port';
 import type { DisclosureLabelResolver } from '@api/contracts/disclosure-label.port';
 import type { RegisteredTaxonomy, TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import type { OrganizationVocabulary } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
+import { naceCodeKey } from '@api/modules/core/organization/models/nace-code.model';
 import { TAXONOMY_STANDARD } from '@api/modules/platform/taxonomy/constants/taxonomy.constants';
 import { VOCABULARY_COUNTRY } from '../constants/classification.constants';
 import { admittedMembers } from '../domain/admitted-members';
 import { evaluateApplicability, type MemberAncestry } from '../domain/applicability';
 import { moduleResolver, toCause } from '../domain/applicability-cause';
+import { applicabilityMoved } from '../domain/applicability-change';
 import { stepDrivers } from '../domain/step-drivers';
 import { chosenMembers } from '../domain/chosen-members';
 import { derivationInputsFor } from '../domain/derivation-inputs';
@@ -61,7 +63,7 @@ import { OptionResolver } from './option-resolver';
  */
 export type WizardVocabulary = Pick<
   OrganizationVocabulary,
-  'registeredLegalForms' | 'naceClassifierFor' | 'legalFormMemberFor'
+  'registeredLegalForms' | 'naceClassifierFor' | 'naceSuccessorsOf' | 'legalFormMemberFor'
 >;
 
 export interface ReadModulesQuery {
@@ -337,9 +339,14 @@ export class ReadWizardStep {
           // Off the report rather than off the element: it is the filing's answer, one per workbook
           // as EFRAG's template carries it, and `toField` gives it only to the monetary kinds.
           currency: report.reportingCurrency,
-          derived: derivations.has(element.key),
+          derivation: derivations.get(element.key),
           // Named while the figure waits on them (task 254): the operands a reporter answers, and where each is asked.
-          derivedFrom: derivationSources({ derivation: derivations.get(element.key), catalogue, moduleOf }),
+          derivedFrom: derivationSources({
+            derivation: derivations.get(element.key),
+            catalogue,
+            moduleOf,
+            memberLabel: (member) => members.labelFor(member),
+          }),
         };
         const perOrdinal = defaults.get(element.key) ?? [];
         // Asked once per element and answered to the screen as well as used here: a typed axis is
@@ -499,8 +506,8 @@ export class ReadWizardStep {
    * What the platform already knows, for the fields it can answer (task 91.2; FR-27, UX-109).
    *
    * The snapshot is the period's, the scope the report's, and the legal-form member the country's
-   * configuration — three sources this tier joins, none of which the screen holds. A code the pinned
-   * NACE domain has no member for is logged rather than refused (the owner's decision, §12.5.6).
+   * configuration — three sources this tier joins, none of which the screen holds. An activity code the
+   * pinned NACE domain has no one member for is logged rather than refused (the owner's decision, §12.5.6).
    */
   private async defaultsFor(
     report: Report,
@@ -522,6 +529,8 @@ export class ReadWizardStep {
       snapshot,
       scope: report.scope,
       legalFormMember,
+      successorsOf: ({ code, revision }) =>
+        this.vocabulary.naceSuccessorsOf({ countryCode: VOCABULARY_COUNTRY, code, revision }),
     });
     // **The template's own answers, under the entity's** (task 36.11). EFRAG ships B10's
     // minimum-wage affirmation already holding YES, and a value the template prints is EFRAG's
@@ -536,8 +545,8 @@ export class ReadWizardStep {
 
     if (unmappedActivityCodes.length > 0) {
       this.warnings.warn(
-        `Report ${report.id}: activity code(s) ${unmappedActivityCodes.join(', ')} have no member in ` +
-          `${registered.standard} ${registered.version}'s NACE domain and were not pre-filled`,
+        `Report ${report.id}: activity code(s) ${unmappedActivityCodes.map(naceCodeKey).join(', ')} have no one ` +
+          `member in ${registered.standard} ${registered.version}'s NACE domain and were not pre-filled`,
       );
     }
     return { defaults: merged, record: defaults, snapshot };
@@ -583,23 +592,28 @@ export class ReadWizardStep {
   }
 
   /**
-   * FR-28's verdicts for a report under rules handed in rather than the rules in force (task 67.8; FR-166; 182/135 …
-   * 182/137) — what a threshold change's notice compares, the revision leaving against the one entering, over the same
-   * stored answers and classification walk the wizard evaluates with. Each element a rule governs, applicable or not.
+   * The reports two rule sets judge differently (tasks 67.8, 296; FR-166; 182/135 … 182/137) — FR-28's verdicts under
+   * rules handed in rather than the rules in force, over the same stored answers and classification walk the wizard
+   * evaluates with. **One read of the reports' answers serves both sets**, the list read `resumeModules` makes: whole
+   * rows were read once per report and set, of which a verdict asks only what was answered (§12.5.6's task-296 row (10)).
    */
-  async applicabilityUnder(query: {
-    readonly reportId: string;
-    readonly rules: readonly ApplicabilityRule[];
-  }): Promise<ReadonlyMap<string, boolean>> {
-    if (query.rules.length === 0) return new Map();
-    const { registered } = await this.pinned(query.reportId);
-    const { byElement } = await this.stored(query.reportId);
-    const verdicts = evaluateApplicability({
-      rules: query.rules,
-      answers: byElement,
-      ancestry: this.ancestryOf({ rules: query.rules, registered, byElement }),
-    });
-    return new Map([...verdicts].map(([element, verdict]) => [element, verdict.applicable]));
+  async judgedDifferently(query: {
+    readonly reportIds: readonly string[];
+    readonly before: readonly ApplicabilityRule[];
+    readonly after: readonly ApplicabilityRule[];
+  }): Promise<readonly string[]> {
+    const byReport = Map.groupBy(await this.values.answersOf({ reportIds: query.reportIds }), (answer) => answer.reportId);
+    const moved: string[] = [];
+    for (const reportId of query.reportIds) {
+      const { registered } = await this.pinned(reportId);
+      const byElement = Map.groupBy(byReport.get(reportId) ?? [], (answer) => answer.elementKey);
+      const verdictsUnder = (rules: readonly ApplicabilityRule[]): ReadonlyMap<string, boolean> =>
+        new Map(
+          [...this.evaluatedUnder({ rules, registered, byElement })].map(([element, verdict]) => [element, verdict.applicable]),
+        );
+      if (applicabilityMoved({ before: verdictsUnder(query.before), after: verdictsUnder(query.after) })) moved.push(reportId);
+    }
+    return moved;
   }
 
   /**
@@ -614,13 +628,17 @@ export class ReadWizardStep {
     readonly registered: RegisteredTaxonomy;
     readonly byElement: ReadonlyMap<string, readonly StoredAnswer[]>;
   }): ReadonlyMap<string, EvaluatedApplicability> {
-    const rules = this.applicability.rulesFor({ standard: input.registered.standard });
-    if (rules.length === 0) return new Map();
-    return evaluateApplicability({
-      rules,
-      answers: input.byElement,
-      ancestry: this.ancestryOf({ rules, ...input }),
-    });
+    return this.evaluatedUnder({ ...input, rules: this.applicability.rulesFor({ standard: input.registered.standard }) });
+  }
+
+  /** A report's answers judged under one set of rules, whichever set that is. */
+  private evaluatedUnder(input: {
+    readonly rules: readonly ApplicabilityRule[];
+    readonly registered: RegisteredTaxonomy;
+    readonly byElement: ReadonlyMap<string, readonly StoredAnswer[]>;
+  }): ReadonlyMap<string, EvaluatedApplicability> {
+    if (input.rules.length === 0) return new Map();
+    return evaluateApplicability({ rules: input.rules, answers: input.byElement, ancestry: this.ancestryOf(input) });
   }
 
   /**

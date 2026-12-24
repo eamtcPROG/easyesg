@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { API_OUTCOME, type IdentityProvider, type SocialProvider } from '@easyesg/contracts';
-import { useCallback, useId, useReducer } from 'react';
-import { useTranslations } from 'use-intl';
+import { useCallback, useReducer } from 'react';
 import type { SearchChange } from '~/shared/search-change';
 import { IDENTITY_PROVIDERS_QUERY_KEY, runProviderAction } from '../../../queries/identity-providers';
 import { withProvider, type IdentityProvidersSearch } from '../../../tools/identity-providers-search';
@@ -13,6 +12,7 @@ import {
   type ProviderAction,
 } from '../../../tools/provider-action-state';
 import { providerNamed } from '../../../tools/providers-read';
+import { IdentityProvidersPage } from '../../page/identity-providers-page';
 import { ProviderConfirmation } from '../confirm/provider-confirmation';
 import { ProviderList } from '../list/provider-list';
 import { ProviderNotice } from '../notice/provider-notice';
@@ -46,8 +46,6 @@ export function ProvidersBoard({
   readonly search: IdentityProvidersSearch;
   readonly onSearchChange: SearchChange<IdentityProvidersSearch>;
 }) {
-  const t = useTranslations('platform.identityProviders');
-  const titleId = useId();
   const queryClient = useQueryClient();
   const [state, dispatch] = useReducer(providerActionReducer, INITIAL_PROVIDER_ACTION_STATE);
   const { mutate: run } = useMutation({ mutationFn: runProviderAction });
@@ -97,14 +95,7 @@ export function ProvidersBoard({
   );
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-[var(--space-5)]">
-      <header className="flex flex-col gap-[var(--space-2)]">
-        <h1 id={titleId} className="t-heading-1">
-          {t('title')}
-        </h1>
-        <p className="t-body text-[var(--text-muted)]">{t('lede')}</p>
-      </header>
-
+    <IdentityProvidersPage>
       {selected === null ? notice : null}
 
       <ProviderList providers={providers} pending={state.pending} onOpen={onOpen} onRequest={request} />
@@ -128,6 +119,6 @@ export function ProvidersBoard({
         }}
         onCancel={() => dispatch({ type: PROVIDER_ACTION_EVENT.CONFIRMATION_CANCELLED })}
       />
-    </section>
+    </IdentityProvidersPage>
   );
 }

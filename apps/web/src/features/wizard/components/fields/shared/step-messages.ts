@@ -18,3 +18,9 @@ export const INPUT_MESSAGES = 'organization.wizard.derivationInput' as const;
  * `applicability/`, both under this region.
  */
 export const APPLICABILITY_MESSAGES = 'organization.wizard.applicability' as const;
+
+/** The search both a site and a subsidiary's address are found by (task 292). */
+export const ADDRESS_SEARCH_MESSAGES = 'organization.wizard.addressSearch' as const;
+
+/** One of B1's sites as a card: its search, its map and the card's one foot (task 292). */
+export const SITE_MESSAGES = 'organization.wizard.site' as const;

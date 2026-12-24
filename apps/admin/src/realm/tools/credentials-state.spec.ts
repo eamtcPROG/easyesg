@@ -4,16 +4,19 @@ import {
   CREDENTIALS_EVENT,
   CREDENTIALS_NOTICE,
   CREDENTIALS_SECTION,
+  CREDENTIALS_STAGE,
+  cardMayOpen,
   credentialsReducer,
   initialCredentialsState,
   noticeSection,
-  reauthenticationOutlives,
+  stageSection,
+  type CredentialsStage,
   type CredentialsState,
 } from './credentials-state';
 
 /**
- * A-19's transitions (task 151). Kinds and sections are asserted as literals on purpose — the root
- * file's test exception: they are what a renamed value must break.
+ * A-19's transitions (tasks 151, 294). Kinds and sections are asserted as literals on purpose — the root file's test
+ * exception: they are what a renamed value must break.
  */
 const refusal: ApiFailure = {
   status: 'problem',
@@ -21,102 +24,140 @@ const refusal: ApiFailure = {
 };
 const offer = { secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/easyesg:ana?secret=JBSWY3DPEHPK3PXP' };
 const rest = initialCredentialsState(undefined);
-const enrolling: CredentialsState = { ...rest, enrolment: offer };
+const at = (stage: CredentialsStage, over: Partial<CredentialsState> = {}): CredentialsState => ({
+  ...rest,
+  stage,
+  ...over,
+});
+const beginning = at({ kind: CREDENTIALS_STAGE.BEGINNING_ENROLMENT });
+const enrolling = at({ kind: CREDENTIALS_STAGE.ENROLLING, offer, password: 'Parola123!' });
+const showing = at({ kind: CREDENTIALS_STAGE.SHOWING_CODES, codes: ['AAAA-BBBB-CCCC-DDDD'] });
+const recovered = initialCredentialsState('recovered');
 
 describe('credentialsReducer (A-19, UC-212)', () => {
-  it('is born with the arrival notice when A-01’s recovery sent the operator here, and with none otherwise', () => {
-    expect(initialCredentialsState('recovered')).toEqual({
-      enrolment: null,
-      codes: null,
-      pending: null,
-      notice: { kind: 'recovered' },
-    });
-    expect(rest).toEqual({ enrolment: null, codes: null, pending: null, notice: null });
+  it('is born at rest, with the arrival notice when A-01’s recovery sent the operator here', () => {
+    expect(rest).toEqual({ stage: { kind: 'idle' }, pending: false, notice: null, returnTo: null });
+    expect(recovered.notice).toEqual({ kind: 'recovered' });
   });
 
-  it('retires any notice when a write starts, the arrival notice included', () => {
+  it('opens one card at a time, leaving an enrolment under way and the secret with it', () => {
     expect(
-      credentialsReducer(initialCredentialsState('recovered'), {
-        type: CREDENTIALS_EVENT.ACTION_STARTED,
-        section: CREDENTIALS_SECTION.PASSWORD,
-      }),
-    ).toEqual({ enrolment: null, codes: null, pending: 'password', notice: null });
+      credentialsReducer(enrolling, { type: CREDENTIALS_EVENT.OPENED, stage: CREDENTIALS_STAGE.ISSUING_CODES }),
+    ).toEqual({ stage: { kind: 'issuing_codes' }, pending: false, notice: null, returnTo: null });
   });
 
-  it('places a refusal in the section that was acting, and keeps an open enrolment to retype against', () => {
-    const acting = credentialsReducer(enrolling, {
-      type: CREDENTIALS_EVENT.ACTION_STARTED,
-      section: CREDENTIALS_SECTION.FACTOR,
+  it('opens nothing while a write runs or codes are on screen', () => {
+    const open = { type: CREDENTIALS_EVENT.OPENED, stage: CREDENTIALS_STAGE.CHANGING_PASSWORD } as const;
+    const running = { ...beginning, pending: true };
+    expect(credentialsReducer(running, open)).toBe(running);
+    expect(credentialsReducer(showing, open)).toBe(showing);
+    expect([cardMayOpen(running), cardMayOpen(showing), cardMayOpen(enrolling), cardMayOpen(rest)]).toEqual([
+      false,
+      false,
+      true,
+      true,
+    ]);
+  });
+
+  it('closes a card on a cancel, handing focus back to it, and never while its write runs', () => {
+    expect(credentialsReducer(enrolling, { type: CREDENTIALS_EVENT.DISMISSED })).toEqual({
+      stage: { kind: 'idle' },
+      pending: false,
+      notice: null,
+      returnTo: 'factor',
     });
+    expect(credentialsReducer(showing, { type: CREDENTIALS_EVENT.DISMISSED }).returnTo).toBe('recovery-codes');
+    const running = { ...enrolling, pending: true };
+    expect(credentialsReducer(running, { type: CREDENTIALS_EVENT.DISMISSED })).toBe(running);
+  });
+
+  it('keeps the arrival notice while cards open and close, and retires any notice when a write starts', () => {
+    const opened = credentialsReducer(recovered, {
+      type: CREDENTIALS_EVENT.OPENED,
+      stage: CREDENTIALS_STAGE.BEGINNING_ENROLMENT,
+    });
+    expect(opened.notice).toEqual({ kind: 'recovered' });
+    expect(credentialsReducer(opened, { type: CREDENTIALS_EVENT.DISMISSED }).notice).toEqual({ kind: 'recovered' });
+    expect(credentialsReducer(opened, { type: CREDENTIALS_EVENT.ACTION_STARTED })).toEqual({
+      stage: { kind: 'beginning_enrolment' },
+      pending: true,
+      notice: null,
+      returnTo: null,
+    });
+
+    // Another card's outcome goes with the card it described.
+    const changed = at({ kind: CREDENTIALS_STAGE.IDLE }, {
+      notice: { kind: CREDENTIALS_NOTICE.PASSWORD_CHANGED, otherSessionsTerminated: 0 },
+    });
+    expect(
+      credentialsReducer(changed, { type: CREDENTIALS_EVENT.OPENED, stage: CREDENTIALS_STAGE.ISSUING_CODES }).notice,
+    ).toBeNull();
+  });
+
+  it('places a refusal in the open card and leaves it open, its secret still there to retype against', () => {
+    const acting = credentialsReducer(enrolling, { type: CREDENTIALS_EVENT.ACTION_STARTED });
     expect(credentialsReducer(acting, { type: CREDENTIALS_EVENT.ACTION_REFUSED, failure: refusal })).toEqual({
-      enrolment: offer,
-      codes: null,
-      pending: null,
+      ...enrolling,
       notice: { kind: 'refused', section: 'factor', failure: refusal },
     });
-  });
-
-  it('has nothing to place when a refusal arrives with nothing acting', () => {
     expect(credentialsReducer(rest, { type: CREDENTIALS_EVENT.ACTION_REFUSED, failure: refusal })).toBe(rest);
   });
 
-  it('keeps a staged enrolment through a password change, and says how many other sessions ended', () => {
+  it('closes on a changed password, saying how many other sessions ended', () => {
     expect(
-      credentialsReducer(
-        { ...enrolling, pending: CREDENTIALS_SECTION.PASSWORD },
-        { type: CREDENTIALS_EVENT.PASSWORD_CHANGED, otherSessionsTerminated: 2 },
-      ),
+      credentialsReducer(at({ kind: CREDENTIALS_STAGE.CHANGING_PASSWORD }, { pending: true }), {
+        type: CREDENTIALS_EVENT.PASSWORD_CHANGED,
+        otherSessionsTerminated: 2,
+      }),
     ).toEqual({
-      enrolment: offer,
-      codes: null,
-      pending: null,
+      stage: { kind: 'idle' },
+      pending: false,
       notice: { kind: 'password_changed', otherSessionsTerminated: 2 },
+      returnTo: 'password',
     });
   });
 
-  it('opens an enrolment on the offer and closes it on the confirmation, with its notice', () => {
+  it('holds the password that opened an enrolment until it ends, and nowhere after', () => {
     const offered = credentialsReducer(
-      { ...rest, pending: CREDENTIALS_SECTION.FACTOR },
-      { type: CREDENTIALS_EVENT.ENROLMENT_OFFERED, offer },
+      { ...beginning, pending: true },
+      { type: CREDENTIALS_EVENT.ENROLMENT_OFFERED, offer, password: 'Parola123!' },
     );
-    expect(offered).toEqual({ enrolment: offer, codes: null, pending: null, notice: null });
-    expect(
-      credentialsReducer(
-        { ...offered, pending: CREDENTIALS_SECTION.FACTOR },
-        { type: CREDENTIALS_EVENT.FACTOR_REPLACED },
-      ),
-    ).toEqual({ enrolment: null, codes: null, pending: null, notice: { kind: 'factor_replaced' } });
-  });
-
-  it('takes the factor section’s refusal with an abandoned enrolment, and leaves another section’s notice', () => {
-    const refusedHere: CredentialsState = {
-      ...enrolling,
-      notice: { kind: CREDENTIALS_NOTICE.REFUSED, section: CREDENTIALS_SECTION.FACTOR, failure: refusal },
-    };
-    expect(credentialsReducer(refusedHere, { type: CREDENTIALS_EVENT.ENROLMENT_ABANDONED })).toEqual(rest);
-
-    const changedElsewhere: CredentialsState = {
-      ...enrolling,
-      notice: { kind: CREDENTIALS_NOTICE.PASSWORD_CHANGED, otherSessionsTerminated: 0 },
-    };
-    expect(credentialsReducer(changedElsewhere, { type: CREDENTIALS_EVENT.ENROLMENT_ABANDONED })).toEqual({
-      ...rest,
-      notice: { kind: 'password_changed', otherSessionsTerminated: 0 },
+    expect(offered).toEqual({
+      stage: { kind: 'enrolling', offer, password: 'Parola123!' },
+      pending: false,
+      notice: null,
+      returnTo: null,
+    });
+    const replaced = credentialsReducer({ ...offered, pending: true }, { type: CREDENTIALS_EVENT.FACTOR_REPLACED });
+    expect(replaced).toEqual({
+      stage: { kind: 'idle' },
+      pending: false,
+      notice: { kind: 'factor_replaced' },
+      returnTo: 'factor',
     });
   });
 
-  it('shows issued codes beside an open enrolment — the secret is not lost — until they are acknowledged', () => {
-    const issued = credentialsReducer(
-      { ...enrolling, pending: CREDENTIALS_SECTION.RECOVERY_CODES },
-      { type: CREDENTIALS_EVENT.CODES_ISSUED, codes: ['AAAA-BBBB-CCCC-DDDD'] },
-    );
-    expect(issued).toEqual({ enrolment: offer, codes: ['AAAA-BBBB-CCCC-DDDD'], pending: null, notice: null });
-    expect(credentialsReducer(issued, { type: CREDENTIALS_EVENT.CODES_ACKNOWLEDGED })).toEqual(enrolling);
+  it('shows a set just issued in the card that asked for it', () => {
+    expect(
+      credentialsReducer(at({ kind: CREDENTIALS_STAGE.ISSUING_CODES }, { pending: true }), {
+        type: CREDENTIALS_EVENT.CODES_ISSUED,
+        codes: ['AAAA-BBBB-CCCC-DDDD'],
+      }),
+    ).toEqual(showing);
   });
 });
 
-describe('noticeSection', () => {
-  it('draws the arrival notice above the sections and every other notice in its own', () => {
+describe('where a stage and a notice stand', () => {
+  it('names the card each stage opens, and none at rest', () => {
+    expect(
+      [rest, at({ kind: CREDENTIALS_STAGE.CHANGING_PASSWORD }), beginning, enrolling, showing].map(({ stage }) =>
+        stageSection(stage),
+      ),
+    ).toEqual([null, 'password', 'factor', 'factor', 'recovery-codes']);
+    expect(stageSection({ kind: CREDENTIALS_STAGE.ISSUING_CODES })).toBe('recovery-codes');
+  });
+
+  it('draws the arrival notice above the cards and every other notice in its own', () => {
     expect(noticeSection({ kind: CREDENTIALS_NOTICE.RECOVERED })).toBeNull();
     expect(noticeSection({ kind: CREDENTIALS_NOTICE.PASSWORD_CHANGED, otherSessionsTerminated: 0 })).toBe('password');
     expect(noticeSection({ kind: CREDENTIALS_NOTICE.FACTOR_REPLACED })).toBe('factor');
@@ -127,54 +168,5 @@ describe('noticeSection', () => {
         failure: refusal,
       }),
     ).toBe('recovery-codes');
-  });
-});
-
-describe('reauthenticationOutlives', () => {
-  it('keeps the password while an enrolment is open after the event', () => {
-    expect(reauthenticationOutlives(rest, { type: CREDENTIALS_EVENT.ENROLMENT_OFFERED, offer })).toBe(true);
-    expect(
-      reauthenticationOutlives(
-        { ...enrolling, pending: CREDENTIALS_SECTION.FACTOR },
-        { type: CREDENTIALS_EVENT.ACTION_REFUSED, failure: refusal },
-      ),
-    ).toBe(true);
-    expect(
-      reauthenticationOutlives(
-        { ...enrolling, pending: CREDENTIALS_SECTION.RECOVERY_CODES },
-        { type: CREDENTIALS_EVENT.CODES_ISSUED, codes: ['AAAA-BBBB-CCCC-DDDD'] },
-      ),
-    ).toBe(true);
-  });
-
-  it('spends it once no enrolment is open', () => {
-    expect(
-      reauthenticationOutlives(
-        { ...rest, pending: CREDENTIALS_SECTION.FACTOR },
-        { type: CREDENTIALS_EVENT.ACTION_REFUSED, failure: refusal },
-      ),
-    ).toBe(false);
-    expect(
-      reauthenticationOutlives(
-        { ...enrolling, pending: CREDENTIALS_SECTION.FACTOR },
-        { type: CREDENTIALS_EVENT.FACTOR_REPLACED },
-      ),
-    ).toBe(false);
-    expect(reauthenticationOutlives(enrolling, { type: CREDENTIALS_EVENT.ENROLMENT_ABANDONED })).toBe(false);
-    expect(
-      reauthenticationOutlives(
-        { ...rest, pending: CREDENTIALS_SECTION.RECOVERY_CODES },
-        { type: CREDENTIALS_EVENT.CODES_ISSUED, codes: ['AAAA-BBBB-CCCC-DDDD'] },
-      ),
-    ).toBe(false);
-  });
-
-  it('spends it on a password change even with an enrolment open — the field holds the old password', () => {
-    expect(
-      reauthenticationOutlives(
-        { ...enrolling, pending: CREDENTIALS_SECTION.PASSWORD },
-        { type: CREDENTIALS_EVENT.PASSWORD_CHANGED, otherSessionsTerminated: 0 },
-      ),
-    ).toBe(false);
   });
 });

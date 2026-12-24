@@ -98,6 +98,23 @@ export function todayIn(timezone: string, now: Date): string {
   return `${value('year')}-${value('month')}-${value('day')}`;
 }
 
+/** How a day is named to its reader: today, yesterday, or by its date. */
+export const NAMED_DAY = { TODAY: 'today', YESTERDAY: 'yesterday', EARLIER: 'earlier' } as const;
+
+export type NamedDay = (typeof NAMED_DAY)[keyof typeof NAMED_DAY];
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Which name a day goes by, both days `YYYY-MM-DD` in the zone that settles them. Counted in UTC, where every day is 24
+ * hours, so a clock change moves nothing; a day still to come is *today* to a reader whose clock is behind the server's.
+ */
+export function namedDayOf(input: { readonly day: string; readonly today: string }): NamedDay {
+  const days = (calendarDayOf(input.today).getTime() - calendarDayOf(input.day).getTime()) / DAY_MS;
+  if (days <= 0) return NAMED_DAY.TODAY;
+  return days === 1 ? NAMED_DAY.YESTERDAY : NAMED_DAY.EARLIER;
+}
+
 /**
  * The calendar day as an instant **for display only** — midnight UTC of that date (task 179.1).
  *

@@ -14,9 +14,5 @@ export function IdentityProviders({
   readonly search: IdentityProvidersSearch;
   readonly onSearchChange: SearchChange<IdentityProvidersSearch>;
 }) {
-  return (
-    <div className="flex flex-col gap-[var(--space-7)] p-[var(--space-6)]">
-      <ProvidersSection search={search} onSearchChange={onSearchChange} />
-    </div>
-  );
+  return <ProvidersSection search={search} onSearchChange={onSearchChange} />;
 }

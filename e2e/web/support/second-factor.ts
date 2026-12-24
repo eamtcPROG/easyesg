@@ -80,10 +80,11 @@ export async function offerEnrolment(
   await page.getByLabel('Parola actuală').fill(password);
   await section.getByRole('button', { name: 'Continuați' }).click();
 
-  await expect(section.getByText('Scanați sau introduceți acest cod')).toBeVisible();
+  await expect(section.getByRole('heading', { name: 'Scanați codul QR' })).toBeVisible();
   // Strict, not `.first()`: at this stage the key is the region's only `t-code`, and a second one is
   // a defect for this locator to fail on rather than to choose between.
   const secret = (await section.locator('.t-code').textContent()) ?? '';
+  // Whole, though it is drawn in groups of four: the gaps are the stylesheet's, so a selection carries none (task 289).
   expect(secret).toMatch(/^[A-Z2-7]{32}$/);
 
   const uri = await readSymbol(
@@ -122,15 +123,15 @@ export async function enrolFactor(page: Page, credentials: Credentials): Promise
   const { uri } = await offerEnrolment(page, credentials);
 
   const section = page.getByRole('region', { name: 'Verificare în doi pași' });
-  await section.getByLabel('Codul din aplicație').fill(codeFor(uri));
-  await section.getByRole('button', { name: 'Finalizați activarea' }).click();
+  await section.getByLabel('Codul de 6 cifre').fill(codeFor(uri));
+  await section.getByRole('button', { name: 'Activați verificarea în doi pași' }).click();
 
   // The recovery codes, shown exactly once — with the warning BEFORE them (P5).
-  await expect(section.getByText(/Vi le arătăm o singură dată/)).toBeVisible();
-  const codes = section.locator('li.t-code');
+  await expect(section.getByText('Vedeți aceste coduri o singură dată')).toBeVisible();
+  const codes = section.getByRole('list', { name: 'Codurile dumneavoastră de recuperare' }).locator('.t-code');
   await expect(codes).toHaveCount(10);
   const recovery = await codes.allInnerTexts();
-  await section.getByRole('button', { name: 'Le-am notat' }).click();
+  await section.getByRole('button', { name: 'Le-am păstrat' }).click();
 
   return { uri, recovery };
 }

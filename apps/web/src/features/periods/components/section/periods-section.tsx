@@ -50,7 +50,7 @@ export async function PeriodsSection({
   }
 
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} data-sunken-ground>
       <PeriodsHeading entity={read.status === TENANT_READ.READY ? read.entity : null} from={view.from} />
       {body}
     </div>

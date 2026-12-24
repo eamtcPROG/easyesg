@@ -822,7 +822,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Preconditions:** An editable report session (UC-18); entity master data exists (UC-52 … UC-54).
 - **Trigger:** The Contributor enters the first wizard step.
 - **Main success scenario:**
-  1. The Contributor confirms or completes module choice — shown from the report's scope, and changed through UC-192 rather than answered here *(amended 27 Oct 2026, task 78; `architecture.md` §12.5.6's task-78 row (1))* — legal form, NACE code(s), the employee count together with its basis — headcount or full-time equivalent — and whether it is taken at period end or as a period average, site geolocations, and consolidation scope. The employee count is three B1 elements: the count, its basis (`TypeOfNumberOfEmployees`: `HeadcountMember` or `Full-TimeEquivalentFTEMember`) and `EmployeeCountingMethodology` (period end or average) (project owner, 9 Sep 2026, task 36.9).
+  1. The Contributor confirms or completes module choice — shown from the report's scope, and changed through UC-192 rather than answered here *(amended 27 Oct 2026, task 78; `architecture.md` §12.5.6's task-78 row (1))* — legal form, NACE code(s), the employee count together with its basis — headcount or full-time equivalent — and whether it is taken at period end or as a period average, site geolocations — each site found by its address and placed on a map, or typed by hand *(amended 22 Dec 2026, task 292; `architecture.md` §12.5.6's task-292 row)* — and consolidation scope. The employee count is three B1 elements: the count, its basis (`TypeOfNumberOfEmployees`: `HeadcountMember` or `Full-TimeEquivalentFTEMember`) and `EmployeeCountingMethodology` (period end or average) (project owner, 9 Sep 2026, task 36.9).
   2. The Contributor records any sensitive information omitted under the standard's omission provision.
   3. The system uses the answers to drive conditional-applicability logic for every subsequent module.
 - **Business rules:** Values pre-populate from the entity master record (D-2) but remain editable here, because B1 is a disclosure, not master data — except the basis for preparation, which is the report's scope (FR-27, UC-192). B1 is entered first because its answers drive conditional applicability.
@@ -1528,6 +1528,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Trigger:** Entity master data changes — a new site, a revised NACE classification, a change of legal form.
 - **Main success scenario:**
   1. The Administrator updates the entity's master data.
+- **Alternate flows:** 1a. **The classifier has a new revision** (added 23 Dec 2026, task 297; `architecture.md` §12.5.6's task-297 row). The record shows each activity code of the earlier one by its old name with what it became. The Administrator takes the clear ones in one press, chooses among the successors of a split one, and saves; until then the codes stay as they are and any other change can be saved.
 - **Business rules:** Reports already filed for closed periods retain the values in force at the time, so a later correction does not retroactively alter a distributed report.
 - **Related FRs:** FR-17, FR-18
 - **Related UCs:** UC-19, UC-52, UC-57

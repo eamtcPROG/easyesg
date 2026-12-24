@@ -4,6 +4,7 @@ import { readActiveMembership } from '@/server/data/memberships';
 import { readMonitorRoster } from '@/server/data/monitor';
 import { TENANT_READ } from '@/server/data/tenant-read';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
+import { monitorRosterRows } from '../../tools/monitor-roster';
 import { MonitorRosterHeading } from '../heading/monitor-roster-heading';
 import { MonitorRosterList } from '../list/monitor-roster-list';
 import styles from '../shared/monitor-roster.module.css';
@@ -37,7 +38,11 @@ export async function MonitorRosterSection({
   } else {
     const view = readRosterView(query);
     body = (
-      <MonitorRosterList page={applyRosterView({ entries: read.clients, view })} view={view} membership={membership} />
+      <MonitorRosterList
+        page={applyRosterView({ entries: monitorRosterRows({ entries: read.clients, membership }), view })}
+        view={view}
+        membership={membership}
+      />
     );
   }
 

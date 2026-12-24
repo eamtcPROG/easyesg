@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { API_OUTCOME, type TaxonomyConsole } from '@easyesg/contracts';
 import { useTranslations } from 'use-intl';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
 import { mappingProposalQuery } from '../../../queries/taxonomy-console';
-import { TaxonomyRegion } from '../../shared/taxonomy-region';
 import { MappingEditor } from '../editor/mapping-editor';
 import { MappingPair } from '../pair/mapping-pair';
 import { MAPPING_MESSAGES } from '../shared/mapping-messages';
@@ -30,21 +31,23 @@ export function MappingRegion({
   const proposed = proposal.data?.status === API_OUTCOME.Ok ? proposal.data.value : null;
 
   return (
-    <TaxonomyRegion id="taxonomy-mapping" title={t('title')} lede={t('lede')}>
-      {pair === null ? (
-        <MappingNoPair />
-      ) : (
-        <>
-          <MappingPair console={console} pair={pair} onPairChange={onPairChange} />
-          <MappingEditor
-            key={`${pair.from}_${pair.to}_${stored?.revision ?? 0}`}
-            pair={pair}
-            initial={stored ?? proposed}
-            revision={stored?.revision ?? 0}
-            proposal={proposed}
-          />
-        </>
-      )}
-    </TaxonomyRegion>
+    <ScreenCard id="taxonomy-mapping" title={t('title')} description={t('lede')}>
+      <ScreenCardBody>
+        {pair === null ? (
+          <MappingNoPair />
+        ) : (
+          <>
+            <MappingPair console={console} pair={pair} onPairChange={onPairChange} />
+            <MappingEditor
+              key={`${pair.from}_${pair.to}_${stored?.revision ?? 0}`}
+              pair={pair}
+              initial={stored ?? proposed}
+              revision={stored?.revision ?? 0}
+              proposal={proposed}
+            />
+          </>
+        )}
+      </ScreenCardBody>
+    </ScreenCard>
   );
 }

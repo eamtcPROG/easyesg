@@ -1,24 +1,22 @@
 import {
   SUPPORT_ACCESS_READ_PURPOSE,
   SUPPORT_ACCESS_STATE,
+  type OrganizationSupportAccessEntry,
   type SupportAccessAccess,
   type SupportAccessState,
 } from '@easyesg/contracts';
-import { STATUS_TONE, type StatusTone } from '@easyesg/ui';
+import { STATUS_MEANING, type StatusMeaning } from '@easyesg/ui';
 
 /**
- * S-16's *Support access* as words and tones (task 238; `design_spec.md` S-16's *Support access* region): which chip a
- * grant's state wears, and what one read under it opened, as the region says it.
+ * S-16's *Support access* as words and meanings (task 238; `design_spec.md` S-16's *Support access*): which chip a
+ * grant's state wears, when it ran, and what one read under it opened, as a row says it.
  */
 
-/** How many grants one page of the region shows — fewer than the people above, each entry being taller. */
-export const SUPPORT_GRANTS_PER_PAGE = 10;
-
 /** Running is the one state asking something of the reader — it can still be ended; waiting is someone else's turn. */
-export const supportAccessToneOf = (state: SupportAccessState): StatusTone => {
-  if (state === SUPPORT_ACCESS_STATE.ACTIVE) return STATUS_TONE.POSITIVE;
-  if (state === SUPPORT_ACCESS_STATE.AWAITING) return STATUS_TONE.PENDING;
-  return STATUS_TONE.NEUTRAL;
+export const supportAccessMeaningOf = (state: SupportAccessState): StatusMeaning => {
+  if (state === SUPPORT_ACCESS_STATE.ACTIVE) return STATUS_MEANING.DONE;
+  if (state === SUPPORT_ACCESS_STATE.AWAITING) return STATUS_MEANING.WAITING;
+  return STATUS_MEANING.INACTIVE;
 };
 
 /**
@@ -34,3 +32,14 @@ export const openedBy = (
   const separator = access.subject.lastIndexOf('/');
   return { purpose: access.purpose, module: separator < 0 ? null : access.subject.slice(separator + 1) || null };
 };
+
+/**
+ * When a grant ran, from its first moment to its last: ended early, or run out, or — while it runs — when it will. One
+ * never given, asked for and declined or left unanswered, has only the moment it was asked for.
+ */
+export const supportAccessSpan = (
+  entry: Pick<OrganizationSupportAccessEntry, 'requestedAt' | 'grantedAt' | 'expiresAt' | 'ended'>,
+): { readonly from: number; readonly to: number | null } =>
+  entry.grantedAt === null
+    ? { from: entry.requestedAt, to: null }
+    : { from: entry.grantedAt, to: entry.ended?.occurredAt ?? entry.expiresAt };

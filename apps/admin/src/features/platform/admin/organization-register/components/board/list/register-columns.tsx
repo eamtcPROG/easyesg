@@ -1,8 +1,10 @@
 import type { OrganizationRegisterRow } from '@easyesg/contracts';
-import { COLUMN_ALIGN, type DataTableColumn } from '@easyesg/ui';
+import { COLUMN_ALIGN, COLUMN_SIZE, type DataTableColumn } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { ROW_OPENS, RowActions } from '~/shared/row-actions';
+import { UnboundedText } from '~/shared/unbounded-text';
+import { wholeDate } from '~/shared/whole-date';
 import { REGISTER_COLUMN, type RegisterColumn } from '../../../tools/register-search';
 
 /**
@@ -37,18 +39,24 @@ export function useRegisterColumns({
         key: REGISTER_COLUMN.NAME,
         header: t('table.name'),
         sortable: true,
-        cell: (row: OrganizationRegisterRow) => <span className="t-body-strong">{row.name}</span>,
+        cell: (row: OrganizationRegisterRow) => (
+          <span className="t-body-strong">
+            <UnboundedText>{row.name}</UnboundedText>
+          </span>
+        ),
       },
       {
         key: REGISTER_COLUMN.IDNO,
         header: t('table.idno'),
+        size: COLUMN_SIZE.FIT,
         cell: (row: OrganizationRegisterRow) => row.idno ?? t('table.idnoMissing'),
       },
       {
         key: REGISTER_COLUMN.REGISTERED,
         header: t('table.registered'),
         sortable: true,
-        cell: (row: OrganizationRegisterRow) => format.dateTime(row.registeredAt, 'short'),
+        size: COLUMN_SIZE.SNUG,
+        cell: (row: OrganizationRegisterRow) => wholeDate(format.dateTime(row.registeredAt, 'short')),
       },
       {
         key: REGISTER_COLUMN.ENTITIES,
@@ -67,14 +75,16 @@ export function useRegisterColumns({
       {
         key: REGISTER_COLUMN.ACTIVITY,
         header: t('table.activity'),
+        size: COLUMN_SIZE.SNUG,
         sortable: true,
         cell: (row: OrganizationRegisterRow) =>
-          row.lastSignInAt === null ? t('table.neverSignedIn') : format.dateTime(row.lastSignInAt, 'short'),
+          row.lastSignInAt === null ? t('table.neverSignedIn') : wholeDate(format.dateTime(row.lastSignInAt, 'short')),
       },
       {
         key: REGISTER_COLUMN.ACTIONS,
         header: tChrome('header'),
         align: COLUMN_ALIGN.END,
+        size: COLUMN_SIZE.FIT,
         cell: (row: OrganizationRegisterRow) => (
           <RowActions
             name={row.name}

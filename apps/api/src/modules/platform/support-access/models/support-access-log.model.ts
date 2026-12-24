@@ -47,6 +47,8 @@ export const ACQUISITION_PURPOSE = {
   CONTENT_PUBLICATION: 'content_publication',
   /** A-04's exposure view and a migration run's progress (tasks 67.22, 67.23) — reports per version, counts only. */
   TAXONOMY_EXPOSURE: 'taxonomy_exposure',
+  /** How many a factor set or a validation rule set reaches before A-05 publishes it (task 296) — counts only. */
+  RULES_PUBLICATION: 'rules_publication',
   /** A-06's adoption metrics (task 69) — every organization's metering events at once (FR-83). */
   ADOPTION_METRICS: 'adoption_metrics',
   /** What is held about the sender of a request, before an erasure (task 197) — which categories, never the data. */

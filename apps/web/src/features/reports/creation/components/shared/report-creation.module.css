@@ -1,19 +1,25 @@
-/* S-39, the creation flow (task 32.3). Spacing and column rhythm only — anything with its own anatomy is an inventory
-   component in `@easyesg/ui` (UX-89); these classes arrange them. */
+/* S-39 (task 32.3; the design review's one card since task 288). Spacing only — anything with its own anatomy is an
+   inventory component in `@easyesg/ui` (UX-89); these classes arrange them. */
 
-.screen { display: flex; flex-direction: column; gap: var(--space-6); }
+.screen { display: flex; flex-direction: column; }
 
-/* The creation flow's decisions, each a titled block so the reader can see how many there are —
-   the artboard's "three decisions, one of which matters". */
-.decisions { display: flex; flex-direction: column; gap: var(--space-7); }
-.decision { display: flex; flex-direction: column; gap: var(--space-4); }
-.decisionTitle { margin: 0; }
-.decisionHint { margin: 0; color: var(--text-body); max-width: var(--measure-text); }
+/* Two answers to a row, and one alone at half the card, as the board draws them; one to a row where two would be under
+   15rem. */
+.answers {
+  --radio-group-columns: repeat(auto-fill, minmax(min(100%, max(15rem, calc(50% - var(--space-4)))), 1fr));
+}
 
-/* The year buttons: the artboard draws the choice as buttons rather than a picker, because a
-   handful of open periods is a set to see rather than a list to search. */
-.periods { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+/* A question that waits on another: its place, drawn, with what it waits on in it. */
+.waits {
+  margin: 0;
+  padding: var(--space-5);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-1);
+  color: var(--text-muted);
+  font: 400 14.5px/22px var(--font-text);
+}
 
-.pins { display: flex; gap: var(--space-6); flex-wrap: wrap; }
+.standard { color: var(--text-default); }
 
-.submit { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: center; }
+/* A refusal stands on a line of its own above the two buttons. */
+.refusal { flex: 1 1 100%; }

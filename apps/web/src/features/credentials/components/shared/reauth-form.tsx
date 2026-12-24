@@ -63,7 +63,7 @@ export function ReauthForm({ section, help, submitLabel, variant, onConfirm }: R
 
   return (
     <form method="post" onSubmit={(event) => void submit(event)} noValidate className={styles.form}>
-      <p className="t-body">{help}</p>
+      <p className={styles.stepHelp}>{help}</p>
       {asksPassword ? (
         <>
           <FormSummary control={control} title={tForms('summaryTitle')} />

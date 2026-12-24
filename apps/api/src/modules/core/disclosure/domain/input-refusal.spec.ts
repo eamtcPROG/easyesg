@@ -12,8 +12,9 @@ describe('inputRefusal', () => {
   const derivation = (element: string, formula: DerivationFormula, key: string): Derivation => ({
     element,
     formula,
-    operands: { only: { from: OPERAND_SOURCE.INPUT, key, fallback: null } },
+    operands: { only: { from: OPERAND_SOURCE.INPUT, key, fallback: null, member: null } },
     along: null,
+    member: null,
   });
   const derivations = new Map(
     [

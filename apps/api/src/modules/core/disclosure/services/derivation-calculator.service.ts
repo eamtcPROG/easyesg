@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { AxisShapes } from '../interfaces/axis-shape.interface';
 import type { DerivationRecalculator } from '../interfaces/derivation.interface';
-import { NO_DIMENSION, type DisclosureValue } from '../models/disclosure-value.model';
-import { targetMembers } from '../models/target-axis';
+import type { DisclosureValue } from '../models/disclosure-value.model';
+import { rowsWorkedOut } from '../domain/derivation-rows';
 
 import type { DisclosureValueStore } from '../interfaces/disclosure-value-store.interface';
 import type { DerivationInputStore } from '../interfaces/derivation-input-store.interface';
@@ -32,8 +32,8 @@ export class DerivationCalculator implements DerivationRecalculator {
     private readonly derivations: Derivations,
     private readonly values: DisclosureValueStore,
     private readonly inputs: DerivationInputStore,
-    // The one shape a recompute asks — which members a derivation's axis is asked at (task 79.3).
-    private readonly axisShapes: Pick<AxisShapes, 'targetAxes'>,
+    // Which members a derivation's axis is worked out at: a target axis' two years, a classification's held kinds.
+    private readonly axisShapes: Pick<AxisShapes, 'targetAxes' | 'classificationAxes'>,
   ) {}
 
   /**
@@ -47,6 +47,7 @@ export class DerivationCalculator implements DerivationRecalculator {
     readonly reportId: string;
     readonly standard: string;
     readonly touched: ReadonlySet<string>;
+    readonly members?: ReadonlySet<string>;
   }): Promise<readonly DisclosureValue[]> {
     const registered = [...this.derivations.all({ standard: command.standard }).values()].filter(
       (derivation) => touchedBy(derivation, command.touched),
@@ -71,19 +72,23 @@ export class DerivationCalculator implements DerivationRecalculator {
     );
     const byInput = new Map(inputs.map((input) => [input.inputKey, input.valueNumeric]));
     const targets = this.axisShapes.targetAxes({ standard: command.standard });
+    const classifications = this.axisShapes.classificationAxes({ standard: command.standard });
 
     const written: DisclosureValue[] = [];
     for (const derivation of registered) {
-      const along = derivation.along === null ? undefined : targets.get(derivation.along);
-      // An axis the derivation names and the shape artefact does not register holds nothing to work out along: the
-      // reporting year is still derived, as it was before the axis was registered.
-      const dimensions = [NO_DIMENSION, ...(along === undefined ? [] : targetMembers(along))];
-      for (const dimensionKey of dimensions) {
+      const rows = rowsWorkedOut({
+        derivation,
+        targets,
+        classifications,
+        moved: command.members ?? NO_MEMBERS,
+        holds: ({ elementKey, dimensionKey }) => byRow.has(rowOf(elementKey, dimensionKey)),
+      });
+      for (const dimensionKey of rows) {
         const operands: Record<string, string | null> = {};
         for (const [name, operand] of Object.entries(derivation.operands)) {
           operands[name] =
             operand.from === OPERAND_SOURCE.DISCLOSURE
-              ? (byRow.get(rowOf(operand.key, dimensionKey)) ?? null)
+              ? (byRow.get(rowOf(operand.key, operand.member ?? dimensionKey)) ?? null)
               : // The published offer stands in for an input nobody has answered, which is what makes
                 // EFRAG's 2 000-hour default reachable without writing a row on the reporter's behalf.
                 (byInput.get(operand.key) ?? operand.fallback);
@@ -100,6 +105,9 @@ export class DerivationCalculator implements DerivationRecalculator {
     return written;
   }
 }
+
+/** What a write that reached no classification moved. */
+const NO_MEMBERS: ReadonlySet<string> = new Set();
 
 /** One stored row's key at ordinal 0 — the element and the member, which together name a figure. */
 const rowOf = (elementKey: string, dimensionKey: string): string => `${elementKey}\u0000${dimensionKey}`;

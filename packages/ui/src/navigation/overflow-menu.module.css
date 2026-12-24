@@ -3,6 +3,7 @@
 
 /* A 40px square — `Button`'s height, so the ⋯ beside a row's labelled button stands as tall as it (project owner,
    24 Oct 2026; the sheet's 28px, raised to 32px by task 170, had it 8px short of *View* on every list row).
+   **32px in a list card's row** (task 286), as its labelled control is: `RowActions` hands both the one size.
    **A container whose buttons draw a stronger edge sets `--overflow-trigger-border`** (the wizard bar, beside
    *Export*), inherited, so the trigger's edge matches the buttons it sits among without a prop saying which it is. */
 .trigger {
@@ -10,10 +11,11 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  inline-size: 40px;
-  block-size: 40px;
+  inline-size: var(--overflow-trigger-size, 40px);
+  block-size: var(--overflow-trigger-size, 40px);
   border: 1px solid var(--overflow-trigger-border, var(--border-default));
-  border-radius: var(--radius-1);
+  /* `RowControl` joins the trigger to a control's end, and squares the corners between them (task 293). */
+  border-radius: var(--overflow-trigger-radius, var(--radius-1));
   background: var(--surface-default);
   color: var(--text-body);
   cursor: pointer;
@@ -25,10 +27,10 @@
   color: var(--text-default);
 }
 
-/* Grown with the box (24 Oct 2026): the sheet's 16 in 32 is 20 in 40. */
+/* Half the box, whichever it is: the sheet's 16 in 32, and 20 in 40 (24 Oct 2026). */
 .trigger svg {
-  inline-size: 20px;
-  block-size: 20px;
+  inline-size: calc(var(--overflow-trigger-size, 40px) / 2);
+  block-size: calc(var(--overflow-trigger-size, 40px) / 2);
 }
 
 .menu {

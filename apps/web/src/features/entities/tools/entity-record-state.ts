@@ -101,7 +101,7 @@ export const initialEntityRecordState = (activity: readonly NaceCodeMatch[]): En
 /** Whether the activity list differs from what was stored — the half of "dirty" the form cannot see. */
 export const codesChanged = (state: EntityRecordState): boolean =>
   state.codes.length !== state.served.length ||
-  state.codes.some((code, index) => code.code !== state.served[index]?.code);
+  state.codes.some((code, index) => code.key !== state.served[index]?.key);
 
 /**
  * What the screen should actually show, from the state and whether anything differs. A `boolean`

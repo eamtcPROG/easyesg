@@ -16,7 +16,7 @@ const opened = async () => {
   const onDeclare = vi.fn();
   render(
     <NextIntlClientProvider locale="ro" messages={{ organization: ro.organization }}>
-      <NotAvailableDeclaration declared={false} onDeclare={onDeclare} onResume={() => undefined} />
+      <NotAvailableDeclaration onDeclare={onDeclare} />
     </NextIntlClientProvider>,
   );
   await userEvent.setup().click(screen.getByRole('button', { name: WORDS.declare }));

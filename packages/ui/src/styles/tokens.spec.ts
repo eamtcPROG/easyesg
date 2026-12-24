@@ -52,16 +52,25 @@ const declarationsOf = (block: string): Map<string, string> => {
 
 const BARE = withoutComments(CSS);
 const rootBlock = /^:root\s*\{([\s\S]*?)\n\}/m.exec(BARE);
-const darkBlocks = [...BARE.matchAll(/@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([\s\S]*?)\n {2}\}/g)];
+// The dark scheme is written twice (task 288; OQ-14 as amended): for a device that prefers it, and for a person who chose
+// it. CSS cannot join the two conditions, so what is held here is that they are one palette, and one of each.
+const deviceDark = [
+  ...BARE.matchAll(
+    /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root:not\(:has\(\[data-appearance='light'\]\)\)\s*\{([\s\S]*?)\n {2}\}/g,
+  ),
+];
+const chosenDark = [...BARE.matchAll(/^:root:has\(\[data-appearance='dark'\]\)\s*\{([\s\S]*?)\n\}/gm)];
 if (!rootBlock) throw new Error('tokens.css: no top-level :root block');
-if (darkBlocks.length === 0) throw new Error('tokens.css: no prefers-color-scheme: dark block — UX-80 is unmet');
-// More than one and this file measures the first while the browser applies the last. Refuse rather
+if (deviceDark.length === 0 || chosenDark.length === 0) {
+  throw new Error('tokens.css: the dark scheme is missing for a device or for a choice — UX-80 is unmet');
+}
+// More than one of either and this file measures the first while the browser applies the last. Refuse rather
 // than measure the wrong one — proved 12 Sep 2026: a second block re-pointing `--text-muted` was
 // honoured by the browser and invisible here.
-if (darkBlocks.length > 1) {
-  throw new Error(`tokens.css: ${darkBlocks.length} dark blocks; this check measures one — merge them`);
+if (deviceDark.length > 1 || chosenDark.length > 1 || BARE.match(/prefers-color-scheme/g)?.length !== 1) {
+  throw new Error('tokens.css: more than one dark block for a device or for a choice; merge them');
 }
-const darkBlock = darkBlocks[0];
+const darkBlock = deviceDark[0];
 
 const LIGHT = declarationsOf(rootBlock[1]);
 const DARK = new Map([...LIGHT, ...declarationsOf(darkBlock[1])]);
@@ -128,6 +137,8 @@ const composite = (layer: string, base: string): string => {
 
 const TEXT: Pairing[] = [
   { what: 'default text on a card', fg: '--text-default', bg: '--surface-default', floor: 4.5 },
+  // A street's or a town's name on the map (task 292), which carries a halo of the ground wherever it lies.
+  { what: 'map label on its halo', fg: '--map-label', bg: '--map-ground', floor: 4.5 },
   { what: 'default text on the page ground', fg: '--text-default', bg: '--surface-sunken', floor: 4.5 },
   { what: 'default text on a popover', fg: '--text-default', bg: '--surface-raised', floor: 4.5 },
   { what: 'body text on a card', fg: '--text-body', bg: '--surface-default', floor: 4.5 },
@@ -152,16 +163,29 @@ const TEXT: Pairing[] = [
   { what: 'current wizard step line', fg: '--state-ok', bg: '--accent-tint', floor: 4.5 },
   // The rail's omitted row while it is the current step (task 179.1, measured at task 179's review).
   { what: 'current wizard step line, omitted', fg: '--module-state-reasoned', bg: '--accent-tint', floor: 4.5 },
+  // A link on the accent's tint, which is the ok state's too (task 288): the support bar's ticket.
+  { what: 'link on the accent’s tint', fg: '--accent', bg: '--accent-tint', floor: 4.5 },
+  { what: 'link on the ok tint', fg: '--accent', bg: '--state-ok-tint', floor: 4.5 },
+  // A record's own marks in the consequence dialogue (task 288), on the surface it is raised to.
+  { what: 'consequence dialogue’s warning mark', fg: '--state-error', bg: '--surface-raised', floor: 3 },
+  { what: 'consequence dialogue’s tick', fg: '--state-ok', bg: '--surface-raised', floor: 3 },
   // The Radio group's chosen card (task 179.2): its answer is the step name's pairing above, its second line this one.
   { what: 'chosen option card description', fg: '--text-body', bg: '--accent-tint', floor: 4.5 },
+  // The Figure tile (task 286): a change a check fired on, drawn in rust on the tile's own ground.
+  { what: 'a figure’s change, warned', fg: '--state-warning', bg: '--surface-sunken', floor: 4.5 },
+  // The Stepper (task 286): the current step's number inside its ring, on the card's surface.
+  { what: 'current step number', fg: '--accent', bg: '--surface-default', floor: 4.5 },
   { what: 'Focus header text', fg: '--focus-header-text', bg: '--focus-header-surface', floor: 4.5 },
   { what: 'Focus header muted text', fg: '--focus-header-text-muted', bg: '--focus-header-surface', floor: 4.5 },
   { what: 'global bar text', fg: '--globalbar-text', bg: '--globalbar-surface', floor: 4.5 },
   { what: 'global bar muted text', fg: '--globalbar-text-muted', bg: '--globalbar-surface', floor: 4.5 },
   { what: 'avatar initials', fg: '--globalbar-avatar-text', bg: '--globalbar-avatar-surface', floor: 4.5 },
-  // §11.5's Badge (task 50.2.1): a count in digits at 12px, so text's floor, in each of its two tones.
+  // §11.5's Badge (task 50.2.1): a count in digits at 12px, so text's floor, in each of its tones.
   { what: 'badge count, quiet', fg: '--badge-quiet-text', bg: '--badge-quiet-surface', floor: 4.5 },
   { what: 'badge count, alert', fg: '--badge-alert-text', bg: '--badge-alert-surface', floor: 4.5 },
+  { what: 'badge count, waiting', fg: '--badge-waiting-text', bg: '--badge-waiting-surface', floor: 4.5 },
+  { what: 'badge count, attention', fg: '--badge-attention-text', bg: '--badge-attention-surface', floor: 4.5 },
+  { what: 'badge count, plain', fg: '--badge-plain-text', bg: '--badge-plain-surface', floor: 4.5 },
   { what: 'band button label', fg: '--button-band-text', bg: '--button-band-surface', floor: 4.5 },
   { what: 'band button label, hovered', fg: '--button-band-text', bg: '--button-band-surface-hover', floor: 4.5 },
   // The console's chrome (task 67.1) — every text it draws, on the surface it draws it on.
@@ -172,7 +196,7 @@ const TEXT: Pairing[] = [
   { what: 'console nav section heading', fg: '--consolenav-heading', bg: '--consolenav-surface', floor: 4.5 },
   { what: 'console nav destination', fg: '--consolenav-text', bg: '--consolenav-surface', floor: 4.5 },
   { what: 'console nav destination, hovered', fg: '--consolenav-text-strong', bg: '--consolenav-hover', floor: 4.5 },
-  { what: 'console nav current destination', fg: '--consolenav-text-strong', bg: '--consolenav-current-surface', floor: 4.5 },
+  { what: 'console nav current destination', fg: '--consolenav-current-text', bg: '--consolenav-current-surface', floor: 4.5 },
 ];
 
 const STATES = ['ok', 'attention', 'warning', 'error', 'reasoned', 'pending', 'neutral'] as const;
@@ -232,6 +256,14 @@ const NON_TEXT: Pairing[] = [
   { what: 'segment words under the pointer', fg: '--segment-text-chosen', bg: '--segment-surface-hover', floor: 4.5 },
   { what: 'chosen segment words', fg: '--segment-text-chosen', bg: '--segment-surface-chosen', floor: 4.5 },
   { what: 'chosen segment edge on the track', fg: '--segment-border-chosen', bg: '--segment-track', floor: 3 },
+  // The Stepper's rings (task 286) on the strip it stands on: a finished or current step's, and one to come.
+  { what: 'step ring, done or current', fg: '--accent', bg: '--surface-sunken', floor: 3 },
+  { what: 'step ring, to come', fg: '--border-strong', bg: '--surface-sunken', floor: 3 },
+  // The map a site is placed on (task 292): the pin against each surface it may stand on, buildings and roads included.
+  { what: 'map pin on the ground', fg: '--map-pin', bg: '--map-ground', floor: 3 },
+  { what: 'map pin on a building', fg: '--map-pin', bg: '--map-building', floor: 3 },
+  { what: 'map pin on water', fg: '--map-pin', bg: '--map-water', floor: 3 },
+  { what: 'map pin on a park', fg: '--map-pin', bg: '--map-green', floor: 3 },
   { what: 'accent as an active marker', fg: '--accent', bg: '--surface-default', floor: 3 },
   { what: 'accent on its own tint', fg: '--accent', bg: '--accent-tint', floor: 3 },
   // The Enrolment code's modules on their plate (task 143). Held to 4.5 rather than 1.4.11's 3:
@@ -273,6 +305,18 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** The compact density's block, parsed the same way the dark block is. */
 const compactBlocks = [...BARE.matchAll(/:root\[data-density='compact'\]\s*\{([\s\S]*?)\n\}/g)];
+
+describe('the two copies of the dark scheme', () => {
+  it('draw a person who chose dark in the palette a dark device gets, declaration for declaration', () => {
+    expect([...declarationsOf(chosenDark[0][1])]).toEqual([...declarationsOf(darkBlock[1])]);
+    expect(declarationsOf(darkBlock[1]).size).toBeGreaterThan(20);
+  });
+
+  it('tell the browser which scheme its own controls take, once for each choice', () => {
+    expect(chosenDark[0][1]).toMatch(/\bcolor-scheme: dark;/);
+    expect(BARE).toMatch(/:root:has\(\[data-appearance='light'\]\) \{\s*color-scheme: light;\s*\}/);
+  });
+});
 
 describe("tokens.css — §11.4's compact density (architecture.md OQ-44, task 67.2)", () => {
   it('declares the compact block once', () => {
@@ -348,9 +392,7 @@ describe('tokens.css — UX-80 and UX-101', () => {
      *  - **The Enrolment code's plate** (task 143) is dark modules on a light ground in both schemes
      *    because a camera reads it, and decoding a reversed QR symbol is optional in ISO/IEC 18004 —
      *    a symbol that inverted with the scheme would be unreadable to any scanner omitting it.
-     *  - **The console's chrome** (task 67.1) is a dark neutral bar and side navigation in both
-     *    schemes, the global bar's reasoning for a second realm: the console says it is not the
-     *    tenant application by its surface, and a light console in the light scheme would not. */
+     *  - **The console band's rule** (task 294) is the global bar's, on the console's own green band. */
     const SCHEME_INDEPENDENT = new Set([
       '--globalbar-divider',
       '--globalbar-plate-border',
@@ -359,20 +401,7 @@ describe('tokens.css — UX-80 and UX-101', () => {
       '--globalbar-control-surface-hover',
       '--enrolment-code-module',
       '--enrolment-code-ground',
-      '--consolebar-surface',
-      '--consolebar-text',
-      '--consolebar-text-muted',
       '--consolebar-divider',
-      '--consolebar-hover',
-      '--consolebar-avatar-surface',
-      '--consolebar-avatar-text',
-      '--consolenav-surface',
-      '--consolenav-heading',
-      '--consolenav-text',
-      '--consolenav-text-strong',
-      '--consolenav-hover',
-      '--consolenav-current-surface',
-      '--consolenav-current-rule',
     ]);
 
     const unmoved = [...LIGHT.keys()]

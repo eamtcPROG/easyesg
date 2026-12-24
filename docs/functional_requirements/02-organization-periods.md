@@ -208,7 +208,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 
 ### FR-17 — Reporting entities
 
-**Status.** Built — delivered 29.3, 30.4.1, 30.4.2, 30.4.3, 175, 176, 177, 180.1
+**Status.** Built — delivered 29.3, 30.4.1, 30.4.2, 30.4.3, 175, 176, 177, 180.1, 297
 
 **Obligation.** The system shall allow reporting entities to be created and edited with legal form, NACE code(s), site locations, **registered address** and the **contact printed on the report's cover**, permitting more than one entity per organization.
 
@@ -223,23 +223,24 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 **Behaviour.**
 1. **An organization holds one entity or several.** Most SMEs hold exactly one, and the model does not assume it. The first is created with the organization (FR-13); a group adds its further companies here.
 2. **The legal form is admitted against the vocabulary registered for the organization's country**, on create and on edit. Null clears it and is always permitted (§12.5.6 task-177 row (2)).
-3. **Each NACE code is admitted against the classifier registered for the country** (kind `nace_code`; Moldova's is CAEM Rev.2, 996 codes, 1:1 with NACE Rev.2 to four characters, which is what B1 exports). A country with no classifier admits none. An empty list is permitted. The activity classification is the entity's only; the organization collects none (§12.5.6 task-30.2 row; §9.6).
-4. **The classifier is offered, not only validated.** `GET /entities/nace-codes?q=` answers code and label in the negotiated locale. An empty query answers the first four-character classes in code order; a typed query ranks code match first, then label beginning, then every word beginning a word of the label, then stems, then words anywhere inside; `codes=` resolves the labels of codes a record already holds (§12.5.6 task-30.4.1, task-30.4.2 and 28 Sep 2026 rows).
+3. **Each NACE code is admitted against the revision of the country's classifier in force** (kinds `nace_code` and `nace_adoption`; Moldova's is CAEM, 1:1 with NACE to four characters: Rev. 2, 996 codes, until 31 December 2026 and Rev. 2.1, 1 047 codes, from 1 January 2027, a day in Chișinău). A country with no classifier admits none. **A code the record already holds is admitted again whatever its revision**, and each is stored with the revision it is from (§12.5.6 task-297 row (4), (5)). An empty list is permitted. The activity classification is the entity's only; the organization collects none (§12.5.6 task-30.2 row; §9.6).
+4. **The classifier is offered, not only validated.** `GET /entities/nace-codes?q=` answers code and label in the negotiated locale. An empty query answers the first four-character classes in code order; a typed query ranks code match first, then label beginning, then every word beginning a word of the label, then stems, then words anywhere inside; `codes=` resolves codes a record already holds, each named in its own revision and, where that is no longer in force, with what it became (§12.5.6 task-30.4.1, task-30.4.2, 28 Sep 2026 and task-297 rows).
 5. **A patch changes only what it names.** `sites` and `consolidationMembers` are saved as whole collections: an element with an id is edited, one without is added, and a stored element the array omits is removed. Omitting the collection leaves it alone (controller description; build-log task 29.4).
 6. **A site is captured whole** (name, address, locality, postal code, country, coordinates to six decimals), and a save never clears what the form does not show, such as a site's country and coordinates or a subsidiary's LEI (`design_spec.md` S-13, amended 30 Sep 2026; task 180.1).
 7. **A save carries the entity into the periods whose B1 has not been opened** (FR-18).
 8. An archived entity cannot be edited (FR-20).
 9. Entities are read by every member. The administrator writes (`archived_tasks.md` task 29.3; `actors.md` §5).
+10. **An entity's codes of an earlier revision are replaced by the administrator, never by the platform.** The entity answers how many wait, `activitiesToReview`, zero for an archived one; the record offers what each became, and nothing stored changes before a save (§12.5.6 task-297 row (4)).
 
 **Refusals.**
-- NACE code the country does not register → 400 `nace-code-unknown`
+- NACE code not in the revision in force and not already the record's → 400 `nace-code-unknown`
 - Legal form not in the country's vocabulary → 400 `legal-form-unknown`
 - Consolidated basis with no subsidiary → 400 `consolidation-boundary-empty` (FR-19)
 - Malformed or check-digit-failing identifier → 400 `identifier-malformed`, `identifier-check-digits` (FR-16)
 - Entity archived → 409 `entity-archived` · Unknown entity, or another organization's → 404 `not-found`
 - Not an Organization Administrator → 403 `insufficient-role`
 
-**Configuration-held values.** `organization-legal-form.md.json` (ten forms, each mapped to one of EFRAG's five legal-form members for B1), `nace-code.md.json` (996 codes in Romanian, Russian and English). The names of the forms ship in the release (OQ-43). The classifier's names are the Bureau's and EU Publications Office's published text, held as configuration (§9.6).
+**Configuration-held values.** `organization-legal-form.md.json` (ten forms, each mapped to one of EFRAG's five legal-form members for B1), `nace-code.md.2.json` and `nace-code.md.2.1.json` (996 and 1 047 codes in Romanian, Russian and English), `nace-adoption.md.json` (which revision is in force, by date) and `nace-correspondence.md.2_2.1.json` (what each Rev. 2 code became). The names of the forms ship in the release (OQ-43). The classifier's names are the Bureau's and EU Publications Office's published text, held as configuration (§9.6).
 
 **Boundaries.** How many entities a plan admits is FR-99's, task 54.2: no entitlement gate exists until then (controller header). The read-only state of an entity beyond a reduced entitlement is FR-103's (UC-151). B1's pre-fill from the entity is FR-27's.
 
@@ -254,12 +255,16 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 - **AC-8** Given a save that sends `sites` with one stored site omitted, then that site is removed, and a save that sends no `sites` leaves them untouched. *(source: controller description; build-log task 29.4)*
 - **AC-9** Given a site saved with a country and coordinates, when the record is saved again without touching them, then both are kept. *(source: `design_spec.md` S-13 amendment of 30 Sep 2026; task 180.1)*
 - **AC-10** Given an empty search query, then the first four-character classes are offered in code order. *(source: §12.5.6 row of 28 Sep 2026)*
+- **AC-11** Given an entity holding codes of Rev. 2 once Rev. 2.1 is in force, when any other field is saved, then the save succeeds and the codes are kept as they were. *(source: §12.5.6 task-297 row (4))*
+- **AC-12** Given such an entity, when its administrator opens the record, then each old code is shown by its old name with what it became, and only a save stores a replacement. *(source: §12.5.6 task-297 row (4))*
+- **AC-13** Given such an entity, then the entities list marks it, and an archived one carries no mark. *(source: §12.5.6 task-297 row (4))*
 
 **History.**
 - 28 Aug 2026 · project owner · the NACE list is configuration seeded from the Bureau's CAEM Rev.2; a contributor reads while the administrator writes; the snapshot table ships ahead of its writer · §7.2 task 29.3 paragraphs; `archived_tasks.md` task 29.3
 - 29 Aug 2026 · project owner · activity classification stays on the entity · §12.5.6 task-30.2 row
 - 29 Aug 2026 · project owner · the classifier is searchable server-side, with sourced English labels · §12.5.6 task-30.4.1 and task-30.4.2 rows
 - 28 Sep 2026 · project owner · an empty query answers the first classes; a typed query ranks · §12.5.6 row of 28 Sep 2026
+- 23 Dec 2026 · project owner · CAEM Rev. 2.1 from 1 January 2027, a stored code carries its revision, and the administrator replaces the old ones on S-13 · §12.5.6 task-297 row
 - 29 Sep 2026 · project owner · the organization is founded with its first entity · §12.5.6 task-175 row (3)
 - 29 Sep 2026 · project owner · registered address and report-cover contact added from the organization; the legal-form rule moves here · §12.5.6 task-177 row; UC-52
 - 29 Sep 2026 · build · the create path records the consolidation boundary it was sent · `archived_tasks.md` task 176
@@ -353,7 +358,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 
 ### FR-20 — Archive an entity
 
-**Status.** Built — delivered 29.3, 30.4.3, 187 (the pickers that start new work, and a report refused on an archived entity's period), 214 (a report in progress read-only from the archive)
+**Status.** Built — delivered 29.3, 30.4.3, 187 (the pickers that start new work, and a report refused on an archived entity's period), 214 (a report in progress read-only from the archive), 304 (an archive and a write it refuses wait for each other)
 
 **Obligation.** The system shall allow a reporting entity to be archived, removing it from active selection while retaining its historical reports and exports intact.
 
@@ -463,7 +468,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 
 ### FR-22 — Lock and reopen a period
 
-**Status.** Built — delivered 31.2, 31.3, 31.4, 32.1.2, 34.1, 41.1 (the rule set a lock pins)
+**Status.** Built — delivered 31.2, 31.3, 31.4, 32.1.2, 34.1, 41.1 (the rule set a lock pins), 303 and 304 (a lock and a write or a new report wait for each other)
 
 **Obligation.** The system shall allow a reporting period to be locked, after which it refuses every write, **the Organization Administrator's included**, and to be reopened with acting user, timestamp and stated reason recorded.
 

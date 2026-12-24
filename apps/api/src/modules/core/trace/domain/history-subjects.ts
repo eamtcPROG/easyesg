@@ -1,5 +1,10 @@
 import { DISCLOSURE_STATE } from '@api/modules/core/disclosure/models/disclosure-value.model';
 import {
+  RECORDED_WITHOUT_REVISION,
+  naceCodeKey,
+  naceCodeOf,
+} from '@api/modules/core/organization/models/nace-code.model';
+import {
   HISTORY_SUBJECT,
   RAW_VALUE,
   VOCABULARY,
@@ -64,10 +69,17 @@ const activities = (key: string, column: string): HistoryField => ({
   },
 });
 
+/**
+ * Each code with its classifier revision, whichever way the trail wrote it: rows from before task 297 hold bare codes and
+ * can never be rewritten, and a bare code read as itself would show the first save after it as a change of activity.
+ */
 function codesOf(stored: string | null): readonly string[] {
   if (stored === null) return [];
   const parsed: unknown = JSON.parse(stored);
-  return Array.isArray(parsed) ? parsed.filter((code): code is string => typeof code === 'string') : [];
+  if (!Array.isArray(parsed)) return [];
+  return parsed
+    .filter((code): code is string => typeof code === 'string')
+    .map((text) => naceCodeKey(naceCodeOf({ text, unqualified: RECORDED_WITHOUT_REVISION })));
 }
 
 /**

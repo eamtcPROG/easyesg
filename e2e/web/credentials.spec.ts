@@ -7,6 +7,7 @@ import {
 } from './support/db';
 import { PASSWORD, codeFor, enrolFactor, presentPassword } from './support/second-factor';
 import { signOut } from './support/session';
+import { cookieBanner } from './support/cookie-banner';
 
 /**
  * S-28 — credentials and linked identities (task 27.7), from the browser.
@@ -85,7 +86,7 @@ test('the screen rests as a row per way in, dated from the api, closing on the l
   const foot = await footer.boundingBox();
   // The window's foot is the cookie banner's top while it shows (task 223): the signed-in column is the viewport less
   // the banner, so nothing of the page sits beneath it. Unanswered here, so it shows.
-  const banner = await page.getByRole('region', { name: 'Cookie-uri pe acest site' }).boundingBox();
+  const banner = await cookieBanner(page).boundingBox();
   const windowFoot = banner?.y;
   expect(windowFoot).toBeDefined();
   expect(rail && windowFoot && Math.abs(rail.y + rail.height - windowFoot)).toBeLessThanOrEqual(1);

@@ -5,7 +5,7 @@ import { Client } from 'pg';
 /**
  * Publishes a configuration entry for the browser e2e (task 24) — an `identity_provider`'s, since task 67.10 a
  * `notification_category`'s, since task 75 the `legal_controller`, since task 252 the `locale_registration`, and since
- * task 233 the `platform_status` — the
+ * task 233 the `platform_status`, and since task 297 the `nace_adoption` — the
  * same three statements `ConfigurationPublisher.publish` runs, restated here because the api
  * under test is a separate process whose publisher has no route until A-18 (task 67). Wire
  * literals are pinned on purpose, as everywhere in the suites: a renamed table or kind must
@@ -29,6 +29,7 @@ const KIND = {
   LEGAL_CONTROLLER: 'legal_controller',
   LOCALE_REGISTRATION: 'locale_registration',
   PLATFORM_STATUS: 'platform_status',
+  NACE_ADOPTION: 'nace_adoption',
 } as const;
 type Kind = (typeof KIND)[keyof typeof KIND];
 /** The publisher's unbounded validity literal — PostgreSQL canonicalises it to `(,)`. */
@@ -46,12 +47,15 @@ async function publishEntry({
   scope,
   payload,
   createdBy = null,
+  validity = UNBOUNDED,
 }: {
   readonly kind: Kind;
   readonly scope: string;
   readonly payload: Record<string, unknown>;
   /** Who the publication is attributed to — an operator's account, or nobody for a seed (task 172). */
   readonly createdBy?: string | null;
+  /** The window published for — unbounded but for a slot that holds several, as the classifier's adoption does. */
+  readonly validity?: string;
 }): Promise<void> {
   const client = new Client(asOwner());
   await client.connect();
@@ -63,21 +67,21 @@ async function publishEntry({
       [kind, scope],
     );
     const inserted = await client.query<{ id: string }>(
-      `INSERT INTO config.entry_version (kind, scope, revision, state, payload, created_by, published_at)
-       VALUES ($1, $2, $3, 'published', $4::jsonb, $5, now())
+      `INSERT INTO config.entry_version (kind, scope, revision, state, payload, created_by, published_at, validity)
+       VALUES ($1, $2, $3, 'published', $4::jsonb, $5, now(), $6::daterange)
        RETURNING id`,
-      [kind, scope, revision.rows[0].next, JSON.stringify(payload), createdBy],
+      [kind, scope, revision.rows[0].next, JSON.stringify(payload), createdBy, validity],
     );
     const slot = await client.query<{ version_id: string }>(
       `SELECT version_id FROM config.entry_schedule
         WHERE kind = $1 AND scope = $2 AND validity = $3::daterange`,
-      [kind, scope, UNBOUNDED],
+      [kind, scope, validity],
     );
     if (slot.rows.length > 0) {
       await client.query(
         `UPDATE config.entry_schedule SET version_id = $4
           WHERE kind = $1 AND scope = $2 AND validity = $3::daterange`,
-        [kind, scope, UNBOUNDED, inserted.rows[0].id],
+        [kind, scope, validity, inserted.rows[0].id],
       );
       for (const row of slot.rows) {
         await client.query(
@@ -89,7 +93,7 @@ async function publishEntry({
       await client.query(
         `INSERT INTO config.entry_schedule (kind, scope, validity, version_id)
          VALUES ($1, $2, $3::daterange, $4)`,
-        [kind, scope, UNBOUNDED, inserted.rows[0].id],
+        [kind, scope, validity, inserted.rows[0].id],
       );
     }
     await client.query('COMMIT');
@@ -119,20 +123,29 @@ export interface SlotSnapshot {
   readonly scope: string;
   readonly payload: Record<string, unknown> | null;
   readonly createdBy: string | null;
+  /** The window that held today, which a restore publishes for again. */
+  readonly validity: string;
 }
 
 async function snapshotEntry(kind: Kind, scope: string): Promise<SlotSnapshot> {
   const client = new Client(asOwner());
   await client.connect();
   try {
-    const rows = await client.query<{ payload: Record<string, unknown>; created_by: string | null }>(
-      `SELECT v.payload, v.created_by
+    const rows = await client.query<{ payload: Record<string, unknown>; created_by: string | null; validity: string }>(
+      `SELECT v.payload, v.created_by, s.validity::text AS validity
          FROM config.entry_schedule s
          JOIN config.entry_version  v ON v.id = s.version_id
-        WHERE s.kind = $1 AND s.scope = $2 AND s.validity @> current_date`,
+        WHERE s.kind = $1 AND s.scope = $2 AND s.validity @> (now() AT TIME ZONE 'Europe/Chisinau')::date`,
       [kind, scope],
     );
-    return { kind, scope, payload: rows.rows[0]?.payload ?? null, createdBy: rows.rows[0]?.created_by ?? null };
+    const [found] = rows.rows;
+    return {
+      kind,
+      scope,
+      payload: found?.payload ?? null,
+      createdBy: found?.created_by ?? null,
+      validity: found?.validity ?? UNBOUNDED,
+    };
   } finally {
     await client.end();
   }
@@ -150,6 +163,14 @@ export const snapshotLegalController = (): Promise<SlotSnapshot> => snapshotEntr
 /** Which built locales the platform offers (task 252), which the proxy and every dynamic group's language choice read. */
 export const snapshotLocaleRegistration = (): Promise<SlotSnapshot> =>
   snapshotEntry(KIND.LOCALE_REGISTRATION, 'global');
+
+/** The revision of Moldova's activity classifier in force today (task 297), in the window of its schedule that holds today. */
+export const snapshotActivityRevision = (): Promise<SlotSnapshot> => snapshotEntry(KIND.NACE_ADOPTION, 'md');
+
+/** Puts a revision of the classifier in force for the window a snapshot found, whichever side of its real date today is. */
+export async function publishActivityRevision(found: SlotSnapshot, revision: string): Promise<void> {
+  await publishEntry({ kind: found.kind, scope: found.scope, payload: { revision }, validity: found.validity });
+}
 
 /** The platform's status (task 233), which A-24 publishes and a member's S-32 reports. */
 export const snapshotPlatformStatus = (): Promise<SlotSnapshot> => snapshotEntry(KIND.PLATFORM_STATUS, 'global');
@@ -175,6 +196,7 @@ const SEED_FILE_PREFIX = {
   [KIND.LEGAL_CONTROLLER]: 'legal-controller',
   [KIND.LOCALE_REGISTRATION]: 'locale-registration',
   [KIND.PLATFORM_STATUS]: 'platform-status',
+  [KIND.NACE_ADOPTION]: 'nace-adoption',
 } as const satisfies Record<Kind, string>;
 
 /** Puts a snapshot back under its original publisher; the committed seed only where nothing was in force. */
@@ -185,6 +207,7 @@ export async function restoreSlot(snapshot: SlotSnapshot): Promise<void> {
     scope: snapshot.scope,
     payload: snapshot.payload ?? seedPayload(seedFile),
     createdBy: snapshot.payload === null ? null : snapshot.createdBy,
+    validity: snapshot.validity,
   });
 }
 

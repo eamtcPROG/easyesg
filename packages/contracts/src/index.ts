@@ -255,10 +255,13 @@ export type ExportMemberData = components['schemas']['ExportMemberDataDto'];
 // platform — the platform's status (task 233; S-32, A-24): what an operator published, read with no session, and A-24's
 // reading and publication, which publishes a new revision.
 export {
+  MAINTENANCE_PHASE,
   PLATFORM_STATE,
   PLATFORM_STATE_MIRRORS_PUBLICATION,
   PLATFORM_STATE_MIRRORS_WIRE,
   isPlatformState,
+  maintenancePhaseOf,
+  type MaintenancePhase,
   type PlatformState,
 } from './platform-status';
 /** The status as `GET /platform-status` reports it to the help centre — the message in the language asked. */
@@ -418,6 +421,7 @@ export type LegalDate = components['schemas']['LegalDateDto'];
  */
 export {
   APPLICABILITY_CONDITION,
+  isApplicabilityCondition,
   COLUMN_OF_KIND,
   COMPARABILITY,
   DEFAULT_REPORT_SCOPE,
@@ -431,6 +435,7 @@ export {
   REPORT_STATUS,
   VALUE_COLUMN,
   YES_NO_INPUT,
+  isNumberKind,
   isReportScope,
   membersOf,
   type ApplicabilityCondition,
@@ -512,6 +517,7 @@ export {
   GHG_SCOPE,
   GHG_SCOPE_MIRRORS_WIRE,
   isCalculatorFigure,
+  isGhgScope,
   LINE_OUTCOME,
   LINE_OUTCOME_MIRRORS_WIRE,
   type CalculatorFigure,
@@ -829,6 +835,11 @@ export type UnreadCount = components['schemas']['UnreadCountResponseDto'];
 export type AccountProfile = components['schemas']['AccountProfileResponseDto'];
 export type SaveAccountProfileRequest = components['schemas']['SaveAccountProfileRequestDto'];
 
+// identity — the account menu's *Appearance* (FR-9; task 288): how the interface is drawn for the account, on every device.
+export { APPEARANCE, isAppearance, type Appearance } from './appearance';
+export type ChooseAppearanceRequest = components['schemas']['ChooseAppearanceRequestDto'];
+export type AccountAppearance = components['schemas']['AppearanceResponseDto'];
+
 // platform — S-27's notification preferences (FR-163; task 52.1): every category the account can receive, each on the
 // channels it travels on, and the write that replaces the set switched off.
 export type NotificationPreferences = components['schemas']['NotificationPreferencesResponseDto'];
@@ -881,13 +892,27 @@ export type MigrationRunId = components['schemas']['MigrationRunIdResponseDto'];
 export type MigrationReview = components['schemas']['MigrationReviewResponseDto'];
 export type ReviewedField = components['schemas']['ReviewedFieldResponseDto'];
 
-// platform — A-05's factor sets, thresholds and validation rules (task 67.8): each slot in force with its revision and
-// window, and a publication of one, whole.
+// platform — A-05's factor sets, thresholds and validation rules (tasks 67.8, 295): each set with its revisions in force
+// and its draft, a revision saved or published, a revert, and the names its tables read.
 export { RULE_FAMILY, RULE_FAMILY_MIRRORS_WIRE, type RuleFamily } from './rules';
 export type RulesConsole = components['schemas']['RulesConsoleResponseDto'];
-export type RulesSlot = components['schemas']['RulesSlotResponseDto'];
-export type PublishRulesRequest = components['schemas']['PublishRulesRequestDto'];
-export type PublishedRules = components['schemas']['PublishedRulesResponseDto'];
+export type RuleFamilySet = components['schemas']['RuleFamilySetResponseDto'];
+export type RuleRevision = components['schemas']['RuleRevisionResponseDto'];
+export type RuleDraft = components['schemas']['RuleDraftResponseDto'];
+export type RuleRevisionRequest = components['schemas']['RuleRevisionRequestDto'];
+export type RevertRulesRequest = components['schemas']['RevertRulesRequestDto'];
+export type RuleVersion = components['schemas']['RuleVersionResponseDto'];
+export type DiscardedRuleDraft = components['schemas']['DiscardedRuleDraftResponseDto'];
+/** How many a change reaches, and the answer to having it counted (task 296): `reach` is null while the worker counts. */
+export type RuleReach = components['schemas']['RuleReachDto'];
+export type RuleReachAnswer = components['schemas']['RuleReachResponseDto'];
+export type RulesVocabulary = components['schemas']['RulesVocabularyResponseDto'];
+export type RuleQuestion = components['schemas']['RuleQuestionDto'];
+export type RuleMessage = components['schemas']['RuleMessageDto'];
+export type RuleMemberList = components['schemas']['MemberListDto'];
+export type RuleMember = components['schemas']['NamedMemberDto'];
+export type SectorSection = components['schemas']['SectorSectionDto'];
+export type RuleNamedKey = components['schemas']['NamedKeyDto'];
 
 // platform — A-06's adoption metrics (task 69; UC-83, UC-84; FR-83): the four figures, the module funnel and the top
 // rule firings, each with its confidence mark, and what each segment filter may be narrowed to.
@@ -896,3 +921,10 @@ export type MetricFigure = components['schemas']['MetricFigureResponseDto'];
 export type FunnelRow = components['schemas']['FunnelRowResponseDto'];
 export type RuleFiring = components['schemas']['RuleFiringResponseDto'];
 export type SegmentOption = components['schemas']['SegmentOptionResponseDto'];
+
+// core — a site found by its address and placed on a map (task 292; UC-19; S-07): what is asked, an address found with
+// its parts apart, and what the platform's map covers. A match naming no street is a town or village as a whole.
+export type SearchAddressesRequest = components['schemas']['SearchAddressesRequestDto'];
+export type AddressMatch = components['schemas']['AddressMatchResponseDto'];
+export type NearbyPoint = components['schemas']['NearbyPointDto'];
+export type MapExtent = components['schemas']['MapExtentResponseDto'];

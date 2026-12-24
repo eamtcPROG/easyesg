@@ -1,9 +1,10 @@
 import type { ConsoleCategory, NotificationCategoryKey } from '@easyesg/contracts';
-import { COLUMN_ALIGN, type DataTableColumn, type OverflowMenuItem } from '@easyesg/ui';
+import { COLUMN_ALIGN, COLUMN_SIZE, type DataTableColumn, type OverflowMenuItem } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { NOTIFICATION_CATEGORY_LABEL } from '~/features/platform/shared/notification-category-label';
 import { ROW_OPENS, RowActions } from '~/shared/row-actions';
+import { wholeDate } from '~/shared/whole-date';
 import { anyEditable, editableControlsOf } from '../../../tools/category-behaviour';
 import { CATEGORY_CONTROL, revertActionOf, type CategoryAction } from '../../../tools/category-action-state';
 import { CategoryChannelsText } from '../shared/category-channels-text';
@@ -62,29 +63,34 @@ export function useCategoryColumns({
       {
         key: CATEGORY_COLUMN.CHANNELS,
         header: t('channels'),
+        size: COLUMN_SIZE.SNUG,
         cell: (row: ConsoleCategory) => <CategoryChannelsText inForce={row.inForce} />,
       },
       {
         key: CATEGORY_COLUMN.CLASSIFICATION,
         header: t('classification'),
+        size: COLUMN_SIZE.FIT,
         cell: (row: ConsoleCategory) =>
           row.inForce?.classification == null ? null : <ClassificationChip classification={row.inForce.classification} />,
       },
       {
         key: CATEGORY_COLUMN.SWITCH_OFFS,
         header: t('switchOffs'),
+        size: COLUMN_SIZE.FIT,
         cell: (row: ConsoleCategory) => t('people', { count: row.switchOffs.people }),
       },
       {
         key: CATEGORY_COLUMN.CHANGED,
         header: t('changed'),
+        size: COLUMN_SIZE.SNUG,
         cell: (row: ConsoleCategory) =>
-          row.inForce?.publishedAt == null ? t('neverChanged') : format.dateTime(row.inForce.publishedAt, 'stamp'),
+          row.inForce?.publishedAt == null ? t('neverChanged') : wholeDate(format.dateTime(row.inForce.publishedAt, 'stamp')),
       },
       {
         key: CATEGORY_COLUMN.ACTIONS,
         header: tChrome('header'),
         align: COLUMN_ALIGN.END,
+        size: COLUMN_SIZE.FIT,
         cell: (row: ConsoleCategory) => {
           const revert = revertActionOf(row);
           const items: readonly OverflowMenuItem[] =

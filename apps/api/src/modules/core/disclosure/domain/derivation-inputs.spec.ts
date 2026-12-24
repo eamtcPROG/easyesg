@@ -7,19 +7,21 @@ describe('derivationInputsFor', () => {
     element: 'RateOfRecordableWorkRelatedAccidents',
     formula: DERIVATION_FORMULA.ACCIDENT_RATE,
     operands: {
-      accidents: { from: OPERAND_SOURCE.DISCLOSURE, key: 'NumberOfRecordableWorkRelatedAccidents', fallback: null },
-      hours: { from: OPERAND_SOURCE.INPUT, key: 'HoursWorkedByOneFullTimeEmployee', fallback: '2000' },
-      employees: { from: OPERAND_SOURCE.INPUT, key: 'AverageNumberOfEmployees', fallback: null },
+      accidents: { from: OPERAND_SOURCE.DISCLOSURE, key: 'NumberOfRecordableWorkRelatedAccidents', fallback: null, member: null },
+      hours: { from: OPERAND_SOURCE.INPUT, key: 'HoursWorkedByOneFullTimeEmployee', fallback: '2000', member: null },
+      employees: { from: OPERAND_SOURCE.INPUT, key: 'AverageNumberOfEmployees', fallback: null, member: null },
     },
     along: null,
+    member: null,
   };
   const turnover: Derivation = {
     element: 'EmployeeTurnoverRate',
     formula: DERIVATION_FORMULA.TURNOVER_RATE,
     operands: {
-      departures: { from: OPERAND_SOURCE.INPUT, key: 'NumberOfEmployeesWhoLeft', fallback: null },
+      departures: { from: OPERAND_SOURCE.INPUT, key: 'NumberOfEmployeesWhoLeft', fallback: null, member: null },
     },
     along: null,
+    member: null,
   };
   const derivations = new Map([
     [accidentRate.element, accidentRate],
@@ -67,8 +69,9 @@ describe('derivationInputsFor', () => {
     const exclusion: Derivation = {
       element: 'UndertakingsAreExcluded',
       formula: DERIVATION_FORMULA.ANY_AFFIRMED,
-      operands: { coal: { from: OPERAND_SOURCE.INPUT, key: 'OnePercentFromCoal', fallback: null } },
+      operands: { coal: { from: OPERAND_SOURCE.INPUT, key: 'OnePercentFromCoal', fallback: null, member: null } },
       along: null,
+      member: null,
     };
     const fields = derivationInputsFor({
       elements: ['UndertakingsAreExcluded'],

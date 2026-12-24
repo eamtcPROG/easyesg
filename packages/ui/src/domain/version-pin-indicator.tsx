@@ -95,10 +95,10 @@ export function VersionPinIndicator({
     // truth — the stylesheet keys off it and a spec can read it.
     <div className={[styles.pin, className].filter(Boolean).join(' ')} data-standing={standing}>
       <span className={styles.line}>
-        <span className={`t-label ${styles.label}`}>{label}</span>
+        <span className={styles.label}>{label}</span>
         {/* Monospace and `translate="no"`: a release identifier is not prose, and a browser's
             page translation rewriting `2026-05-01` would rewrite the one thing a reader quotes. */}
-        <span className={`t-code ${styles.version}`} translate="no">
+        <span className={styles.version} translate="no">
           {version}
         </span>
         {superseded ? <span className={styles.standing}>{standingLabel}</span> : null}

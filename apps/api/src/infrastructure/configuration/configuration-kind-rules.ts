@@ -52,8 +52,8 @@ import { readLocaleRegistration } from '@easyesg/i18n';
  *
  * - **`refusal`** answers why a payload may not be published, or `null`. Asked before anything is written.
  * - **`replaced`** names the outbox event written, on the publication's own transaction (P-8), when the revision in
- *   force for a slot changes — a publication over an occupied window, or a revert. A publication into an empty window
- *   replaces nothing and announces nothing.
+ *   force for a slot changes — a publication over an occupied window, one that ends an open window on the day it starts
+ *   (task 295), or a revert. A publication into an empty window replaces nothing and announces nothing.
  * - **`changed`** names the outbox event written, on the same transaction, whenever a slot's schedule changes at all —
  *   a publication into an empty window or over an occupied one, a reviewed set, a window opened, a revert (task 266;
  *   §12.5.6's task-266 row (a)). Its payload is the scope alone: what follows the kind reads the schedule again.
@@ -135,4 +135,10 @@ export interface SlotReplaced {
   readonly scope: string;
   readonly leavingRevision: number;
   readonly enteringRevision: number;
+  /**
+   * The calendar day the replacement starts from, where it is not the whole window: a revision that ended an open
+   * window on that day replaces the one leaving only for what starts on or after it (task 295). Absent for a
+   * replacement of the window itself.
+   */
+  readonly from?: string;
 }

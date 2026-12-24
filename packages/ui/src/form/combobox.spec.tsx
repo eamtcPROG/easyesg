@@ -208,4 +208,119 @@ describe('Combobox', () => {
     await user.click(screen.getByText('Elsewhere'));
     expect(input).toHaveAttribute('aria-expanded', 'false');
   });
+
+  it('lets the caller have the last word on what the box holds after a choice', async () => {
+    const user = userEvent.setup();
+    function Picker() {
+      const [query, setQuery] = useState('');
+      // A picker for a set: a choice is added elsewhere and the box is emptied for the next one.
+      return (
+        <Combobox label="Activity" value="" onValueChange={() => setQuery('')} query={query} onQueryChange={setQuery}
+          options={OPTIONS} {...STRINGS} />
+      );
+    }
+    render(<Picker />);
+    const input = screen.getByRole('combobox', { name: 'Activity' });
+
+    await user.type(input, 'brut');
+    await user.keyboard('{Enter}');
+
+    expect(input).toHaveValue('');
+  });
+});
+
+/** The search form of the control (task 292): an address looked for, among matches drawn from outside the page. */
+describe('Combobox as a search', () => {
+  function Search({ initial = '', disabled = false }: { initial?: string; disabled?: boolean }) {
+    const [query, setQuery] = useState(initial);
+    return (
+      <Combobox
+        label="Address"
+        guide="Type the street and the number."
+        icon={<svg data-testid="magnifier" />}
+        optionIcon={<svg data-testid="place" />}
+        clearLabel="Clear the search"
+        note="Not in the list? Put the pin yourself."
+        value=""
+        onValueChange={vi.fn()}
+        query={query}
+        onQueryChange={setQuery}
+        options={OPTIONS}
+        disabled={disabled}
+        {...STRINGS}
+      />
+    );
+  }
+
+  it('leads with its icon where the chevron stood, since there is no list to open', () => {
+    const { container, rerender } = render(<Harness />);
+    expect(container.querySelector('.lucide-chevron-down')).not.toBeNull();
+
+    rerender(<Search />);
+    expect(container.querySelector('.lucide-chevron-down')).toBeNull();
+    const box = screen.getByRole('combobox', { name: 'Address' }).parentElement;
+    expect(box?.firstElementChild).toContainElement(screen.getByTestId('magnifier'));
+  });
+
+  it('says how to use it above the box, where the open list cannot cover it, and describes the box by it', () => {
+    render(<Search />);
+    const guide = screen.getByText('Type the street and the number.');
+    const input = screen.getByRole('combobox', { name: 'Address' });
+    expect(guide.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(input).toHaveAccessibleDescription('Type the street and the number.');
+  });
+
+  it('offers to clear the box only while it holds something, and keeps the reader in it', async () => {
+    const user = userEvent.setup();
+    render(<Search />);
+    const input = screen.getByRole('combobox', { name: 'Address' });
+    expect(screen.queryByRole('button', { name: 'Clear the search' })).toBeNull();
+
+    await user.type(input, 'brut');
+    await user.click(screen.getByRole('button', { name: 'Clear the search' }));
+
+    expect(input).toHaveValue('');
+    expect(input).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Clear the search' })).toBeNull();
+  });
+
+  it('offers no clearing on a box nobody may type in', () => {
+    render(<Search initial="brut" disabled />);
+    expect(screen.queryByRole('button', { name: 'Clear the search' })).toBeNull();
+  });
+
+  it('marks each option with the icon and leaves its name to the words', async () => {
+    const user = userEvent.setup();
+    render(<Search />);
+    await user.click(screen.getByRole('combobox', { name: 'Address' }));
+    expect(screen.getAllByTestId('place')).toHaveLength(OPTIONS.length);
+    expect(screen.getByRole('option', { name: 'Fabricarea pâinii 10.71' })).toBeInTheDocument();
+  });
+
+  it('says its note beneath the matches, never as one of them', async () => {
+    const user = userEvent.setup();
+    render(<Search />);
+    const input = screen.getByRole('combobox', { name: 'Address' });
+    await user.click(input);
+
+    const note = screen.getByText('Not in the list? Put the pin yourself.');
+    expect(screen.getByRole('listbox')).not.toContainElement(note);
+    // Heard with the box while the list is open, since the arrow keys pass over it.
+    expect(input).toHaveAccessibleDescription(
+      'Type the street and the number. Not in the list? Put the pin yourself.',
+    );
+    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+    expect(input).toHaveAttribute('aria-activedescendant', screen.getAllByRole('option')[0].id);
+  });
+
+  it('keeps the chosen option’s second line under the box, unless the box says it already (task 292)', () => {
+    const drawn = (query: string) => (
+      <Combobox label="Address" value="1" onValueChange={vi.fn()} query={query} onQueryChange={vi.fn()}
+        options={[{ value: '1', label: 'Strada Gării 8', description: 'Orhei, Moldova' }]} {...STRINGS} />
+    );
+    const { rerender } = render(drawn('Strada Gării 8'));
+    expect(screen.getByText('Orhei, Moldova')).toBeInTheDocument();
+    rerender(drawn('Strada Gării 8, Orhei, Moldova'));
+    expect(screen.queryByText('Orhei, Moldova')).not.toBeInTheDocument();
+  });
 });

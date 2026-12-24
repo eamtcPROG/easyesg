@@ -1,4 +1,5 @@
-import { INVITATION_STANDING, type InvitationPreview } from '@easyesg/contracts';
+import { INVITATION_STANDING, PROBLEM_TYPE, type InvitationPreview } from '@easyesg/contracts';
+import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
 import { ROUTES, signInRoute } from '@/lib/routes';
 import { endsHeldSession, type PostSignInTarget } from '../../shared/tools/post-sign-in';
 
@@ -91,16 +92,25 @@ export interface UsableInvitation {
  * whoever opens it, signed in as anybody: telling them instead that they are signed in as the wrong
  * person would be a second thing to fix after they had fixed the first, and only one of the two is
  * true. The API's own refusal path takes the same order and a spec pins it there too.
+ *
+ * **A token the API will not read is an unknown link, not an outage.** A token has one length, and the API refuses any
+ * other before it looks an invitation up, so a link cut short in the mail comes back as a refused request. Trying again
+ * can never help that reader; copying the whole link, or a new invitation, can — which is what the unknown arm says.
  */
 export const invitationView = (input: {
-  /** `null` when the preview call failed — distinct from a preview that answered "unknown". */
-  readonly preview: InvitationPreview | null;
+  /** The preview as it was answered: which failure it was decides between the link and the server. */
+  readonly preview: ApiOutcome<InvitationPreview>;
   /** The signed-in account's address, or `null` when the browser holds no session. */
   readonly signedInAs: string | null;
 }): InvitationView => {
-  if (input.preview === null) return { kind: INVITATION_VIEW.UNREACHABLE };
+  if (input.preview.status !== API_OUTCOME.Ok) {
+    return input.preview.status === API_OUTCOME.Problem &&
+      input.preview.problem.type === PROBLEM_TYPE.ValidationFailed
+      ? { kind: INVITATION_VIEW.UNUSABLE, standing: INVITATION_STANDING.UNKNOWN }
+      : { kind: INVITATION_VIEW.UNREACHABLE };
+  }
 
-  const { standing, organizationName, invitedEmail, role } = input.preview;
+  const { standing, organizationName, invitedEmail, role } = input.preview.value;
   if (standing !== INVITATION_STANDING.ACCEPTABLE) {
     return { kind: INVITATION_VIEW.UNUSABLE, standing };
   }
@@ -176,7 +186,7 @@ export const invitationRemedy = (input: {
 /**
  * The standings whose sentence tells the reader to sign in, and therefore have a signed-in wording as
  * well — today only the already-used one (*"if you accepted it yourself, sign in"*). A type guard, so
- * the screen's `standing.${standing}.bodySignedIn` key is checked against the catalogue: widening this
+ * the screen's `standing.${standing}.nextSignedIn` key is checked against the catalogue: widening this
  * to a second standing fails to compile until that standing's sentence is written.
  */
 export const tellsTheReaderToSignIn = (

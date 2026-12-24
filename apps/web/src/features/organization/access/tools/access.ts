@@ -198,13 +198,6 @@ export interface AccessView {
   readonly pageSize: PageSize;
   /** §4.7's search over name and address, `?q=`, `''` for none — sent to the api as `search` (task 203.2). */
   readonly q: string;
-  /** The page of *Support access*, `?grants=` (task 238) — its own pager, so moving through grants keeps the list's. */
-  readonly grants: number;
-  /**
-   * The page of *Monitoring access*'s record of openings, `?openings=` (task 246.2) — its own pager, as *Support
-   * access*'s is.
-   */
-  readonly openings: number;
 }
 
 /** Recency first: an administrator opening this screen is looking at who is here now. */
@@ -216,8 +209,6 @@ export const DEFAULT_ACCESS_VIEW: AccessView = {
   page: 1,
   pageSize: DEFAULT_PAGE_SIZE,
   q: '',
-  grants: 1,
-  openings: 1,
 };
 
 const oneOf = <T extends string>(values: readonly T[], candidate: unknown): T | null =>
@@ -241,8 +232,6 @@ export const readAccessView = (params: Record<string, string | string[] | undefi
     return Array.isArray(value) ? value[0] : value;
   };
   const page = Number.parseInt(single('page') ?? '', 10);
-  const grants = Number.parseInt(single('grants') ?? '', 10);
-  const openings = Number.parseInt(single('openings') ?? '', 10);
 
   return {
     role: oneOf(ROLE_FILTERS, single('role')) ?? DEFAULT_ACCESS_VIEW.role,
@@ -253,8 +242,6 @@ export const readAccessView = (params: Record<string, string | string[] | undefi
     page: Number.isFinite(page) && page > 0 ? page : DEFAULT_ACCESS_VIEW.page,
     pageSize: toPageSize(single('onpage')),
     q: single('q')?.trim() ?? '',
-    grants: Number.isFinite(grants) && grants > 0 ? grants : DEFAULT_ACCESS_VIEW.grants,
-    openings: Number.isFinite(openings) && openings > 0 ? openings : DEFAULT_ACCESS_VIEW.openings,
   };
 };
 
@@ -269,8 +256,6 @@ export const accessViewQuery = (view: AccessView): string => {
   if (view.page !== DEFAULT_ACCESS_VIEW.page) params.set('page', String(view.page));
   if (view.pageSize !== DEFAULT_ACCESS_VIEW.pageSize) params.set('onpage', String(view.pageSize));
   if (view.q !== '') params.set('q', view.q);
-  if (view.grants !== DEFAULT_ACCESS_VIEW.grants) params.set('grants', String(view.grants));
-  if (view.openings !== DEFAULT_ACCESS_VIEW.openings) params.set('openings', String(view.openings));
   return params.toString();
 };
 

@@ -1,5 +1,6 @@
 import { LABEL_STANDING } from '@easyesg/i18n';
 import { DISCLOSURE_KIND } from '@easyesg/vsme';
+import { DERIVATION_FORMULA, OPERAND_SOURCE, type DerivationFormula } from '../models/derivation.model';
 import { DISCLOSURE_ORIGIN, DISCLOSURE_STATE } from '../models/disclosure-value.model';
 import { aLabel, aStoredValue, anElement } from '../testing/step-read.fakes';
 import { toField, type ResolvedElement, type ResolvedRow } from './disclosure-field';
@@ -30,7 +31,7 @@ const resolved = (over: Partial<ResolvedElement> = {}): ResolvedElement => ({
   applicabilityCause: null,
   drivesApplicability: false,
   currency: 'MDL',
-  derived: false,
+  derivation: undefined,
   derivedFrom: [],
   ...over,
 });
@@ -101,7 +102,7 @@ describe('toField', () => {
     const field = toField(
       TURNOVER,
       row({ dimensionKey: '', ordinal: 2, repeating: true, dimensionLabel: 'Str. Trei', fromRecord: true }),
-      resolved({ applicable: false, derived: true }),
+      resolved({ applicable: false, derivation: { member: null, formula: DERIVATION_FORMULA.RATIO } }),
     );
 
     expect(field).toMatchObject({
@@ -113,6 +114,36 @@ describe('toField', () => {
       derived: true,
       unitCodes: ['iso4217:MDL'],
     });
+  });
+
+  it('is worked out on the row its derivation computes, and the reporter’s on its parts (task 290)', () => {
+    const derivedFrom = [
+      { source: OPERAND_SOURCE.DISCLOSURE, key: 'Fuels', label: 'Renewable', module: 'B3', dimensionKey: 'RenewableEnergyMember' },
+    ];
+    const energy = resolved({
+      derivation: { member: 'TotalMember', formula: DERIVATION_FORMULA.SUM_OF_ENTERED },
+      derivedFrom,
+    });
+
+    expect(toField(HEADCOUNT, row({ dimensionKey: 'TotalMember' }), energy)).toMatchObject({
+      derived: true,
+      summed: true,
+      derivedFrom,
+    });
+    expect(toField(HEADCOUNT, row({ dimensionKey: 'RenewableEnergyMember' }), energy)).toMatchObject({
+      derived: false,
+      summed: false,
+      derivedFrom: [],
+    });
+  });
+
+  it('is a sum a reader can add up only where its formula adds (task 290)', () => {
+    const under = (formula: DerivationFormula) =>
+      toField(HEADCOUNT, row(), resolved({ derivation: { member: null, formula } })).summed;
+
+    expect(under(DERIVATION_FORMULA.SUM)).toBe(true);
+    expect(under(DERIVATION_FORMULA.SHARE_OF_HEADCOUNT)).toBe(false);
+    expect(under(DERIVATION_FORMULA.INTENSITY)).toBe(false);
   });
 
   it('asks what is held of the stored answer, else of the default it shows (task 260)', () => {

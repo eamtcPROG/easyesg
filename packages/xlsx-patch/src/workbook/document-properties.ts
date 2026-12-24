@@ -9,7 +9,7 @@ export interface DocumentProperties {
   /**
    * The application that wrote the file — `docProps/app.xml`'s `Application`. **What makes LibreOffice recalculate on
    * open**: it trusts the cached results of a file whose application is Microsoft Excel and computes those of any
-   * other, measured on 25.2.3, so a file that names its true writer shows its formulas' results in both applications.
+   * other, measured on 25.2.3 and again on 26.8.3, so a file that names its true writer shows its formulas' results in both applications.
    */
   readonly application?: string;
   /** The content's language, BCP 47 — `dc:language`. */

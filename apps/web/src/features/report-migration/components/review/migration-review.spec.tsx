@@ -30,10 +30,10 @@ const REPORT = {
 } as Report;
 const REVIEW: MigrationReviewRead = { from: '2026-05-01', to: '2027-01-01', migratedAt: Date.UTC(2026, 11, 2), fields: [] };
 
-const draw = () => {
+const draw = (fields: MigrationReviewRead['fields'] = []) => {
   render(
     <NextIntlClientProvider locale="ro" messages={ro} formats={formats} timeZone="Europe/Chisinau">
-      <MigrationReview report={REPORT} review={REVIEW} />
+      <MigrationReview report={REPORT} review={{ ...REVIEW, fields }} />
     </NextIntlClientProvider>,
   );
   return userEvent.setup();
@@ -44,6 +44,40 @@ const refused = (input: { type: string; status: number }) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+describe('S-49 · what moved, and where each decision leads (task 291)', () => {
+  it('names the two versions with the words that say which is which', () => {
+    draw();
+    const [before, now] = screen.getAllByRole('term');
+    expect(before).toHaveTextContent(WORDS.versions.before);
+    expect(before?.nextElementSibling).toHaveTextContent('2026-05-01');
+    expect(now).toHaveTextContent(WORDS.versions.now);
+    expect(now?.nextElementSibling).toHaveTextContent('2027-01-01');
+  });
+
+  it('says what to do about each kind of change that is there, and about no other', () => {
+    draw([
+      { label: 'Consumul total de energie', change: 'altered' },
+      { label: 'Codul NACE', change: 'removed' },
+    ]);
+    const rows = screen.getByRole('list', { name: WORDS.fields.title });
+    expect(rows).toHaveTextContent(`Consumul total de energie${WORDS.fields.change.altered}`);
+    expect(rows).toHaveTextContent(`Codul NACE${WORDS.fields.change.removed}`);
+    expect(screen.getByText(WORDS.fields.toDo.altered)).toBeInTheDocument();
+    expect(screen.getByText(WORDS.fields.toDo.removed)).toBeInTheDocument();
+    expect(screen.queryByText(WORDS.fields.toDo.added)).toBeNull();
+  });
+
+  it('titles each decision by the version it leads to, and lets the control say what going back loses', () => {
+    draw();
+    expect(screen.getByRole('heading', { level: 3, name: 'Rămâneți la 2027-01-01' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Reveniți la 2026-05-01' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: WORDS.putBack.label })).toHaveAccessibleDescription(
+      `${WORDS.putBack.about} ${WORDS.putBack.loss}`,
+    );
+    expect(screen.getByRole('button', { name: WORDS.keep.label })).toHaveAccessibleDescription(WORDS.keep.about);
+  });
 });
 
 describe('S-49 · a decision the api did not take', () => {

@@ -20,10 +20,17 @@ export interface ReportingEntityStore {
   /** Null when the id is unknown *or* belongs to another tenant, which RLS makes one answer. */
   findEntity(entityId: string): Promise<ReportingEntity | null>;
 
+  /**
+   * `findEntity`, and an archive of the entity waits until the caller's transaction ends (task 304): for new work under
+   * an entity, which an archive refuses (FR-20). An edit of the entity's record does not wait for it.
+   */
+  holdEntity(entityId: string): Promise<ReportingEntity | null>;
+
   create(input: { readonly entity: NewReportingEntity; readonly at: Date }): Promise<ReportingEntity>;
 
   /**
-   * UC-53. Returns the row as it stands afterwards, or null when nothing matched.
+   * UC-53. Returns the row as it stands afterwards, or null when no active entity matched: an archived one's record is
+   * frozen (FR-20), and one archived since the caller read it is not written.
    *
    * **The site sync happens inside this call**, not as a second store method the use case
    * orchestrates: it is one save from S-13's point of view, and splitting it would let an entity's

@@ -386,9 +386,17 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'GET /admin/taxonomy/migration-runs/:runId': platformAdministratorsWith(ADMIN_PERMISSION.MIGRATION_RUNS_MANAGE),
   'POST /admin/taxonomy/migration-runs/:runId/retry': platformAdministratorsWith(ADMIN_PERMISSION.MIGRATION_RUNS_MANAGE),
   'POST /admin/taxonomy/migration-runs/:runId/reversion': platformAdministratorsWith(ADMIN_PERMISSION.MIGRATION_RUNS_MANAGE),
-  // Task 67.8 — A-05: the three rule families read and published.
+  // Tasks 67.8 and 295 — A-05: the three rule families read and published, each set's draft, and the way back.
   'GET /admin/rules': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
+  'GET /admin/rules/vocabulary': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
+  'PUT /admin/rules/:family/:scope/draft': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
+  'DELETE /admin/rules/:family/:scope/draft': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
   'PUT /admin/rules/:family/:scope': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
+  'POST /admin/rules/:family/:scope/reversion': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
+  // Task 296 — how many a publication or a way back reaches, asked before either is confirmed.
+  'POST /admin/rules/:family/:scope/preview': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
+  'POST /admin/rules/:family/:scope/reversion/preview': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
+  'GET /admin/rules/reach/:id': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
   'GET /admin/credentials': OPERATORS,
   'POST /admin/credentials/password': OPERATORS,
   'POST /admin/credentials/totp/enrolment': OPERATORS,
@@ -414,6 +422,7 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'POST /account/password': PERMISSION.ACCOUNT,
   'GET /account/profile': PERMISSION.ACCOUNT,
   'PUT /account/profile': PERMISSION.ACCOUNT,
+  'PUT /account/appearance': PERMISSION.ACCOUNT,
   'GET /account/totp': PERMISSION.ACCOUNT,
   'POST /account/totp/enrolment': PERMISSION.ACCOUNT,
   'POST /account/totp/confirmation': PERMISSION.ACCOUNT,
@@ -630,6 +639,11 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'PUT /reports/:id/calculator/sources/:sourceId': WRITING_MEMBERS,
   'DELETE /reports/:id/calculator/sources/:sourceId': WRITING_MEMBERS,
   'POST /reports/:id/calculator/runs': WRITING_MEMBERS,
+  // Task 292: a site found by its address and placed on a map. Both exist to fill an answer, so they are a writer's, and
+  // the search is a POST so that no address is in a URL (§12.5.6's task-292 row (7)).
+  'POST /addresses/search': WRITING_MEMBERS,
+  'GET /map': WRITING_MEMBERS,
+  'GET /map/tiles/:z/:x/:y': WRITING_MEMBERS,
   // Task 41.2: every member reads what the last run found, and an editor or the OA runs one (182/22) — and since task
   // 42.1 every member reads the rules a run would read, which is how the browser evaluates inline.
   'GET /reports/:id/validation': READERS_AND_MONITORS,
@@ -788,6 +802,9 @@ export const ADMIN_REALM_POST_READS: ReadonlySet<string> = new Set([
   'POST /admin/content/publication/preview',
   // Task 67.23 — A-04's blast radius before a run starts (UX-123); it starts nothing.
   'POST /admin/taxonomy/migration-runs/preview',
+  // Task 296 — how many a change on A-05 reaches (UX-123); a threshold's leaves the worker a question, and no change.
+  'POST /admin/rules/:family/:scope/preview',
+  'POST /admin/rules/:family/:scope/reversion/preview',
 ]);
 
 export function computeSurface(): Record<string, Permission | null> {

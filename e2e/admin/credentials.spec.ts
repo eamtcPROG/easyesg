@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '../support/test';
+import { expect, test, type Locator, type Page } from '../support/test';
 import { settleAnimations } from '../web/support/animations';
 import {
   OPERATOR_ROLE,
@@ -38,6 +38,7 @@ const accountMenu = (page: Page, email: string) =>
 
 const section = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
 
+/** The current password, which the open card asks for and no other does — one field on the page, or this is ambiguous. */
 const gate = (page: Page) => page.getByLabel('Parola actuală', { exact: true });
 
 /** A-01's credential step, from wherever the page is. */
@@ -88,6 +89,7 @@ async function recoverWith(page: Page, email: string, code: string) {
 /** Issue a set on A-19 and return it, as the operator would copy it down. */
 async function issueCodes(page: Page): Promise<string[]> {
   const codes = section(page, 'Coduri de recuperare');
+  await codes.getByRole('button', { name: /^Emiteți/ }).click();
   await gate(page).fill(PASSWORD);
   await codes.getByRole('button', { name: /^Emiteți/ }).click();
   const list = codes.getByRole('list', { name: 'Codurile de recuperare' });
@@ -97,6 +99,50 @@ async function issueCodes(page: Page): Promise<string[]> {
   await expect(codes.getByText(/^10 coduri nefolosite/)).toBeVisible();
   return issued;
 }
+
+/** How far an element stands from the top left of the region a screen scrolls in. */
+async function insetInMain(page: Page, element: Locator) {
+  // Drawn first: the sign-in screen has a `<main>` of its own, which would otherwise be the one measured.
+  await expect(element).toBeVisible();
+  const [main, box] = await Promise.all([page.getByRole('main').boundingBox(), element.boundingBox()]);
+  if (main === null || box === null) throw new Error('Nothing drawn to measure.');
+  return { left: box.x - main.x, top: box.y - main.y };
+}
+
+/** The frame sets no margin and each screen sets its own, so a screen that forgets reads as any other until it is drawn. */
+test('A-19 stands off the navigation and the bar as the screen beside it does (task 285)', async ({ page }) => {
+  const email = emailFor('margin');
+  provision(email);
+  await signIn(page, email);
+  await page.waitForURL('**/organizations');
+  const register = await insetInMain(page, page.getByRole('heading', { level: 1, name: 'Organizații' }));
+  expect(register.left).toBeGreaterThan(0);
+
+  await openCredentials(page, email);
+  expect((await insetInMain(page, section(page, 'Parolă'))).left).toBe(register.left);
+  // The way back stands above the title here (task 294), so it is what the frame's top edge is measured to; the
+  // control is a link of its own height, and the title beneath it is the lower for it.
+  const title = page.getByRole('heading', { level: 1, name: 'Datele de autentificare' });
+  const back = await insetInMain(page, page.getByRole('link', { name: 'Înapoi', exact: true }));
+  expect(back.top).toBeGreaterThan(0);
+  expect(back.top).toBeLessThanOrEqual(register.top);
+  expect((await insetInMain(page, title)).left).toBe(register.left);
+});
+
+/** The bar cuts a long address short at its end, and a line no taller than its letters cut every address at the foot. */
+test('the account’s address in the bar is drawn to the foot of its letters (task 285)', async ({ page }) => {
+  const email = emailFor('bar');
+  provision(email);
+  await signIn(page, email);
+  await page.waitForURL('**/organizations');
+  const address = accountMenu(page, email).getByText(email);
+  await expect(address).toBeVisible();
+  const cut = await address.evaluate(async (element) => {
+    await document.fonts.ready;
+    return element.scrollHeight - element.clientHeight;
+  });
+  expect(cut).toBe(0);
+});
 
 test('codes issued on A-19 sign the operator in from the factor step, back on A-19 with the count (UC-212)', async ({
   page,
@@ -164,20 +210,21 @@ test('a re-enrolment takes the password once across its two steps, and the next 
   await openCredentials(page, email);
 
   const factor = section(page, 'Al doilea factor');
-  await gate(page).fill(PASSWORD);
   await factor.getByRole('button', { name: 'Configurați o aplicație nouă' }).click();
+  await gate(page).fill(PASSWORD);
+  await factor.getByRole('button', { name: 'Continuați' }).click();
   // The Enrolment code's typed secret — the path a desktop authenticator takes, and this suite's.
   const secret = factor.locator('[translate="no"]');
   await expect(secret).toBeVisible();
   const newSecret = ((await secret.textContent()) ?? '').trim();
   expect(newSecret).not.toBe(TOTP_SECRET);
-  // Typed once: the confirming step asks for the same password, and the field still holds it.
-  await expect(gate(page)).toHaveValue(PASSWORD);
+  // Typed once: the confirming step sends the same password, and asks for nothing but the code.
+  await expect(gate(page)).toHaveCount(0);
 
   await factor.getByLabel('Cod de verificare din aplicația nouă').fill(currentTotpCode(newSecret));
   await factor.getByRole('button', { name: 'Activați aplicația nouă' }).click();
   await expect(factor.getByText('Aplicația nouă de autentificare este activă')).toBeVisible();
-  await expect(gate(page)).toHaveValue('');
+  await expect(factor.getByRole('button', { name: 'Configurați o aplicație nouă' })).toBeFocused();
 
   // The authenticator that was in force no longer signs in…
   await signOut(page, email);
@@ -202,6 +249,7 @@ test('a password change ends the operator’s other sessions and keeps this one'
 
   await openCredentials(page, email);
   const password = section(page, 'Parolă');
+  await password.getByRole('button', { name: 'Schimbați parola' }).click();
   await gate(page).fill(PASSWORD);
   await password.getByLabel('Parola nouă', { exact: true }).fill(NEW_PASSWORD);
   await password.getByLabel('Închideți celelalte sesiuni ale contului').check();
@@ -247,8 +295,9 @@ test('axe finds no violations on A-19 with a re-enrolment open, nor on A-01’s 
   await openCredentials(page, email);
 
   const factor = section(page, 'Al doilea factor');
-  await gate(page).fill(PASSWORD);
   await factor.getByRole('button', { name: 'Configurați o aplicație nouă' }).click();
+  await gate(page).fill(PASSWORD);
+  await factor.getByRole('button', { name: 'Continuați' }).click();
   await expect(factor.getByLabel('Cod de verificare din aplicația nouă')).toBeVisible();
   await expect(
     section(page, 'Coduri de recuperare').getByText('Nu ați emis încă niciun set de coduri de recuperare'),
@@ -291,6 +340,6 @@ test('A-19 returns to the page its menu was opened from, and every console page 
 
   await openCredentials(page, email);
   expect(new URL(page.url()).searchParams.get('from')).toBe('/accounts');
-  await page.getByRole('link', { name: 'Înapoi la pagina de pe care ați venit' }).click();
+  await page.getByRole('link', { name: 'Înapoi', exact: true }).click();
   await page.waitForURL('**/accounts');
 });

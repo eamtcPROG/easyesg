@@ -6,8 +6,8 @@ import type { NoticeRegion } from '../../tools/access-state';
 import { useAccess } from './access-context';
 
 /**
- * What the last action did, at the head of the region it belongs to — the people's list, or since task 119 the
- * *Advisor access* region.
+ * What the last action did, at the head of the region it belongs to — the people's list, the *Advisors* or the
+ * *Monitoring* view, or a page beneath one. In `shared/` because each of the three draws it.
  *
  * **It leaves after a while, whatever it says** — the Expiring callout, `design_spec.md` §8.1 as amended 28 Sep 2026
  * by the project owner. `useDismissible` stops rendering the one the reader closed or outlasted; the board's reducer

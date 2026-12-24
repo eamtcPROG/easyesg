@@ -1,5 +1,8 @@
 /* Version pin indicator — §11.5 Domain, §6.9. Tier 3 only: every value is a tier-2 semantic token,
-   never a tier-1 ramp step (UX-78). */
+   never a tier-1 ramp step (UX-78).
+
+   **Two quiet lines since task 288**: the design review draws a pin as a word and its number, in the row's and the side
+   card's own small text, where it was a bordered chip. It is a fact to look up, not a state to notice. */
 
 .pin {
   display: flex;
@@ -10,33 +13,55 @@
 .line {
   display: flex;
   align-items: baseline;
-  gap: var(--space-3);
+  gap: 0 var(--space-3);
   flex-wrap: wrap;
 }
 
 .label {
-  color: var(--text-body);
+  color: var(--text-muted);
+  font: 400 13px/19px var(--font-text);
 }
 
-/* The release identifier. `--surface-sunken` rather than `--accent-tint`, and that is the recorded
-   constraint rather than a preference: `--text-muted` measures 4.36:1 on `--accent-tint` and fails
-   1.4.3, found by S-13's axe scan and fixed at three sites. This carries `--text-default` on a
-   surface the token comment names as safe, so it clears the bar with room rather than by 0.05. */
 .version {
-  color: var(--text-default);
-  background: var(--surface-sunken);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-1);
-  padding: 2px var(--space-3);
+  color: var(--text-body);
+  font: 400 13px/19px var(--font-mono);
   /* A release identifier must not wrap mid-token — `2026-05-01` broken across two lines is a
      different string to a reader copying it into a support message. */
   white-space: nowrap;
 }
 
-/* Superseded. The border does the work rather than a background, because the indicator sits inline
-   beside other facts and a filled block would read as an alert the reader has to dismiss. */
+/* Superseded. An underline in the state's colour rather than a filled block, which would read as an alert the reader
+   has to dismiss; the word beside it says what the colour does (UX-102). */
 .pin[data-standing='superseded'] .version {
-  border-color: var(--state-warning);
+  text-decoration: underline;
+  text-decoration-color: var(--state-warning);
+  text-underline-offset: 3px;
+}
+
+/* ── Several pins of one thing (`VersionPins`, task 288): the words in one column and the numbers in the next, each
+   as wide as its longest. A container that wants them at its two edges says so — a side card does. */
+.pins {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  justify-content: var(--version-pins-justify, start);
+  gap: var(--space-1) var(--space-4);
+}
+
+.pins .pin,
+.pins .line {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+}
+
+/* Where the numbers stand at an edge, they end at it. */
+.pins .version {
+  justify-self: var(--version-pins-number, start);
+}
+
+.pins .standing,
+.pins .note {
+  grid-column: 1 / -1;
 }
 
 .standing {

@@ -272,6 +272,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/account/appearance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose how the signed-in screens are drawn
+         * @description Light, dark, or automatic, which follows the device. Kept on the account, so it applies on every device: at once in the session that chose it, once that session is renewed, and in any other at its next renewal.
+         */
+        put: operations["AppearanceController_choose"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/account/legal-acceptance": {
         parameters: {
             query?: never;
@@ -885,7 +905,7 @@ export interface paths {
         };
         /**
          * Search the activity classifier registered for the organization’s country
-         * @description FR-17’s NACE code(s), offered rather than only validated. The classifier is CAEM Rev.2 for Moldova, 1:1 with NACE Rev.2, and it is configuration (AD-4) — so the set moves without a redeploy. **This searches server-side and answers a bounded page**: the classifier is 996 entries across three languages, and shipping it to a browser to filter there is a payload no screen budget admits. The query matches a code by its digits — 10.71, 1071 and 10 71 are one query — and a label by its words, in any order, without regard to case, diacritics or an inflected ending, because a reader types paine for pâinii. Results are ranked: a code match, then a label beginning with the query, then every word beginning a word of the label, then its stem doing so, then every word appearing inside it — each rank in classifier order. An empty query answers the classifier’s first classes, the four-character codes B1 exports, in code order. Labels arrive in the request’s negotiated language.
+         * @description FR-17’s NACE code(s), offered rather than only validated. The classifier is CAEM for Moldova, 1:1 with NACE of the same revision, and it is configuration (AD-4) — so the set moves without a redeploy, on the day a new revision comes into force. A search offers the revision in force. **This searches server-side and answers a bounded page**: the classifier is a thousand entries across three languages, and shipping it to a browser to filter there is a payload no screen budget admits. The query matches a code by its digits — 10.71, 1071 and 10 71 are one query — and a label by its words, in any order, without regard to case, diacritics or an inflected ending, because a reader types paine for pâinii. Results are ranked: a code match, then a label beginning with the query, then every word beginning a word of the label, then its stem doing so, then every word appearing inside it — each rank in classifier order. An empty query answers the classifier’s first classes, the four-character codes B1 exports, in code order. Labels arrive in the request’s negotiated language.
          */
         get: operations["EntitiesController_searchNaceCodes"];
         put?: never;
@@ -2473,7 +2493,7 @@ export interface paths {
         };
         /**
          * Who opened the organization’s report
-         * @description Each opening of the organization’s report by an officer of a monitoring organization, newest first: which officer, of which organization, which report and when. Openings by an organization no longer following stay.
+         * @description Each opening of the organization’s report by an officer of a monitoring organization, newest first: which officer, of which organization, which report and when. Openings by an organization no longer following stay. With `monitorOrganizationId`, that organization’s alone — one that never followed answers an empty page.
          */
         get: operations["MonitoringAccessController_openings"];
         put?: never;
@@ -2580,6 +2600,66 @@ export interface paths {
          * @description Each monitoring organization whose open request the company answered with this report, while its access is active, A to Z. None, for a report named in answer to no request.
          */
         get: operations["ReportWatchersController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/addresses/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find an address, by its street and number and its town
+         * @description Searched by the platform itself over the map data it holds, which is OpenStreetMap’s: no address asked for here is sent to anybody else, and none is logged. Typed in Russian, an address is looked for as typed and in its Romanian spelling. At most six are answered, the likeliest first — the town typed before any other, then the number typed. Nothing found is an empty list. Show “© OpenStreetMap” beside what is answered.
+         */
+        post: operations["AddressesController_search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the platform’s map covers
+         * @description Read before a map is drawn: a site outside it is given no map. The map is OpenStreetMap’s data, held and served by the platform; show “© OpenStreetMap” on it.
+         */
+        get: operations["MapController_extent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/map/tiles/{z}/{x}/{y}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One tile of the map
+         * @description A vector tile, in the layers of the Protomaps basemap.
+         */
+        get: operations["MapController_tile"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4220,13 +4300,57 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The factor sets, thresholds and validation rules in force
-         * @description Task 67.8.
+         * The factor sets, thresholds and validation rules in force, each with its draft
+         * @description Tasks 67.8, 295. One set per family and scope: its revisions in force with their windows, and its open draft.
          */
-        get: operations["AdminRulesController_slots"];
+        get: operations["AdminRulesController_sets"];
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rules/vocabulary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a rule may name, in the operator’s language
+         * @description Task 295. The questions of every registered version of the standard, their choices, the sections of activity, the energy sources and units, and the messages a check may give — what the release can word, and nothing else.
+         */
+        get: operations["AdminRulesController_vocabulary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rules/{family}/{scope}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save a set’s draft
+         * @description Task 295 (FR-71 … FR-73). Creates the set’s one draft or edits it, against what was read. A draft applies to no report until it is published, and may be saved before it could be.
+         */
+        put: operations["AdminRulesController_saveDraft"];
+        post?: never;
+        /**
+         * Give up a set’s draft
+         * @description Task 295. What is in force is untouched.
+         */
+        delete: operations["AdminRulesController_discardDraft"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4242,10 +4366,90 @@ export interface paths {
         get?: never;
         /**
          * Publish a factor set, the thresholds or the validation rule set
-         * @description Task 67.8 (UC-80 … UC-82; 182/50, 182/51). Put in force for the window read, against the revision read. A payload the family’s reader would refuse is refused, and nothing is published.
+         * @description Tasks 67.8, 295 (UC-80 … UC-82; 182/50, 182/51). Put in force for its window as sent, the draft becoming the revision where there is one. A window that starts inside a published one with no end ends that one on the day; any other overlap is refused, as is a payload the family’s reader would refuse, and nothing is published.
          */
         put: operations["AdminRulesController_publish"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rules/{family}/{scope}/reversion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Go back to the revision before the one in force
+         * @description Task 295 (NFR-85; UX-123). In the window the named revision is in force for; the later one is kept. The organizations a publication would tell are told.
+         */
+        post: operations["AdminRulesController_revert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rules/reach/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A count of how many a threshold change reaches
+         * @description Task 296. Its reach is null until the worker has counted it. A count is kept for a day.
+         */
+        get: operations["AdminRulesReachController_read"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rules/{family}/{scope}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * How many publishing a set would reach
+         * @description Task 296 (UX-123). Judged as the publication would be and refused where it would be; nothing is put in force. A factor set reaches the reports last calculated with the revision it replaces, the thresholds the reports whose questions they change, the validation rules every open report.
+         */
+        post: operations["AdminRulesReachController_ofPublication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rules/{family}/{scope}/reversion/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * How many going back a revision would reach
+         * @description Task 296 (UX-123, NFR-85). Judged as the revert would be; nothing is put back.
+         */
+        post: operations["AdminRulesReachController_ofReversion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4953,6 +5157,20 @@ export interface components {
              */
             exportLocale: "ro" | "en" | "ru";
         };
+        AppearanceResponseDto: {
+            /**
+             * @description How the signed-in screens are drawn: `light`, `dark`, or `automatic`, which follows the device’s own scheme.
+             * @enum {string}
+             */
+            appearance: "light" | "dark" | "automatic";
+        };
+        ChooseAppearanceRequestDto: {
+            /**
+             * @description How the signed-in screens are drawn: `light`, `dark`, or `automatic`, which follows the device’s own scheme.
+             * @enum {string}
+             */
+            appearance: "light" | "dark" | "automatic";
+        };
         OwedLegalDocumentDto: {
             /** @enum {string} */
             document: "terms" | "privacy";
@@ -4987,6 +5205,11 @@ export interface components {
              * @enum {string}
              */
             locale: "ro" | "en" | "ru";
+            /**
+             * @description How the person chose to have the signed-in screens drawn; `automatic` follows the device (FR-9).
+             * @enum {string}
+             */
+            appearance: "light" | "dark" | "automatic";
             /** @example Ana Popescu */
             displayName: string;
             /** @example AP */
@@ -5589,7 +5812,18 @@ export interface components {
             reportContactName: string | null;
             /** Format: email */
             reportContactEmail: string | null;
+            /**
+             * @description Its activity codes, each with the revision of the classifier it was chosen from. GET /entities/nace-codes?codes= names them.
+             * @example [
+             *       "2.1:10.71"
+             *     ]
+             */
             naceCodes: string[];
+            /**
+             * @description How many of its activity codes are of a classifier revision no longer in force, for an administrator to check. Zero for an archived entity, whose master data is read-only.
+             * @example 0
+             */
+            activitiesToReview: number;
             /**
              * @description Archived entities leave active selection and keep their reports and exports (FR-20). They remain readable here; their master data is read-only.
              * @enum {string}
@@ -5610,17 +5844,41 @@ export interface components {
             /** @description Unix epoch milliseconds. */
             updatedAt: number;
         };
-        NaceCodeResponseDto: {
+        NamedActivityDto: {
             /**
-             * @description CAEM Rev.2, 1:1 with NACE Rev.2 to four characters. Sections are one character, divisions two, groups four and classes five including the dot.
+             * @description What an entity stores: the code with the revision of the classifier it is from.
+             * @example 2.1:10.71
+             */
+            key: string;
+            /**
+             * @description CAEM, 1:1 with NACE of the same revision to four characters. Sections are one character, divisions two, groups four and classes five including the dot.
              * @example 10.71
              */
             code: string;
             /**
-             * @description The activity’s name in the request’s negotiated language, falling back to a language the classifier does carry rather than hiding the entry.
+             * @description The activity’s name in its own revision, in the request’s negotiated language, falling back to a language the classifier does carry rather than hiding the entry.
              * @example Fabricarea pâinii; fabricarea prăjiturilor
              */
             label: string;
+        };
+        NaceCodeResponseDto: {
+            /**
+             * @description What an entity stores: the code with the revision of the classifier it is from.
+             * @example 2.1:10.71
+             */
+            key: string;
+            /**
+             * @description CAEM, 1:1 with NACE of the same revision to four characters. Sections are one character, divisions two, groups four and classes five including the dot.
+             * @example 10.71
+             */
+            code: string;
+            /**
+             * @description The activity’s name in its own revision, in the request’s negotiated language, falling back to a language the classifier does carry rather than hiding the entry.
+             * @example Fabricarea pâinii; fabricarea prăjiturilor
+             */
+            label: string;
+            /** @description Null for a code of the revision in force. For an earlier one, what it became there: one entry where the change is clear, several where the activity was split, none where the correspondence does not say. */
+            successors: components["schemas"]["NamedActivityDto"][] | null;
         };
         SiteRequestDto: {
             /**
@@ -5687,10 +5945,10 @@ export interface components {
             /** Format: email */
             reportContactEmail?: string | null;
             /**
-             * @description CAEM Rev.2 codes — 1:1 with NACE Rev.2 to four characters, which is what B1 exports. Each is admitted against the classifier registered for the organization’s country; an empty array means the entity is not classified yet, which FR-17 permits.
+             * @description Activity codes, each with the revision of the classifier it is from — the `key` GET /entities/nace-codes answers. A code sent without a revision is read as the one in force. Each is admitted against the revision in force for the organization’s country, or because the entity already holds it: a code of an earlier revision stays until it is replaced. Repeats are kept once. An empty array means the entity is not classified yet, which FR-17 permits.
              * @example [
-             *       "10.71",
-             *       "56.10"
+             *       "2.1:10.71",
+             *       "2.1:49.33"
              *     ]
              */
             naceCodes?: string[];
@@ -5730,10 +5988,10 @@ export interface components {
             /** Format: email */
             reportContactEmail?: string | null;
             /**
-             * @description CAEM Rev.2 codes — 1:1 with NACE Rev.2 to four characters, which is what B1 exports. Each is admitted against the classifier registered for the organization’s country; an empty array means the entity is not classified yet, which FR-17 permits.
+             * @description Activity codes, each with the revision of the classifier it is from — the `key` GET /entities/nace-codes answers. A code sent without a revision is read as the one in force. Each is admitted against the revision in force for the organization’s country, or because the entity already holds it: a code of an earlier revision stays until it is replaced. Repeats are kept once. An empty array means the entity is not classified yet, which FR-17 permits.
              * @example [
-             *       "10.71",
-             *       "56.10"
+             *       "2.1:10.71",
+             *       "2.1:49.33"
              *     ]
              */
             naceCodes?: string[];
@@ -6218,6 +6476,11 @@ export interface components {
              * @example B1
              */
             module: string | null;
+            /**
+             * @description The breakdown member the disclosure is read at — a part of the figure’s own element, as B3’s energy totals have (task 290). Null where it is read at the figure’s own row, and for an input.
+             * @example RenewableEnergyMember
+             */
+            dimensionKey: string | null;
         };
         DisclosureOptionDto: {
             /**
@@ -6261,7 +6524,9 @@ export interface components {
             overriddenBy: components["schemas"]["OverridingPersonDto"] | null;
             /** @description Whether the platform derives this figure rather than asking for it (FR-29): render it read-only, since a write to it is refused. From the same artefact the refusal reads. */
             derived: boolean;
-            /** @description What a computed figure is worked out from (FR-29), for a screen to name while it cannot yet be: each operand the reporter answers, in the formula’s order. Empty for a figure the platform does not compute, and an operand the platform offers a value for is left out, since the figure never waits on it. */
+            /** @description Whether that figure is the values `derivedFrom` names, added up — a total of its parts, so a screen may print the addition beneath it. False for a ratio, a rate or a yes/no, and for every figure the platform does not derive. */
+            summed: boolean;
+            /** @description What a computed figure is worked out from (FR-29), for a screen to name while it cannot yet be: each operand the reporter answers, in no order to rely on. Empty for a figure the platform does not compute, and an operand the platform offers a value for is left out, since the figure never waits on it. */
             derivedFrom: components["schemas"]["DerivationSourceDto"][];
             /** @description Position within a repeating group; 0 where there is none. */
             ordinal: number;
@@ -7541,6 +7806,11 @@ export interface components {
             unit: string | null;
             /** @description A decimal, as a string — never a float, these are summed. Null for a column that does not add up. */
             value: string | null;
+            /**
+             * @description How many decimals a surface rounds it to, half-up, or null for every digit. A share’s count decimals of the percent. The sums are added up before rounding.
+             * @example 2
+             */
+            places: number | null;
             /** @description How many rows hold the figure in this unit. */
             rows: number;
             /** @description How many of those rows are drafts. */
@@ -7571,6 +7841,11 @@ export interface components {
              * @example tCO2e
              */
             unit: string | null;
+            /**
+             * @description How many decimals a surface rounds it to, half-up, or null for every digit. A share’s count decimals of the percent.
+             * @example 2
+             */
+            places: number | null;
             /** @description What the client reported, where it was converted; otherwise null. */
             reported: components["schemas"]["AmountDto"] | null;
         };
@@ -7640,6 +7915,16 @@ export interface components {
             memberLabel: string | null;
             /** @description Whether the column’s figures add up across clients; a percentage, an average or a ratio does not. */
             additive: boolean;
+            /**
+             * @description The figure’s kind: a `percent` is a fraction, shown as a percentage.
+             * @enum {string}
+             */
+            kind: "text" | "text_block" | "boolean" | "date" | "year" | "monetary" | "numeric" | "percent" | "enumeration" | "enumeration_set";
+            /**
+             * @description The unit the standard states for the figure, or null where it admits several or none — the column’s own while no row holds a figure.
+             * @example tCO2e
+             */
+            unit: string | null;
         };
         FigureRowDto: {
             /** Format: uuid */
@@ -7857,6 +8142,74 @@ export interface components {
         ReportWatcherDto: {
             /** @description The monitoring organization’s name as its record reads now. */
             name: string;
+        };
+        /**
+         * @description A building, a street whose number was not given or is not held, or a town or village as a whole.
+         * @enum {string}
+         */
+        AddressKind: "house" | "street" | "settlement";
+        AddressMatchResponseDto: {
+            /** @description A building, a street whose number was not given or is not held, or a town or village as a whole. */
+            kind: components["schemas"]["AddressKind"];
+            /** @description The street with its kind, as signed — in Romanian wherever the map names it so; null for a settlement. */
+            street: string | null;
+            /** @description The building’s number, where the match is a building. */
+            houseNumber: string | null;
+            /** @description The town or village. */
+            settlement: string;
+            /** @description The district or county around the settlement, which tells two villages of one name apart. */
+            district: string | null;
+            postalCode: string | null;
+            /**
+             * @description ISO 3166 alpha-2.
+             * @example MD
+             */
+            countryCode: string;
+            /**
+             * @description Decimal degrees as a string (NFR-58).
+             * @example 47.760633
+             */
+            latitude: string;
+            /**
+             * @description Decimal degrees as a string (NFR-58).
+             * @example 27.926722
+             */
+            longitude: string;
+        };
+        NearbyPointDto: {
+            /**
+             * @description Decimal degrees as a string.
+             * @example 47.761200
+             */
+            latitude: string;
+            /**
+             * @description Decimal degrees as a string.
+             * @example 27.928900
+             */
+            longitude: string;
+        };
+        SearchAddressesRequestDto: {
+            /**
+             * @description The address as typed, in Romanian or in Russian, with or without diacritics.
+             * @example Strada Independenței 12, Bălți
+             */
+            query: string;
+            /** @description Where another site of the report is: of addresses alike, the nearer is answered first. */
+            near?: components["schemas"]["NearbyPointDto"];
+        };
+        MapExtentResponseDto: {
+            /** @example 26.6 */
+            west: number;
+            /** @example 45.44 */
+            south: number;
+            /** @example 30.2 */
+            east: number;
+            /** @example 48.52 */
+            north: number;
+            /** @example 0 */
+            minZoom: number;
+            /** @example 15 */
+            maxZoom: number;
         };
         SupportAccessReportResponseDto: {
             /** Format: uuid */
@@ -8332,7 +8685,7 @@ export interface components {
              * @description What happened.
              * @enum {string}
              */
-            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked" | "admin.data_subject_request.recorded" | "admin.account_data.erased" | "admin.member_data.exported";
+            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.rules.draft_saved" | "admin.rules.draft_discarded" | "admin.rules.reverted" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked" | "admin.data_subject_request.recorded" | "admin.account_data.erased" | "admin.member_data.exported";
             /**
              * Format: uuid
              * @description The operator who acted. Null for the provisioning command, and for a sign-in attempt against an address that matches no account.
@@ -9210,6 +9563,8 @@ export interface components {
             messageLanguage: "ro" | "en" | "ru";
             /** @enum {string} */
             exportLanguage: "ro" | "en" | "ru";
+            /** @description Light, dark or as the device, as the person chose, worded in the file’s language. */
+            appearance: string;
             /**
              * Format: date-time
              * @description When the account was registered, UTC.
@@ -9522,7 +9877,53 @@ export interface components {
             /** @description Per organization, by name — counts only. */
             organizations: components["schemas"]["MigrationRunOrganizationResponseDto"][];
         };
-        RulesSlotResponseDto: {
+        RuleRevisionResponseDto: {
+            revision: number;
+            /**
+             * @description The first day it applies to, a calendar day; null where it applies from the start or carries no dates.
+             * @example 2027-01-01
+             */
+            validFrom: string | null;
+            /**
+             * @description The day it stops applying — the first it does not reach; null for no end.
+             * @example 2027-01-01
+             */
+            validTo: string | null;
+            /** @description When it was published — epoch milliseconds. */
+            publishedAt: number;
+            /** @description The revision a revert puts back; null where this one opened its window. */
+            revertsTo: number | null;
+            /** @description The artefact in force. */
+            payload: {
+                [key: string]: unknown;
+            };
+        };
+        RuleDraftResponseDto: {
+            /**
+             * Format: uuid
+             * @description The version the draft is.
+             */
+            id: string;
+            /**
+             * @description The first day it applies to, a calendar day; null where it applies from the start or carries no dates.
+             * @example 2027-01-01
+             */
+            validFrom: string | null;
+            /**
+             * @description The day it stops applying — the first it does not reach; null for no end.
+             * @example 2028-01-01
+             */
+            validTo: string | null;
+            /** @description When it was last saved — epoch milliseconds, and what the next change to it is made against. */
+            draftedAt: number;
+            /** @description The operator who saved it last, by address. */
+            draftedBy: string | null;
+            /** @description The artefact as saved, complete or not. */
+            payload: {
+                [key: string]: unknown;
+            };
+        };
+        RuleFamilySetResponseDto: {
             /** @enum {string} */
             family: "factor_set" | "applicability" | "validation_rules";
             /**
@@ -9530,21 +9931,120 @@ export interface components {
              * @example md
              */
             scope: string;
-            /** @description The revision a change is made against. */
-            revision: number;
-            /** @description Inclusive; null for an undated slot or a window open to the past. */
-            validFrom: string | null;
-            /** @description Exclusive; null for an open window. */
-            validTo: string | null;
-            /** @description The artefact in force. */
+            /** @description The number the next publication takes, the draft’s included. */
+            nextRevision: number;
+            /** @description The revisions in force, earliest window first. */
+            revisions: components["schemas"]["RuleRevisionResponseDto"][];
+            /** @description The set’s one draft; null where there is none. */
+            draft: components["schemas"]["RuleDraftResponseDto"] | null;
+        };
+        RulesConsoleResponseDto: {
+            sets: components["schemas"]["RuleFamilySetResponseDto"][];
+        };
+        NamedKeyDto: {
+            /** @description As a rule stores it. */
+            key: string;
+            name: string;
+        };
+        RuleQuestionDto: {
+            /** @description As a rule stores it. */
+            key: string;
+            name: string;
+            /**
+             * @description The module it is asked in.
+             * @example B1
+             */
+            module: string | null;
+            /**
+             * @description What it is answered with; null for a value that is no disclosure.
+             * @enum {string|null}
+             */
+            kind: "text" | "text_block" | "boolean" | "date" | "year" | "monetary" | "numeric" | "percent" | "enumeration" | "enumeration_set" | null;
+            /** @description Answered once per row of a list the organization adds to. */
+            rows: boolean;
+            /** @description The member list its choices come from. */
+            choices: string | null;
+            /** @description The member list it is broken down by. */
+            breakdown: string | null;
+            /** @description Answered from the economic classification, whose sections a threshold may name. */
+            bySection: boolean;
+        };
+        NamedMemberDto: {
+            /** @description As a rule stores it. */
+            key: string;
+            name: string;
+            /** @description The same member as a threshold names it. */
+            qualified: string;
+        };
+        MemberListDto: {
+            key: string;
+            members: components["schemas"]["NamedMemberDto"][];
+        };
+        SectorSectionDto: {
+            /** @description As a rule stores it. */
+            key: string;
+            name: string;
+            /**
+             * @description The section’s letter in the classification.
+             * @example C
+             */
+            code: string;
+        };
+        RuleMessageDto: {
+            key: string;
+            happened: string;
+            consequence: string;
+            action: string;
+            /** @description The values it quotes; a check that fills them all may name it. */
+            quotes: string[];
+            /** @description The languages it is written in. */
+            locales: ("ro" | "en" | "ru")[];
+        };
+        RulesVocabularyResponseDto: {
+            /** @description The standard’s modules, in its order. */
+            modules: components["schemas"]["NamedKeyDto"][];
+            /** @description The questions a rule may name, in the standard’s order. */
+            questions: components["schemas"]["RuleQuestionDto"][];
+            memberLists: components["schemas"]["MemberListDto"][];
+            /** @description The sections of the economic classification reports store. */
+            sections: components["schemas"]["SectorSectionDto"][];
+            /** @description The energy sources the calculator names. */
+            sources: components["schemas"]["NamedKeyDto"][];
+            /** @description The units an amount may be entered in. */
+            units: components["schemas"]["NamedKeyDto"][];
+            messages: components["schemas"]["RuleMessageDto"][];
+        };
+        RuleSetReadingDto: {
+            /** @description The revisions in force, as read. */
+            revisions: number[];
+            /** @description When the draft was last saved, as read — epoch milliseconds; null where there was none. */
+            draftedAt?: number | null;
+        };
+        RuleRevisionRequestDto: {
+            /** @description The artefact, whole. */
             payload: {
                 [key: string]: unknown;
             };
+            /**
+             * @description The first day it applies to, a calendar day; null where it applies from the start or carries no dates.
+             * @example 2027-01-01
+             */
+            validFrom?: string | null;
+            /**
+             * @description The day it stops applying — the first it does not reach; null for no end.
+             * @example 2028-01-01
+             */
+            validTo?: string | null;
+            read: components["schemas"]["RuleSetReadingDto"];
         };
-        RulesConsoleResponseDto: {
-            slots: components["schemas"]["RulesSlotResponseDto"][];
+        DiscardedRuleDraftResponseDto: {
+            /**
+             * Format: uuid
+             * @description The version the draft was.
+             */
+            id: string;
         };
-        PublishedRulesResponseDto: {
+        RuleVersionResponseDto: {
             /**
              * Format: uuid
              * @description The version put in force.
@@ -9552,17 +10052,24 @@ export interface components {
             id: string;
             revision: number;
         };
-        PublishRulesRequestDto: {
-            /** @description The artefact to put in force, whole. */
-            payload: {
-                [key: string]: unknown;
-            };
-            /** @description The window it is published for, as read. */
-            validFrom?: string | null;
-            /** @description The window’s exclusive end, as read. */
-            validTo?: string | null;
-            /** @description The slot’s revision as read. */
-            expectedRevision: number;
+        RevertRulesRequestDto: {
+            /** @description The revision in force that is gone back from. */
+            revision: number;
+        };
+        RuleReachDto: {
+            /** @description The organizations with an open report the change reaches. */
+            organizations: number;
+            /** @description The open reports the change reaches. */
+            reports: number;
+        };
+        RuleReachResponseDto: {
+            /**
+             * Format: uuid
+             * @description The count to ask after again; null where the reach was found at once.
+             */
+            id: string | null;
+            /** @description Null while it is being counted. */
+            reach: components["schemas"]["RuleReachDto"] | null;
         };
         HelpTopicResponseDto: {
             /**
@@ -10477,6 +10984,41 @@ export interface operations {
                 };
             };
             /** @description A name part is missing, or the phone number is not in international form (problem type validation-failed). Nothing was saved. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AppearanceController_choose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChooseAppearanceRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The appearance, as kept. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AppearanceResponseDto"];
+                    };
+                };
+            };
+            /** @description Not one of the three (problem type validation-failed). Nothing was saved. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -11813,7 +12355,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description An activity code the organization’s country does not register (problem type nace-code-unknown) — the classifier is CAEM Rev.2 for Moldova, 1:1 with NACE Rev.2 — a legal form it does not register (legal-form-unknown), a consolidated basis with nothing inside the boundary (consolidation-boundary-empty), or an identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO or an LEI (identifier-check-digits). */
+            /** @description An activity code that is not in the classifier in force for the organization’s country (problem type nace-code-unknown), a legal form it does not register (legal-form-unknown), a consolidated basis with nothing inside the boundary (consolidation-boundary-empty), or an identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO or an LEI (identifier-check-digits). */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -11847,7 +12389,7 @@ export interface operations {
             query?: {
                 /** @description At most 50; values outside the range are clamped rather than refused. */
                 limit?: number;
-                /** @description Comma-separated codes a record already holds, resolved to their words in the negotiated language. Takes precedence over q, matches exactly rather than by prefix, answers in the order given, and drops a code the classifier no longer carries rather than inventing a label for it. */
+                /** @description Comma-separated codes a record already holds, as it holds them, resolved to their words in the negotiated language. Takes precedence over q, matches exactly rather than by prefix, answers in the order given, and drops a code no registered classifier carries rather than inventing a label for it. Each is named in its own revision, and one of an earlier revision comes with what it became in the one in force. */
                 codes?: unknown;
                 /** @description What the reader typed. Empty answers the first classes, in code order. */
                 q?: unknown;
@@ -11930,7 +12472,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description A consolidated basis with nothing inside the boundary (problem type consolidation-boundary-empty), an unregistered activity code (nace-code-unknown) or legal form (legal-form-unknown), or an identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO or an LEI (identifier-check-digits). */
+            /** @description A consolidated basis with nothing inside the boundary (problem type consolidation-boundary-empty), an activity code neither in the classifier in force nor already held by the entity (nace-code-unknown), an unregistered legal form (legal-form-unknown), or an identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO or an LEI (identifier-check-digits). */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -15462,6 +16004,8 @@ export interface operations {
     MonitoringAccessController_openings: {
         parameters: {
             query?: {
+                /** @description One monitoring organization’s openings. */
+                monitorOrganizationId?: unknown;
                 /** @description Openings per page, 25 unless given. `-1` (every opening) is refused. */
                 onpage?: number;
                 /** @description 1-based. */
@@ -15482,6 +16026,15 @@ export interface operations {
                     "application/json": components["schemas"]["ResultListDto"] & {
                         objects?: components["schemas"]["ReportOpeningDto"][];
                     };
+                };
+            };
+            /** @description Not a well-formed id (problem type bad-request). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
                 };
             };
         };
@@ -15756,6 +16309,113 @@ export interface operations {
                         objects?: components["schemas"]["ReportWatcherDto"][];
                     };
                 };
+            };
+        };
+    };
+    AddressesController_search: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchAddressesRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The likeliest addresses, best first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["AddressMatchResponseDto"][];
+                    };
+                };
+            };
+            /** @description Fewer than two characters, more than two hundred, or a point off the map. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The search cannot be asked (address-search-unavailable); the address is typed by hand. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MapController_extent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The area covered and the zoom levels held. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["MapExtentResponseDto"];
+                    };
+                };
+            };
+            /** @description No map can be read (map-unavailable); coordinates are typed by hand. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MapController_tile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                z: number;
+                x: number;
+                y: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The tile. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.mapbox-vector-tile": string;
+                };
+            };
+            /** @description The map is blank there. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No map can be read (map-unavailable). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -17505,7 +18165,7 @@ export interface operations {
                 /** @description Unix epoch milliseconds; only events at or after it. */
                 from?: number;
                 /** @description Only this kind of event. */
-                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked" | "admin.data_subject_request.recorded" | "admin.account_data.erased" | "admin.member_data.exported";
+                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.rules.draft_saved" | "admin.rules.draft_discarded" | "admin.rules.reverted" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked" | "admin.data_subject_request.recorded" | "admin.account_data.erased" | "admin.member_data.exported";
                 /** @description Only what this operator account did (uuid). */
                 operator?: unknown;
             };
@@ -20398,7 +21058,7 @@ export interface operations {
             };
         };
     };
-    AdminRulesController_slots: {
+    AdminRulesController_sets: {
         parameters: {
             query?: never;
             header?: never;
@@ -20438,7 +21098,47 @@ export interface operations {
             };
         };
     };
-    AdminRulesController_publish: {
+    AdminRulesController_vocabulary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The names A-05’s tables read. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["RulesVocabularyResponseDto"];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminRulesController_saveDraft: {
         parameters: {
             query?: never;
             header?: never;
@@ -20450,22 +21150,22 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PublishRulesRequestDto"];
+                "application/json": components["schemas"]["RuleRevisionRequestDto"];
             };
         };
         responses: {
-            /** @description Put in force. */
+            /** @description The draft as saved. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ResultObjectDto"] & {
-                        object?: components["schemas"]["PublishedRulesResponseDto"];
+                        object?: components["schemas"]["RuleDraftResponseDto"];
                     };
                 };
             };
-            /** @description A payload the family’s reader refuses (problem type validation-failed). */
+            /** @description A window the family cannot have (problem type validation-failed). */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -20501,7 +21201,400 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
-            /** @description A colleague changed it since it was read (problem type conflict). */
+            /** @description A colleague changed the set or its draft since it was read (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminRulesController_discardDraft: {
+        parameters: {
+            query: {
+                /** @description When the draft was last saved, as read — epoch milliseconds. */
+                draftedAt: number;
+            };
+            header?: never;
+            path: {
+                family: "factor_set" | "applicability" | "validation_rules";
+                scope: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The draft given up. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["DiscardedRuleDraftResponseDto"];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No such rule family (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description There is no such draft, or a colleague saved it since (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminRulesController_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                family: "factor_set" | "applicability" | "validation_rules";
+                scope: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleRevisionRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Put in force. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["RuleVersionResponseDto"];
+                    };
+                };
+            };
+            /** @description A payload the family’s reader refuses, or a window it cannot have (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No such rule family (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A colleague changed it since it was read, or its window overlaps a published revision’s (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminRulesController_revert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                family: "factor_set" | "applicability" | "validation_rules";
+                scope: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevertRulesRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The revision put back in force. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["RuleVersionResponseDto"];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No such rule family (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The revision is no longer in force, or is the first of its window (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminRulesReachController_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The count as it stands. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["RuleReachResponseDto"];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description There is no such count (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminRulesReachController_ofPublication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                family: "factor_set" | "applicability" | "validation_rules";
+                scope: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleRevisionRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The organizations and open reports reached — or, for the thresholds, the count to ask after while the worker makes it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["RuleReachResponseDto"];
+                    };
+                };
+            };
+            /** @description A payload the family’s reader refuses, or a window it cannot have (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No such rule family (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A colleague changed it since it was read, or its window overlaps a published revision’s (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminRulesReachController_ofReversion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                family: "factor_set" | "applicability" | "validation_rules";
+                scope: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevertRulesRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The organizations and open reports reached — or, for the thresholds, the count to ask after while the worker makes it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["RuleReachResponseDto"];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No such rule family (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The revision is no longer in force, or is the first of its window (problem type conflict). */
             409: {
                 headers: {
                     [name: string]: unknown;

@@ -60,6 +60,6 @@ describe('the change history’s words', () => {
   });
 
   it('words an activity code beside its label', () => {
-    expect(unworded(['core.trace.activity'])).toEqual([]);
+    expect(unworded(['core.trace.activity', 'core.trace.activityEarlier'])).toEqual([]);
   });
 });

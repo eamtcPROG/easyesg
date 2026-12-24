@@ -1,7 +1,8 @@
 'use client';
 
-import { Select } from '@easyesg/ui';
+import { ListToolbar, Select } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import {
   BOARD_FILTER_ANY,
   BOARD_OVERDUE_FILTERS,
@@ -9,31 +10,36 @@ import {
   type BoardView,
   type NamedClient,
 } from '../../tools/board';
-import { BoardExport } from './board-export';
 import { BOARD_MESSAGES, BOARD_SHARED_MESSAGES } from '../shared/board-messages';
-import styles from '../shared/board.module.css';
 
 /**
- * S-42's filter row (`design_spec.md` S-42): the client, the validation state and the deadline, and at its end *Export
- * to Excel*. **The facets narrow the screen and never the file** — the export is the whole board, every client's open
+ * S-42's toolbar (`design_spec.md` S-42): the search, the client, the validation state and the deadline, and at its end
+ * *Export to Excel*. **The facets narrow the screen and never the file** — the export is the whole board, every client's open
  * periods, so the workbook is the same document whichever view it was asked from.
  */
 export function BoardToolbar({
+  search,
   view,
   clients,
+  action,
   onViewChangeAction,
 }: {
+  readonly search: ReactNode;
   readonly view: BoardView;
   /** The clients the board reads, by name — the client facet's options. */
   readonly clients: readonly NamedClient[];
+  /** The export's button, whose outcome the list says above itself. */
+  readonly action: ReactNode;
   readonly onViewChangeAction: (next: Partial<BoardView>) => void;
 }) {
   const t = useTranslations(BOARD_MESSAGES);
   const tWords = useTranslations(BOARD_SHARED_MESSAGES);
 
   return (
-    <div className={styles.toolbar}>
-      <div className={styles.filters}>
+    <ListToolbar
+      search={search}
+      filters={
+        <>
         <Select
           label={t('filter.client')}
           value={view.client}
@@ -64,8 +70,9 @@ export function BoardToolbar({
             label: option === BOARD_FILTER_ANY ? t('filter.anyDeadline') : t('filter.overdueOnly'),
           }))}
         />
-      </div>
-      <BoardExport />
-    </div>
+        </>
+      }
+      action={action}
+    />
   );
 }

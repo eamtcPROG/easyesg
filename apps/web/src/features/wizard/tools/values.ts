@@ -115,11 +115,11 @@ export const draftOfMembers = (members: readonly string[]): string => members.jo
  * choice is stored with no unit — visible as a gap, which validation (task 40) is what expresses —
  * rather than stored under a unit nobody picked.
  *
- * **One admitted unit is not a choice and is applied**: UX-14's *fixed by the taxonomy* branch, 25
- * of the 38 elements that carry a unit list at all.
+ * **One admitted unit is not a choice and is applied**: UX-14's *fixed by the taxonomy* branch, 27
+ * of the 40 elements that carry a unit list at all.
  *
- * `null` too where the standard states none — 40 of the 78 quantitative elements, which render no
- * unit rather than an invented one.
+ * `null` too where the standard states none — 38 of the 78 quantitative elements, a headcount or a
+ * ratio among them, which render no unit rather than an invented one.
  */
 export const unitOf = (
   field: Pick<DisclosureField, 'unitCode' | 'unitCodes'>,
@@ -236,15 +236,58 @@ export function withCommitted(
 ): DisclosureField {
   return value === undefined
     ? field
-    : {
-        ...field,
-        valueNumeric: value.valueNumeric,
-        valueText: value.valueText,
-        valueBoolean: value.valueBoolean,
-        valueDate: value.valueDate,
-        unitCode: value.unitCode,
-        state: value.state,
-        notAvailableReason: value.notAvailableReason,
-        carriedForward: value.carriedForward,
-      };
+    : answeredAs({
+        served: field,
+        answered: {
+          ...field,
+          valueNumeric: value.valueNumeric,
+          valueText: value.valueText,
+          valueBoolean: value.valueBoolean,
+          valueDate: value.valueDate,
+          unitCode: value.unitCode,
+          state: value.state,
+          notAvailableReason: value.notAvailableReason,
+          carriedForward: value.carriedForward,
+        },
+      });
+}
+
+/**
+ * A field as it stands with a write still in the queue (task 292) — a site's card draws its pin and its title from the
+ * answer the reader has just given, and a chosen address must be seen in the fields at once, offline too. **What the
+ * write leaves out is empty**, which is how the store reads an absent column.
+ */
+export function withPending(field: DisclosureField, write: DisclosureValueWrite | undefined): DisclosureField {
+  return write === undefined
+    ? field
+    : answeredAs({
+        served: field,
+        answered: {
+          ...field,
+          valueNumeric: write.valueNumeric ?? null,
+          valueText: write.valueText ?? null,
+          valueBoolean: write.valueBoolean ?? null,
+          valueDate: write.valueDate ?? null,
+          unitCode: write.unitCode ?? null,
+          state: write.state,
+          notAvailableReason: write.notAvailableReason ?? null,
+          carriedForward: write.carriedForward ?? false,
+        },
+      });
+}
+
+/**
+ * A field given an answer since it was read (task 292), as the next read of the step would serve it: **it is still the
+ * company record's only while it says what the record gave**, and an answer emptied stays empty, because a row in any
+ * state is a decision and the record's default is offered to none (`read-wizard-step.use-case.ts`).
+ */
+function answeredAs({
+  served,
+  answered,
+}: {
+  readonly served: DisclosureField;
+  readonly answered: DisclosureField;
+}): DisclosureField {
+  const now = { ...answered, defaultValue: null };
+  return { ...now, fromRecord: served.fromRecord && draftOf(now) === draftOf(served) };
 }

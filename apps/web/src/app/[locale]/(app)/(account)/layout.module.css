@@ -14,12 +14,23 @@
    Record's own measure hold, and `scroll-padding` is `<main>`'s block inset, for the router's scroll after a
    navigation — the `(workspace)` layout's stylesheet says why. */
 .scroll {
+  /* Keeps what it holds inside it — `shared/app-frame.module.css` says why. */
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
   min-inline-size: 0;
   overflow-y: auto;
   scroll-padding-block-start: var(--page-block);
+  /* Kept clear of the support request that floats at the window's foot — the workspace layout's stylesheet says why. */
+  scroll-padding-block-end: var(--floating-block-size, 0px);
+  padding-block-end: var(--floating-block-size, 0px);
+}
+
+/* A screen drawn on the page ground — both of these, since task 289 — says so on its root, and the region takes it: the
+   workspace layout's rule, whose stylesheet gives the reason. */
+.scroll:has([data-sunken-ground]) {
+  background: var(--surface-sunken);
 }
 
 /* `(workspace)`'s insets. */

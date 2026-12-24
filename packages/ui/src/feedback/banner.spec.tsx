@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Banner } from './banner';
-import { CALLOUT_INTENT } from './callout';
+import { CALLOUT_INTENT } from './callout-vocabulary';
 
 /**
  * The banner's contract (task 35.2): polite, three-part, and never a dismiss control — the parts
@@ -11,7 +11,7 @@ describe('Banner (§8.3)', () => {
   it('is a polite status region carrying all three parts', () => {
     render(
       <Banner
-        intent={CALLOUT_INTENT.ATTENTION}
+        intent={CALLOUT_INTENT.WARNING}
         title="Changes not yet sent"
         action={<button type="button">Retry</button>}
       >

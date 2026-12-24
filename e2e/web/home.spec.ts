@@ -204,9 +204,14 @@ test('a period nobody has started is a row with an action (UC-67, FR-23)', async
   // region that dropped the filing, or a chip leaking into the attention list, changes a count here.
   await expect(rows.getByText('perioada 2025 nu are încă un raport')).toHaveCount(1);
   await expect(rows.getByText('Neînceput')).toHaveCount(1);
-  // The creation flow, with the entity already chosen, from both — one rule (`FilingAction`) in two places. A row
-  // whose action pointed at the bare creation screen would make the reader re-answer a question this row knows.
-  await expect(rows.getByRole('link', { name: 'Începeți raportul' })).toHaveCount(2);
+  // The creation flow, with the entity already chosen, from both — one rule (`filingStepOf`) in two places. A row
+  // whose action pointed at the bare creation screen would make the reader re-answer a question this row knows. The
+  // table's is a button in a column of them since task 288, so it is named for its filing where the sentence's is not.
+  const inSentence = rows.getByRole('link', { name: 'Începeți raportul', exact: true });
+  const inTable = rows.getByRole('link', { name: `Începeți raportul ${RUN_PREFIX}-Moara · 2025`, exact: true });
+  await expect(inSentence).toHaveCount(1);
+  await expect(inTable).toHaveText('Începeți');
+  for (const way of [inSentence, inTable]) await expect(way).toHaveAttribute('href', /\/reports\/new\?entity=/u);
   // And the heading's own way in (task 255), which knows no entity, for a member who may write.
   await expect(page.getByRole('link', { name: 'Raport nou' })).toHaveCount(1);
 });
@@ -253,7 +258,7 @@ test('offers a viewer no way to start a report', async ({ page }) => {
 
   await page.reload();
   await expect(page.getByText(`${RUN_PREFIX}-Vizitator`)).toHaveCount(2);
-  await expect(page.getByRole('link', { name: 'Începeți raportul' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /^Începeți raportul/u })).toHaveCount(0);
   // Nor the heading's *New report* (task 255), the same write from a place that knows no entity.
   await expect(page.getByRole('link', { name: 'Raport nou' })).toHaveCount(0);
 });
@@ -311,14 +316,16 @@ test('an archived entity’s periods stay listed, ask for nothing, and say why (
   const unstarted = page.getByRole('listitem').filter({ hasText: `${RUN_PREFIX}-Veche` });
   await expect(unstarted).toHaveCount(1);
   await expect(unstarted.getByText('Entitate arhivată')).toHaveCount(1);
-  await expect(unstarted.getByRole('link', { name: 'Începeți raportul' })).toHaveCount(0);
+  await expect(unstarted.getByRole('link', { name: /^Începeți raportul/u })).toHaveCount(0);
   await expect(page.getByText('Termen depășit')).toHaveCount(0);
   await expect(page.getByText('Nimic în așteptare')).toBeVisible();
 
   // The report still opens from its row, and is not offered as where the reader left off.
   const started = page.getByRole('listitem').filter({ hasText: `${RUN_PREFIX}-Arhiva` });
   await expect(started).toHaveCount(1);
-  await expect(started.getByRole('link', { name: 'Deschideți raportul' })).toHaveCount(1);
+  await expect(
+    started.getByRole('link', { name: `Deschideți raportul ${RUN_PREFIX}-Arhiva · 2024`, exact: true }),
+  ).toHaveCount(1);
   // No resume card at all — no *Continue* in any of its words, whichever module it would have named.
   await expect(page.getByRole('heading', { name: 'Unde ați rămas' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: /^Continuați/u })).toHaveCount(0);

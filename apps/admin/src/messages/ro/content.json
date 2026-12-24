@@ -2,6 +2,11 @@
   "title": "Conținut și traduceri",
   "lede": "Articolele de ajutor, temele lor și textele planurilor, scrise separat în fiecare limbă. O modificare devine vizibilă doar după ce un set revizuit este publicat.",
   "loading": "Se încarcă conținutul",
+  "views": {
+    "items": "Elemente",
+    "fallback": "Texte fără traducere",
+    "locales": "Limbi oferite"
+  },
   "newItem": "{kind} nou",
   "publishSet": "Publicați setul revizuit",
   "published": "Setul a fost publicat. Este în vigoare pentru toate organizațiile.",

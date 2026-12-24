@@ -5,12 +5,16 @@ import {
   type OrganizationRegisterRow,
   type RaiseSupportAccessRequest,
 } from '@easyesg/contracts';
-import { BUTTON_VARIANT, Button, Panel, useDismissible } from '@easyesg/ui';
+import { BUTTON_VARIANT, Button, useDismissible } from '@easyesg/ui';
 import { FormSummary, FormTextArea, FormTextField } from '@easyesg/ui/forms';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
+import { FormActions } from '~/shared/form-actions';
+import { FormFields } from '~/shared/form-fields';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
 import { SUPPORT_ACCESS_QUERY_KEY, raiseSupportAccess } from '../../../queries/support-access';
 import { isUnknownTicket } from '../../../tools/support-access-request-refusal';
 
@@ -72,11 +76,8 @@ export function RequestForm({
   });
 
   return (
-    <section aria-label={t('region')}>
-      <Panel className="flex flex-col gap-[var(--space-4)]">
-        <h2 className="t-heading-3">{t('title')}</h2>
-        <p className="t-body text-[var(--text-muted)]">{t('lede')}</p>
-
+    <ScreenCard id="support-access-request" title={t('title')} description={t('lede')}>
+      <ScreenCardBody>
         {shownFailure === null ? null : (
           <ExpiringRefusal
             failure={shownFailure}
@@ -99,46 +100,48 @@ export function RequestForm({
           method="post"
           onSubmit={(event) => void submit(event)}
           noValidate
-          className="flex flex-col gap-[var(--space-4)]"
+          className="flex flex-col gap-[var(--space-6)]"
         >
           <FormSummary control={control} title={t('summaryTitle')} />
 
-          <FormTextField
-            control={control}
-            name="ticketReference"
-            label={t('ticketLabel')}
-            help={t('ticketHelp')}
-            autoComplete="off"
-            rules={{
-              required: t('ticketMissing'),
-              validate: (value) => value.trim() !== '' || t('ticketMissing'),
-              maxLength: { value: TICKET_MAX, message: t('ticketTooLong') },
-            }}
-          />
+          <FormFields>
+            <FormTextField
+              control={control}
+              name="ticketReference"
+              label={t('ticketLabel')}
+              help={t('ticketHelp')}
+              autoComplete="off"
+              rules={{
+                required: t('ticketMissing'),
+                validate: (value) => value.trim() !== '' || t('ticketMissing'),
+                maxLength: { value: TICKET_MAX, message: t('ticketTooLong') },
+              }}
+            />
 
-          <FormTextArea
-            control={control}
-            name="reason"
-            label={t('reasonLabel')}
-            help={t('reasonHelp')}
-            autoComplete="off"
-            rules={{
-              required: t('reasonMissing'),
-              validate: (value) => value.trim() !== '' || t('reasonMissing'),
-              maxLength: { value: REASON_MAX, message: t('reasonTooLong') },
-            }}
-          />
+            <FormTextArea
+              control={control}
+              name="reason"
+              label={t('reasonLabel')}
+              help={t('reasonHelp')}
+              autoComplete="off"
+              rules={{
+                required: t('reasonMissing'),
+                validate: (value) => value.trim() !== '' || t('reasonMissing'),
+                maxLength: { value: REASON_MAX, message: t('reasonTooLong') },
+              }}
+            />
+          </FormFields>
 
-          <div className="flex flex-wrap gap-[var(--space-3)]">
+          <FormActions>
             <Button type="submit" busy={isPending}>
               {t('submit')}
             </Button>
             <Button type="button" variant={BUTTON_VARIANT.SECONDARY} onClick={onCancel}>
               {t('cancel')}
             </Button>
-          </div>
+          </FormActions>
         </form>
-      </Panel>
-    </section>
+      </ScreenCardBody>
+    </ScreenCard>
   );
 }

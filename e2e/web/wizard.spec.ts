@@ -10,6 +10,7 @@ import {
   type SeedReportInput,
   verificationTokenFor,
 } from './support/db';
+import { untilCookieBanner } from './support/cookie-banner';
 import { untilHydrated } from './support/hydration';
 
 /**
@@ -262,13 +263,13 @@ test('opens B1 pre-filled, stores what the reporter accepts, and groups the site
   await expect(first.getByRole('textbox', { name: 'Localitatea amplasamentului' })).toHaveValue('Chișinău');
   await expect(second.getByRole('textbox', { name: 'Localitatea amplasamentului' })).toHaveValue('Bălți');
 
-  // Task 180.3: each site is called what the company calls it, and what the record gave says so. **Exactly two markers
-  // a site** — its town and its country, all the fixture's snapshot gives — so a marker on a field the record said
-  // nothing about, or one missing, fails here.
+  // Task 180.3: each site is called what the company calls it, and what the record gave says so. **Exactly one marker a
+  // site** since task 292, in the card's foot: everything answered in it — its town and its country, all the fixture's
+  // snapshot gives — came from one place, so the card says it once.
   await expect(page.getByRole('group', { name: 'Amplasament 1 — Hala' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Amplasament 2 — Depozit' })).toBeVisible();
-  await expect(first.getByText('Din fișa companiei', { exact: true })).toHaveCount(2);
-  await expect(second.getByText('Din fișa companiei', { exact: true })).toHaveCount(2);
+  await expect(first.getByText('Din fișa companiei', { exact: true })).toHaveCount(1);
+  await expect(second.getByText('Din fișa companiei', { exact: true })).toHaveCount(1);
 
   // Task 179.2: B1 opens with what the report is — its basis — and the sites come after the single questions, though
   // the standard orders them first. Measured on the page, because the order is the claim. **Since task 78.3 the basis is
@@ -421,18 +422,20 @@ test('B2 renders and stores each of its kinds, with no code of its own (UC-20)',
   await expect(yes).toBeChecked();
 
   /*
-   * 4 — `enumeration_set`, and **the assertion is that it is searchable, not that it is a
-   *     combobox** (found by review). `Select` and `Combobox` both expose `role="combobox"`, so a
-   *     visibility check cannot tell a multi-select over the taxonomy's members from the
-   *     Select a long single choice renders — an `ENUMERATION_SET` mis-dispatched to a
-   *     `Select` would satisfy it exactly as well as correct code. Typing is what distinguishes
-   *     them: only `Combobox` filters, and a `Select` trigger takes no text at all.
+   * 4 — `enumeration_set`, and **the assertion is that it takes several answers**: a set mis-dispatched to the control of
+   *     a single choice would show the same list and hold one. Short enough to stand on the page since task 290, so every
+   *     member is a tile to tick; a long one is still the search, which B1's activity codes hold.
    */
-  const issues = page.getByRole('combobox', {
+  const issues = page.getByRole('group', {
     name: 'Aspectele de sustenabilitate abordate prin practică, politică și/sau inițiativă viitoare',
   });
-  await issues.fill('clim');
-  await expect(page.getByRole('option').first()).toBeVisible();
+  const tiles = issues.getByRole('checkbox');
+  expect(await tiles.count()).toBeGreaterThan(1);
+  const [firstIssue, secondIssue] = await tiles.all();
+  await firstIssue.check();
+  await secondIssue.check();
+  await expect(firstIssue).toBeChecked();
+  await expect(secondIssue).toBeChecked();
 
   // The store is the fact, not the indicator (NFR-56). One text and one numeric, because those are
   // two different value columns and a dispatch that got either wrong would still look right.
@@ -508,6 +511,7 @@ test('C1 opens by saying when the Comprehensive Module was added, then renders a
   const rail = page.getByRole('navigation', { name: 'Secțiunile raportului' });
   const add = rail.getByRole('button', { name: 'Adăugați C1 – C9' });
   await untilHydrated(add);
+  await untilCookieBanner(page);
   await add.click();
   await page.waitForURL(`**/reports/${reportId}/C1`);
 
@@ -569,6 +573,86 @@ test('C1 opens by saying when the Comprehensive Module was added, then renders a
   await expect(
     page.getByRole('textbox', { name: 'Описание значимых групп предлагаемых продуктов и/или услуг' }),
   ).toHaveValue('Pâine și covrigi, 61 % din venituri.');
+});
+
+/**
+ * Holds every save of the report's answers on its way for `delayMs` — a slow connection, which is when a change of the
+ * report's modules can overtake an answer already given.
+ */
+async function slowSaves(page: Page, input: { readonly reportId: string; readonly delayMs: number }): Promise<void> {
+  await page.route(`**/api/v1/reports/${input.reportId}/values`, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, input.delayMs));
+    await route.continue();
+  });
+}
+
+/**
+ * What the wizard holds unsent goes before a change of the report's modules (task 301; UX-37; `architecture.md`
+ * §12.5.6's task-301 row). Opening B1 saves the answers it shows, the basis for preparation among them, and that basis
+ * is the scope's: arriving after the scope moved, it was refused, and every step read *failed* over nothing the reader
+ * had done.
+ *
+ * **The store is asked before the indicator**, which reads *saved* while a save is inside its budget.
+ */
+test('adding the Comprehensive Module waits for what B1 is still saving, and nothing is refused (task 301)', async ({
+  page,
+}) => {
+  const reportId = await signedInWithReport(page, 'raise-unsent');
+  const organizationId = organizationOf.get(reportId) ?? '';
+  await slowSaves(page, { reportId, delayMs: 2_000 });
+  await page.goto(`/reports/${reportId}/B1`);
+  const add = page
+    .getByRole('navigation', { name: 'Secțiunile raportului' })
+    .getByRole('button', { name: 'Adăugați C1 – C9' });
+  await untilHydrated(add);
+  await untilCookieBanner(page);
+  await add.click();
+  await page.waitForURL(`**/reports/${reportId}/C1`);
+
+  await expect
+    .poll(async () => (await disclosureValueOf({ organizationId, reportId, elementKey: 'BasisForPreparation' }))?.valueText, {
+      timeout: 15_000,
+    })
+    .toBe('vsme:OptionBBasicModuleAndComprehensiveModuleMember');
+  await expect(page.getByRole('status', { name: 'Starea salvării' })).toHaveText(/sunt salvate/u);
+});
+
+/**
+ * And removing it, where what would be refused is the reader's own answer: the dialogue says every answer is kept, and
+ * one given in C1 a moment before is among them.
+ */
+test('removing the Comprehensive Module keeps an answer that was still being saved (task 301)', async ({ page }) => {
+  const reportId = await signedInWithReport(page, 'lower-unsent', { comprehensive: true });
+  const organizationId = organizationOf.get(reportId) ?? '';
+  await slowSaves(page, { reportId, delayMs: 3_000 });
+  await page.goto(`/reports/${reportId}/C1`);
+  const products = page.getByRole('textbox', {
+    name: 'Descrierea grupelor semnificative de produse și/sau servicii oferite',
+  });
+  await untilHydrated(products);
+  await products.fill('Pâine și covrigi.');
+  await products.blur();
+  await page.getByRole('button', { name: 'Mai multe acțiuni pentru acest raport' }).click();
+  await page.getByRole('menuitem', { name: 'Eliminați Modulul cuprinzător…' }).click();
+  await page
+    .getByRole('alertdialog', { name: 'Eliminați Modulul cuprinzător din acest raport?' })
+    .getByRole('button', { name: 'Eliminați modulul' })
+    .click();
+  await page.waitForURL(new RegExp(`/reports/${reportId}/B\\d+$`, 'u'));
+
+  await expect
+    .poll(
+      async () =>
+        (
+          await disclosureValueOf({
+            organizationId,
+            reportId,
+            elementKey: 'DescriptionOfSignificantGroupsOfProductsAndOrServicesOffered',
+          })
+        )?.valueText,
+      { timeout: 15_000 },
+    )
+    .toBe('Pâine și covrigi.');
 });
 
 /**
@@ -800,20 +884,15 @@ test('B3 reports energy along its breakdown, named by member (UC-21)', async ({ 
   const group = page.getByRole('group', { name: 'Consumul de energie din combustibili' });
   await expect(group).toBeVisible();
 
-  // **`exact`, and the ambiguity it resolves is the standard's own.** The total is *"Total energie
-  // regenerabilă și neregenerabilă"*, which CONTAINS the renewable member's whole name — so a
-  // default substring match resolves two textboxes and strict mode refuses. Nested member names are
-  // a property of the breakdown, not a locator accident, which is why this is exactness rather than
-  // a `.first()` (the root file's rule: a test that works around an ambiguity is its only record).
-  for (const member of [
-    'Total energie regenerabilă și neregenerabilă',
-    'Energie regenerabilă',
-    'Energie neregenerabilă',
-  ]) {
+  // **`exact`, because the total's name contains the renewable member's whole name** — *Total energie regenerabilă și
+  // neregenerabilă* — so a substring match would resolve two groups.
+  for (const member of ['Energie regenerabilă', 'Energie neregenerabilă']) {
     await expect(group.getByRole('textbox', { name: member, exact: true })).toBeVisible();
   }
-  // Exactly three, so a fourth member appearing — or the total being dropped — fails here.
-  await expect(group.getByRole('textbox')).toHaveCount(3);
+  // Exactly two: the total is worked out and nobody types it (task 290; FR-29).
+  await expect(group.getByRole('textbox')).toHaveCount(2);
+  const total = group.getByRole('group', { name: 'Total energie regenerabilă și neregenerabilă', exact: true });
+  await expect(total).toContainText('Se calculează din câmpurile alăturate.');
 
   // The member is stored, not just displayed: §7.3 keys a value by (element, dimension, ordinal),
   // and a breakdown that wrote every row to the undimensioned key would look right and hold one.
@@ -833,27 +912,29 @@ test('B3 reports energy along its breakdown, named by member (UC-21)', async ({ 
       timeout: 15_000,
     })
     .toBe('120');
+  // …with the unit its box shows, which is what the check against total energy compares it by…
+  expect((await disclosureValueOf({ ...stored, dimensionKey: 'RenewableEnergyMember' }))?.unitCode).toBe('MWh');
   // …and the undimensioned row — the one a breakdown that ignored its members would have written —
   // does not exist. Without this the case passes on exactly the defect it names.
   expect(await disclosureValueOf(stored)).toBeNull();
 
-  // **The total is an answer too** (task 217). It is the row the screen offers first, and the api
-  // refused it — so a reporter's total never saved, and every edit after it waited behind the refusal.
-  // Filled here and read from the store, because the indicator alone said *failed* and nothing checked it.
-  const total = group.getByRole('textbox', { name: 'Total energie regenerabilă și neregenerabilă', exact: true });
-  await total.fill('300');
-  await total.blur();
-  await expect(page.getByRole('status', { name: 'Starea salvării' })).toHaveText(/sunt salvate/u, {
-    timeout: 15_000,
-  });
-  await expect
-    .poll(
-      async () =>
-        (await disclosureValueOf({ ...stored, dimensionKey: 'TotalRenewableAndNonRenewableEnergyMember' }))
-          ?.valueNumeric,
-      { timeout: 15_000 },
-    )
-    .toBe('300');
+  // **The total follows its parts, on the page and in the store** (task 290) — with no reload between, since the answer
+  // to the write carries the figure it moved.
+  const storedTotal = async () =>
+    (await disclosureValueOf({ ...stored, dimensionKey: 'TotalRenewableAndNonRenewableEnergyMember' }))?.valueNumeric;
+  await expect(total).toContainText('Calculat: 120');
+  await expect.poll(storedTotal, { timeout: 15_000 }).toBe('120');
+
+  const other = group.getByRole('textbox', { name: 'Energie neregenerabilă', exact: true });
+  await other.fill('380');
+  await other.blur();
+  await expect(total).toContainText('Calculat: 120 + 380', { timeout: 15_000 });
+  // In MWh, as the workbook heads the whole breakdown (OQ-22), so to two places like electricity's — while the line
+  // beneath says each part as it was typed.
+  await expect(total.getByText('500,00', { exact: true })).toBeVisible();
+  // The two boxes and the total, each with its unit.
+  await expect(group.getByText('MWh', { exact: true })).toHaveCount(3);
+  await expect.poll(storedTotal, { timeout: 15_000 }).toBe('500');
 });
 
 /**
@@ -969,8 +1050,9 @@ test('B7 reports waste against an entry of the published list, and says whose la
   const entry = page.getByRole('group', { name: 'Wastes from mineral metalliferous excavation' });
   // **Six figures on this row, not three.** EFRAG's sheet shows three quantity columns and a
   // mass-or-volume switch; the taxonomy models six elements, and §12.5.6 records the divergence
-  // rather than inventing the pairing rule a switch would need.
-  await expect(entry.getByRole('textbox')).toHaveCount(6);
+  // rather than inventing the pairing rule a switch would need. **Four are asked**: the two totals are their parts',
+  // worked out and typed by nobody (task 290).
+  await expect(entry.getByRole('textbox')).toHaveCount(4);
 
   const diverted = entry.getByRole('textbox', {
     name: 'Deșeuri direcționate spre reciclare sau reutilizare (masă)',
@@ -992,6 +1074,11 @@ test('B7 reports waste against an entry of the published list, and says whose la
     )
     .toMatchObject({ valueNumeric: '340', unitCode: 'kg' });
   expect(await disclosureValueOf(stored)).toBeNull();
+  // The mass total took the one part entered; the volume total, none of whose parts is, stays empty.
+  await expect(entry.getByText('340', { exact: true })).toHaveCount(1, { timeout: 15_000 });
+  // Said on a row the step was not read with: the entry was named in the browser.
+  await expect(entry.getByText('Calculat: 340', { exact: true })).toHaveCount(1);
+  await expect(entry.getByText(/^Calculat: /u)).toHaveCount(1);
 });
 
 /**
@@ -1075,7 +1162,7 @@ test('B8 asks headcount per named country, and turnover only past fifty (UC-26)'
   // brought the question, the question it brought, and the way back to that answer — never an element key.
   const appeared = page.getByRole('status').filter({ hasText: 'acest pas vă întreabă și' });
   await expect(appeared).toHaveCount(1);
-  await expect(appeared).toContainText('la „Numărul de angajați” în B1 ați răspuns 50, adică 50 sau mai mult');
+  await expect(appeared).toContainText('La „Numărul de angajați” în B1 ați răspuns 50. De la 50 în sus');
   await expect(appeared).toContainText('Rata de fluctuație a personalului');
   await expect(appeared).not.toContainText('EmployeeTurnoverRate');
   await expect(appeared.getByRole('link', { name: 'Vedeți răspunsul din B1' })).toHaveAttribute(
@@ -1083,7 +1170,7 @@ test('B8 asks headcount per named country, and turnover only past fifty (UC-26)'
     /\/B1#disclosure-NumberOfEmployees/u,
   );
   // Dismissed, it stays dismissed — the reader's, for this tab's session — once the page has read the store again.
-  await appeared.getByRole('button', { name: 'Ascundeți nota' }).click();
+  await page.getByRole('button', { name: 'Ascundeți nota' }).click();
   await expect(appeared).toHaveCount(0);
   await page.reload();
   // Hydrated, or the absence below is the server's HTML, which draws no note at all and could not fail.
@@ -1254,7 +1341,7 @@ test('a field can be declared not available, with a reason, and answered after a
   // returns to unanswered rather than to a value the reporter withdrew, and the reason goes with
   // the state it explained — the store's own `CHECK` pairs the two. Unanswered is a row holding
   // nothing, in state `ok`: a row's state is an answer's kind and never a verdict (182/17, task 41.2).
-  await url.getByRole('button', { name: 'Reveniți la completare' }).click();
+  await url.getByRole('button', { name: 'Completați totuși acest câmp' }).click();
   await expect
     .poll(async () => await disclosureValueOf(stored), { timeout: 15_000 })
     .toMatchObject({ state: 'ok', notAvailableReason: null, valueText: null });
@@ -2068,7 +2155,7 @@ test('last year’s value shows beside this year’s, and carries forward marked
   await expect(energy).toContainText('1.240');
 
   // **UC-46 in one action.** The field is empty, so carrying forward is offered.
-  await energy.getByRole('button', { name: 'Preluați valoarea' }).click();
+  await energy.getByRole('button', { name: 'Folosiți răspunsul de anul trecut' }).click();
 
   // The store is the fact (NFR-56) — and the **mark** is half of it: FR-47 requires the value be
   // carried *and marked*, so a write that copied the number and dropped the flag would satisfy a
@@ -2090,7 +2177,7 @@ test('last year’s value shows beside this year’s, and carries forward marked
   // And the offer is gone, because the field now holds this year's answer — overwriting an answer
   // is a different act from filling an empty field (UC-46's trigger).
   await expect(
-    page.getByRole('group', { name: 'Consumul total de energie' }).getByRole('button', { name: 'Preluați valoarea' }),
+    page.getByRole('group', { name: 'Consumul total de energie' }).getByRole('button', { name: 'Folosiți răspunsul de anul trecut' }),
   ).toHaveCount(0);
 
   // **FR-47 item 4's confirm** (task 191; UX-32 as amended, 182/29): a value read and found right is confirmed without
@@ -2221,9 +2308,13 @@ test('C6 asks what its policy covers after its yes, and the other content after 
   const policy = main.getByRole('radiogroup', {
     name: 'Întreprinderea are un cod de conduită sau o politică privind drepturile omului pentru forța de muncă proprie',
   });
-  const contents = main.getByRole('combobox', {
-    name: 'Tipul de conținut acoperit de codul de conduită sau de politica privind drepturile omului pentru forța de muncă proprie',
-  });
+  // Six members, so each is a tile on the page (task 290).
+  const contents = main
+    .getByRole('group', {
+      name: 'Tipul de conținut acoperit de codul de conduită sau de politica privind drepturile omului pentru forța de muncă proprie',
+    })
+    .getByRole('checkbox');
+  const otherContent = contents.and(main.getByRole('checkbox', { name: 'Alt conținut', exact: true }));
   const other = main.getByRole('textbox', {
     name: 'Precizarea altor tipuri de conținut acoperite de codul de conduită sau de politica privind drepturile omului',
   });
@@ -2236,22 +2327,20 @@ test('C6 asks what its policy covers after its yes, and the other content after 
   const yes = policy.getByRole('radio', { name: FIELD_WORDS.yes, exact: true });
   await untilHydrated(yes);
   await yes.check();
-  await expect(contents).toBeVisible({ timeout: 15_000 });
+  // C6 offers its whole domain, accident prevention among it — C7 offers five of these (task 79.7).
+  await expect(contents).toHaveCount(6, { timeout: 15_000 });
   const note = page.getByRole('status').filter({ hasText: 'acest pas vă întreabă și' });
   await expect(note).toHaveCount(1);
   await expect(note).not.toContainText(' în C6');
   const top = async (locator: typeof policy) => (await locator.boundingBox())?.y ?? Number.NaN;
-  expect(await top(policy)).toBeLessThan(await top(contents));
+  expect(await top(policy)).toBeLessThan(await top(otherContent));
   await expect(other).toHaveCount(0);
 
-  // C6 offers its whole domain, accident prevention among it — C7 offers five of these (task 79.7); *other* asks its
-  // specification, beneath the choice.
-  await untilHydrated(contents);
-  await contents.click();
-  await expect(page.getByRole('option')).toHaveCount(6);
-  await page.getByRole('option', { name: 'Alt conținut', exact: true }).click();
+  // *Other* asks its specification, beneath the choice.
+  await untilHydrated(otherContent);
+  await otherContent.check();
   await expect(other).toBeVisible({ timeout: 15_000 });
-  expect(await top(contents)).toBeLessThan(await top(other));
+  expect(await top(otherContent)).toBeLessThan(await top(other));
   await other.fill('Dreptul la concediu pentru îngrijirea unui copil bolnav');
   await other.blur();
   await expect
@@ -2284,7 +2373,9 @@ test('C7 takes two answers of no as the nil return, and a run finds the module c
   const incidents = main.getByRole('radiogroup', {
     name: 'Întreprinderea are incidente confirmate privind drepturile omului în cadrul forței de muncă proprii',
   });
-  const rights = main.getByRole('combobox', { name: 'Tipul de drept al omului vizat de incidentul confirmat' });
+  const rights = main
+    .getByRole('group', { name: 'Tipul de drept al omului vizat de incidentul confirmat' })
+    .getByRole('checkbox');
   const actions = main.getByRole('textbox', { name: 'Descrierea măsurilor luate pentru soluționarea incidentelor confirmate' });
 
   // Nothing that follows an incident is asked before one is confirmed (task 80.1).
@@ -2295,13 +2386,9 @@ test('C7 takes two answers of no as the nil return, and a run finds the module c
   const yes = incidents.getByRole('radio', { name: FIELD_WORDS.yes, exact: true });
   await untilHydrated(yes);
   await yes.check();
-  await expect(rights).toBeVisible({ timeout: 15_000 });
+  await expect(rights).toHaveCount(5, { timeout: 15_000 });
+  await expect(main.getByRole('checkbox', { name: 'Prevenirea accidentelor' })).toHaveCount(0);
   await expect(actions).toBeVisible();
-  await untilHydrated(rights);
-  await rights.click();
-  await expect(page.getByRole('option')).toHaveCount(5);
-  await expect(page.getByRole('option', { name: 'Prevenirea accidentelor' })).toHaveCount(0);
-  await page.keyboard.press('Escape');
 
   // **The nil return**: two answers of no, which take the follow-ons away again.
   for (const name of [

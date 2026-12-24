@@ -1,5 +1,6 @@
 'use client';
 
+import { Check, RotateCcw, TriangleAlert } from 'lucide-react';
 import { AlertDialog } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { Button } from '../primitives/button';
@@ -22,6 +23,10 @@ import { useReturnFocus } from './use-return-focus';
  * their historical contributions remain attributed in the change history"* — and a dialogue that
  * left it to the caller's `consequence` prose would make it optional in practice.
  *
+ * **`undo` is UX-71's**: how the action is taken back, where it can be. Each fact is a point with a mark of its own (task
+ * 288, as the review's board draws them) — what stops, what stays, the way back — so a reader who reads only the first
+ * words of each still knows which is which. The marks are decorative; the sentences say it.
+ *
  * **Radix AlertDialog, not a native `<dialog>` — corrected 26 Aug 2026** (project owner, task 26.4's
  * component review), under §11.5's fifth recorded addition. The native modal is better tech taken
  * alone: `showModal()` gives the browser's own top layer, focus containment, an inert background,
@@ -39,7 +44,8 @@ import { useReturnFocus } from './use-return-focus';
  * Distinguished from an ordinary confirmation by the destructive button variant and by naming the
  * object in the heading (UX-71's principle, applied to the reversible-but-consequential case).
  *
- * States (§8.1, the applicable subset): rest · confirming (pending-async on the primary action).
+ * States (§8.1, the applicable subset): rest · confirming (pending-async on the primary action) · not yet confirmable,
+ * while part of what the reader decides on is still being found out (task 296) — the act alone is held, never the way out.
  * There is no error state — a failed confirmation is the *screen's* to report, beside the thing
  * that failed, because the dialogue is gone by then.
  */
@@ -47,12 +53,16 @@ export interface ConsequenceDialogueProps {
   readonly open: boolean;
   /** What is being acted on, by name. UX-70: never a category, always the specific object. */
   readonly object: ReactNode;
+  /** Which one of it, on a second line — a period's year and days beneath its company. */
+  readonly detail?: ReactNode;
   /** The heading. Localized by the caller, and it should name the action. */
   readonly title: ReactNode;
   /** What will stop, change or be lost. Specific to this object. */
   readonly consequence: ReactNode;
   /** What will NOT change — UX-69's reassurance. Omitted where nothing survives the action. */
   readonly retained?: ReactNode;
+  /** How the action is taken back, and at what cost. Omitted where it cannot be, which `consequence` then says. */
+  readonly undo?: ReactNode;
   readonly confirmLabel: ReactNode;
   readonly cancelLabel: ReactNode;
   /**
@@ -62,6 +72,12 @@ export interface ConsequenceDialogueProps {
    */
   readonly failure?: ReactNode;
   readonly busy?: boolean;
+  /**
+   * False while the facts above are not all in — a count still running (task 296). The confirming button is drawn and
+   * cannot be pressed; the caller's `consequence` says what is awaited. Not `busy`, which also holds the reader in:
+   * nothing has been asked for yet, so leaving is still theirs.
+   */
+  readonly confirmable?: boolean;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
 }
@@ -69,13 +85,16 @@ export interface ConsequenceDialogueProps {
 export function ConsequenceDialogue({
   open,
   object,
+  detail,
   title,
   consequence,
   retained,
+  undo,
   confirmLabel,
   cancelLabel,
   failure,
   busy = false,
+  confirmable = true,
   onConfirm,
   onCancel,
 }: ConsequenceDialogueProps) {
@@ -102,16 +121,33 @@ export function ConsequenceDialogue({
         >
           <AlertDialog.Title className={`t-heading-3 ${styles.title}`}>{title}</AlertDialog.Title>
 
-          {/* One Description spanning all three facts, so assistive technology is given the whole
+          {/* One Description spanning every fact, so assistive technology is given the whole
               case rather than the middle sentence of it. `asChild` because Description renders a
-              `<p>` by default and these are three paragraphs. */}
+              `<p>` by default and these are several paragraphs. */}
           <AlertDialog.Description asChild>
-            <div>
-              {/* The object gets its own line rather than being folded into the prose: UX-70 asks
+            <div className={styles.facts}>
+              {/* The object gets its own box rather than being folded into the prose: UX-70 asks
                   for it to be named, and a name inside a sentence is one a reader skims past. */}
-              <p className={`t-body-strong ${styles.object}`}>{object}</p>
-              <p className={`t-body ${styles.consequence}`}>{consequence}</p>
-              {retained ? <p className={`t-body ${styles.retained}`}>{retained}</p> : null}
+              <div className={styles.object}>
+                <p className={styles.objectName}>{object}</p>
+                {detail ? <p className={styles.objectDetail}>{detail}</p> : null}
+              </div>
+              <p className={styles.point}>
+                <TriangleAlert aria-hidden="true" className={`${styles.mark} ${styles.stops}`} />
+                <span>{consequence}</span>
+              </p>
+              {retained ? (
+                <p className={styles.point}>
+                  <Check aria-hidden="true" className={`${styles.mark} ${styles.stays}`} />
+                  <span>{retained}</span>
+                </p>
+              ) : null}
+              {undo ? (
+                <p className={styles.point}>
+                  <RotateCcw aria-hidden="true" className={styles.mark} />
+                  <span>{undo}</span>
+                </p>
+              ) : null}
             </div>
           </AlertDialog.Description>
 
@@ -122,14 +158,14 @@ export function ConsequenceDialogue({
                 under the pointer, on a dialogue whose other button is destructive. Closing is left
                 to `onOpenChange` above. */}
             <AlertDialog.Cancel asChild>
-              <Button variant={BUTTON_VARIANT.SUBTLE} disabled={busy}>
+              <Button variant={BUTTON_VARIANT.SECONDARY} disabled={busy}>
                 {cancelLabel}
               </Button>
             </AlertDialog.Cancel>
             {/* Deliberately NOT `AlertDialog.Action`: that part closes the dialogue itself, which
                 fires `onOpenChange(false)` while `busy` is still false — so a confirmation would
                 report a cancellation on its way out. The caller closes by setting `open`. */}
-            <Button variant={BUTTON_VARIANT.DESTRUCTIVE} busy={busy} onClick={onConfirm}>
+            <Button variant={BUTTON_VARIANT.DESTRUCTIVE} busy={busy} disabled={!confirmable} onClick={onConfirm}>
               {confirmLabel}
             </Button>
           </div>

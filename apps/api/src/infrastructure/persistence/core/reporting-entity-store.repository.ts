@@ -203,6 +203,13 @@ export class ReportingEntityStoreRepository
     return toEntity(rows[0], sites.get(entityId) ?? [], members.get(entityId) ?? []);
   }
 
+  async holdEntity(entityId: string): Promise<ReportingEntity | null> {
+    // The weakest lock there is, which an archive's own waits for (`core.hold_archived_entity`) and an edit's passes.
+    // A statement of its own, before the read, for `holdReport`'s reason.
+    await this.manager.query(`SELECT 1 FROM core.reporting_entity WHERE id = $1 FOR KEY SHARE`, [entityId]);
+    return this.findEntity(entityId);
+  }
+
   async create(input: { entity: NewReportingEntity; at: Date }): Promise<ReportingEntity> {
     // `RETURNING` is safe here, unlike on the tenant root: this table's SELECT policy is the
     // ordinary `organization_id = app.current_org`, and the insert supplies that very value — so
@@ -258,9 +265,11 @@ export class ReportingEntityStoreRepository
 
     parameters.push(input.at);
     assignments.push(`updated_at = $${parameters.length}`);
+    // `archive`'s conditional update, for its reason: an archive that lands first leaves no row to write.
+    parameters.push(ENTITY_STATUS.ACTIVE);
 
     const result = await this.manager.query<[EntityRow[], number]>(
-      `UPDATE core.reporting_entity SET ${assignments.join(', ')} WHERE id = $1
+      `UPDATE core.reporting_entity SET ${assignments.join(', ')} WHERE id = $1 AND status = $${parameters.length}
          RETURNING ${ENTITY_COLUMNS}`,
       parameters,
     );

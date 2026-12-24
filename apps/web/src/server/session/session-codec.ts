@@ -1,6 +1,13 @@
 import 'server-only';
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
-import { ACCOUNT_STATUS, isAccountStatus, type AccountStatus } from '@easyesg/contracts';
+import {
+  ACCOUNT_STATUS,
+  APPEARANCE,
+  isAccountStatus,
+  isAppearance,
+  type AccountStatus,
+  type Appearance,
+} from '@easyesg/contracts';
 import { isLocale, type Locale } from '@easyesg/i18n';
 
 /**
@@ -50,6 +57,11 @@ export interface SessionPayload {
      * it stands.
      */
     status: AccountStatus;
+    /**
+     * How the interface is drawn for this person (task 288) — here so the first paint is in it, with no request made to
+     * learn it. Renewed as the name is: the API answers a refresh with the account as it stands.
+     */
+    appearance: Appearance;
   };
 }
 
@@ -111,7 +123,7 @@ function readPayload(parsed: unknown): SessionPayload | null {
   if (!isRecord(parsed) || !isRecord(parsed.account)) return null;
   const { accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, remembered } =
     parsed;
-  const { id, email, locale, displayName, monogram, status } = parsed.account;
+  const { id, email, locale, displayName, monogram, status, appearance } = parsed.account;
   if (
     typeof accessToken !== 'string' ||
     typeof accessTokenExpiresAt !== 'number' ||
@@ -152,6 +164,8 @@ function readPayload(parsed: unknown): SessionPayload | null {
       // An account that migration moved into setup since is refused by the API until the next
       // rotation — at most fifteen minutes — brings its status in, and no deployment held one.
       status: isAccountStatus(status) ? status : ACCOUNT_STATUS.ACTIVE,
+      // A cookie sealed before task 288 names none, and following the device is what every account starts with.
+      appearance: isAppearance(appearance) ? appearance : APPEARANCE.AUTOMATIC,
     },
   };
 }

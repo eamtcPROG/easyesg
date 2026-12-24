@@ -21,6 +21,10 @@ class FakeProfileStore implements AccountProfileStore {
     this.profile = { ...this.profile, ...command.change };
     return Promise.resolve(this.profile);
   }
+
+  chooseAppearance(): Promise<never> {
+    return Promise.reject(new Error('a profile save chooses no appearance'));
+  }
 }
 
 const STORED: AccountProfile = {

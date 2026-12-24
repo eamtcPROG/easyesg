@@ -16,6 +16,7 @@ import { APPLICABILITY_REPLACED, DISCLOSURE_APPLICABILITY_CONFIG_KIND } from '..
 import { ApplicabilityReplacedHandler } from '../src/modules/core/disclosure/consumers/applicability-replaced.handler';
 import { DISCLOSURE_STATE } from '../src/modules/core/disclosure/models/disclosure-value.model';
 import { ApplicabilityHistoryService } from '../src/modules/core/disclosure/services/applicability-history.service';
+import { FindObligedReports } from '../src/modules/core/disclosure/use-cases/find-obliged-reports';
 import { NotifyApplicabilityReplaced } from '../src/modules/core/disclosure/use-cases/notify-applicability-replaced.use-case';
 import { ReadWizardStep } from '../src/modules/core/disclosure/use-cases/read-wizard-step.use-case';
 import { asOrganization, connectAs, databaseNow, deleteApplicabilityReplacements } from './support/database';
@@ -114,10 +115,8 @@ describe('a threshold change’s notice (task 67.8)', () => {
       const handler = new ApplicabilityReplacedHandler(
         new NotifyApplicabilityReplaced(
           new ApplicabilityHistoryService(new ConfigurationHistory(worker)),
-          new OpenReportDirectoryRepository(worker),
-          app.get(ReadWizardStep),
+          new FindObligedReports(new OpenReportDirectoryRepository(worker), app.get(ReadWizardStep), new WorkerTenantWork(worker)),
           new ReportUpdateSubjectsRepository(),
-          new WorkerTenantWork(worker),
           new NotificationOutboxRepository(),
         ),
       );

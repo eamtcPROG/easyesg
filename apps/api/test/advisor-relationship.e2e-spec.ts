@@ -268,6 +268,16 @@ describe('the advisor relationship (task 116)', () => {
         .expect(400);
     });
 
+    it('refuses a grant that leaves the last day out, granting nothing — no end is said with null (task 285)', async () => {
+      const refused = await http()
+        .post(`/api/v1/advisor-access/${relationshipId}/grant`)
+        .set(client.authorization)
+        .send({ entityIds: [clientEntityId] })
+        .expect(400);
+      expect((refused.body as Problem).type).toBe(`${PROBLEM_BASE_URI}/validation-failed`);
+      expect((await listClients()).find((entry) => entry.id === relationshipId)?.state).toBe('pending');
+    });
+
     it('grants over the chosen entity and last day', async () => {
       const granted = await http()
         .post(`/api/v1/advisor-access/${relationshipId}/grant`)

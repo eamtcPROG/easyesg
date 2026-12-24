@@ -1,7 +1,7 @@
 'use client';
 
 import { PROBLEM_TYPE } from '@easyesg/contracts';
-import { CALLOUT_INTENT, ExpiringCallout, Panel, useDismissible } from '@easyesg/ui';
+import { CALLOUT_INTENT, ExpiringCallout, useDismissible } from '@easyesg/ui';
 import { FormSummary } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition, type ReactNode } from 'react';
@@ -10,11 +10,13 @@ import { API_OUTCOME } from '@/lib/api-outcome';
 import { PolicyPasswordField } from '../../../shared/components/policy-password-field';
 import type { PasswordStepFailure } from '../../actions/action-results';
 import { SETUP_GRANT_LAPSED } from '../../tools/password-step';
-import { SETUP_STEP, SETUP_STEP_COUNT, SETUP_STEP_POSITION } from '../../tools/setup-step';
+import { SETUP_STEP } from '../../tools/setup-step';
 import styles from '../../../shared/styles/identity-screens.module.css';
 import { SETUP_MESSAGES } from '../shared/setup-messages';
+import { SetupSteps } from './setup-steps';
 import { CredentialSubmit } from '@/shared/credential-submit';
 import { ScriptingRequired } from '@/shared/scripting-required';
+import { FocusCard } from '@/shared/focus-card';
 
 /**
  * S-36's password step — the form `session-password-step.tsx` and `grant-password-step.tsx` share
@@ -23,11 +25,12 @@ import { ScriptingRequired } from '@/shared/scripting-required';
  * **The two steps differ only in what they hand it.** A signed-in account proves itself with the
  * session's own provider sign-in; an account confirmed by email with the grant the confirmation held. The
  * policy field, the refusal and the unreachable state are the same screen either way, so they are here
- * once. Each step supplies the sentence that opens it, the action that submits it and its way on when
- * its proof has lapsed; **anything else a step adds, it composes** — the link step's *keep me signed in*
- * as `children` above the submit button, the session step's sign-out beside the form — rather than this
- * form growing a prop per step (`vercel-composition-patterns`, explicit variants over modes). `lapsed`
- * stays a prop because it replaces the form in a state only this form detects.
+ * once. Each step supplies the action that submits it and its way on when its proof has lapsed; **anything
+ * else a step adds, it composes** — the link step's *keep me signed in* as `children` above the submit
+ * button, the session step's sign-out `beneath` the card — rather than this form growing a mode per step
+ * (`vercel-composition-patterns`, explicit variants over modes). `lapsed` stays a prop because it replaces
+ * the form in a state only this form detects. The step's opening sentence is the section's: it stands under
+ * the title, above the card (task 287).
  *
  * States (§8.1 subset): rest · submitting · invalid (inline + the UX-111 summary) · error —
  * recoverable (the API's refusal as received; a stale proof's action slot carries the step's way on) ·
@@ -39,18 +42,18 @@ interface PasswordInput {
 }
 
 export interface PasswordFormProps {
-  /** The step's opening sentence. */
-  readonly intro: string;
   readonly submit: (password: string) => Promise<PasswordStepFailure>;
   /** The action slot for a stale proof — the step's own way on, which no `detail` can navigate to. */
   readonly staleAction: ReactNode;
   /** Drawn in place of the form once the link step's grant has run out. */
   readonly lapsed?: ReactNode;
+  /** What stands beneath the card — the session step's sign-out. */
+  readonly beneath?: ReactNode;
   /** What the step adds above the submit button. */
   readonly children?: ReactNode;
 }
 
-export function PasswordForm({ intro, submit, staleAction, lapsed, children }: PasswordFormProps) {
+export function PasswordForm({ submit, staleAction, lapsed, beneath, children }: PasswordFormProps) {
   const t = useTranslations(SETUP_MESSAGES);
   const tForms = useTranslations('forms');
   const tCommon = useTranslations('identity');
@@ -77,13 +80,6 @@ export function PasswordForm({ intro, submit, staleAction, lapsed, children }: P
   return (
     <form method="post" onSubmit={(event) => void onSubmit(event)} noValidate className={styles.stack}>
       <ScriptingRequired />
-      <p className={`t-body ${styles.subtitle}`}>
-        {t('stepPosition', {
-          current: SETUP_STEP_POSITION[SETUP_STEP.PASSWORD],
-          total: SETUP_STEP_COUNT,
-        })}
-      </p>
-
       <FormSummary control={control} title={tForms('summaryTitle')} />
 
       {shownFailure?.status === API_OUTCOME.Problem ? (
@@ -110,19 +106,15 @@ export function PasswordForm({ intro, submit, staleAction, lapsed, children }: P
         </ExpiringCallout>
       ) : null}
 
-      <Panel className={styles.formPanel}>
-        <div className={styles.fields}>
-          <p className={styles.bodyText}>{intro}</p>
+      <FocusCard head={<SetupSteps step={SETUP_STEP.PASSWORD} />} beneath={beneath}>
+        <PolicyPasswordField control={control} name="password" label={t('passwordLabel')} />
 
-          <PolicyPasswordField control={control} name="password" label={t('passwordLabel')} />
+        {children}
 
-          {children}
-
-          <CredentialSubmit busy={pending}>
-            {t('passwordSubmit')}
-          </CredentialSubmit>
-        </div>
-      </Panel>
+        <CredentialSubmit busy={pending}>
+          {t('passwordSubmit')}
+        </CredentialSubmit>
+      </FocusCard>
     </form>
   );
 }

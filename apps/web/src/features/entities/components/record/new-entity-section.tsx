@@ -39,7 +39,7 @@ export async function NewEntitySection() {
   const countries = countryOptions({ vocabulary: registered, labels: messages.vocabulary.countries });
 
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} data-sunken-ground>
       <EntityRecordForm
         entity={null}
         activity={[]}

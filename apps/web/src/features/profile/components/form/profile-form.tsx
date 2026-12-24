@@ -1,6 +1,6 @@
 'use client';
 
-import { RecordShell } from '@easyesg/ui';
+import { RECORD_FOOT, RecordCard, type PhoneCountry } from '@easyesg/ui';
 import { FormSummary } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useReducer, useTransition } from 'react';
@@ -8,7 +8,7 @@ import { useForm } from 'react-hook-form';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { failureNotice, successNotice } from '@/lib/notice';
 import { RECORD_EVENT, initialRecordState, recordReducer, visibleNotice } from '@/lib/record-state';
-import { RecordControls } from '@/shared/record-controls';
+import { RecordCardControls } from '@/shared/record-card-controls';
 import { RecordNotice } from '@/shared/record-notice';
 import { savePreferencesAction, saveProfileAction } from '../../actions/actions';
 import {
@@ -19,6 +19,7 @@ import {
   type ProfileFields,
   type ProfileRecord,
 } from '../../tools/profile-fields';
+import { ProfileAside } from '../aside/profile-aside';
 import { IdentitySection } from '../sections/identity-section';
 import { LanguagesSection } from '../sections/languages-section';
 import { NotificationsSection } from '../sections/notifications-section';
@@ -31,7 +32,11 @@ import { PROFILE_MESSAGES } from '../shared/profile-messages';
  * settled save turned into the screen's next state through `@/lib/record-state`, the reducer the two Record screens
  * share.
  *
- * **One form, one save, two resources.** The artboard draws a single Discard/Save pair at the foot, and the profile
+ * **One card, its save in its foot, a side column beside it** since task 289 — and the foot stays at the window's until
+ * the card's own is in view, as S-13's does: the three sections are taller than most windows, and a switch turned off
+ * in the last of them should not be a scroll away from being kept.
+ *
+ * **One form, one save, two resources.** The review draws a single Discard/Save pair, and the profile
  * and the preferences are separate owners' routes; `changedParts` says which the save must write, and an unchanged
  * half is not rewritten. **The preferences go first**, because a new interface language ends the profile's write in a
  * navigation to the screen in that language (`saveProfileAction`), and nothing after a navigation runs. A refusal of
@@ -42,7 +47,14 @@ import { PROFILE_MESSAGES } from '../shared/profile-messages';
  * recoverable** is `ProfileUnreachable` for the read and the API's problem document here for a save · **success** re-seeds and says so · **read-only** is the
  * mandatory categories, drawn as locked with the reason stated.
  */
-export function ProfileForm({ record }: { readonly record: ProfileRecord }) {
+export function ProfileForm({
+  record,
+  phoneCountries,
+}: {
+  readonly record: ProfileRecord;
+  /** `phoneCountries(locale)`, named once on the server. */
+  readonly phoneCountries: readonly PhoneCountry[];
+}) {
   const t = useTranslations(PROFILE_MESSAGES);
   const tForms = useTranslations('forms');
   const tCommon = useTranslations('identity');
@@ -108,11 +120,13 @@ export function ProfileForm({ record }: { readonly record: ProfileRecord }) {
 
   return (
     <form method="post" onSubmit={(event) => void submit(event)} noValidate>
-      <RecordShell
+      <RecordCard
         title={t('title')}
         summary={t('lede')}
+        answer={<RecordNotice notice={visibleNotice(state, formState.isDirty)} />}
+        foot={RECORD_FOOT.STICKY}
         actions={
-          <RecordControls
+          <RecordCardControls
             dirty={formState.isDirty}
             busy={pending}
             onDiscardAction={() => {
@@ -121,14 +135,13 @@ export function ProfileForm({ record }: { readonly record: ProfileRecord }) {
             }}
           />
         }
+        aside={<ProfileAside />}
       >
         <FormSummary control={control} title={tForms('summaryTitle')} />
-        <RecordNotice notice={visibleNotice(state, formState.isDirty)} />
-
-        <IdentitySection control={control} profile={state.record.profile} />
+        <IdentitySection control={control} profile={state.record.profile} phoneCountries={phoneCountries} />
         <LanguagesSection control={control} profile={state.record.profile} />
         <NotificationsSection control={control} preferences={state.record.preferences} />
-      </RecordShell>
+      </RecordCard>
     </form>
   );
 }

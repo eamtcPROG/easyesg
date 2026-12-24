@@ -14,11 +14,11 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 **Who acts.** The Monitoring Organization Administrator (`MO`) holds no authority over any client by virtue of the role, and **never edits, files or exports on the client's behalf**. The monitor asks and the client grants: **there is no path by which a monitor attaches itself to an organization** (D-17). The client's half (FR-218 … FR-220, FR-222) belongs to the client's Organization Administrator alone (`actors.md` §5).
 
-**The state of the group.** No requirement here is built. Tasks 245 … 251 are `TODO` (`task.md`, Stage 6). The advisor lifecycle they mirror (tasks 116 … 121) is itself open, and the monitoring tasks follow it. `organization_relationship_type` is seeded with `direct_sme` only; no monitoring route appears in `packages/contracts/openapi/v1.json`.
+**The state of the group.** Built by tasks 245 … 251, closed on 8 Dec 2026; each requirement's Status names its own. Selling it, with a client quota, waits with billing and has no row.
 
 **What is decided that looked open.** The default figure columns are a **recorded assumption** from conversations with prospective banks, to be revisited when a bank confirms (OQ-11, closed 17 Nov 2026). The privacy notice's new wording is drafted as provisional by task 246, and monitoring access may be built and tested but is not enabled for real clients until counsel has checked the text (`design_spec.md` OQ-29, closed 17 Nov 2026).
 
-**What is not decided**, and is recorded rather than assumed: the read-only role's reach (OQ-10), closed 8 Dec 2026 by task 248, what a request shows before it is answered (OQ-12), the notice and reminder details (OQ-13), closed 8 Dec 2026 by task 251, how adding a client identifies it (OQ-15), that a monitor holds no reports of its own (OQ-16) and which acts an officer holds (OQ-17), the last three closed 7 Dec 2026 by task 245, all in `functional_requirements.md` §10; the copy's lag (`non_functional_requirements.md` OQ-18); the named-report bound's enforcement (`architecture.md` OQ-62), closed 8 Dec 2026 by task 248; and the screens (`design_spec.md` OQ-28). The blocks cite them where they bite. **Selling the capability** — a monitoring plan and a client quota — is deferred to billing and has no requirement (`use_cases.md` §7.1; OQ-14).
+**What is not decided**, and is recorded rather than assumed: the read-only role's reach (OQ-10), closed 8 Dec 2026 by task 248, what a request shows before it is answered (OQ-12), the notice and reminder details (OQ-13), closed 8 Dec 2026 by task 251, how adding a client identifies it (OQ-15), that a monitor holds no reports of its own (OQ-16) and which acts an officer holds (OQ-17), the last three closed 7 Dec 2026 by task 245, all in `functional_requirements.md` §10; the copy's lag (`non_functional_requirements.md` OQ-18); the named-report bound's enforcement (`architecture.md` OQ-62), closed 8 Dec 2026 by task 248; and the screens (`design_spec.md` OQ-28), closed 22 Dec 2026 by task 293. The blocks cite them where they bite. **Selling the capability** — a monitoring plan and a client quota — is deferred to billing and has no requirement (`use_cases.md` §7.1; OQ-14).
 
 ## 1. Monitoring domain (index §3.35)
 
@@ -32,7 +32,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 |---|---|
 | **Actors** | A user holding a verified account creates it and becomes its Administrator. An unverified account cannot. |
 | **Traces** | UC-216 (UC-49, UC-196, UC-217, UC-218) · D-1 · D-17 · FR-13, FR-14, FR-190 · NFR-9 · `actors.md` MO |
-| **Surfaces** | No monitoring screen is designed (`design_spec.md` OQ-28); S-04's type choice gains the monitoring type, composed as the advisor type was (`design_spec.md` OQ-26 (10)). · S-04 |
+| **Surfaces** | S-04's type choice gains the monitoring type, composed as the advisor type was (`design_spec.md` OQ-26 (10)). · S-04 |
 
 **Preconditions.** The user holds a verified account (UC-216).
 
@@ -280,7 +280,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-220 — Monitoring access beside members and advisors, and who opened a report
 
-**Status.** Built — delivered 246.1 (`GET /monitoring-access`, `GET /monitoring-access/openings` over `audit.monitor_report_opening`), 246.2 (S-16's *Monitoring access* region, AC-3), 247.2 (AC-1's named report, each open request with what answers it), 248.1 (AC-2: the opening written at the entry)
+**Status.** Built — delivered 246.1 (`GET /monitoring-access`, `GET /monitoring-access/openings` over `audit.monitor_report_opening`), 246.2 (S-16's *Monitoring access* region, AC-3), 247.2 (AC-1's named report, each open request with what answers it), 248.1 (AC-2: the opening written at the entry), 289.2 (the region S-16's *Monitoring* view, each running grant on its organization's own page with its openings, `?monitorOrganizationId=`)
 
 **Obligation.** The system shall present to the Organization Administrator, in one place, direct members, advisor organizations and monitoring organizations holding access — each monitor with the report it may read, its end date and the officers currently able to open it — and the record of every opening of the organization's report by an officer.
 
@@ -288,7 +288,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 |---|---|
 | **Actors** | The Organization Administrator reads. |
 | **Traces** | UC-224 (UC-59, UC-204, UC-221, UC-223, UC-230) · D-17 · FR-56, FR-198, FR-225 · monitoring row (7) · `actors.md` MO |
-| **Surfaces** | The access view of S-16, beside direct members and advisors. · S-16 |
+| **Surfaces** | S-16's *Monitoring* view, beside *People* and *Advisors*, and a monitoring organization's page (task 289). · S-16 |
 
 **Preconditions.** The user administers the organization (UC-224).
 
@@ -418,7 +418,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-224 — The combined figures
 
-**Status.** Built — delivered 249.1 (the table the figures are read from, `core.monitor_shared_figure` beside one progress row per named report, under the monitor's tenant predicate alone), 250.2 (`GET /monitor/figures`, a row per named request of one year, a column per element at one member, the totals per unit with their coverage; S-48 under *Figures*)
+**Status.** Built — delivered 249.1 (the table the figures are read from, `core.monitor_shared_figure` beside one progress row per named report, under the monitor's tenant predicate alone), 250.2 (`GET /monitor/figures`, a row per named request of one year, a column per element at one member, the totals per unit with their coverage; S-48 under *Figures*), 290 (a figure stored with no unit read in its element's one unit), 293 (each figure and total served with the places FR-29 rounds by, and shown so; the totals a view of their own)
 
 **Obligation.** The system shall present to the monitoring organization a table of each client's figures and the portfolio's totals, live and including drafts, every numeric figure in the standard being available with Scope 1 emissions, Scope 2 emissions, energy, water, waste, headcount and accidents as the default columns, each figure carrying whether it is from a draft or a filed report and the totals saying how many clients they cover and how much comes from drafts, by queries over rows that belong to the monitor's own tenant.
 
@@ -433,7 +433,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 **Behaviour.**
 1. The table has a row per client and a column per figure (UC-229 step 2); **every numeric figure in the standard is available** (monitoring row (13)). The default columns are Scope 1 emissions, Scope 2 emissions, energy, water, waste, headcount and accidents; every other numeric figure can be added by the officer. The defaults are **a recorded assumption** (OQ-11, closed 17 Nov 2026).
 2. Each figure carries its state — from a draft, or from a filed report (step 3).
-3. The totals say how many clients they cover and how much of the total comes from drafts (step 4).
+3. The totals say how many clients they cover and how much of the total comes from drafts (step 4). There is one total per unit, and a figure stored with no unit, as a worked-out one is, counts in its element's one unit (FR-29 behaviour 4; §12.5.6's task-250 row (6)).
 4. The monitor sorts and filters (step 5). **The queries are ordinary tenant-scoped queries over the monitor's own rows** and no query spans tenants (D-18; monitoring row (6)).
 5. An officer's table and totals cover only their assigned clients (FR-214).
 
@@ -449,6 +449,8 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 **History.**
 - 17 Nov 2026 · project owner · added with UC-229; default columns recorded as an assumption · monitoring row (1), (2), (6), (13)
 - 8 Dec 2026 · project owner, task 250.2 · built; *a row per client* read as a row per named request of one year under a year filter, a column as an element at one member, the seven defaults mapped to elements, units converted only where exact, and no total for a percentage, an intensity, an average, a rate or a ratio · `architecture.md` §12.5.6's task-250 row (3) … (8)
+- 22 Dec 2026 · project owner, after task 290 · amended: a figure stored with no unit is shown and totalled in its element's one unit, where it had no unit and a total of its own · task-250 row (6)
+- 22 Dec 2026 · project owner, task 293 · the totals stand in a view of their own, *Totals*, and say they are added up before rounding; each figure is rounded once by FR-29's behaviour 4 · `architecture.md` §12.5.6's task-293 row (1), (3)
 
 ### FR-225 — Open a client's report read-only
 

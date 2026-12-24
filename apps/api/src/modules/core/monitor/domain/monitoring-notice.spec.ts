@@ -56,16 +56,26 @@ describe('FR-228’s notices (task 251.1)', () => {
     });
   });
 
-  it('opens a reminder about a named report on the report, and every other client notice on users and access', () => {
+  it('opens a reminder about a named report on the report, and a request for one on the organization’s own page', () => {
     const client = MONITORING_NOTICE_SIDE.CLIENT;
     expect(linkOfMonitoringNotice({ change: change({ notice: MONITORING_NOTICE.REMINDER }), side: client })).toBe(
-      '/organization/users',
+      '/organization/users/monitoring/rel-1',
     );
     const named = { ...change().request!, namedReportId: 'rep-9' };
     expect(
       linkOfMonitoringNotice({ change: change({ notice: MONITORING_NOTICE.REMINDER, request: named }), side: client }),
     ).toBe('/reports/rep-9');
-    expect(linkOfMonitoringNotice({ change: change({ request: named }), side: client })).toBe('/organization/users');
+    expect(linkOfMonitoringNotice({ change: change({ request: named }), side: client })).toBe('/organization/users/monitoring/rel-1');
+  });
+
+  it('opens a request for access with its answer’s dialogue, and access running out on the organization’s page', () => {
+    const client = MONITORING_NOTICE_SIDE.CLIENT;
+    const asked = change({ notice: MONITORING_NOTICE.ACCESS_REQUESTED, request: null });
+    expect(linkOfMonitoringNotice({ change: asked, side: client })).toBe(
+      '/organization/users/monitoring?panel=monitor-review&relationship=rel-1',
+    );
+    const expiring = change({ notice: MONITORING_NOTICE.EXPIRING, request: null });
+    expect(linkOfMonitoringNotice({ change: expiring, side: client })).toBe('/organization/users/monitoring/rel-1');
   });
 
   it('opens a naming and a filing on the progress board, and a change of access on the clients', () => {
@@ -82,7 +92,7 @@ describe('FR-228’s notices (task 251.1)', () => {
 
   it('opens an ending told to both sides on each side’s own screen', () => {
     const ended = change({ notice: MONITORING_NOTICE.ENDED, request: null });
-    expect(linkOfMonitoringNotice({ change: ended, side: MONITORING_NOTICE_SIDE.CLIENT })).toBe('/organization/users');
+    expect(linkOfMonitoringNotice({ change: ended, side: MONITORING_NOTICE_SIDE.CLIENT })).toBe('/organization/users/monitoring');
     expect(linkOfMonitoringNotice({ change: ended, side: MONITORING_NOTICE_SIDE.MONITOR })).toBe('/monitor/clients');
   });
 

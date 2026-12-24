@@ -1,0 +1,110 @@
+/* A site's card (task 292), where it says something its five fields do not: beneath a box, and at its foot. */
+
+/* The search, the map, the fields and the foot, stood apart as the four things they are. */
+.card {
+  display: grid;
+  gap: var(--space-5);
+  padding-block-start: var(--space-4);
+}
+
+.note {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font: 400 13px/19px var(--font-text);
+}
+
+.foot {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.carried {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-1);
+  background: var(--state-ok-tint);
+  color: var(--state-ok);
+  font: 400 13.5px/21px var(--font-text);
+}
+
+/* One quiet row under a hairline, as a question's own foot is. */
+.footRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--border-default);
+  color: var(--text-muted);
+  font: 400 13px/20px var(--font-text);
+}
+
+.source {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* A quiet pill rather than a field's framed marker: said of the whole card, it is a fact beside the others in its row. */
+.tag {
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  color: var(--text-body);
+  font: 500 12.5px/22px var(--font-text);
+}
+
+/* At the row's end; open, it is a form and takes the row. */
+.declare {
+  margin-inline-start: auto;
+}
+
+.declare:has(form, input, [role='combobox']) {
+  flex-basis: 100%;
+  margin-block-start: var(--space-3);
+}
+
+.changed > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-body);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* As a field's own way into its history reads: a quiet fact, its words underlined. */
+.changed > summary > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.changed > summary:hover {
+  color: var(--text-default);
+}
+
+.changed > summary:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.changed > summary > svg {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  color: var(--text-muted);
+}
+
+.changed > ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.changed li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}

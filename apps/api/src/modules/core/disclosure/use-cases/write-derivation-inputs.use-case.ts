@@ -43,7 +43,7 @@ export interface WriteDerivationInputsCommand {
  */
 export class WriteDerivationInputs {
   constructor(
-    private readonly reports: ReportStore,
+    private readonly reports: Pick<ReportStore, 'holdReport'>,
     private readonly inputs: DerivationInputStore,
     private readonly derivations: Derivations,
     private readonly calculator: DerivationRecalculator,
@@ -59,7 +59,8 @@ export class WriteDerivationInputs {
     /** The modules the stored inputs are answered in, each once (task 62.5); a cleared input reaches none. */
     readonly storedModules: readonly string[];
   }> {
-    const report = await this.reports.findReport({ reportId: command.reportId });
+    // Held, not only read: what follows is judged by the report's scope and its lock (task 302).
+    const report = await this.reports.holdReport({ reportId: command.reportId });
     // RLS makes "not yours" and "not there" one answer (task 31.3).
     if (report === null) throw new ReportNotFoundError();
 

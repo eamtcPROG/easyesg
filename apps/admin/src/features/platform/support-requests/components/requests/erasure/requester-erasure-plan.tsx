@@ -1,6 +1,7 @@
-import type { PersonalDataCategory, RequesterErasurePreview } from '@easyesg/contracts';
+import type { RequesterErasurePreview } from '@easyesg/contracts';
 import { useFormatter, useTranslations } from 'use-intl';
 import { DATA_REQUESTS_MESSAGES } from '../../shared/support-requests-messages';
+import { ErasureCategories } from './erasure-categories';
 
 /**
  * What an erasure takes and what it leaves, a line per category (task 197) — in the words the record will use, since the
@@ -16,13 +17,13 @@ export function RequesterErasurePlan({ preview }: { readonly preview: RequesterE
         <div className="flex flex-col gap-[var(--space-1)]">
           <dt className="t-label">{t('erases')}</dt>
           <dd className="t-body">
-            <Categories categories={preview.erases} />
+            <ErasureCategories categories={preview.erases} />
           </dd>
         </div>
         <div className="flex flex-col gap-[var(--space-1)]">
           <dt className="t-label">{t('keeps')}</dt>
           <dd className="t-body flex flex-col gap-[var(--space-1)]">
-            <Categories categories={preview.keeps} />
+            <ErasureCategories categories={preview.keeps} />
             <p className="t-caption text-[var(--text-muted)]">{t('keepsHelp')}</p>
           </dd>
         </div>
@@ -32,17 +33,5 @@ export function RequesterErasurePlan({ preview }: { readonly preview: RequesterE
         <p className="t-body">{t('leavesEmpty', { organizations: format.list(preview.leavesEmpty, 'enumeration') })}</p>
       )}
     </>
-  );
-}
-
-function Categories({ categories }: { readonly categories: readonly PersonalDataCategory[] }) {
-  const t = useTranslations(DATA_REQUESTS_MESSAGES);
-  if (categories.length === 0) return <p>{t('nothing')}</p>;
-  return (
-    <ul className="list-disc ps-[var(--space-5)]">
-      {categories.map((category) => (
-        <li key={category}>{t(`categories.${category}`)}</li>
-      ))}
-    </ul>
   );
 }

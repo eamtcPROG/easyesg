@@ -12,6 +12,8 @@ import { CALCULATOR_MESSAGES } from './calculator-messages';
  * these figures in B3* and UX-44's *recalculate* — or one of UC-34's acts on a B3 figure. **The api's own three parts, as
  * received** (NFR-79) — a line the set no longer covers, a locked period, a figure no run produced — with the screen's
  * words only for an answer that never arrived, which differ by what was asked.
+ *
+ * In `components/shared/` because the summary, the factor update's notice and the calculated figure each draw it.
  */
 export function RequestRefusal({ failure, about }: { readonly failure: ApiFailure; readonly about: RefusalAbout }) {
   const t = useTranslations(`${CALCULATOR_MESSAGES}.refusal`);

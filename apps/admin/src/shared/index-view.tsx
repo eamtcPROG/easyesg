@@ -1,4 +1,4 @@
-import { IndexShell, PAGE_SIZES, type IndexShellProps } from '@easyesg/ui';
+import { IndexShell, PAGE_SIZES, TABLE_CAPTION, type IndexShellProps } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -15,6 +15,10 @@ import { useTranslations } from 'use-intl';
  * passes where the choice goes, and this binding adds the sizes and their label, so the offer cannot
  * differ from one list to the next.
  *
+ * **Every console Index is a list card** (task 294; §5.2's *one page frame*), its pager in the card's foot. Nothing is
+ * passed as its toolbar: the console's filters are a form that submits, on a card of its own above (`FilterBar`). Its
+ * caption is heard and not drawn, the screen's title or the section's standing directly over it.
+ *
  * **In `shared/` on that folder's admission test**: both contexts need it — A-02 is platform, the
  * queues are billing — and it imports nothing from `features/`, which `admin-shared-is-a-leaf`
  * enforces.
@@ -22,7 +26,7 @@ import { useTranslations } from 'use-intl';
 export function IndexView<TRow, TColumnKey extends string>({
   onPageSizeChange,
   ...props
-}: Omit<IndexShellProps<TRow, TColumnKey>, 'labels' | 'sizes'> & {
+}: Omit<IndexShellProps<TRow, TColumnKey>, 'labels' | 'sizes' | 'toolbar' | 'captionAs'> & {
   readonly onPageSizeChange: (pageSize: number) => void;
 }) {
   const t = useTranslations('chrome.index');
@@ -52,5 +56,7 @@ export function IndexView<TRow, TColumnKey extends string>({
     [onPageSizeChange, t],
   );
 
-  return <IndexShell {...props} sizes={sizes} labels={labels} />;
+  return (
+    <IndexShell {...props} captionAs={TABLE_CAPTION.HEARD} toolbar={null} sizes={sizes} labels={labels} />
+  );
 }

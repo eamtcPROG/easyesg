@@ -236,6 +236,7 @@ describe('needsOrganization — S-37’s gate (task 83.3)', () => {
     '/entities/new',
     '/ru/entities/7/periods/9',
     '/organization/users',
+    '/organization/users/advisors/7',
   ])('holds %s until an organization is chosen', (pathname) => {
     expect(needsOrganization(pathname)).toBe(true);
   });

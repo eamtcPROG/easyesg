@@ -16,13 +16,15 @@ export default async function CredentialsLoading() {
   const t = await getTranslations('identity.credentials');
 
   return (
-    <RecordShell title={t('title')} summary={t('lede')}>
-      <ScriptingRequired />
-      <Panel>
-        <p className="t-body" role="status">
-          <Spinner /> {t('loading')}
-        </p>
-      </Panel>
-    </RecordShell>
+    <div data-sunken-ground>
+      <RecordShell title={t('title')} summary={t('lede')}>
+        <ScriptingRequired />
+        <Panel>
+          <p className="t-body" role="status">
+            <Spinner /> {t('loading')}
+          </p>
+        </Panel>
+      </RecordShell>
+    </div>
   );
 }

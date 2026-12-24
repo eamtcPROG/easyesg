@@ -495,7 +495,7 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
    - notifications and their deliveries: organization life plus one year (a platform notice, one year from sending);
    - support requests: 24 months, then deleted by the worker's nightly purge (FR-212/AC-5).
 
-Notifications are purged nightly since task 163, and support requests since task 77. Nothing here claims enforcement of the other categories.
+Notifications are purged nightly since task 163, and support requests since task 77. The non-billing system audit and the metering events are cut at 24 months by the worker's nightly partition job since task 262. Nothing here claims enforcement of the other categories.
 
 **An erasure request removes the requester's account data now: the profile, the memberships, the sessions, the preferences and the notification deliveries. Everything else stays until its retention period ends**, which leaves report content to the organization's own lifecycle (§12.5.6 task-182 data-subject requests row, 182/125). The requester's own delivery rows are therefore the one place where erasure shortens a retention period (FR-170; NFR-109). This is the owner's reading of NFR-29, taken as an assumption pending legal advice: if legal requires more to go, behaviour 7 and the erasure widen.
 

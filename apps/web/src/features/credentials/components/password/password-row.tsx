@@ -61,6 +61,7 @@ export function PasswordRow() {
     <CredentialRow
       id={id}
       heading={t('heading')}
+      open={isOpen}
       // A legal date it is not, so the formatter's configured zone is right here (root CLAUDE.md, time rule).
       description={t('changed', { date: format.dateTime(new Date(changedAt), 'long') })}
       triggers={

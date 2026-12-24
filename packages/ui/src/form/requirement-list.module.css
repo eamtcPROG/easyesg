@@ -1,10 +1,19 @@
 .list {
   list-style: none;
   margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  /* The design review's shaded box: 12 × 14 on the sunken ground. */
+  padding: 12px 14px;
+  border-radius: var(--radius-1);
+  background: var(--surface-sunken);
+  display: grid;
+  /* One column unless a screen's field is wide enough to say otherwise. */
+  grid-template-columns: var(--requirement-list-columns, minmax(0, 1fr));
+  gap: 6px var(--space-5);
+}
+
+/* The odd one out runs across, so the longest rule is not the one squeezed. */
+.list li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .list li {
@@ -18,8 +27,9 @@
   color: var(--state-ok);
 }
 
+/* The board's tone for a rule still to meet: the muted one is 4.6:1 on this ground, which reads as switched off. */
 .unmet {
-  color: var(--text-muted);
+  color: var(--text-body);
 }
 
 .icon {

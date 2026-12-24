@@ -1,0 +1,130 @@
+/* *What goes back to B3* (task 291), as `S-09-calculator` draws it: a white card, its act at the head, and three cells
+   parted by the card's own hairline. Token values only (UX-127). */
+
+.summary {
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-2);
+  background: var(--surface-default);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+  padding: var(--space-5);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+.icon svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+/* The words take what the icon and the button leave, and the button goes beneath them once they would be a column. */
+.words {
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+}
+
+.heading {
+  margin: 0;
+  color: var(--text-default);
+  font: 600 17px/24px var(--font-text);
+}
+
+.note {
+  margin: 0;
+  color: var(--text-muted);
+  font: 400 13.5px/20px var(--font-text);
+}
+
+.refusal {
+  padding: 0 var(--space-5) var(--space-5);
+}
+
+/* The hairline between the cells is the gap, showing the ground beneath them, so it falls right however they wrap. */
+.cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  margin: 0;
+  border-block-start: 1px solid var(--border-default);
+  background: var(--border-default);
+}
+
+.cell {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding: var(--space-5);
+  background: var(--surface-default);
+}
+
+.cell dd {
+  margin: 0;
+}
+
+.label {
+  color: var(--text-muted);
+  font: 500 11px/16px var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.figure {
+  color: var(--text-default);
+  font: 600 26px/34px var(--font-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  color: var(--text-body);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Nothing measured is a sentence, not a figure. */
+.none {
+  color: var(--text-muted);
+  font: 400 15px/34px var(--font-text);
+}
+
+.standing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font: 400 13px/19px var(--font-text);
+}
+
+.standing svg {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.whole {
+  color: var(--accent);
+}
+
+.partial {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--state-attention);
+}

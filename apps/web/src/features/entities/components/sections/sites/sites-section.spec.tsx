@@ -37,6 +37,7 @@ const ENTITY: ReportingEntity = {
   reportContactName: null,
   reportContactEmail: null,
   naceCodes: [],
+  activitiesToReview: 0,
   status: ENTITY_STATUS.ACTIVE,
   archivedAt: null,
   consolidationBasis: null,
@@ -84,7 +85,7 @@ describe('S-13 · sites', () => {
   it('names each row by its site and counts the sites in the heading', () => {
     renderSites(ENTITY);
 
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Amplasamente · 2');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(/^Amplasamente 2$/u);
     // Each row is a group named by its header line, which is what a screen reader announces on entering it.
     expect(screen.getAllByRole('group')).toHaveLength(2);
     expect(screen.getByRole('group', { name: 'Depozit Strășeni' })).toBeInTheDocument();
@@ -109,7 +110,7 @@ describe('S-13 · sites', () => {
     expect(screen.getByText('„Depozit Strășeni” va fi șters când salvați modificările.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Anulați' })).toHaveFocus();
     expect(screen.queryByRole('group', { name: 'Depozit Strășeni' })).toBeNull();
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Amplasamente · 1');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(/^Amplasamente 1$/u);
 
     await user.click(screen.getByRole('button', { name: 'Salvează' }));
     expect(sitesSent(onSave)).toEqual(['Sediu']);

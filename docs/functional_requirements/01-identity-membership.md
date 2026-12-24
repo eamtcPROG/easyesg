@@ -556,15 +556,15 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 
 ### FR-9 — The personal profile
 
-**Status.** Built — delivered 52.1, 52.3, 75.3, 139, 140, 155.2, 167, 185
+**Status.** Built — delivered 52.1, 52.3, 75.3, 139, 140, 155.2, 167, 185, 288 (the appearance)
 
 **Obligation.** The system shall maintain a personal profile — a given name and a family name, the contact email, an optional job title and an optional phone number, and the notification preferences — held independently of any organization the user belongs to, capturing the two name parts at registration and allowing them to be edited afterwards. The display name is derived from the two parts and is not stored. The contact email is the sign-in address, shown and not a second address. The per-category structure of the preferences is FR-163's.
 
 | | |
 |---|---|
 | **Actors** | CA edits their own profile. A Platform Administrator may read a member's phone on A-02, one reveal at a time. |
-| **Traces** | UC-13, UC-168 · `design_spec.md` UX-137, OQ-16 · `architecture.md` §12.5.6's task-139, task-52.1, task-52.3, task-167 rows · NFR-28, NFR-30 · entity *User profile* |
-| **Surfaces** | S-27 (Record) · S-36 (names at setup) · S-01's register step · the account menu, S-05 and S-16, which show the derived name · `GET /account/profile` (200) · `PUT /account/profile` (200 · 400) · `GET`, `PUT /account/notification-preferences` |
+| **Traces** | UC-13, UC-168 · `design_spec.md` UX-137, OQ-16 · `architecture.md` §12.5.6's task-139, task-52.1, task-52.3, task-167, task-288 rows · NFR-28, NFR-30 · entity *User profile* |
+| **Surfaces** | S-27 (Record) · S-36 (names at setup) · S-01's register step · the account menu, S-05 and S-16, which show the derived name · `GET /account/profile` (200) · `PUT /account/profile` (200 · 400) · `GET`, `PUT /account/notification-preferences` · the account menu's *Appearance* · `PUT /account/appearance` (200 · 400) |
 
 **Preconditions.** The user is authenticated (UC-13).
 
@@ -577,13 +577,15 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 6. S-27 saves the profile and the preferences behind one Save, preferences first. A new interface language ends the write in a navigation to the screen in that language, and a save renews the session so the global tier's name changes at once. The display name S-27 shows is the api's, re-read after a save (task-52.3 row).
 7. The name columns carry no field-change trail: they are personal profile data, and FR-54 and FR-55 govern disclosure attribution inside an organization (task-139 row).
 8. A Platform Administrator reads a member's phone behind a *Show* control on A-02, one person at a time. Each reveal writes one row to the system audit log, naming the operator and whose phone. No support-access grant is needed, because the phone was given for exactly that (task-167 row).
+9. The account keeps the appearance its owner chose for the signed-in screens — light, dark, or automatic, which follows the device — and every account is automatic until it chooses. It is set from the account menu alone, on its own route, so S-27's save cannot undo it; the session carries it as it carries the name, so another device takes it up at its next renewal. A screen read with no session follows the device, and so does the console (`design_spec.md` §4.2, OQ-14).
 
 **Refusals.**
 - A missing name part, or a part with no visible character, at registration, on S-27 or in setup → 400 `validation-failed` (`identity.registration.names_required`, `identity.profile.names_required`, `identity.setup.names_required`)
 - A phone not in international form → 400 `validation-failed` (`identity.profile.phone_malformed`)
 - A language the platform has not registered → 400 `validation-failed`
+- An appearance that is not one of the three → 400 `validation-failed`
 
-**Effects.** The account row carries `given_name`, `family_name`, the job title, the phone and three languages (FR-10; FR-52; FR-169).
+**Effects.** The account row carries `given_name`, `family_name`, the job title, the phone, the appearance and three languages (FR-10; FR-52; FR-169).
 
 **Configuration-held values.** None.
 
@@ -598,12 +600,15 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 - **AC-6** Given S-27, then the contact email is shown and cannot be edited. *(source: FR text; §12.5.6 task-52.3 row (2))*
 - **AC-7** Given a reveal of a member's phone on A-02, then exactly one audit row records the operator and the person. *(source: §12.5.6 task-167 row)*
 - **AC-8** Given the privacy notice, then it states what the phone is kept for and who reads it. *(source: §12.5.6 task-167 row (2))*
+- **AC-9** Given an account that has never chosen, then its signed-in screens follow the device's scheme; given one that chose dark or light, then they are drawn in it whatever the device prefers, on every device the person signs in on, and a page read signed out still follows the device. *(source: `design_spec.md` §4.2, OQ-14)*
+- **AC-10** Given a profile saved on S-27 after an appearance was chosen, then the appearance stands. *(source: behaviour 9)*
 
 **History.**
 - 12 Sep 2026 · project owner · two name parts rather than one; the display name derived; closes `design_spec.md` OQ-16's name half · §12.5.6 task-139 row; UX-137
 - 23 Sep 2026 · project owner · optional job title and phone; the contact email is the sign-in address · §12.5.6 task-52.3 row (2), (4)
 - 23 Sep 2026 · project owner · the phone is read by support one reveal at a time · §12.5.6 task-52.3 row (5), task-167 row
 - 5 Oct 2026 · project owner · registration refuses a name part with no visible character, as setup and S-27 already do · §12.5.6 task-182 identity and organization row (182/6)
+- 21 Dec 2026 · project owner · the appearance, kept on the account · `design_spec.md` §4.2 and OQ-14; §12.5.6 task-288 row
 
 ### FR-10 — Interface language
 

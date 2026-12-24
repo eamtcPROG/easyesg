@@ -9,6 +9,8 @@ import type { NamedModule } from '@/lib/module-names';
  * `GET /reports` lists it**, so a report of another organization falls back as no report does, with the origin's
  * module; **otherwise the open report changed last** — not filed, not locked, its entity not archived, the latest
  * `lastActivityAt`, S-05's *where did I leave off* — with no module.
+ *
+ * **In the help's `shared/` because S-32, S-33 and S-34 all name that draft.**
  */
 export interface OpenDraft {
   readonly report: ListedReport;

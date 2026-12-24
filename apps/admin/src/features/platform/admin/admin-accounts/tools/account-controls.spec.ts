@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accountControlsFor, controlDisclosesConsequence, controlIsDestructive } from './account-controls';
+import { accountControlsFor, controlDisclosesConsequence, controlIsDestructive, isOwnAccount } from './account-controls';
 
 const OPERATOR = 'operator-id';
 const account = (standing: 'active' | 'locked' | 'suspended' | 'removed', id = 'other-id') =>
@@ -31,6 +31,11 @@ describe('A-08’s record controls (task 67.4)', () => {
     expect(accountControlsFor({ row: account('locked', OPERATOR), operatorId: OPERATOR })).toEqual([
       'release_lockout',
     ]);
+  });
+
+  it('knows the reader’s own account from every other row (task 294)', () => {
+    expect(isOwnAccount({ row: account('active', OPERATOR), operatorId: OPERATOR })).toBe(true);
+    expect(isOwnAccount({ row: account('active'), operatorId: OPERATOR })).toBe(false);
   });
 
   it('offers an invitation, lapsed or not, a resend and a revoke', () => {

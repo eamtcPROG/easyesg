@@ -1,0 +1,34 @@
+/* The radio itself: a real one, `appearance: none` and drawn from tokens — `Checkbox`'s method. The ring is what a
+   reader must perceive to operate it, on `--field-border-rest` like every enterable thing (WCAG 1.4.11). */
+.mark {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  inline-size: 18px;
+  block-size: 18px;
+  margin: 1px 0 0;
+  border: 1px solid var(--field-border-rest);
+  border-radius: 50%;
+  background: var(--surface-default);
+  cursor: inherit;
+}
+
+/* The dot is drawn rather than typed, and its colour is a token, so a second theme moves it with the accent. */
+.mark::before {
+  content: '';
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform var(--motion-instant) var(--motion-ease);
+}
+
+.mark:checked {
+  border-color: var(--accent);
+}
+
+.mark:checked::before {
+  transform: scale(1);
+}

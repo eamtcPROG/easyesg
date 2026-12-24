@@ -2,8 +2,8 @@ import { isSystemAuditAction, type SystemAuditAction } from '@easyesg/contracts'
 import { DEFAULT_PAGE_SIZE, readPageSize, type PageSize } from '@easyesg/ui';
 
 /**
- * A-08's addressable state (task 67.4; UX-4): the open record or the invitation form, and the log's
- * filters, page and page size — every one of them in the URL, so a view is kept by keeping its address,
+ * A-08's addressable state (task 67.4; UX-4): which of its two views is open, the open record or the invitation form,
+ * and the log's filters, page and page size — every one of them in the URL, so a view is kept by keeping its address,
  * which is what §5.2's *filters held in the URL, no named saved views* means. **The page size is the
  * log's alone** (task 170; §5.2's preamble): the roster is answered whole and has no page to size.
  *
@@ -11,6 +11,18 @@ import { DEFAULT_PAGE_SIZE, readPageSize, type PageSize } from '@easyesg/ui';
  * instant *13 September* starts at is the reader's question, answered in the reader's own zone, and a
  * link shared across zones then means the same days to each reader rather than the sender's instants.
  */
+
+/**
+ * A-08's two views (task 294; `design_spec.md` §4.7): the accounts, which are the screen's own address, and the system
+ * log. **Each holds what is its own and nothing of the other's**, so moving between them leaves no record open under the
+ * log and no filter waiting behind the accounts.
+ */
+export const ACCOUNTS_VIEW = {
+  ROSTER: 'roster',
+  LOG: 'log',
+} as const;
+
+export type AccountsView = (typeof ACCOUNTS_VIEW)[keyof typeof ACCOUNTS_VIEW];
 
 /**
  * The dialogue's second use: the invitation form, where no row is selected. A dialogue over the roster
@@ -23,6 +35,8 @@ export const ACCOUNTS_PANEL = {
 export type AccountsPanel = (typeof ACCOUNTS_PANEL)[keyof typeof ACCOUNTS_PANEL];
 
 export interface AccountsSearch {
+  /** Absent is the accounts — a default is never written. */
+  readonly view?: typeof ACCOUNTS_VIEW.LOG;
   /** An account's or an invitation's id — the row whose record is open. */
   readonly selected?: string;
   readonly panel?: AccountsPanel;
@@ -68,6 +82,13 @@ const dayOf = (value: unknown): string | null =>
  * default is never written, so one view has one address.
  */
 export const readAccountsSearch = (raw: Record<string, unknown>): AccountsSearch => {
+  if (raw.view !== ACCOUNTS_VIEW.LOG) {
+    return {
+      ...(typeof raw.selected === 'string' && raw.selected.length > 0 ? { selected: raw.selected } : {}),
+      ...(isAccountsPanel(raw.panel) ? { panel: raw.panel } : {}),
+    };
+  }
+
   const page =
     typeof raw.page === 'number'
       ? raw.page
@@ -78,8 +99,7 @@ export const readAccountsSearch = (raw: Record<string, unknown>): AccountsSearch
   const to = dayOf(raw.to);
 
   return {
-    ...(typeof raw.selected === 'string' && raw.selected.length > 0 ? { selected: raw.selected } : {}),
-    ...(isAccountsPanel(raw.panel) ? { panel: raw.panel } : {}),
+    view: ACCOUNTS_VIEW.LOG,
     ...(typeof raw.operator === 'string' && UUID.test(raw.operator) ? { operator: raw.operator } : {}),
     ...(isSystemAuditAction(raw.action) ? { action: raw.action } : {}),
     ...(from === null ? {} : { from }),
@@ -88,6 +108,11 @@ export const readAccountsSearch = (raw: Record<string, unknown>): AccountsSearch
     ...readPageSize(raw.onpage),
   };
 };
+
+export const accountsViewOf = (search: AccountsSearch): AccountsView => search.view ?? ACCOUNTS_VIEW.ROSTER;
+
+/** Another view opens as it first stands: what the one before held stays behind with it. */
+export const withAccountsView = (view: AccountsView): AccountsSearch => readAccountsSearch({ view });
 
 export const logViewOf = (search: AccountsSearch): LogView => ({
   operator: search.operator ?? null,
@@ -149,17 +174,14 @@ export const logFiltersFromForm = (data: {
   };
 };
 
-/** New filters start the log at its first page, and leave the account panel as it was. */
+/** New filters start the log at its first page. */
 export const withLogFilters = (search: AccountsSearch, filters: LogFilters): AccountsSearch =>
   readAccountsSearch({ ...search, ...filters, page: undefined });
 
 export const withLogPage = (search: AccountsSearch, page: number): AccountsSearch =>
   readAccountsSearch({ ...search, page });
 
-/**
- * A new page size starts the log at its first page, and leaves the filters and the roster's dialogue as
- * they were — the roster is not paged, so the open record is still among its rows (task 170).
- */
+/** A new page size starts the log at its first page, and leaves the filters as they were (task 170). */
 export const withLogPageSize = (search: AccountsSearch, onpage: number): AccountsSearch =>
   readAccountsSearch({ ...search, onpage, page: undefined });
 

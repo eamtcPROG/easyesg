@@ -24,6 +24,7 @@ export const SUITES_RUN_ALONE = {
   'append-only': 'DDL',
   calculator: 'DDL; publishes and reverts a factor set',
   'configuration-publication': 'DDL; publishes',
+  'configuration-revisions': 'DDL; publishes',
   'configuration-store': 'DDL; publishes',
   'content-console': 'DDL; publishes',
   'disclosure-value': 'DDL',
@@ -38,10 +39,12 @@ export const SUITES_RUN_ALONE = {
   'notification-retention': 'DDL; runs the global purge',
   'partition-upkeep': 'DDL; makes and cuts partitions of every append-only store',
   'pdf-export': "DDL; counts the shared renderer's browser processes",
+  'requester-erasure': 'DDL, to prove the scan of columns naming a person finds a new one',
   'schema-invariants': 'DDL',
   'taxonomy-console': 'DDL; publishes',
   'tenant-isolation': 'DDL',
   'xlsx-export': 'DDL',
+  'rules-reach': "DDL; publishes thresholds; counts every organization's open reports",
   // DDL, through `support/notification-store.ts`'s cleanups.
   'notification-address-notices': 'DDL through deleteNoticesAbout',
   'notification-centre': 'DDL through deleteNotificationsOf',
@@ -53,6 +56,7 @@ export const SUITES_RUN_ALONE = {
   'report-reminder': 'DDL through deleteNotificationsOf',
   // A configuration publication.
   'energy-worksheet': 'publishes and reverts a factor set, and publishes the worksheet as the worker',
+  'activity-revision': "publishes the revision of Moldova's classifier in force",
   'account-setup': 'publishes an identity provider',
   'admin-identity-providers': 'publishes an identity provider',
   'admin-legal-controller': 'publishes the platform operator',

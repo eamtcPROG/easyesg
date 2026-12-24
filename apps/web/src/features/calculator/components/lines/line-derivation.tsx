@@ -6,7 +6,7 @@ import { formatFigure } from '@/lib/figure-format';
 import { FIGURE_UNIT } from '../../tools/figure-unit';
 import { CALCULATOR_MESSAGES } from '../shared/calculator-messages';
 import { useCalculatorWords } from '../shared/use-calculator-words';
-import styles from '../styles/calculator.module.css';
+import styles from '../styles/line-card.module.css';
 
 /**
  * UX-42's derivation in one step (task 39.2; the artboard's 8.4): what was entered, its conversion to energy, the factor
@@ -44,8 +44,8 @@ export function LineDerivation({
   const tonnes = result.computedTonnesCo2e ?? result.tonnesCo2e;
 
   return (
-    <div className={styles.derivation}>
-      <p className={styles.derivationHeading}>
+    <div className={styles.area}>
+      <p className={styles.cellLabel}>
         {t('heading', {
           quantity: exact(quantity),
           unit: unitName(unit),
@@ -83,7 +83,7 @@ export function LineDerivation({
           </span>
         </li>
       </ol>
-      <p className={styles.derivationSet}>{t('set', { label: setLabel })}</p>
+      <p className={styles.areaNote}>{t('set', { label: setLabel })}</p>
     </div>
   );
 }

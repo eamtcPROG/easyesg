@@ -12,6 +12,7 @@ import {
   initialAutosaveState,
   saveStateOf,
   syncStateOf,
+  unacknowledgedAnswer,
   writeKey,
   type AutosaveState,
   type QueuedWrite,
@@ -477,5 +478,25 @@ describe('a write set aside (task 218)', () => {
       setAside: [item],
     });
     expect(replaced.setAside).toEqual({});
+  });
+});
+
+describe('unacknowledgedAnswer (task 292)', () => {
+  const key = writeKey(write('B', '2'));
+
+  it('is the field’s write while it is on its way, and nothing once it is stored', () => {
+    const waiting = changed(online(), write('B', '2'));
+    expect(unacknowledgedAnswer(waiting, key)).toEqual(write('B', '2'));
+    expect(unacknowledgedAnswer(waiting, writeKey(write('C', '1')))).toBeUndefined();
+    expect(unacknowledgedAnswer(online(), key)).toBeUndefined();
+  });
+
+  it('is the write a refusal set aside, which is what the field still shows', () => {
+    const restored = autosaveReducer(online(), {
+      type: AUTOSAVE_EVENT.RESTORED,
+      writes: [],
+      setAside: [{ key, write: write('B', '2'), refusal: { status: 422, title: 'Refuzat' } as never }],
+    });
+    expect(unacknowledgedAnswer(restored, key)).toEqual(write('B', '2'));
   });
 });

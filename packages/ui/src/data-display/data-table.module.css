@@ -1,9 +1,17 @@
 /* The table scrolls inside its own container rather than the page: a workspace screen must never
-   scroll horizontally as a whole, and a role column plus an action column overflows 390px. */
+   scroll horizontally as a whole, and a role column plus an action column overflows 390px.
+
+   **What a container may hand down** (task 286): `ListCard` draws the edge itself, insets the rows alike in both
+   applications and makes the caption its title. It sets these properties and the table reads them with its own look
+   as the fallback, `--field-surface`'s arrangement, so no other stylesheet reaches into this one's markup. */
 .scroller {
+  --cell-block: var(--table-cell-block, var(--space-4));
+  --cell-inline: var(--table-cell-inline, var(--space-5));
+  /* A caption that is only heard is placed against this box, not the page's. */
+  position: relative;
   overflow-x: auto;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-2);
+  border: var(--table-edge, 1px solid var(--border-default));
+  border-radius: var(--table-radius, var(--radius-2));
   background: var(--surface-default);
 }
 
@@ -14,17 +22,31 @@
   min-inline-size: 34rem;
 }
 
-.caption {
+/* Under `.table` so it outranks the caption role's own class in any stylesheet order (task 273). */
+.table .caption {
   text-align: start;
-  padding: var(--space-4) var(--space-5);
-  color: var(--text-muted);
+  padding: var(--cell-block) var(--cell-inline);
+  color: var(--table-caption-color, var(--text-muted));
+  font: var(--table-caption-font, 400 13px/19px var(--font-text));
   border-block-end: 1px solid var(--border-default);
+}
+
+/* Its name for a screen reader alone, the heading above it saying the same on screen (task 294). */
+.captionHeard {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .table th,
 .table td {
   text-align: start;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--cell-block) var(--cell-inline);
   border-block-end: 1px solid var(--border-default);
   vertical-align: middle;
 }
@@ -33,7 +55,8 @@
   font: 600 14px/20px var(--font-text);
   color: var(--text-body);
   background: var(--surface-sunken);
-  white-space: nowrap;
+  /* A container may let every heading break: the console's tables hold more columns than their headings leave room for. */
+  white-space: var(--table-heading-white-space, nowrap);
 }
 
 .table td {
@@ -63,6 +86,27 @@
   white-space: nowrap;
 }
 
+/* A `snug` column is a `fit` one while the table has the room, and as narrow as its words allow below it. */
+@media (min-width: 80rem) {
+  .table .snug {
+    white-space: nowrap;
+  }
+}
+
+/* A `wrap` column's heading breaks between words, down to a width a short figure still reads in. */
+.table th.wrap {
+  min-inline-size: 7rem;
+  white-space: normal;
+}
+
+/* A table takes several of them because it is wide, so they stand closer together under the 1440 px the boards are
+   drawn at. The property and not the padding: a sortable heading's control reads it too, to fill its cell. */
+@media (max-width: 89.9375rem) {
+  .table .wrap {
+    --cell-inline: var(--space-3);
+  }
+}
+
 /* A sortable end-aligned or centred header: the control fills the cell, so its content is what moves. */
 .end .sortButton {
   justify-content: flex-end;
@@ -74,12 +118,14 @@
 
 .sortButton {
   display: inline-flex;
+  /* Where headings may break, the arrow may stand beneath its word: beside it, it widens every sortable column. */
+  flex-wrap: var(--table-heading-wrap, nowrap);
   align-items: center;
   gap: var(--space-2);
   /* Fills the header cell so the whole cell is the target, not just the words (NFR-75). */
-  margin: calc(var(--space-4) * -1) calc(var(--space-5) * -1);
-  padding: var(--space-4) var(--space-5);
-  inline-size: calc(100% + var(--space-5) * 2);
+  margin: calc(var(--cell-block) * -1) calc(var(--cell-inline) * -1);
+  padding: var(--cell-block) var(--cell-inline);
+  inline-size: calc(100% + var(--cell-inline) * 2);
   background: none;
   border: none;
   font: inherit;

@@ -1,4 +1,5 @@
 import { ApiProperty, getSchemaPath } from '@nestjs/swagger';
+import { DISCLOSURE_KIND, type DisclosureKind } from '@easyesg/vsme';
 import { columnKey } from '../domain/figure-column';
 import type {
   Amount,
@@ -11,6 +12,7 @@ import type {
 import { SHARED_REPORT_STATE, type SharedReportState } from '../models/shared-copy.model';
 
 const DECIMAL = 'A decimal, as a string — never a float, these are summed.';
+const PLACES = 'How many decimals a surface rounds it to, half-up, or null for every digit. A share’s count decimals of the percent.';
 
 /** A column as offered and shown (§12.5.6's task-250 row (4), (7)): its key as the address spells it, and its words. */
 export class FigureColumnDto {
@@ -26,11 +28,24 @@ export class FigureColumnDto {
   @ApiProperty({ description: 'Whether the column’s figures add up across clients; a percentage, an average or a ratio does not.' })
   additive: boolean;
 
+  @ApiProperty({ enum: Object.values(DISCLOSURE_KIND), description: 'The figure’s kind: a `percent` is a fraction, shown as a percentage.' })
+  kind: DisclosureKind;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'tCO2e',
+    description: 'The unit the standard states for the figure, or null where it admits several or none — the column’s own while no row holds a figure.',
+  })
+  unit: string | null;
+
   constructor(column: OfferedColumn) {
     this.key = columnKey(column);
     this.label = column.label;
     this.memberLabel = column.memberLabel;
     this.additive = column.additive;
+    this.kind = column.kind;
+    this.unit = column.unitCodes.length === 1 ? column.unitCodes[0] : null;
   }
 }
 
@@ -49,11 +64,15 @@ export class AmountDto {
 
 /** A client's figure at a column, in the column's unit where the conversion is exact (row (6)). */
 export class RowFigureDto extends AmountDto {
+  @ApiProperty({ type: 'integer', nullable: true, example: 2, description: PLACES })
+  places: number | null;
+
   @ApiProperty({ type: AmountDto, nullable: true, description: 'What the client reported, where it was converted; otherwise null.' })
   reported: AmountDto | null;
 
   constructor(figure: RowFigure) {
     super(figure);
+    this.places = figure.places;
     this.reported = figure.reported === null ? null : new AmountDto(figure.reported);
   }
 }
@@ -104,6 +123,9 @@ export class FigureTotalDto {
   @ApiProperty({ type: String, nullable: true, description: `${DECIMAL} Null for a column that does not add up.` })
   value: string | null;
 
+  @ApiProperty({ type: 'integer', nullable: true, example: 2, description: `${PLACES} The sums are added up before rounding.` })
+  places: number | null;
+
   @ApiProperty({ type: 'integer', description: 'How many rows hold the figure in this unit.' })
   rows: number;
 
@@ -116,6 +138,7 @@ export class FigureTotalDto {
   constructor(total: FigureTotal) {
     this.unit = total.unit;
     this.value = total.value;
+    this.places = total.places;
     this.rows = total.rows;
     this.draftRows = total.draftRows;
     this.fromDrafts = total.fromDrafts;

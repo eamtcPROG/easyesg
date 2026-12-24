@@ -3,17 +3,19 @@
 import type { AccountSetup } from '@easyesg/contracts';
 import { LOCALES, type Locale } from '@easyesg/i18n';
 import { namePartIsPresent } from '@easyesg/validation';
-import { Button, CALLOUT_INTENT, ExpiringCallout, Panel, useDismissible } from '@easyesg/ui';
+import { Button, CALLOUT_INTENT, ExpiringCallout, useDismissible } from '@easyesg/ui';
 import { FormSelect, FormSummary, FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { saveSetupProfileAction } from '../../actions/actions';
-import { SETUP_STEP, SETUP_STEP_COUNT, SETUP_STEP_POSITION } from '../../tools/setup-step';
+import { SETUP_STEP } from '../../tools/setup-step';
 import styles from '../../../shared/styles/identity-screens.module.css';
 import { SETUP_MESSAGES } from '../shared/setup-messages';
+import { SetupSteps } from './setup-steps';
 import { SignOut } from '../../../shared/components/sign-out';
+import { FocusCard } from '@/shared/focus-card';
 
 /**
  * S-36's second step — both name parts and the interface language (task 155; FR-9, FR-10). The two
@@ -86,13 +88,6 @@ export function ProfileStep({
 
   return (
     <form method="post" onSubmit={(event) => void submit(event)} noValidate className={styles.stack}>
-      <p className={`t-body ${styles.subtitle}`}>
-        {t('stepPosition', {
-          current: SETUP_STEP_POSITION[SETUP_STEP.PROFILE],
-          total: SETUP_STEP_COUNT,
-        })}
-      </p>
-
       <FormSummary control={control} title={tForms('summaryTitle')} />
 
       {shownFailure?.status === API_OUTCOME.Problem ? (
@@ -119,10 +114,11 @@ export function ProfileStep({
         </ExpiringCallout>
       ) : null}
 
-      <Panel className={styles.formPanel}>
-        <div className={styles.fields}>
-          <p className={styles.bodyText}>{t('profileIntro')}</p>
-
+      <FocusCard
+        head={<SetupSteps step={SETUP_STEP.PROFILE} />}
+        beneath={<SignOut label={tAccount('signOut')} />}
+      >
+        <div className={styles.names}>
           <FormTextField
             control={control}
             name="givenName"
@@ -138,21 +134,19 @@ export function ProfileStep({
             autoComplete="family-name"
             rules={nameRules(tNames('familyNameMissing'))}
           />
-
-          <FormSelect
-            control={control}
-            name="locale"
-            label={t('languageLabel')}
-            options={languages}
-          />
-
-          <Button type="submit" busy={pending}>
-            {t('profileSubmit')}
-          </Button>
         </div>
-      </Panel>
 
-      <SignOut label={tAccount('signOut')} />
+        <FormSelect
+          control={control}
+          name="locale"
+          label={t('languageLabel')}
+          options={languages}
+        />
+
+        <Button type="submit" busy={pending}>
+          {t('profileSubmit')}
+        </Button>
+      </FocusCard>
     </form>
   );
 }

@@ -92,7 +92,7 @@ test('a new help topic is drafted in two languages, reviewed, signed off and pub
   await expect(row).toContainText('Versiunea');
   await expect(row).toContainText('Română, Engleză');
 
-  await page.goto('/accounts');
+  await page.goto('/accounts?view=log');
   await expect(
     page.getByRole('row').filter({ hasText: 'A publicat un set revizuit de conținut' }).filter({ hasText: email }),
   ).toHaveCount(1);

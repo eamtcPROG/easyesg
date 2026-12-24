@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Select } from '@easyesg/ui';
+import { Button, ListToolbar, Select } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
@@ -10,18 +10,20 @@ import { ROSTER_MESSAGES } from '../../../shared/roster-messages';
 import styles from '../shared/roster.module.css';
 
 /**
- * S-40's filter row (§4.6; `design_spec.md` S-40): the state facet, and at the row's end the client counter and
- * *request access*, S-06's convention — the action stands with the list it adds to, on the facets' baseline.
+ * S-40's toolbar (§4.6; `design_spec.md` S-40): the search, the state facet, and at the row's end the client counter and
+ * *request access*, S-06's convention — the action stands with the list it adds to.
  *
  * **The counter arrives drawn** — `ClientCounter` is a Server Component the section renders, handed here as a node
  * this component places and never introspects, so nothing slots across the boundary. **At the quota the action stays**
  * (S-40): S-41 is where its refusal is said, in the api's words.
  */
 export function RosterToolbar({
+  search,
   view,
   counter,
   onViewChangeAction,
 }: {
+  readonly search: ReactNode;
   readonly view: RosterView;
   readonly counter: ReactNode;
   readonly onViewChangeAction: (next: Partial<RosterView>) => void;
@@ -29,8 +31,9 @@ export function RosterToolbar({
   const t = useTranslations(ROSTER_MESSAGES);
 
   return (
-    <div className={styles.toolbar}>
-      <div className={styles.filters}>
+    <ListToolbar
+      search={search}
+      filters={
         <Select
           label={t('filter.state')}
           value={view.state}
@@ -40,13 +43,15 @@ export function RosterToolbar({
             label: option === ROSTER_FILTER_ANY ? t('filter.any') : t(`state.${option}`),
           }))}
         />
-      </div>
-      <div className={styles.toolbarEnd}>
-        {counter}
-        <Button asChild className={styles.toolbarButton}>
-          <Link href={ROUTES.CLIENT_REQUEST}>{t('request')}</Link>
-        </Button>
-      </div>
-    </div>
+      }
+      action={
+        <div className={styles.toolbarEnd}>
+          {counter}
+          <Button asChild>
+            <Link href={ROUTES.CLIENT_REQUEST}>{t('request')}</Link>
+          </Button>
+        </div>
+      }
+    />
   );
 }

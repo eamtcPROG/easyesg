@@ -71,6 +71,16 @@ export const DERIVATION_FORMULA = {
    */
   SUM: 'sum',
   /**
+   * B3's total of an energy group and B7's total of a kind of waste — **whichever parts are answered, added** (task 290;
+   * §12.5.6's task-290 row (1)).
+   *
+   * **A formula of its own rather than `SUM` with a flag**, because what an unanswered part means is the opposite: `SUM`
+   * has no total until every part is stated, and here one part alone is the total, which is what EFRAG's `K12:K14` and
+   * its waste table's last column compute from the same cells — so the PDF and the Excel file agree. No part answered is
+   * no total, the template's `"-"`, never a zero. Exact, as `SUM` is.
+   */
+  SUM_OF_ENTERED: 'sum_of_entered',
+  /**
    * B3's GHG intensity — the sum of every operand but `turnover`, divided by `turnover` — in tCO₂e per unit of the report's
    * currency, EFRAG's `ghgEmissionsPerMonetaryItemType` (task 38.4).
    *
@@ -128,6 +138,14 @@ export const INPUT_ANSWER = { NUMBER: 'number', YES_NO: 'yes_no' } as const;
 
 export type InputAnswer = (typeof INPUT_ANSWER)[keyof typeof INPUT_ANSWER];
 
+/**
+ * Whether a figure is its parts added up (task 290) — so a screen may print the addition, *Worked out: 120 + 380*, and
+ * a reader can check it. Asked of the formula here rather than guessed at from the operands: an intensity and a sum read
+ * the same three figures.
+ */
+export const isSum = (formula: DerivationFormula): boolean =>
+  formula === DERIVATION_FORMULA.SUM || formula === DERIVATION_FORMULA.SUM_OF_ENTERED;
+
 /** How the inputs of a derivation with this formula are answered. */
 export const inputAnswerOf = (formula: DerivationFormula): InputAnswer =>
   formula === DERIVATION_FORMULA.ANY_AFFIRMED ? INPUT_ANSWER.YES_NO : INPUT_ANSWER.NUMBER;
@@ -165,6 +183,11 @@ export interface DerivationOperand {
    * 2 000 in the cell — and a default on a *count* would be inventing a reporter's answer.
    */
   readonly fallback: string | null;
+  /**
+   * The breakdown member a disclosure is read at, or `null` for the figure's own row (task 290) — B3's energy total adds
+   * its own element's renewable and non-renewable rows, where every other operand is another element at the same row.
+   */
+  readonly member: string | null;
 }
 
 /** One derived element and the operands its formula reads. */
@@ -177,9 +200,28 @@ export interface Derivation {
    * the axis's base and target members too, from the disclosure operands at the same member. B3's location-based Scope
    * 1 and Scope 2 total is the one, so C3's base-year total is its base-year parts' sum. **Named here rather than
    * inferred**, because the calculator recomputes for a standard and never reads a pinned version's axes.
+   *
+   * **Or the classification axis it is worked out over, one figure per member the report holds** (task 290): B7's total
+   * for each kind of waste. The axis's registered shape says which of the two it is (`AxisShapes`), so the artefact
+   * states the axis and never the reading.
    */
   readonly along: string | null;
+  /**
+   * The one breakdown member this derivation computes, or `null` where it computes every row its element has (task 290):
+   * B3's energy total is the axis's default member, and the element's other two rows are what the reporter answers.
+   */
+  readonly member: string | null;
 }
+
+/**
+ * Whether the platform computes this row, so the screen shows it read-only and the write refuses it (task 290) — asked
+ * of the row and not of the element, since an energy group's total and its parts are one element.
+ */
+export const derivesRow = (input: {
+  readonly derivation: Pick<Derivation, 'member'> | undefined;
+  readonly dimensionKey: string;
+}): boolean =>
+  input.derivation !== undefined && (input.derivation.member === null || input.derivation.member === input.dimensionKey);
 
 /**
  * Compute a derived figure, or answer `null` where it cannot be computed yet.
@@ -252,6 +294,14 @@ export function computeDerivation(input: {
     const parts = Object.values(input.operands);
     if (parts.length === 0 || !parts.every(isDecimalString)) return null;
     return sumDecimals(parts);
+  }
+
+  if (input.formula === DERIVATION_FORMULA.SUM_OF_ENTERED) {
+    // A part nobody answered is left out; a part that is not a figure is not left out, or the total would be a sum of
+    // something other than what the screen shows beside it.
+    const entered = Object.values(input.operands).filter((part) => part !== null && part.trim() !== '');
+    if (entered.length === 0 || !entered.every(isDecimalString)) return null;
+    return sumDecimals(entered);
   }
 
   if (input.formula === DERIVATION_FORMULA.INTENSITY) {

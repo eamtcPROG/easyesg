@@ -1,17 +1,12 @@
-/* The icon is centred on everything beside it, not set on the title's line (project owner, 24 Oct 2026). */
+/* The icon's circle stands at the message's start, level with the title however long the message is (task 286, the
+   design review's boards; it was centred on the message from 24 Oct 2026). */
 .callout {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-4);
   border: 1px solid;
   border-radius: var(--radius-2);
   padding: var(--space-5);
-}
-
-.icon {
-  flex-shrink: 0;
-  inline-size: 20px;
-  block-size: 20px;
 }
 
 /* The message and its action, on lines that wrap: 8px between them when the action stands underneath, 16px when it
@@ -19,6 +14,8 @@
 .content {
   flex: 1;
   min-width: 0;
+  /* The circle's height, so a one-line message stands level with it. */
+  min-block-size: 36px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -69,38 +66,19 @@
   border-color: var(--state-pending);
   background: var(--state-pending-tint);
 }
-.info .icon {
-  color: var(--state-pending);
-}
 
-.attention {
-  border-color: var(--state-attention);
-  background: var(--state-attention-tint);
-}
-.attention .icon {
-  color: var(--state-attention);
+.tool,
+.success {
+  border-color: var(--state-ok);
+  background: var(--state-ok-tint);
 }
 
 .warning {
-  border-color: var(--state-warning);
-  background: var(--state-warning-tint);
-}
-.warning .icon {
-  color: var(--state-warning);
+  border-color: var(--state-attention);
+  background: var(--state-attention-tint);
 }
 
 .error {
   border-color: var(--state-error);
   background: var(--state-error-tint);
-}
-.error .icon {
-  color: var(--state-error);
-}
-
-.success {
-  border-color: var(--state-ok);
-  background: var(--state-ok-tint);
-}
-.success .icon {
-  color: var(--state-ok);
 }

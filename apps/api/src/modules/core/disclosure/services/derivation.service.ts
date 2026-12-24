@@ -13,6 +13,12 @@ import {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/** A key an entry may leave out: `null` where it does, `undefined` where what it holds is no key at all. */
+const optionalKey = (value: unknown): string | null | undefined => {
+  if (value === undefined) return null;
+  return typeof value === 'string' && value !== '' ? value : undefined;
+};
+
 /**
  * Which elements are derived and from what — the adapter half of AD-4 for task 36.10.
  *
@@ -97,7 +103,7 @@ export class DerivationService implements Derivations {
   /** One derivation, whole or not at all. */
   private readOne(candidate: unknown): Derivation | null {
     if (!isRecord(candidate)) return null;
-    const { element, formula, operands, along } = candidate;
+    const { element, formula, operands, along, member } = candidate;
     if (typeof element !== 'string' || element === '') return null;
     if (!isDerivationFormula(formula)) return null;
     if (!isRecord(operands)) return null;
@@ -111,16 +117,17 @@ export class DerivationService implements Derivations {
       // float on the way to a `numeric` column, which §7.3 refuses for exactly this class of value.
       const fallback = binding.default;
       if (fallback !== undefined && typeof fallback !== 'string') return null;
-      read[name] = { from: binding.from, key: binding.key, fallback: fallback ?? null };
+      const at = optionalKey(binding.member);
+      if (at === undefined) return null;
+      read[name] = { from: binding.from, key: binding.key, fallback: fallback ?? null, member: at };
     }
     if (Object.keys(read).length === 0) return null;
     // An axis the derivation also holds along (task 79.3) is optional, and must name one where present: an empty or
     // non-string `along` is a malformed entry, not a derivation that holds along nothing.
-    let axis: string | null = null;
-    if (along !== undefined) {
-      if (typeof along !== 'string' || along === '') return null;
-      axis = along;
-    }
-    return { element, formula, operands: read, along: axis };
+    // The one member a derivation computes (task 290) is read the same way, and so is an operand's above.
+    const axis = optionalKey(along);
+    const computed = optionalKey(member);
+    if (axis === undefined || computed === undefined) return null;
+    return { element, formula, operands: read, along: axis, member: computed };
   }
 }

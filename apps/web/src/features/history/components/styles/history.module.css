@@ -47,14 +47,22 @@
 }
 
 .close {
+  display: grid;
   flex: none;
-  padding: var(--space-2) var(--space-3);
-  border: 0;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-1);
   background: none;
   color: var(--text-body);
-  font: 400 14px/20px var(--font-text);
   cursor: pointer;
+}
+
+.close > svg {
+  inline-size: 16px;
+  block-size: 16px;
 }
 
 .close:hover {
@@ -88,12 +96,42 @@
   list-style: none;
 }
 
+/* A line down the entries with a mark at each one's first line (task 291), in the place of a rule between them. The line
+   runs from one mark to the next, so the last entry ends it. */
 .entry {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-4) 0;
-  border-block-end: 1px solid var(--border-default);
+  padding: var(--space-4) 0 var(--space-4) var(--space-6);
+}
+
+.entry::before {
+  position: absolute;
+  inset-block-start: calc(var(--space-4) + 6px);
+  inset-inline-start: 3px;
+  box-sizing: border-box;
+  inline-size: 10px;
+  block-size: 10px;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface-raised);
+  content: '';
+}
+
+.entry[data-current]::before {
+  border-color: var(--surface-raised);
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.entry:not(:last-child)::after {
+  position: absolute;
+  inset-block: calc(var(--space-4) + 20px) calc(-1 * var(--space-4) - 2px);
+  inset-inline-start: 7px;
+  inline-size: 2px;
+  background: var(--border-default);
+  content: '';
 }
 
 .headline {
@@ -186,8 +224,54 @@
   cursor: pointer;
 }
 
+/* In a question's foot it is a quiet fact with a way in, so it reads in the text's colour and only its words are
+   underlined (task 290). */
+.link.counted {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-body);
+  text-decoration: none;
+}
+
+.countedWords {
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.clock {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  color: var(--text-muted);
+}
+
 .link:hover {
   color: var(--accent-hover);
+}
+
+.link.counted:hover {
+  color: var(--text-default);
+}
+
+/* Standing under a side column's words, it leads on by a chevron, as `OnwardLink` does (task 288). */
+.link.onward {
+  justify-self: start;
+  align-self: flex-start;
+  text-decoration: none;
+}
+
+.link.onward:hover {
+  text-decoration: underline;
+}
+
+.chevron {
+  display: inline-block;
+  inline-size: 0.95em;
+  block-size: 0.95em;
+  margin-inline-start: var(--space-2);
+  vertical-align: -0.12em;
 }
 
 .assistive {

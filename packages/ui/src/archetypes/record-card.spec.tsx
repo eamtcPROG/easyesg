@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import type { NavLinkComponent } from '../navigation/nav-link';
 import { RecordCard } from './record-card';
+import { RECORD_FOOT } from './record-foot-vocabulary';
 import { RecordSection } from './record-shell';
 
 /**
@@ -29,33 +29,46 @@ describe('RecordCard', () => {
     expect(screen.getByRole('region', { name: 'Sites' })).toBeInTheDocument();
   });
 
-  it('names the arrow for where it leads, and builds it with the injected link', () => {
-    const Routed: NavLinkComponent = ({ href, children, ...rest }) => (
-      <a href={`/ro${href}`} {...rest}>
-        {children}
-      </a>
-    );
+  it('draws the way back before the title, and no link of its own without one', () => {
+    const { unmount } = card();
+    expect(screen.queryByRole('link')).toBeNull();
+    unmount();
 
-    card({ back: { href: '/entities', label: 'Back to reporting entities' }, linkComponent: Routed });
-
+    card({ bar: <a href="/entities">Back to reporting entities</a> });
     const back = screen.getByRole('link', { name: 'Back to reporting entities' });
-    expect(back).toHaveAttribute('href', '/ro/entities');
-    // Before the title, so a reader meets the way out before the record.
     expect(back.compareDocumentPosition(screen.getByRole('heading', { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('draws no arrow without a way back', () => {
-    card();
+  it('puts the state beside the title and out of its name', () => {
+    card({ state: <span>Active</span> });
 
-    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Brutăria Lina SRL$/u);
+    expect(screen.getByText('Active')).toBeInTheDocument();
   });
 
-  it('puts the trail above the title and outside the heading group', () => {
-    card({ breadcrumb: <nav aria-label="Breadcrumb">trail</nav> });
+  it('keeps its foot at rest unless it is asked to stay in view, and claims no foot it does not draw', () => {
+    const surface = () => screen.getByRole('region', { name: 'Identity' }).parentElement?.parentElement;
+    const { rerender } = card();
+    expect(surface()).not.toHaveAttribute('data-foot');
 
-    const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
-    expect(trail.compareDocumentPosition(screen.getByRole('heading', { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(trail.closest('hgroup')).toBeNull();
+    const actions = <button type="submit">Save</button>;
+    rerender(
+      <RecordCard title="Brutăria Lina SRL" actions={actions}>
+        <RecordSection id="identity" heading="Identity">
+          <p>body</p>
+        </RecordSection>
+      </RecordCard>,
+    );
+    expect(surface()).toHaveAttribute('data-foot', RECORD_FOOT.REST);
+
+    rerender(
+      <RecordCard title="Brutăria Lina SRL" actions={actions} foot={RECORD_FOOT.STICKY}>
+        <RecordSection id="identity" heading="Identity">
+          <p>body</p>
+        </RecordSection>
+      </RecordCard>,
+    );
+    expect(surface()).toHaveAttribute('data-foot', RECORD_FOOT.STICKY);
   });
 
   it('holds the commit inside the surface with the sections, and the side column outside it', () => {
@@ -66,5 +79,30 @@ describe('RecordCard', () => {
     const aside = screen.getByText('Archive, never delete');
     expect(sections?.parentElement?.contains(save)).toBe(true);
     expect(sections?.parentElement?.contains(aside)).toBe(false);
+  });
+
+  it('answers the commit in its foot, and above the card once there is no foot', () => {
+    const answer = <p>The period was not saved</p>;
+    const surface = () => screen.getByRole('region', { name: 'Identity' }).parentElement?.parentElement;
+
+    const { unmount } = card({ answer, actions: <button type="submit">Save</button> });
+    const inFoot = screen.getByText('The period was not saved');
+    expect(surface()?.contains(inFoot)).toBe(true);
+    expect(inFoot.compareDocumentPosition(screen.getByRole('button', { name: 'Save' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    unmount();
+
+    card({ answer });
+    const above = screen.getByText('The period was not saved');
+    expect(surface()?.contains(above)).toBe(false);
+    expect(above.compareDocumentPosition(screen.getByRole('region', { name: 'Identity' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('says why the record is read-only above the card it explains', () => {
+    card({ notice: <p>Period locked</p> });
+
+    const notice = screen.getByText('Period locked');
+    const identity = screen.getByRole('region', { name: 'Identity' });
+    expect(identity.parentElement?.parentElement?.contains(notice)).toBe(false);
+    expect(notice.compareDocumentPosition(identity) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

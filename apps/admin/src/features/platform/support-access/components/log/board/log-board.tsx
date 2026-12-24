@@ -2,6 +2,8 @@ import type { SupportAccessLogEntry } from '@easyesg/contracts';
 import type { IndexPage } from '@easyesg/ui';
 import { useCallback } from 'react';
 import { useTranslations } from 'use-intl';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardTable } from '~/shared/screen-card-table';
 import type { SearchChange } from '~/shared/search-change';
 import {
   withEntry,
@@ -53,17 +55,15 @@ export function LogBoard({
   );
 
   return (
-    <section aria-label={t('region')} aria-busy={refreshing} className="flex flex-col gap-[var(--space-4)]">
-      <h2 className="t-heading-2">{t('title')}</h2>
-      <LogList
-        page={page}
-        onOpen={onOpen}
-        onPageChange={onPageChange}
-        onPageSizeChange={onPageSizeChange}
-      />
+    <div aria-busy={refreshing}>
+      <ScreenCard id="support-access-log" title={t('title')}>
+        <ScreenCardTable>
+          <LogList page={page} onOpen={onOpen} onPageChange={onPageChange} onPageSizeChange={onPageSizeChange} />
+        </ScreenCardTable>
+      </ScreenCard>
       {selected === null ? null : (
         <LogRecord entry={selected} onClose={() => onSearchChange((current) => withEntry(current, null))} />
       )}
-    </section>
+    </div>
   );
 }

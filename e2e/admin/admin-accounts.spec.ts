@@ -3,6 +3,7 @@ import { expect, test, type Page } from '../support/test';
 import { settleAnimations } from '../web/support/animations';
 import { cleanupInvitationEmails, invitationTokenFor } from './support/invitations';
 import { OPERATOR_ROLE, cleanupOperators, provisionOperator } from './support/provision';
+import { openView } from './support/system-log';
 import { currentTotpCode } from './support/totp';
 
 /**
@@ -13,7 +14,7 @@ import { currentTotpCode } from './support/totp';
  *
  * **The invitation form and the account record are dialogues over the roster since task 170**
  * (`design_spec.md` §5.2's preamble), so each is found by its role and title, a row is opened by its
- * *Vedeți* button, and the page behind a dialogue — the roster, the log — is read once it is closed.
+ * *Vedeți* button, and the page behind a dialogue is read once it is closed. The log is the screen's second view.
  */
 const RUN_PREFIX = `e2e-accounts-${process.pid}-${Date.now()}`;
 const emailFor = (label: string) => `${RUN_PREFIX}-${label}@easyesg.md`;
@@ -152,10 +153,12 @@ test('an invited operator sets their own credentials and signs in, and suspendin
   await expect(question).toHaveCount(0);
   await expect(more).toBeFocused();
 
+  await openView(page, 'Jurnalul de sistem');
   const log = page.getByRole('table', { name: 'Intrările jurnalului de sistem, cele mai noi primele' });
   await expect(
     log.getByRole('row', { name: new RegExp(`A suspendat un cont.*${literally(invitee).source}`, 'u') }),
   ).toHaveCount(1);
+  await expectNoAxeViolations(page);
 });
 
 /**
@@ -188,6 +191,7 @@ test('an administrator narrows a colleague’s roles, the log says so, and the c
   await expectNoAxeViolations(page);
   await record.getByRole('button', { name: 'Închideți fișa', exact: true }).click();
 
+  await openView(page, 'Jurnalul de sistem');
   const log = page.getByRole('table', { name: 'Intrările jurnalului de sistem, cele mai noi primele' });
   await expect(
     log.getByRole('row', { name: new RegExp(`A schimbat rolurile unui administrator.*${literally(colleague).source}`, 'u') }),

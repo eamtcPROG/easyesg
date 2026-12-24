@@ -10,9 +10,9 @@
  * **Pressing sign-out twice does not restart anything.** A request while one is already in hand is
  * ignored: the menu is gone by then, but the drawer's control and a keyboard repeat both reach here.
  *
- * Pure, and beside the action rather than inside the provider, so each transition is a unit spec —
- * including the one a browser journey can only reach by holding a flush open (`switch-state.ts`'s reason,
- * one trigger along).
+ * Pure, and in `identity/shared/tools/` rather than inside the provider that reads it, so each transition is a unit
+ * spec — including the one a browser journey can only reach by holding a flush open (`switch-state.ts`'s reason, one
+ * trigger along).
  */
 export const SIGN_OUT_STAGE = {
   /** Asked while answers were unsent and still going: it leaves once they have gone. */

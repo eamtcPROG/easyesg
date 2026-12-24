@@ -28,7 +28,12 @@ const BOTH = [
 const renderForm = (owed: typeof TERMS_ONLY | typeof BOTH) =>
   render(
     <NextIntlClientProvider locale="ro" messages={ro}>
-      <AcceptTermsForm owed={owed} returnTo="/reports/42" />
+      <AcceptTermsForm
+        owed={owed}
+        returnTo="/reports/42"
+        email="ion.rusu@example.md"
+        documents={<ul aria-label="documentele" />}
+      />
     </NextIntlClientProvider>,
   );
 
@@ -40,6 +45,14 @@ describe('S-43 · the acceptance', () => {
     expect(screen.getByRole('checkbox', { name: ro.identity.legalAcceptance.label.terms.replace(/<\/?terms>/gu, '') }))
       .toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Politica de confidențialitate' })).not.toBeInTheDocument();
+  });
+
+  it('holds the documents, the box and what declining comes to in one form, and names the account beneath', () => {
+    renderForm(BOTH);
+
+    expect(screen.getByRole('list', { name: 'documentele' })).toBeInTheDocument();
+    expect(screen.getByText(ro.identity.acceptance.decline)).toBeInTheDocument();
+    expect(screen.getByText('ion.rusu@example.md')).toHaveProperty('tagName', 'STRONG');
   });
 
   it('sends nothing until the box is ticked, and says so beside it', async () => {

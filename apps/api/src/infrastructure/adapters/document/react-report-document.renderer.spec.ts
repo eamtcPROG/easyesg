@@ -81,6 +81,15 @@ describe('ReactReportDocumentRenderer (task 43; FR-48, UX-117 … UX-121)', () =
     expect(pages).toEqual(['cover', 'contents', 'omissions', 'B3', 'B4', 'B6', 'provenance']);
   });
 
+  it('states on the omissions page how much it holds, and no count of findings where no check has run (task 291)', () => {
+    const omissions = (document: ReportDocument) =>
+      /<section class="page" id="omissions"[^>]*>/u.exec(new ReactReportDocumentRenderer().render(document))?.[0];
+    // The module omitted whole and the disclosure not available: what the page's own first sentence counts.
+    expect(omissions(DOCUMENT)).toContain('data-omitted="2" data-unresolved="0"');
+    expect(omissions({ ...DOCUMENT, findings: null })).toContain('data-omitted="2"');
+    expect(omissions({ ...DOCUMENT, findings: null })).not.toContain('data-unresolved');
+  });
+
   it('words the cover, the module and its table in the document’s language, the comparative beside the figure', () => {
     expect(html).toContain('<title>Fornaio Bellini SRL · Sustainability report 2026</title>');
     // The locale's own range, thin spaces about its dash included.

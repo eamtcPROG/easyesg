@@ -1,4 +1,4 @@
-import { DERIVATION_OPERAND_SOURCE, type DerivationSource } from '@easyesg/contracts';
+import { DERIVATION_OPERAND_SOURCE, type DisclosureField } from '@easyesg/contracts';
 import { derivationInputField } from '@easyesg/validation';
 import { TextLink } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
@@ -24,12 +24,12 @@ import styles from '../styles/step.module.css';
  */
 export function DerivedFromNote({
   reportId,
-  sources,
+  figure,
   onStep,
 }: {
   readonly reportId: string;
-  /** What the figure is worked out from — its field's `derivedFrom`. */
-  readonly sources: readonly DerivationSource[];
+  /** The figure, and the row it is on: a source that names no member is answered on the same row (task 290). */
+  readonly figure: Pick<DisclosureField, 'derivedFrom' | 'dimensionKey' | 'ordinal'>;
   /** The element keys this step presents — a disclosure among them is a fragment of this page. */
   readonly onStep: ReadonlySet<string>;
 }) {
@@ -40,7 +40,7 @@ export function DerivedFromNote({
     <span className={styles.derivedFrom}>
       <span>{t('derivedFrom.waiting')}</span>
       <ul className={styles.derivedFromList}>
-        {sources.map((source) => {
+        {figure.derivedFrom.map((source) => {
           if (source.source === DERIVATION_OPERAND_SOURCE.INPUT) {
             const anchor = fieldAnchor(writeKey({ elementKey: derivationInputField(source.key) }));
             return (
@@ -52,9 +52,13 @@ export function DerivedFromNote({
             );
           }
           const name = source.label ?? t('unnamed');
-          const field = { elementKey: source.key, dimensionKey: '', ordinal: 0 };
+          const field = {
+            elementKey: source.key,
+            dimensionKey: source.dimensionKey ?? figure.dimensionKey,
+            ordinal: figure.ordinal,
+          };
           return (
-            <li key={source.key}>
+            <li key={writeKey(field)}>
               {onStep.has(source.key) || source.module === null ? (
                 <TextLink href={`#${fieldAnchor(writeKey(field))}`}>{t('derivedFrom.here', { name })}</TextLink>
               ) : (

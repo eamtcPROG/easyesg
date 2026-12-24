@@ -6,7 +6,7 @@
  * the double it holds, and `read-excel-file` parses that into a JavaScript number unless asked not to
  * (`parseNumber`). Through a float, a figure a reporter typed as `0.84` can come back as `0.8399999999999999` once
  * anything multiplies it; through its text it is moved by its digits alone. The point is shifted by the exponent,
- * leading and trailing zeros dropped, and a zero carries no sign — the spelling `lib/decimal-input.ts` answers and the
+ * leading and trailing zeros dropped, and a zero carries no sign — the spelling `@easyesg/i18n` reads one into, and the
  * api reads.
  *
  * `null` for anything that is not a number's text, and for an exponent no workbook writes — a double tops out near

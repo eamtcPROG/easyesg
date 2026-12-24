@@ -30,3 +30,7 @@ config/efrag/**/*-Sample-*.xlsx
 # The help centre's downloads' sources (task 234): `tools/write-help-downloads.mjs` reads them to write the files beside
 # them, which are what the api image copies; no image reads a source.
 config/downloads/sources
+
+# The Bureau of Statistics' workbooks (task 297): `tools/extract-caem-classifier.mjs` reads them to write two seed
+# artefacts, which are what the api image copies.
+config/caem

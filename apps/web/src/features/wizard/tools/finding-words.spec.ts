@@ -46,7 +46,7 @@ describe('findingWords', () => {
   });
 
   it('takes a reader’s line in place of the rule’s *what now*, and keeps what happened and why it matters (task 272)', () => {
-    const line = 'An editor or an organization administrator can resolve it.';
+    const line = 'An editor or an organisation administrator can resolve it.';
     expect(wordsIn('en', sharedEn, line)({ message: 'validation.required', params: {} })).toEqual([
       'This question has no answer yet.',
       'The report needs one, so it is not complete without it.',

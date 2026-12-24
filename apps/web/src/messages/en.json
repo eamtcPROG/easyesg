@@ -3,6 +3,18 @@
     "brandHome": "easyesg — home",
     "helpCentre": "Help centre",
     "language": "Interface language",
+    "appearance": {
+      "label": "Appearance",
+      "options": {
+        "light": "Light",
+        "dark": "Dark",
+        "automatic": "Automatic"
+      },
+      "unreachable": {
+        "title": "The appearance was not kept",
+        "body": "We could not reach the server, so the interface stays as it was. Check your connection and choose again."
+      }
+    },
     "locales": {
       "ro": "Română",
       "en": "English",
@@ -55,7 +67,8 @@
       "label": "Your account",
       "credentials": "Credentials",
       "signOut": "Sign out",
-      "profile": "Profile"
+      "profile": "Profile",
+      "support": "Write to support"
     },
     "workspaceNav": {
       "label": "Organisation sections",
@@ -72,7 +85,8 @@
       "lockedNote": "(organisation administrators only)"
     },
     "breadcrumb": {
-      "label": "Breadcrumb"
+      "label": "Breadcrumb",
+      "back": "Back"
     },
     "index": {
       "sort": {
@@ -95,7 +109,8 @@
     },
     "notFound": {
       "title": "This address does not exist",
-      "body": "The link you opened does not lead anywhere in easyESG. It may have been mistyped, or the page may have moved since it was shared with you.",
+      "body": "The link you opened does not lead anywhere in easyESG.",
+      "next": "It may have been mistyped, or the page may have moved since it was shared with you.",
       "actionHome": "Back to your home page",
       "actionSignIn": "Go to sign in"
     },
@@ -140,7 +155,6 @@
       "save": "Save changes",
       "discard": "Discard",
       "unsaved": "You have unsaved changes.",
-      "pristine": "Nothing changed yet — save stays inert until a value differs.",
       "leave": {
         "title": "Leave without saving?",
         "consequence": "The changes you made on this page are not saved and will be lost.",
@@ -164,7 +178,7 @@
     },
     "register": {
       "title": "Create your account",
-      "subtitle": "One account can hold several organizations. You will add the first one after you confirm your email address.",
+      "subtitle": "One account can hold several organisations. You will add the first one after you confirm your email address.",
       "givenNameLabel": "First name",
       "familyNameLabel": "Last name",
       "givenNameMissing": "The first name is missing, so nothing in the application can address you by name. Fill it in before continuing.",
@@ -212,7 +226,7 @@
       "confirmIntro": "Press the button below to confirm the address and activate your account. The link works only once.",
       "confirm": "Confirm the address",
       "successTitle": "Your address is confirmed",
-      "successBody": "Your account is active. From here you can sign in and create your organization.",
+      "successBody": "Your account is active. From here you can sign in and create your organisation.",
       "successAction": "Go to sign-in",
       "otherAccountBody": "The address {confirmed} is confirmed, but this browser is signed in as {current}. To use the confirmed account, sign out of the current one first.",
       "otherAccountAction": "Sign out and sign in as {confirmed}",
@@ -222,7 +236,7 @@
     },
     "signIn": {
       "title": "Sign in",
-      "subtitle": "Sign in to your account to work on your organizations' reports.",
+      "subtitle": "Sign in to your account to work on your organisations' reports.",
       "emailLabel": "Email address",
       "emailMissing": "The email address is missing, so we do not know which account to open. Fill in the address before continuing.",
       "emailInvalid": "The text entered is not shaped like an email address, so sign-in cannot start. Check the address and correct it.",
@@ -337,11 +351,12 @@
     },
     "setup": {
       "title": "Complete your account",
-      "subtitle": "Two steps remain before you can use the application: a password, then your name and language.",
       "loading": "Checking what is left to complete…",
       "stepPosition": "Step {current} of {total}",
-      "passwordIntro": "Choose a password for {email}, so you can sign in without your provider too.",
-      "passwordIntroGrant": "Your address {email} is confirmed. Choose a password for the account, so you can sign in without your provider too.",
+      "stepProfile": "Name and language",
+      "stepDone": "done",
+      "passwordIntro": "Choose a password for <address>{email}</address>, so you can sign in without your provider too.",
+      "passwordIntroGrant": "Your address <address>{email}</address> is confirmed. Choose a password for the account, so you can sign in without your provider too.",
       "passwordLabel": "Password",
       "passwordSubmit": "Save the password",
       "profileIntro": "Tell us your name and the language you want to use the application in.",
@@ -363,7 +378,7 @@
     "acceptance": {
       "title": "Accept the terms",
       "subtitle": "Before you continue, read and accept the documents below, in the versions now in force.",
-      "account": "For the account {email}.",
+      "account": "For the account <address>{email}</address>.",
       "loading": "Checking which documents need accepting…",
       "documentNew": "You have not accepted this document yet.",
       "documentUpdated": "Updated since version {accepted}, which you accepted.",
@@ -432,7 +447,8 @@
     },
     "organizationUnavailable": {
       "title": "We could not load your organisations",
-      "body": "You are signed in, but the list of organisations you belong to could not be retrieved, so the workspace cannot be opened yet. Try again in a moment; if it keeps happening, sign out and come back later.",
+      "body": "You are signed in, but the list of organisations you belong to could not be retrieved, so the workspace cannot be opened yet.",
+      "next": "Try again in a moment; if it keeps happening, sign out and come back later.",
       "retry": "Try again",
       "loading": "Checking your organisations…"
     },
@@ -463,20 +479,24 @@
       "standing": {
         "expired": {
           "title": "Invitation out of time",
-          "body": "This invitation has run out of time, so the link no longer works and you have not been added to the organisation. Ask an administrator of the organisation to send it again — you will get a fresh link, good for another 7 days."
+          "body": "This invitation has run out of time, so the link no longer works and you have not been added to the organisation.",
+          "next": "Ask an administrator of the organisation to send it again — you will get a fresh link, good for another 7 days."
         },
         "consumed": {
           "title": "Invitation already used",
-          "body": "This invitation has already been used, so the link no longer works. If you accepted it yourself, sign in; otherwise ask an administrator of the organisation for a new invitation.",
-          "bodySignedIn": "This invitation has already been used, so the link no longer works. If you accepted it yourself, the organisation is already one of yours; otherwise ask an administrator of the organisation for a new invitation."
+          "body": "This invitation has already been used, so the link no longer works.",
+          "next": "If you accepted it yourself, sign in; otherwise ask an administrator of the organisation for a new invitation.",
+          "nextSignedIn": "If you accepted it yourself, the organisation is already one of yours; otherwise ask an administrator of the organisation for a new invitation."
         },
         "revoked": {
           "title": "Invitation withdrawn",
-          "body": "An administrator of the organisation withdrew this invitation, so you have not been added. If that was a mistake, ask them to invite you again."
+          "body": "An administrator of the organisation withdrew this invitation, so you have not been added.",
+          "next": "If that was a mistake, ask them to invite you again."
         },
         "unknown": {
           "title": "Link not recognised",
-          "body": "This link does not match any invitation, so you have not been added to an organisation. Check that you copied all of it from the email, or ask for a new invitation."
+          "body": "This link does not match any invitation, so you have not been added to an organisation.",
+          "next": "Check that you copied all of it from the email, or ask for a new invitation."
         }
       }
     },
@@ -491,7 +511,7 @@
         }
       },
       "title": "Credentials and linked identities",
-      "lede": "How you sign in. These settings belong to you, not to an organization, and follow you to any organization you join.",
+      "lede": "How you sign in. These settings belong to you, not to an organisation, and follow you to any organisation you join.",
       "currentPassword": "Current password",
       "currentMissing": "Enter your current password, or this cannot be confirmed.",
       "cancel": "Cancel",
@@ -515,11 +535,11 @@
         "description": "A code from an authenticator app, in addition to your password.",
         "statusOn": "On",
         "statusOff": "Off",
-        "remaining": "Recovery codes left: {remaining}.",
+        "remaining": "We ask for a code from your app each time you sign in. Recovery codes left: {remaining}.",
         "enable": "Turn on",
         "disable": "Turn off",
         "reissue": "New recovery codes",
-        "beginHelp": "Next, you add this account to your authenticator app.",
+        "beginHelp": "Enter your password to start. This stops anyone using a session you left open from changing how you sign in.",
         "beginSubmit": "Continue",
         "disableHelp": "Signing in will need your password only.",
         "disableSubmit": "Turn off two-step verification",
@@ -527,27 +547,25 @@
         "reissueSubmit": "Issue new codes",
         "noCodesTitle": "You have no recovery codes left",
         "noCodesBody": "Two-step verification stays on, but if you lose access to your authenticator app you will have no way back into your account.",
-        "secretHeading": "Scan or enter this code",
-        "secretHelp": "Add it to your authenticator app, then enter the code the app shows below.",
         "symbolLabel": "QR code for your authenticator app",
-        "codeLabel": "Code from the app",
+        "codeLabel": "6-digit code",
         "codeMissing": "Enter the code from the app, or setting this up cannot be completed.",
-        "confirm": "Finish turning it on",
+        "confirm": "Turn on two-step verification",
         "abandon": "Cancel",
         "enabledTitle": "Two-step verification is on",
         "enabledBody": "You will be asked for a code every time you sign in from now on.",
         "disabledTitle": "Two-step verification is off",
         "disabledBody": "Signing in needs your password only again.",
-        "codesHelp": "We show these once. Keep them somewhere safe — each one works once, for when you do not have your phone.",
+        "codesHelp": "If you lose your phone, a recovery code lets you sign in instead. Each code works once.",
         "codesDone": "I have saved them",
         "codesTitle": "New recovery codes",
         "codesBody": "Your previous codes no longer work.",
         "stepsEnrolment": "Turning on two-step verification",
         "stepsReissue": "Issuing new recovery codes",
-        "stepConfirm": "Confirm it's you",
-        "stepAuthenticator": "Add to your authenticator app",
-        "stepCodes": "Save your recovery codes",
-        "stepPosition": "Step {current} of {total}:",
+        "stepConfirm": "Confirm it’s you",
+        "stepAuthenticator": "Connect your app",
+        "stepCodes": "Save recovery codes",
+        "stepPosition": "Step {current} of {total}",
         "copyKey": "Copy key",
         "copyCodes": "Copy codes",
         "copied": "Copied",
@@ -555,7 +573,27 @@
         "downloadCodes": "Download codes",
         "codesFileName": "easyesg-recovery-codes.txt",
         "codesFileHeading": "EasyESG — recovery codes",
-        "codesFileNote": "Each code works once, to sign in when you do not have your authenticator app."
+        "codesFileNote": "Each code works once, to sign in when you do not have your authenticator app.",
+        "beginHeading": "Confirm it’s you",
+        "beginHelpNoPassword": "Next, you add this account to your authenticator app.",
+        "needs": {
+          "heading": "What you need",
+          "phone": "Your phone, with an authenticator app such as Google Authenticator or Microsoft Authenticator.",
+          "place": "A safe place for the recovery codes, such as a password manager.",
+          "time": "About two minutes."
+        },
+        "scanHeading": "Scan the QR code",
+        "scanHelp": "In your authenticator app, add an account and point your camera at the code.",
+        "cannotScan": "Can’t scan it? Type the key below into the app instead.",
+        "enterHeading": "Enter the code from your app",
+        "enterHelp": "Your app now shows a 6-digit code for easyESG. Type it here to finish.",
+        "codeHelp": "It changes every 30 seconds. If it runs out, type the new one.",
+        "codesHeading": "Save your recovery codes",
+        "codesOnceTitle": "You will see these codes only once",
+        "codesOnceBody": "Save them now, before you leave this step.",
+        "codesList": "Your recovery codes",
+        "stepDone": "done",
+        "copy": "Copy"
       },
       "providers": {
         "heading": "Linked identities",
@@ -730,7 +768,8 @@
       "contactEmailHelp": "Where we write to you about your organisation. It is never printed on a report.",
       "contactEmailInvalid": "That is not the shape of an email address, so we could not write to it. Check the spelling — for example contact@company.md.",
       "contactPhoneLabel": "Phone — optional",
-      "contactPhoneHelp": "Any format. It is never printed on a report.",
+      "contactPhoneCountry": "Country code",
+      "contactPhoneHelp": "It is never printed on a report.",
       "contactPhoneTooLong": "The number is longer than 40 characters and cannot be saved. Leave only the phone number.",
       "oneIsEnough": "One organisation is enough. If you report for several companies, add the others under Entities once it exists.",
       "firmNote": "Once it exists, ask each client for access by their administrator’s email address. You see none of a client’s data until they grant it.",
@@ -739,23 +778,23 @@
       "problemTitle": "The organisation could not be created",
       "problemBody": "The organisation was not created because the request could not be processed.",
       "loading": "Loading the countries you can choose…",
-      "typeMonitor": "An organization that follows its clients",
+      "typeMonitor": "An organisation that follows its clients",
       "typeMonitorDescription": "You follow the reporting of the companies you lend to or buy from, with each one’s consent. No company is created: the reports stay your clients’.",
-      "monitorNameLabel": "Organization name",
+      "monitorNameLabel": "Organisation name",
       "monitorNameHelp": "As in the state register. Companies see this name when you ask them to let you follow their reporting.",
-      "monitorNote": "You become the organization’s administrator. Once it exists, add the companies you follow by their name in easyESG and one of their administrators’ email addresses. You see nothing of a company’s reporting until it grants you access."
+      "monitorNote": "You become the organisation’s administrator. Once it exists, add the companies you follow by their name in easyESG and one of their administrators’ email addresses. You see nothing of a company’s reporting until it grants you access."
     },
     "home": {
       "enrolmentPrompt": {
-        "title": "Protect this organization with two-step verification",
-        "body": "As an administrator you can authorise payments and export the organization's whole record. Two-step verification asks for a code from an authenticator app as well as your password, so a stolen password alone does not get in. It takes a minute to set up.",
+        "title": "Protect this organisation with two-step verification",
+        "body": "As an administrator you can authorise payments and export the organisation's whole record. Two-step verification asks for a code from an authenticator app as well as your password, so a stolen password alone does not get in. It takes a minute to set up.",
         "setUp": "Set up two-step verification",
         "notNow": "Not now",
         "notNowFailedTitle": "This recommendation could not be hidden",
         "notNowFailedBody": "It is still shown because the change could not be saved. Try again in a moment."
       },
       "title": "Home",
-      "lede": "How your organization's reporting stands, and the organizations you can reach.",
+      "lede": "How your organisation's reporting stands, and the organisations you can reach.",
       "greeting": "Welcome, {name}",
       "membership": "{organization} · {role}",
       "newReport": "New report",
@@ -841,7 +880,11 @@
             "state": "State",
             "activity": "Last activity"
           },
-          "noActivity": "No activity yet"
+          "noActivity": "No activity yet",
+          "open": "Open",
+          "start": "Start",
+          "openNamed": "Open the report {entity} · {year}",
+          "startNamed": "Start the report {entity} · {year}"
         },
         "standing": {
           "not_started": "Not started",
@@ -870,7 +913,7 @@
         },
         "forbidden": {
           "title": "We cannot show the reporting status",
-          "body": "Your account is not an active member of an organization, so the reporting periods cannot be read. An administrator of the organization can grant you access."
+          "body": "Your account is not an active member of an organisation, so the reporting periods cannot be read. An administrator of the organisation can grant you access."
         }
       },
       "deadline": {
@@ -908,7 +951,7 @@
     },
     "profile": {
       "title": "Organisation profile",
-      "lede": "Your organisation’s account on easyESG: its name and how we reach you. What a report prints belongs to each company, under Entities.",
+      "lede": "Your organisation’s account on easyESG: its name and how we reach you.",
       "saved": {
         "title": "Profile saved",
         "body": "Your organisation’s details are updated."
@@ -916,15 +959,16 @@
       "problemTitle": "The change could not be saved",
       "problemBody": "The profile is unchanged because the request could not be processed.",
       "attribution": {
-        "by": "Last changed by {email} · {at}",
+        "by": "Last changed by {email} on {at}.",
         "anonymous": "Last changed {at}. The account that made the change no longer exists.",
-        "unknown": "No change recorded yet."
+        "unknown": "No change recorded yet.",
+        "title": "Change history"
       },
       "identity": {
         "heading": "Organisation",
         "lede": "The name your team sees in easyESG, and the country whose legal forms and activity codes we offer.",
         "name": "Organisation name",
-        "nameHelp": "Shown in easyESG and in the messages we send you. It is not printed on reports — each company’s own name is, under Entities.",
+        "nameHelp": "Shown in easyESG and in the messages we send you.",
         "nameRequired": "Enter the organisation’s name, or the change cannot be saved.",
         "nameTooLong": "The name is longer than 200 characters and cannot be saved. Shorten it.",
         "country": "Country",
@@ -939,7 +983,8 @@
         "platformEmailHelp": "Where we write to you about your organisation.",
         "platformPhone": "Phone",
         "emailInvalid": "That is not the shape of an email address, so we could not write to it. Check the spelling — for example contact@company.md.",
-        "phoneTooLong": "The number is longer than 40 characters and cannot be saved. Leave only the phone number."
+        "phoneTooLong": "The number is longer than 40 characters and cannot be saved. Leave only the phone number.",
+        "platformPhoneCountry": "Country code"
       },
       "error": {
         "permission": {
@@ -953,7 +998,11 @@
           "action": "Reload the page in a few moments."
         }
       },
-      "loading": "Loading the organisation profile…"
+      "loading": "Loading the organisation profile…",
+      "prints": {
+        "title": "What prints on a report",
+        "body": "Each company’s own name, address and contact print on its report. You set them under Entities."
+      }
     },
     "entities": {
       "title": "Reporting entities",
@@ -969,13 +1018,15 @@
         "periods": "Periods",
         "standing": "Status",
         "actions": "Actions",
-        "unclassified": "No activity recorded"
+        "unclassified": "No activity recorded",
+        "activityMore": "and {count} more",
+        "activitiesToReview": "{count, plural, one {One code to check} other {# codes to check}}"
       },
       "rowActions": {
-        "edit": "Edit",
-        "view": "View",
         "periods": "Periods",
-        "menu": "More actions for {name}"
+        "menu": "More actions for {name}",
+        "open": "Open",
+        "openNamed": "Open the entity {name}"
       },
       "periods": {
         "entry": "{year} {standing}",
@@ -1024,15 +1075,11 @@
         }
       },
       "record": {
-        "title": "Entity",
         "lede": "The entity’s master data. Reports already filed keep the values in force when they were prepared.",
         "createTitle": "Add an entity",
         "createLede": "An entity is the company a report is prepared for. You can fill it in gradually.",
         "back": "Back to reporting entities",
-        "save": "Save changes",
         "create": "Add the entity",
-        "discard": "Discard",
-        "unsaved": "Unsaved changes",
         "saved": {
           "title": "Entity saved",
           "body": "The new values apply to reports prepared from now on. Reports already filed keep the values in force when they were prepared."
@@ -1064,11 +1111,22 @@
           "activityHelp": "Type the activity’s name or its code. The activity decides which water and pollution questions appear in the report.",
           "activityPlaceholder": "for example: bakery or 10.71",
           "activityPrompt": "Start typing to search for an activity.",
-          "activityEmpty": "No activity matches. Try another word, or the code from your certificate.",
+          "activityEmpty": "No activity matches. Try another word from its name.",
           "activitySearching": "Searching activities",
           "activityRemove": "Remove the activity {activity}",
           "activityRemoveShort": "Remove",
-          "activityNone": "No activity chosen yet."
+          "activityNone": "No activity chosen yet.",
+          "activityList": "Chosen activities",
+          "earlier": {
+            "title": "{count, plural, one {One activity is from the earlier edition of NACE} other {# activities are from the earlier edition of NACE}}",
+            "body": "NACE has a new edition, in which some codes changed or were split. Check below what each activity became, then save. Until then, you can save any other change as usual.",
+            "accept": "{count, plural, one {Take the new code} other {Take the # new codes}}",
+            "became": "In the new edition:",
+            "split": "What code {code} became in the new edition",
+            "splitHelp": "The code was split into several activities. Choose the entity’s; if it does more than one of them, add the others through the search above.",
+            "splitPlaceholder": "Choose the activity",
+            "unknown": "The new edition has no matching code. Search above for the right activity, then remove this one."
+          }
         },
         "address": {
           "heading": "Registered address",
@@ -1099,7 +1157,7 @@
           "memberRemoved": "“{member}” will leave the boundary when you save your changes."
         },
         "sites": {
-          "heading": "Sites · {count}",
+          "heading": "Sites",
           "lede": "The places the entity operates from. They decide the biodiversity questions.",
           "site": "Site {position}",
           "name": "Site name",
@@ -1143,7 +1201,13 @@
           "emailHelp": "Everyone who receives the report will see it.",
           "nameTooLong": "The name is longer than 200 characters and cannot be saved. Shorten it.",
           "emailInvalid": "That is not the shape of an email address, so nobody could write to it. Check the spelling — for example contact@company.md."
-        }
+        },
+        "newAside": {
+          "neededTitle": "What you need now",
+          "needed": "Only the entity’s name. You can add the rest later.",
+          "partsTitle": "On this page"
+        },
+        "title": "Entity"
       },
       "loading": "Loading the reporting entities…",
       "searchLabel": "Search by name or IDNO",
@@ -1169,7 +1233,6 @@
       "columns": {
         "year": "Fiscal year",
         "dates": "Range",
-        "datesValue": "{start} – {end}",
         "due": "Due",
         "dueNone": "No due date",
         "pin": "Standard version",
@@ -1178,9 +1241,8 @@
         "actions": "Actions"
       },
       "rowActions": {
-        "edit": "Edit",
         "view": "View",
-        "menu": "More actions for the {year} period"
+        "viewNamed": "View the {year} period"
       },
       "standing": {
         "open": "Open",
@@ -1209,12 +1271,10 @@
       "record": {
         "createTitle": "New period",
         "titleYear": "{year} period",
-        "createLede": "The version of the standard and the link to last year are set automatically when the period opens. The dates are yours to set.",
         "back": "Back to reporting periods",
         "lede": "The period’s dates, and the date by which the report must be complete.",
         "create": "Open the period",
         "save": "Save",
-        "discard": "Discard changes",
         "fiscalYear": "Fiscal year",
         "fiscalYearHelp": "The year the company labels its financial year with. When the dates are empty, choosing it fills them with 1 January – 31 December; change them if the financial year is not the calendar year.",
         "fiscalYearPlaceholder": "Choose the year",
@@ -1232,15 +1292,21 @@
         "rangeInvalid": "The period ends before it starts, so it was not saved. Choose an end day that falls after the start day.",
         "prior": {
           "linked": "Last year is linked, so comparatives resolve automatically.",
-          "none": "This is the entity’s first period, so there is no earlier year to draw comparatives from."
+          "none": "This is the entity’s first period, so there is no earlier year to draw comparatives from.",
+          "title": "Last year"
         },
         "loading": "Loading the reporting period…",
-        "createLoading": "Preparing the new period…"
+        "createLoading": "Preparing the new period…",
+        "automatic": {
+          "title": "Set automatically",
+          "body": "The version of the standard and the link to last year are set automatically when the period opens."
+        }
       },
       "pins": {
         "taxonomy": "VSME taxonomy",
         "template": "EFRAG template",
-        "help": "The versions are fixed when the period opens and do not move on their own. The report stays tied to them even after a newer version is published."
+        "help": "The versions are fixed when the period opens and do not move on their own. The report stays tied to them even after a newer version is published.",
+        "title": "Standard version"
       },
       "lock": {
         "action": "Lock the period",
@@ -1249,7 +1315,10 @@
         "retained": "Nothing is lost: the report, its data and its exports all stay readable.",
         "compensating": "The only way back is reopening, which requires a written reason and stays visible as an amendment for good.",
         "confirm": "Lock the period",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "panelTitle": "Locking",
+        "panelBody": "Once locked, the period can no longer be changed by anyone, including an administrator.",
+        "detail": "{year} period · {dates}"
       },
       "locked": {
         "title": "Period locked",
@@ -1277,7 +1346,7 @@
       "error": {
         "permission": {
           "title": "You do not have access to reporting periods",
-          "body": "Only an organization administrator can open and change reporting periods. Ask them for access if you need it.",
+          "body": "Only an organisation administrator can open and change reporting periods. Ask them for access if you need it.",
           "action": "Back to home"
         },
         "unreachable": {
@@ -1290,20 +1359,17 @@
     },
     "reports": {
       "title": "Reports",
-      "lede": "Your organization's sustainability reports, by entity and year.",
+      "lede": "Your organisation's sustainability reports, by entity and year.",
       "add": "New report",
       "caption": "The reports you can open",
       "columns": {
         "entity": "Entity",
-        "year": "Year",
         "period": "Period",
-        "periodValue": "{start} – {end}",
         "status": "State",
         "activity": "Last activity",
         "pin": "Version",
         "template": "Template",
         "taxonomy": "Taxonomy",
-        "completion": "Completion",
         "actions": "Actions"
       },
       "scope": {
@@ -1349,8 +1415,8 @@
       },
       "error": {
         "permission": {
-          "title": "You do not have access to this organization's reports",
-          "body": "Your account is not an active member of the selected organization, so the list cannot be shown.",
+          "title": "You do not have access to this organisation's reports",
+          "body": "Your account is not an active member of the selected organisation, so the list cannot be shown.",
           "action": "Go to the home page"
         },
         "unreachable": {
@@ -1363,8 +1429,8 @@
         "lede": "A report covers one entity and one reporting period.",
         "back": "Back to reports",
         "permission": {
-          "title": "You cannot create reports in this organization",
-          "body": "Your account is not an active member of the selected organization, so we cannot show the entities a report could be created for.",
+          "title": "You cannot create reports in this organisation",
+          "body": "Your account is not an active member of the selected organisation, so we cannot show the entities a report could be created for.",
           "action": "Go to the home page"
         },
         "unreachable": {
@@ -1380,8 +1446,9 @@
           "title": "Reporting entity",
           "hint": "Choose the entity the report is for. The periods on offer follow from it.",
           "noneTitle": "No reporting entity",
-          "noneBody": "A report is made for an entity, and your organization has none yet — so there is nothing to create one for.",
-          "noneAction": "Add an entity"
+          "noneBody": "A report is made for an entity, and your organisation has none yet — so there is nothing to create one for.",
+          "noneAction": "Add an entity",
+          "missing": "First choose the entity the report is for."
         },
         "period": {
           "title": "Reporting period",
@@ -1389,13 +1456,16 @@
           "noneTitle": "No free period",
           "noneBody": "Every period of this entity already has a report, and a period can hold only one. Open a new period, or choose another entity.",
           "noneAction": "See the entity's periods",
-          "value": "{start} – {end}"
+          "waits": "Choose the entity first. Its periods appear here.",
+          "missing": "Choose the period the report covers.",
+          "loading": "Loading the entity’s periods…"
         },
         "pins": {
           "title": "The versions this report is pinned to",
           "template": "Template",
           "taxonomy": "Taxonomy",
-          "hint": "They are taken from the period you choose and stay fixed for the life of the report, so a figure always means the same thing."
+          "hint": "They are taken from the period you choose and stay fixed for the life of the report, so a figure always means the same thing.",
+          "waits": "The versions appear here once you choose the period."
         },
         "submit": "Create the report",
         "cancel": "Cancel",
@@ -1416,7 +1486,6 @@
       "loading": "Loading the reports…",
       "searchLabel": "Search by entity or fiscal year",
       "menu": "More actions for the {entity} report for {year}",
-      "open": "Open the report",
       "deletion": {
         "item": "Delete this report…",
         "unavailable": {
@@ -1426,8 +1495,8 @@
         },
         "object": "The {entity} report for {year}",
         "title": "Delete this report?",
-        "consequence": "It leaves the report list and every screen, and nobody in the organization can open it again.",
-        "retained": "Its answers, its calculations and their history are kept until the organization’s retention period ends, and its reporting period stays open for a new report.",
+        "consequence": "It leaves the report list and every screen, and nobody in the organisation can open it again.",
+        "retained": "Its answers, its calculations and their history are kept until the organisation’s retention period ends, and its reporting period stays open for a new report.",
         "confirm": "Delete the report",
         "cancel": "Keep the report",
         "unreachable": {
@@ -1437,31 +1506,43 @@
       },
       "deleted": {
         "title": "The report was deleted",
-        "body": "It no longer appears in any list. Its data is kept until the organization’s retention period ends."
+        "body": "It no longer appears in any list. Its data is kept until the organisation’s retention period ends."
       },
       "migration": {
         "title": "The new version of the standard",
         "back": "Back to the report",
         "heading": "The report was moved to a new version of the standard",
-        "moved": "The {entityName} report for {fiscalYear} used version {from} of the VSME standard. On {date} the platform moved it to version {to}, which changes some fields.",
+        "moved": "On {date} the platform moved the {entityName} report for {fiscalYear} to a newer version of the VSME standard.",
+        "versions": {
+          "before": "Before the move",
+          "now": "Now"
+        },
         "answersKept": "Your answers were not changed by the move.",
         "fields": {
           "title": "The fields the new version changes",
           "none": "The platform cannot name the changed fields in this language. Open the report and check it before you decide.",
+          "toDo": {
+            "altered": "Where the meaning changed, your answer is kept, but the question now means something different. Read it again.",
+            "added": "The new fields have no answer yet. Fill them in.",
+            "removed": "The removed fields are no longer asked for, and your answers to them stay with the report."
+          },
           "change": {
-            "added": "Added",
+            "added": "New",
             "removed": "Removed",
             "altered": "Meaning changed"
           }
         },
         "decide": "What do you choose?",
         "keep": {
-          "label": "Keep the new version",
-          "hint": "If you keep the new version, the report stays as it is now, and exports use the new version."
+          "title": "Stay on {to}",
+          "about": "The report stays as it is now, and exports use the new version.",
+          "label": "Keep the new version"
         },
         "putBack": {
-          "label": "Put the report back",
-          "hint": "If you put the report back, its answers, its calculation inputs and its version return to how they were before the move, and anything entered since is lost."
+          "title": "Go back to {from}",
+          "about": "Its answers, its calculation inputs and its version return to how they were before the move.",
+          "loss": "Anything entered since the move is lost.",
+          "label": "Put the report back"
         },
         "open": "Open the report",
         "confirm": {
@@ -1495,8 +1576,8 @@
           }
         },
         "permission": {
-          "title": "Only the organization’s administrator decides",
-          "body": "Keeping or undoing a report’s move to a new version of the standard is the organization administrator’s decision, so you cannot make it here. Ask them to open the notice they received.",
+          "title": "Only the organisation’s administrator decides",
+          "body": "Keeping or undoing a report’s move to a new version of the standard is the organisation administrator’s decision, so you cannot make it here. Ask them to open the notice they received.",
           "action": "Go to reports"
         },
         "unreachable": {
@@ -1504,7 +1585,9 @@
           "body": "The service did not answer, so we do not know what awaits your decision. Reload the page in a few moments."
         },
         "awaiting": "Awaits your decision"
-      }
+      },
+      "rowOpen": "Open",
+      "rowOpenNamed": "Open the {entity} report for {year}"
     },
     "access": {
       "title": "Users & access",
@@ -1518,7 +1601,8 @@
       },
       "roleDescriptions": {
         "editor": "Fills in and changes the report data.",
-        "viewer": "Reads everything, changes nothing."
+        "viewer": "Reads everything, changes nothing.",
+        "organization_administrator": "Fills in the reports and runs the organisation: its entities, its periods and who has access."
       },
       "standings": {
         "active": "Active",
@@ -1609,12 +1693,12 @@
           "action": "See the reports"
         },
         "noOne": {
-          "body": "No one but you has access to the organization yet, so there is no one to send a reminder to.",
+          "body": "No one but you has access to the organisation yet, so there is no one to send a reminder to.",
           "action": "Invite a colleague"
         },
         "unavailable": {
           "title": "Reminders cannot be sent right now",
-          "body": "We could not read the organization’s members or reports, so we do not know what to offer here. The list of people with access is correct.",
+          "body": "We could not read the organisation’s members or reports, so we do not know what to offer here. The list of people with access is correct.",
           "retry": "Try again"
         }
       },
@@ -1647,13 +1731,12 @@
         }
       },
       "actions": {
-        "changeRole": "Role for {email}",
+        "changeRole": "Change the role…",
         "clients": "Choose clients…",
         "remind": "Remind…",
         "remove": "Withdraw access…",
         "resend": "Send the invitation again",
         "revoke": "Withdraw the invitation…",
-        "lastAdministrator": "This is the organisation's only administrator.",
         "menu": "More actions for {email}",
         "removeLast": "Withdraw access — the only administrator"
       },
@@ -1694,19 +1777,15 @@
       },
       "searchLabel": "Search by name or email",
       "support": {
-        "heading": "Support access",
-        "lede": "Each time EasyESG support was let into your reports, read-only, and everything it opened while it could.",
-        "operatorRequest": "{operator} asked, citing {reference}",
-        "withRequest": "{member} gave it with the request {reference}",
+        "operatorRequest": "A support operator, citing {reference}",
+        "withRequest": "With the request {reference}",
         "unknownPerson": "An account that no longer exists",
-        "opens": "Opens",
         "scope": {
           "every": "Every report",
-          "one": "{entity} · {year}",
-          "unnamed": "One report"
+          "unnamed": "One report",
+          "year": "The {year} report"
         },
-        "reason": "Reason",
-        "when": "When",
+        "reason": "Reason: {reason}",
         "states": {
           "awaiting": "Waiting for an answer",
           "active": "Running",
@@ -1716,23 +1795,21 @@
           "expired": "Ran out"
         },
         "times": {
-          "asked": "Asked {time}.",
-          "granted": "Granted {time}.",
-          "runsUntil": "Ends by itself {time}, {left}.",
-          "ended": "Ended {time}.",
-          "expired": "Ended by itself {time}."
+          "asked": "Asked {time}",
+          "span": "{from} – {to}",
+          "left": "Ends {left}"
         },
         "reads": {
-          "heading": "{count, plural, one {What support opened — one screen} other {What support opened — # screens}}",
-          "none": "Support opened nothing under it.",
-          "entry": "{operator} — {what}, {time}",
+          "none": "Nothing",
           "unknownOperator": "An EasyESG administrator",
           "what": {
-            "reports": "the list of reports",
-            "report_modules": "the report’s sections",
-            "report_module": "one section",
-            "section": "section {module}"
-          }
+            "reports": "The list of reports",
+            "report_modules": "The report’s sections",
+            "report_module": "One section",
+            "section": "Section {module}"
+          },
+          "count": "{count, plural, one {# screen} other {# screens}}",
+          "by": "{operator}, {time}"
         },
         "loading": "Loading support access…",
         "empty": {
@@ -1742,35 +1819,31 @@
         },
         "unavailable": {
           "title": "Support access could not be loaded",
-          "body": "The people above are up to date; only this list could not be fetched. Try again in a few moments.",
+          "body": "We could not read when support was let in. Nothing has changed in the meantime. Try again in a few moments.",
           "retry": "Try again"
+        },
+        "title": "Support access · Users & access",
+        "caption": "Each time support was let in, newest first",
+        "columns": {
+          "who": "Who",
+          "opens": "Opens",
+          "when": "When",
+          "opened": "Support opened",
+          "state": "State"
+        },
+        "how": {
+          "heading": "How support access works",
+          "readOnly": "Support can only read your reports, never change them.",
+          "ends": "Access you give with a request to support ends after 24 hours, or sooner if you end it.",
+          "listed": "Everything support opens is listed here."
         }
       },
       "advisor": {
-        "heading": "Advisor access",
-        "lede": "Advisory firms that work in your reports, and the ones that have asked to.",
         "generate": "Generate an access code",
         "loading": "Loading advisor access…",
-        "states": {
-          "pending": "Waiting for your answer",
-          "active": "Access granted",
-          "declined": "Declined"
-        },
-        "asked": "Asked by {person} on {date}",
-        "askedUnknown": "Asked on {date}",
-        "unknownPerson": "an account that no longer exists",
-        "opens": "Opens",
         "opensNone": "No entity",
-        "lastDay": "Last day",
-        "noEnd": "No end date",
-        "enterers": "Can enter now",
-        "enterersNone": "Nobody at the firm yet",
-        "declinedOn": "Declined on {date}",
-        "reason": "Reason",
         "actions": {
-          "review": "Answer the request…",
           "change": "Change access…",
-          "menu": "More for {firm}",
           "revoke": "Revoke access…"
         },
         "empty": {
@@ -1806,7 +1879,6 @@
           "headingAnyone": "A firm’s request",
           "intro": "{person} at {firm} asked on {date} to work in your reports.",
           "introUnknown": "{firm} asked on {date} to work in your reports.",
-          "declineLegend": "If you decline",
           "reason": "Reason for declining (optional)",
           "reasonHelp": "Kept on this page for your records; the firm does not see it.",
           "cancel": "Cancel",
@@ -1818,19 +1890,16 @@
         },
         "change": {
           "heading": "Change access for {firm}",
-          "headingAnyone": "Change a firm’s access",
           "intro": "What is ticked is what applies now. The change applies from the firm’s next request, and the firm sees it on its client list.",
           "cancel": "Cancel",
-          "submit": "Save the change",
-          "gone": "This access is no longer active. It may have been revoked or have expired in the meantime. Close this window to see the list as it is now."
+          "submit": "Save the change"
         },
         "revoke": {
           "title": "Revoke the firm’s access?",
           "consequence": "The firm’s access ends at its next request, not its next sign-in. Anyone from the firm working in your reports now is stopped at their next action and told why. The firm sees on its client list that access was revoked.",
           "retained": "What the firm filled in stays in the change history, under the names of the people who entered it.",
           "confirm": "Revoke access",
-          "cancel": "Keep access",
-          "gone": "This access is no longer active, so there is nothing left to revoke. Close this window to see the list as it is now."
+          "cancel": "Keep access"
         },
         "code": {
           "heading": "Access code for a firm",
@@ -1841,30 +1910,48 @@
           "once": "It works once, until {time}.",
           "shownOnce": "Copy it now: for your security, it is not shown again.",
           "close": "Done"
+        },
+        "title": "Advisors · Users & access",
+        "caption": "Advisory firms and their requests",
+        "columns": {
+          "firm": "Firm",
+          "companies": "Entities it opens"
+        },
+        "chosenInAnswer": "Chosen when you answer",
+        "opensMore": "{count, plural, one {and one more} other {and # more}}",
+        "how": {
+          "heading": "How advisor access works",
+          "body": "An advisory firm can only ask. Nothing opens until you answer, and you choose which entities it works in and until when."
+        },
+        "codeCard": {
+          "heading": "Give a firm an access code",
+          "body": "A firm asks with an administrator’s email address, or with a code you give it. The code works once, and only for a few days."
+        },
+        "record": {
+          "summary": "An advisory firm. Asked by {person} on {date}.",
+          "summaryUnknown": "An advisory firm. Access was asked for on {date}.",
+          "opens": {
+            "heading": "What it can open",
+            "description": "The entities whose reports the firm’s people can work in."
+          },
+          "enterers": {
+            "heading": "Who can enter now",
+            "description": "The firm’s people who can open your reports today. The firm decides who they are.",
+            "none": "Nobody at the firm can enter yet."
+          },
+          "changes": {
+            "heading": "Changes it makes",
+            "body": "Every change the firm’s people make is kept under the firm’s name, also after the access ends."
+          },
+          "revoke": {
+            "heading": "Revoke access",
+            "body": "The firm and all its people lose access at once."
+          }
         }
       },
       "monitor": {
-        "heading": "Monitoring access",
-        "lede": "Organisations, such as a bank, that follow your reporting, and the ones that have asked to.",
         "loading": "Loading monitoring access…",
-        "states": {
-          "pending": "Waiting for your answer",
-          "active": "Access granted",
-          "declined": "Declined"
-        },
-        "asked": "Asked by {person} on {date}",
-        "askedUnknown": "Asked on {date}",
-        "report": "Reports asked for",
-        "reportNone": "None asked for yet. When the organisation asks for a report, you choose which one it may read.",
-        "lastDay": "Last day",
-        "noEnd": "No end date",
-        "openers": "Can open it now",
-        "openersNone": "Nobody at the organisation yet",
-        "declinedOn": "Declined on {date}",
-        "reason": "Reason",
         "actions": {
-          "review": "Answer the request…",
-          "menu": "More for {monitor}",
           "revoke": "Revoke access…"
         },
         "empty": {
@@ -1879,7 +1966,7 @@
             "body": "We could not read the organisations that asked to follow your reporting or may follow it. Nothing has changed in the meantime. Try again in a few moments."
           },
           "openings": {
-            "title": "The record of who opened your report could not be loaded",
+            "title": "The record of who opened your reports could not be loaded",
             "body": "Nothing is lost: every opening stays on record. Try again in a few moments."
           }
         },
@@ -1915,24 +2002,25 @@
         "revoke": {
           "title": "Revoke the organisation’s access?",
           "consequence": "The organisation’s access ends at its next request, not its next sign-in. Anyone from it reading your report now is stopped at their next action.",
-          "retained": "The record of who opened your report stays on this page.",
+          "retained": "The record of who opened your reports stays under Monitoring.",
           "confirm": "Revoke access",
-          "cancel": "Keep access",
-          "gone": "This access is no longer active, so there is nothing left to revoke. Close this window to see the list as it is now."
+          "cancel": "Keep access"
         },
         "openings": {
-          "heading": "Who opened your report",
-          "none": "Nobody from these organisations has opened your report yet.",
-          "entry": "{person} of {monitor} opened {report} — {time}",
+          "heading": "Who opened your reports",
+          "none": "Nobody has opened a report of yours yet.",
+          "entry": "<strong>{person}</strong> opened {report}",
           "unknownPerson": "An account that no longer exists",
-          "reportName": "the {entity} report for {year}",
-          "reportGone": "a report since deleted"
+          "reportName": "{entity} · {year}",
+          "reportGone": "a report since deleted",
+          "description": "Every time a report you named was opened, by organisations that no longer have access too.",
+          "entryOf": "<strong>{person}</strong> of {monitor} opened {report}"
         },
         "requests": {
           "asked": "The {year} report · {scope}",
           "due": "Due by {date}",
           "awaiting": "Awaiting your answer",
-          "named": "You named: {entity}, {year} · {scope}",
+          "named": "You named",
           "scope": {
             "basic": "Basic Module",
             "basic_and_comprehensive": "Basic and Comprehensive Modules"
@@ -1940,7 +2028,12 @@
           "name": "Name a report…",
           "rename": "Name another report…",
           "unname": "Stop sharing this report…",
-          "menu": "More for {monitor}’s {year} request"
+          "menu": "More actions for the {year} request",
+          "heading": "Reports it asked for",
+          "description": "It can read only the report you name for each request, and never change it.",
+          "none": "None asked for yet. When the organisation asks for a report, you choose which one it may read.",
+          "namedReport": "{entity}, {year} · {scope}",
+          "nameFor": "Name a report for the {year} request"
         },
         "nameDialog": {
           "heading": "The report for {monitor}",
@@ -1964,12 +2057,47 @@
           "retained": "The request stays open, and you can name another report at any time.",
           "confirm": "Stop sharing",
           "cancel": "Keep sharing"
+        },
+        "title": "Monitoring · Users & access",
+        "caption": "Monitoring organisations and their requests",
+        "columns": {
+          "organization": "Organisation",
+          "reports": "Reports"
+        },
+        "reportsNone": "None yet",
+        "reportsCount": "{asked} asked · {named} named",
+        "how": {
+          "heading": "How monitoring works",
+          "body": "An organisation such as a bank can ask to follow your reporting. It can only read the reports you name, and never change them.",
+          "record": "You can see who opened each report, and when."
+        },
+        "record": {
+          "summary": "A monitoring organisation. Asked by {person} on {date}.",
+          "summaryUnknown": "A monitoring organisation. Access was asked for on {date}.",
+          "openers": {
+            "heading": "Who can open your reports",
+            "description": "People at {monitor} who can open the reports you named today.",
+            "none": "Nobody at the organisation can open them yet."
+          },
+          "openings": {
+            "heading": "Who opened your reports",
+            "description": "Each time someone at {monitor} opened a report you named."
+          },
+          "lastDay": {
+            "heading": "Last day",
+            "none": "No end date. The access lasts until you revoke it.",
+            "until": "The access lasts until the end of {date}."
+          },
+          "revoke": {
+            "heading": "Revoke access",
+            "body": "{monitor} will no longer be able to open your reports."
+          }
         }
       },
       "officerDialog": {
         "heading": "Clients {name} follows",
         "headingAnyone": "Clients a colleague follows",
-        "intro": "Choose the clients this person follows. Without a choice they follow every client; the organization’s administrator always follows them all.",
+        "intro": "Choose the clients this person follows. Without a choice they follow every client; the organisation’s administrator always follows them all.",
         "all": "Every client",
         "allHelp": "Including the clients added from now on. Clear it to choose only some.",
         "legend": "Only these clients",
@@ -1980,13 +2108,80 @@
         "saved": "The clients {name} follows are saved",
         "savedBody": "This person’s client list now shows the choice you made.",
         "unavailable": {
-          "body": "Your organization’s clients could not be read, so you cannot choose them now. Reload the page in a few minutes."
+          "body": "Your organisation’s clients could not be read, so you cannot choose them now. Reload the page in a few minutes."
         },
         "unknownPerson": {
           "body": "The address names no colleague on this list whose clients you can choose. Open the choice from the person’s row."
         },
         "noClients": {
-          "body": "Your organization has no client yet. Add one under Clients; you can then assign it to colleagues here."
+          "body": "Your organisation has no client yet. Add one under Clients; you can then assign it to colleagues here."
+        }
+      },
+      "tabs": {
+        "region": "Users and access",
+        "people": "People",
+        "advisors": "Advisors",
+        "monitoring": "Monitoring",
+        "support": "Support access",
+        "waiting": "{count, plural, one {one request waits for your answer} other {# requests wait for your answer}}"
+      },
+      "waiting": {
+        "heading": "{count, plural, one {One request waits for your answer} other {# requests wait for your answer}}",
+        "firm": "{name} asks to work in your reports",
+        "monitor": "{name} asks to follow your reporting"
+      },
+      "you": "You",
+      "onlyAdministrator": "The only administrator",
+      "roleDialog": {
+        "heading": "{name}’s role",
+        "headingAnyone": "A colleague’s role",
+        "intro": "Choose what {email} may do in this organisation. The new role applies at once.",
+        "legend": "Role",
+        "cancel": "Cancel",
+        "submit": "Save the role",
+        "onlyAdministrator": {
+          "body": "This is the organisation’s only administrator, so the role cannot be changed: nobody else could manage access. Give another colleague the administrator role first."
+        },
+        "unknownPerson": {
+          "body": "This address names no colleague on this list whose role you can change. Open the change from the person’s row."
+        }
+      },
+      "relationship": {
+        "states": {
+          "pending": "Waiting for your answer",
+          "active": "Access granted",
+          "declined": "Declined"
+        },
+        "columns": {
+          "lastDay": "Last day",
+          "state": "State",
+          "actions": "Actions"
+        },
+        "asked": "Asked by {person} · {date}",
+        "askedUnknown": "Asked on {date}",
+        "declinedOn": "Declined on {date}",
+        "reason": "Reason: {reason}",
+        "notSet": "Not set",
+        "noEnd": "No end date",
+        "answer": "Answer…",
+        "answerNamed": "Answer the request from {name}",
+        "open": "Open",
+        "openNamed": "Open {name}"
+      },
+      "record": {
+        "loading": "Loading the access…",
+        "notRunning": "No access is running here",
+        "advisors": {
+          "title": "An advisory firm’s access",
+          "back": "Back to Advisors",
+          "notRunning": "It may have been revoked, it may have ended, or the firm’s request still waits for an answer. The list of firms shows how things stand now.",
+          "toList": "See the advisory firms"
+        },
+        "monitoring": {
+          "title": "A monitoring organisation’s access",
+          "back": "Back to Monitoring",
+          "notRunning": "It may have been revoked, it may have ended, or the organisation’s request still waits for an answer. The list of organisations shows how things stand now, and the record of who opened your reports stays beneath it.",
+          "toList": "See the organisations"
         }
       }
     },
@@ -2092,6 +2287,12 @@
           }
         }
       },
+      "answered": {
+        "of": "{answered, number} of {total, number} answered",
+        "left": "{left, number} not answered yet",
+        "all": "{total, plural, one {The one question is answered} other {All # answered}}",
+        "filter": "Show only what’s left"
+      },
       "step": {
         "outstanding": "{count, plural, =0 {Nothing left to answer} one {One field left} other {# fields left}}",
         "position": "Module {position} of {total}",
@@ -2104,7 +2305,7 @@
       },
       "forbidden": {
         "title": "You do not have access to this report",
-        "body": "Your account has no rights over this report in the active organization. Ask an organization administrator to grant you access."
+        "body": "Your account has no rights over this report in the active organisation. Ask an organisation administrator to grant you access."
       },
       "unreachable": {
         "title": "The report could not be loaded",
@@ -2139,18 +2340,18 @@
         "archivedTitle": "The entity has been archived",
         "archivedBody": "The report can be read but not changed, and an archive is not undone. You can still check it, preview it, export it and mark it as filed.",
         "lockedTitle": "The reporting period is locked",
-        "lockedBody": "The report can be read but not changed. An organization administrator can reopen the period from its record, with a recorded reason.",
+        "lockedBody": "The report can be read but not changed. An organisation administrator can reopen the period from its record, with a recorded reason.",
         "lockedAction": "Open the reporting period",
         "viewerTitle": "You have view-only access",
-        "viewerBody": "Your role in this organization allows reading the report, not filling it in. Ask an organization administrator for the editor role.",
+        "viewerBody": "Your role in this organisation allows reading the report, not filling it in. Ask an organisation administrator for the editor role.",
         "monitorTitle": "You are reading the report the company shared with you",
-        "monitorBody": "Your organization’s access is read-only: you can read the answers, the checks, the calculations and the change history, and download the existing exports, but you cannot change, export or mark the report as filed."
+        "monitorBody": "Your organisation’s access is read-only: you can read the answers, the checks, the calculations and the change history, and download the existing exports, but you cannot change, export or mark the report as filed."
       },
       "field": {
         "calculated": "Calculated",
         "fromRecord": "From the company record",
         "carried": "Carried from the prior period",
-        "carryForward": "Carry forward",
+        "carryForward": "Use last year’s answer",
         "carriedNote": {
           "body": "Carried forward from last year and not edited. It stays marked as carried until you change it or confirm it still holds.",
           "confirm": "Confirm unchanged"
@@ -2184,7 +2385,7 @@
           "resume": "Answer this field after all",
           "recorded": "Reason recorded · a reader of the report will see it"
         },
-        "prior": "Prior period: {value}",
+        "prior": "Prior period: <strong>{value}</strong>",
         "sync": {
           "queued": "Queued",
           "saving": "Saving",
@@ -2192,6 +2393,18 @@
         },
         "unanswered": "Not answered",
         "notWorkedOut": "Not worked out yet",
+        "editRecord": "Edit in the company record",
+        "workedOut": "Worked out: {sum}",
+        "workedOutBeside": "Worked out from the fields beside it.",
+        "typedTotal": "This total was typed in earlier. The sum replaces it as soon as you enter one of its parts.",
+        "chosen": "{count, number} of {total, number} chosen · choose all that apply",
+        "clearChosen": "Clear all",
+        "locked": {
+          "archived": "Cannot be changed: the entity is archived",
+          "locked": "Cannot be changed: the reporting period is locked",
+          "viewer": "Cannot be changed: you have view-only access",
+          "monitor": "Cannot be changed: you are reading another company’s report"
+        },
         "derivedFrom": {
           "waiting": "Worked out automatically once you answer:",
           "here": "{name}, on this step",
@@ -2315,7 +2528,7 @@
           "unchecked": {
             "title": "No check yet",
             "body": "The report has not been checked, so what it still lacks is not known. Check the report to see what is left to do.",
-            "reader": "The report has not been checked, so what it still lacks is not known. An editor or the organization’s administrator can check it."
+            "reader": "The report has not been checked, so what it still lacks is not known. An editor or the organisation’s administrator can check it."
           },
           "clear": {
             "title": "Nothing outstanding",
@@ -2332,11 +2545,14 @@
       },
       "applicability": {
         "note": {
-          "numericAtLeast": "Because you answered {answer} to “{driver}”{place, select, here {} other { in {module}}} — {threshold} or more — this step also asks for {fields}.",
-          "anyRowAnswered": "Because you answered {drivers}{place, select, here {} other { in {module}}}, this step also asks for {fields}.",
-          "memberWithin": "Because of your answer to “{driver}”{place, select, here {} other { in {module}}}, this step also asks for {fields}.",
-          "isTrue": "Because you answered Yes to “{driver}”{place, select, here {} other { in {module}}}, this step also asks for {fields}.",
-          "body": "If you change that answer, these questions go away again, and anything you have entered here is kept.",
+          "title": "{count, plural, one {# more question} other {# more questions}}, because of an answer {place, select, here {on this step} other {in {module}}}",
+          "why": {
+            "numericAtLeast": "You answered {answer} to “{driver}”{place, select, here {} other { in {module}}}. At {threshold} or more, this step also asks for:",
+            "anyRowAnswered": "You answered {drivers}{place, select, here {} other { in {module}}}, so this step also asks for:",
+            "memberWithin": "Because of your answer to “{driver}”{place, select, here {} other { in {module}}}, this step also asks for:",
+            "isTrue": "You answered Yes to “{driver}”{place, select, here {} other { in {module}}}, so this step also asks for:"
+          },
+          "body": "If you change that answer, {count, plural, one {this question goes} other {these questions go}} away again, and anything you have entered here is kept.",
           "see": "See the {place, select, here {answer} other {{module} answer}}",
           "dismiss": "Dismiss"
         },
@@ -2356,14 +2572,60 @@
         "unnamedFields": "a further question"
       },
       "monitoring": {
-        "title": "{count, plural, one {An organization follows this report} other {# organizations follow this report}}",
-        "body": "{names} can read this report as you fill it in, unfinished answers included. Your organization’s administrator can stop this on the access page."
+        "title": "{count, plural, one {An organisation follows this report} other {# organisations follow this report}}",
+        "body": "<strong>{names}</strong> can read this report as you fill it in, unfinished answers included. Your organisation’s administrator can stop this on the access page."
       },
       "readerAction": {
         "archived": "It can no longer be resolved, because the entity has been archived.",
-        "locked": "It can be resolved once an organization administrator reopens the reporting period.",
-        "viewer": "An editor or an organization administrator can resolve it.",
+        "locked": "It can be resolved once an organisation administrator reopens the reporting period.",
+        "viewer": "An editor or an organisation administrator can resolve it.",
         "monitor": "The company resolves it in its report."
+      },
+      "addressSearch": {
+        "prompt": "Start typing the street and number.",
+        "searching": "Looking for the address",
+        "none": "No address found. Check how the street is spelled, or add the town.",
+        "unavailable": "Addresses can’t be searched right now.",
+        "credit": "Addresses: © OpenStreetMap contributors",
+        "registered": {
+          "placeholder": "Start typing the street and number",
+          "hint": "Choose it from the list, or type the full address if it isn’t there.",
+          "clear": "Clear the registered address",
+          "byHand": "Addresses can’t be searched right now. Type the full address here; it is saved as usual."
+        }
+      },
+      "site": {
+        "search": {
+          "label": "Find the site’s address",
+          "guide": "Type the street, number and town, then choose the address from the list. The pin and the fields below fill in from it.",
+          "guideWithoutMap": "Type the street, number and town, then choose the address from the list. The fields below fill in from it.",
+          "clear": "Clear the search for site {position}",
+          "pinYourself": "Not in the list? Put the pin on the map yourself.",
+          "byHand": "Addresses can’t be searched right now. Fill in the fields below; they are saved as usual."
+        },
+        "map": {
+          "label": "Map of site {position}",
+          "loading": "Loading the map",
+          "pin": "Pin of site {position}, at {coordinates}. Use the arrow keys to move it.",
+          "moved": "The pin is now at {coordinates}.",
+          "zoomIn": "Zoom in",
+          "zoomOut": "Zoom out",
+          "adjust": "Drag the pin onto the building if it isn’t quite right.",
+          "place": "Press the map where the site is.",
+          "placeInMiddle": "Put the pin in the middle of the map",
+          "twoFingers": "Use two fingers to move the map",
+          "outside": "The map covers the Republic of Moldova only. For this site, fill in the fields below.",
+          "unreadable": "The map can show one place, and the coordinates below don’t give a single one. Your answer stays as you wrote it.",
+          "unreachable": "The map can’t be loaded right now. Fill in the fields below; they are saved as usual.",
+          "again": "Try again",
+          "undrawable": "Your browser can’t show the map. Fill in the fields below; they are saved as usual.",
+          "credit": "Map: © OpenStreetMap"
+        },
+        "coordinatesFromPin": "Set by the pin. You can also type it, as latitude, longitude.",
+        "sameAsLastYear": "Same as last year",
+        "changed": "{count, plural, one {One field changed} other {# fields changed}} · history",
+        "declare": "Mark a field as not available",
+        "declaredField": "The field that is not available"
       }
     },
     "calculator": {
@@ -2379,7 +2641,7 @@
       "back": "Back to {module}",
       "forbidden": {
         "title": "This calculator is not open to you",
-        "body": "It belongs to a report of an organization you are not a member of, or whose membership is no longer active. An administrator of that organization can give you access."
+        "body": "It belongs to a report of an organisation you are not a member of, or whose membership is no longer active. An administrator of that organisation can give you access."
       },
       "unreachable": {
         "title": "The calculator could not be loaded",
@@ -2389,6 +2651,7 @@
         "label": "Show the lines of",
         "all": "All sites · {count, plural, one {# line} other {# lines}}",
         "one": "{name} · {count}",
+        "count": "{count, plural, one {# source} other {# sources}}",
         "unnamed": "Site {position}"
       },
       "noSites": {
@@ -2417,7 +2680,6 @@
         }
       },
       "columns": {
-        "source": "Source",
         "invoice": "What the invoice says",
         "period": "Period",
         "converted": "Converted",
@@ -2427,9 +2689,16 @@
         "scope_1": "Fuel you burn",
         "scope_2_location_based": "Electricity you buy"
       },
+      "scopes": {
+        "scope_1": "Scope 1",
+        "scope_2_location_based": "Scope 2"
+      },
       "line": {
         "description": "Your name for it",
         "descriptionHelp": "Optional — the oven, the van, the shop's meter.",
+        "rename": "Rename",
+        "renameLabel": "Rename {name}",
+        "more": "More for {name}",
         "quantity": "Figure on the bill",
         "unit": "Unit",
         "chooseUnit": "Choose the unit on the bill",
@@ -2437,15 +2706,21 @@
         "required": "A line needs the figure from the bill, or the reason there is none, so this change was not saved. Enter one of them, or remove the line.",
         "wholePeriod": "The whole period",
         "periodMonthly": "By month · {entered} of {total}",
-        "monthly": "Enter by month",
-        "annual": "One figure for the period",
+        "entry": {
+          "caption": "Enter as",
+          "label": "How you enter {name}",
+          "figure": "One figure",
+          "months": "By month"
+        },
+        "monthsKept": "The monthly figures are kept until you enter a different one.",
         "notAvailable": "There is no figure for this line",
         "measured": "Enter the figure instead",
         "reason": "Why there is no figure",
         "reasonHelp": "A reader of the report sees this sentence beside the line.",
         "noFigure": "No figure",
+        "notCounted": "Not counted in the totals",
+        "reasonOwed": "The figure stays in the totals until you write the reason",
         "remove": "Remove this line",
-        "removeLabel": "Remove the line {source}",
         "waiting": "Waiting to convert",
         "uncovered": "Not in the factors in force",
         "how": "How",
@@ -2608,6 +2883,7 @@
         "heading": "What goes back to B3",
         "none": "Nothing measured yet",
         "unmeasured": "{count, plural, one {# line has no figure and is not included.} other {# lines have no figure and are not included.}}",
+        "complete": "Every line has a figure.",
         "factorSet": "Factor set",
         "notYet": "Not yet used for B3.",
         "lastUsed": "Last used for B3 on {date}.",
@@ -2644,13 +2920,22 @@
         }
       },
       "figure": {
-        "yours": "Your figure: {figure}",
         "superseded": "Computed: {figure} — replaced",
         "reason": "Reason",
         "from": "Worked out from your bills · factor set {label}, on {date}",
         "unknownSet": "an earlier set",
         "noteLabel": "Note",
         "how": "See how this was worked out",
+        "none": "Not worked out yet",
+        "sum": "Worked out: {sum}",
+        "scopes": {
+          "scope_1": "Scope 1 {value}",
+          "scope_2_location_based": "Scope 2 {value}"
+        },
+        "lastYear": "Last year",
+        "up": "Up {change}",
+        "down": "Down {change}",
+        "level": "No change",
         "replace": "Replace with my own figure",
         "change": "Change the figure or the reason",
         "restore": "Put the computed figure back",
@@ -2694,7 +2979,8 @@
     "preview": {
       "title": "Report preview",
       "heading": "Preview of the report",
-      "note": "The report as a bank, a buyer or an auditor will read it. Nothing is exported and no file is made.",
+      "lede": "The report as a bank, a buyer or an auditor will read it.",
+      "note": "Nothing is exported and no file is made.",
       "back": "Back to the report",
       "language": "Language of the document",
       "pages": "Pages of the document",
@@ -2703,6 +2989,10 @@
         "contents": "Contents",
         "omissions": "Omissions and findings",
         "provenance": "Provenance"
+      },
+      "omissions": {
+        "found": "Omissions and findings: {omitted, plural, =0 {none omitted} other {# omitted}}, {unresolved, plural, =0 {none unresolved} other {# unresolved}}",
+        "notChecked": "Omissions and findings: {omitted, plural, other {# omitted}}"
       },
       "frame": "The report as its document",
       "pending": "Assembling the document…",
@@ -2713,7 +3003,7 @@
       },
       "forbidden": {
         "title": "You do not have access to this report",
-        "body": "It belongs to an organization you are not a member of, or your access has been removed. Choose the right organization in the bar at the top."
+        "body": "It belongs to an organisation you are not a member of, or your access has been removed. Choose the right organisation in the bar at the top."
       },
       "unreachable": {
         "title": "The preview could not be opened",
@@ -2723,7 +3013,7 @@
     "exports": {
       "title": "Export the report",
       "heading": "Export this report",
-      "lede": "Choose the file and its language. The file is made in the background, and you can leave this screen while it is.",
+      "lede": "Choose the file and its language, then export it.",
       "monitorHeading": "The report’s exports",
       "monitorLede": "The files the company has exported from this report. You can download them; only the company can make a new export.",
       "back": "Back to the report",
@@ -2733,11 +3023,11 @@
         "format": "Format",
         "formats": {
           "pdf": {
-            "label": "PDF — for a bank or a customer",
+            "purpose": "For a bank or a customer",
             "description": "The report laid out for reading, with your reasons for any gaps printed beside the disclosures they belong to."
           },
           "xlsx": {
-            "label": "Excel — EFRAG's digital template",
+            "purpose": "EFRAG's digital template",
             "description": "The standard's own workbook, filled in with your answers, for a filing system or a colleague to work from."
           }
         },
@@ -2750,8 +3040,10 @@
         },
         "superseded": {
           "title": "New reports now use a newer version of the standard",
-          "body": "This report was prepared under the {pinned} taxonomy, and reports opened now use {current}. EasyESG runs migrations and tells organizations when one is ready. The file is made under the version this report was prepared under."
+          "body": "This report was prepared under the {pinned} taxonomy, and reports opened now use {current}. EasyESG runs migrations and tells organisations when one is ready. The file is made under the version this report was prepared under."
         },
+        "file": "{format} in {language}",
+        "fileNote": "The file is made in the background, and you can leave this screen while it is.",
         "submit": "Export",
         "submitting": "Asking for the file…",
         "unreachable": {
@@ -2858,7 +3150,7 @@
       },
       "forbidden": {
         "title": "You do not have access to this report",
-        "body": "It belongs to an organization you are not a member of, or your access has been removed. Choose the right organization in the bar at the top."
+        "body": "It belongs to an organisation you are not a member of, or your access has been removed. Choose the right organisation in the bar at the top."
       },
       "unreachable": {
         "title": "The export screen could not be opened",
@@ -2908,11 +3200,13 @@
       "cancel": "Cancel",
       "loading": "Loading the form…",
       "way": "How you identify the client",
-      "wayEmail": "The administrator’s address",
-      "wayCode": "An access code",
+      "wayEmail": "Administrator’s email",
+      "wayCode": "Access code",
       "codeLabel": "The client’s access code",
       "codeHelp": "Twelve characters, for example K7MD-2QXP-9F3A. Upper or lower case and dashes do not matter.",
-      "codeRequired": "Enter the access code the client gave you, or the request cannot be sent."
+      "codeRequired": "Enter the access code the client gave you, or the request cannot be sent.",
+      "wayEmailDetail": "The address they sign in with",
+      "wayCodeDetail": "A one-time code from them"
     },
     "roster": {
       "title": "Clients",
@@ -2924,10 +3218,10 @@
       },
       "request": "Request access",
       "counter": {
-        "within": "Clients: {used} of {limit}",
-        "unbounded": "Clients: {used}",
-        "approaching": "Clients: {used} of {limit} · one place left",
-        "reached": "Clients: {used} of {limit} · none left"
+        "within": "<b>{used}</b> of {limit} clients on your plan",
+        "unbounded": "{used, plural, one {<b>#</b> client counts toward your plan} other {<b>#</b> clients count toward your plan}}",
+        "approaching": "<b>{used}</b> of {limit} clients on your plan · one place left",
+        "reached": "<b>{used}</b> of {limit} clients on your plan · none left"
       },
       "caption": "Your firm’s clients",
       "columns": {
@@ -2957,7 +3251,8 @@
         "until": "Through {date}"
       },
       "plan": {
-        "none": "No plan"
+        "none": "No plan",
+        "notShown": "—"
       },
       "enter": "Enter",
       "enterNamed": "Enter {client}",
@@ -3018,7 +3313,10 @@
         }
       },
       "unnamed": "Unnamed client",
-      "loading": "Loading your clients…"
+      "loading": "Loading your clients…",
+      "withdrawNamed": "Withdraw request to {client}",
+      "askAgain": "Ask again",
+      "askAgainNamed": "Ask again for access to {client}"
     },
     "board": {
       "title": "Client board",
@@ -3035,11 +3333,9 @@
       },
       "caption": "Your clients’ open reporting periods",
       "actionsColumn": "Actions",
-      "periodValue": "{start} – {end}",
       "noDue": "No due date",
       "days": "{count, plural, =0 {Due today} one {One day left} other {# days left}}",
       "overdue": "{count, plural, one {One day overdue} other {# days overdue}}",
-      "completion": "{percent}",
       "noCompletion": "Not checked yet",
       "enter": "Enter",
       "enterNamed": "Enter {client}",
@@ -3097,19 +3393,21 @@
   },
   "supportAccess": {
     "unknownOperator": "An EasyESG administrator",
+    "operator": "EasyESG administrator",
     "ticket": "Support ticket",
     "reason": "Reason",
     "awaiting": {
-      "title": "{operator} from EasyESG is asking to read your organization’s reports",
-      "body": "If you grant access, they can read the reports and their values for 60 minutes and cannot change anything. Every member of the organization will see that access is running, and any administrator can end it.",
+      "title": "{operator} from EasyESG is asking to read your organisation’s reports",
+      "body": "If you grant access, they can read the reports and their values for 60 minutes and cannot change anything. Every member of the organisation will see that access is running, and any administrator can end it.",
       "lapses": "If nobody answers, the request lapses at {time}.",
       "grant": "Grant access for 60 minutes",
-      "decline": "Decline"
+      "decline": "Decline",
+      "details": "The request’s details"
     },
     "active": {
-      "title": "{operator} from EasyESG is reading your organization’s reports now",
+      "title": "EasyESG support can read your organisation’s reports now",
       "body": "Access is read-only and ends by itself at {time}, {left}.",
-      "endNote": "An administrator of the organization can end it at any time.",
+      "endNote": "An administrator of the organisation can end it at any time.",
       "end": "End access now"
     },
     "unreachable": {
@@ -3125,7 +3423,7 @@
   "notifications": {
     "centre": {
       "title": "Notifications",
-      "lede": "What you need to know in this organisation. Read state is yours alone: what you read here stays unread for your colleagues.",
+      "lede": "What you need to know in this organisation.",
       "order": {
         "label": "Order",
         "newest": "Newest first",
@@ -3137,8 +3435,23 @@
       },
       "markRead": "Mark as read",
       "dismiss": "Dismiss",
+      "day": {
+        "today": "Today",
+        "yesterday": "Yesterday"
+      },
       "list": "Your notifications",
       "retention": "Notifications are kept for as long as this organisation is on EasyESG, and removed automatically a year after it is deleted.",
+      "aside": {
+        "choose": {
+          "heading": "Choose what reaches you",
+          "body": "Pick which notices you get in the app and which also come to you by email. Those about access to reports always arrive, in both places.",
+          "link": "Notification settings"
+        },
+        "yours": {
+          "heading": "Only for you",
+          "body": "What you read or dismiss here stays unread for your colleagues."
+        }
+      },
       "loading": "Loading your notifications.",
       "empty": {
         "firstUse": {
@@ -3167,8 +3480,7 @@
           "title": "Your notifications could not be loaded",
           "body": "The service did not answer, so we do not know what has arrived. Nothing is lost: each notification stays here until you read it. Reload the page in a moment."
         }
-      },
-      "preferences": "Choose what reaches you, and where"
+      }
     },
     "panel": {
       "title": "Notifications",
@@ -3217,7 +3529,7 @@
   },
   "profile": {
     "title": "Profile and preferences",
-    "lede": "Your name, your languages and what reaches you. These settings belong to you, not to an organization, and follow you to any organization you join.",
+    "lede": "Your name, your languages and what reaches you.",
     "saved": {
       "title": "Profile saved",
       "body": "Your new name shows everywhere from now on, and the languages you chose apply to your next sign-in and message."
@@ -3238,34 +3550,65 @@
       "familyNameRequired": "Your family name is missing. Fill it in before saving.",
       "nameTooLong": "The name is longer than 100 characters. Shorten it before saving.",
       "nameBlank": "The name holds only spaces, so it cannot be saved. Type the name in letters before saving.",
-      "shownAs": "Shown in the application as: {name}",
-      "jobTitle": "Job title",
-      "optional": "Optional.",
+      "shownAs": "Your team sees you as",
+      "jobTitle": "Job title <optional>· optional</optional>",
       "jobTitleTooLong": "The job title is longer than 100 characters. Shorten it before saving.",
       "email": "Email",
-      "emailHelp": "It is the address you sign in with, and the one we write to.",
-      "phone": "Phone",
-      "phoneHelp": "Optional, with the country code. Used only if support needs to reach you about this account.",
-      "phoneTooLong": "The phone number is too long. Check it before saving."
+      "emailHelp": "The address you sign in with, and the one we write to.",
+      "phone": "Phone <optional>· optional</optional>",
+      "phoneHelp": "Used only if support needs to reach you.",
+      "phoneTooLong": "The phone number is too long. Check it before saving.",
+      "jobTitleHelp": "For example, accountant or sustainability lead.",
+      "phoneCountry": "Country code"
     },
     "languages": {
       "heading": "Languages",
       "lede": "Three separate choices. Reading the interface in English does not oblige you to file in English.",
       "interface": "Interface language",
-      "interfaceHelp": "What you read the application in.",
+      "interfaceHelp": "What you read easyESG in.",
       "export": "Default export language",
-      "exportHelp": "The language your exports will start in.",
+      "exportHelp": "What your exports start in.",
       "email": "Email language",
-      "emailHelp": "The language of every message this platform sends you."
+      "emailHelp": "What our messages are written in."
     },
     "notifications": {
       "heading": "What reaches you, and where",
-      "lede": "In-app notices arrive in the notification centre; emails follow the language above.",
+      "lede": "In-app notices arrive in the notification centre. Emails follow your email language.",
       "unnamed": "Other notifications",
-      "locked": "Cannot be turned off — the account depends on it. Reaches you: {channels}.",
       "channel": {
         "in_app": "In the app",
         "email": "By email"
+      },
+      "switch": "{category} — {channel}",
+      "chosen": {
+        "caption": "Notices you can turn off",
+        "column": "You choose"
+      },
+      "always": {
+        "heading": "Always sent",
+        "reason": "These cannot be turned off: your account and its access depend on them.",
+        "caption": "Notices that are always sent",
+        "column": "Notice",
+        "sent": "Sent",
+        "notSent": "Not sent"
+      },
+      "about": {
+        "manual_reminder": "When an administrator reminds you of an open report.",
+        "report_update": "Changes that affect a report you work on.",
+        "outstanding_report": "What is still empty in an open report.",
+        "report_deadline": "When a report’s filing deadline comes near.",
+        "export_finished": "When a PDF or Excel export you asked for has finished."
+      }
+    },
+    "aside": {
+      "yours": {
+        "heading": "Yours, in every organisation",
+        "body": "These settings belong to you, not to an organisation. They follow you to any organisation you join."
+      },
+      "security": {
+        "heading": "Sign-in and security",
+        "body": "Your password and the second step at sign-in are under Credentials.",
+        "link": "Credentials"
       }
     },
     "loading": "Loading your profile."
@@ -4030,7 +4373,7 @@
     "roster": {
       "title": "Clients",
       "lede": "Every company you have asked to let you follow its reporting, and where each one stands.",
-      "ledeOfficer": "The companies whose reporting you follow. Your organization’s administrator adds clients and chooses which you follow.",
+      "ledeOfficer": "The companies whose reporting you follow. Your organisation’s administrator adds clients and chooses which you follow.",
       "loading": "Loading your clients…",
       "searchLabel": "Search by client name",
       "filter": {
@@ -4038,7 +4381,7 @@
         "any": "All states"
       },
       "add": "Add a client",
-      "caption": "Your organization’s clients",
+      "caption": "Your organisation’s clients",
       "columns": {
         "client": "Client",
         "state": "State",
@@ -4067,7 +4410,7 @@
         },
         "officer": {
           "title": "No client to follow",
-          "body": "Your organization’s administrator has not assigned you a client yet. Ask them to choose the clients you follow."
+          "body": "Your organisation’s administrator has not assigned you a client yet. Ask them to choose the clients you follow."
         },
         "filtered": {
           "title": "No client matches",
@@ -4077,8 +4420,8 @@
       },
       "error": {
         "notMonitor": {
-          "title": "This organization follows no clients",
-          "body": "The list of followed clients is for organizations that follow other companies’ reporting. Your organization’s work is in the sections above."
+          "title": "This organisation follows no clients",
+          "body": "The list of followed clients is for organisations that follow other companies’ reporting. Your organisation’s work is in the sections above."
         },
         "unreachable": {
           "title": "The client list could not be loaded",
@@ -4089,7 +4432,7 @@
         "end": {
           "item": "End relationship",
           "title": "End the relationship?",
-          "consequence": "Your organization stops following this client’s reporting, and the access it granted you ends at once.",
+          "consequence": "Your organisation stops following this client’s reporting, and the access it granted you ends at once.",
           "retained": "The entry stays on this list as an ended relationship. To follow the client again, send a new request.",
           "confirm": "End relationship",
           "success": {
@@ -4113,11 +4456,12 @@
           "title": "Nothing was changed",
           "body": "We could not reach easyESG, so the entry stands as it was. Try again in a few minutes."
         }
-      }
+      },
+      "askAgain": "Ask again"
     },
     "add": {
       "title": "Add a client",
-      "lede": "Identify the company by its name in easyESG and one of its administrators’ email addresses. We ask for its consent on your organization’s behalf.",
+      "lede": "Identify the company by its name in easyESG and one of its administrators’ email addresses. We ask for its consent on your organisation’s behalf.",
       "back": "Back to clients",
       "loading": "Loading the form…",
       "nameLabel": "Company name in easyESG",
@@ -4150,12 +4494,12 @@
         "body": "We could not reach easyESG, so nobody received the request. Your entries are still in the fields: try again in a few minutes."
       },
       "notMonitor": {
-        "title": "This organization follows no clients",
-        "body": "Adding clients is for organizations that follow other companies’ reporting. Your organization’s work is in the sections above."
+        "title": "This organisation follows no clients",
+        "body": "Adding clients is for organisations that follow other companies’ reporting. Your organisation’s work is in the sections above."
       },
       "permission": {
-        "title": "Only the organization’s administrator adds clients",
-        "body": "Clients are added by your organization’s administrator. Ask them to do it; once the company grants access, you see it on your client list."
+        "title": "Only the organisation’s administrator adds clients",
+        "body": "Clients are added by your organisation’s administrator. Ask them to do it; once the company grants access, you see it on your client list."
       }
     },
     "requests": {
@@ -4163,7 +4507,7 @@
       "lede": "The reports you have asked of the companies you follow, and whether each has chosen the report that answers.",
       "loading": "Loading the requests…",
       "searchLabel": "Search by client name",
-      "caption": "Your organization’s report requests",
+      "caption": "Your organisation’s report requests",
       "ask": "Ask for a report",
       "filter": {
         "answer": "Answer",
@@ -4209,7 +4553,7 @@
         "cancel": "Cancel",
         "submit": "Send the request",
         "done": "{count, plural, one {The request was sent} other {The # requests were sent}}",
-        "doneBody": "The companies see it on their organization’s access page and choose there the report that answers."
+        "doneBody": "The companies see it on their organisation’s access page and choose there the report that answers."
       },
       "change": {
         "item": "Change the request",
@@ -4255,8 +4599,8 @@
       },
       "error": {
         "notMonitor": {
-          "title": "This organization does not ask for reports",
-          "body": "Report requests are for organizations that follow other companies’ reporting. Your organization’s work is in the sections above."
+          "title": "This organisation does not ask for reports",
+          "body": "Report requests are for organisations that follow other companies’ reporting. Your organisation’s work is in the sections above."
         },
         "unreachable": {
           "title": "The requests could not be loaded",
@@ -4354,14 +4698,16 @@
       },
       "error": {
         "notMonitor": {
-          "title": "This organization follows no companies’ reports",
-          "body": "The progress board is for organizations that follow other companies’ reporting. Your organization’s work is in the sections above."
+          "title": "This organisation follows no companies’ reports",
+          "body": "The progress board is for organisations that follow other companies’ reporting. Your organisation’s work is in the sections above."
         },
         "unreachable": {
           "title": "The board could not be loaded",
           "body": "We could not reach easyESG, so the board is not shown. Reload the page in a few minutes."
         }
-      }
+      },
+      "notNamed": "The company has not chosen a report yet",
+      "openNotNamed": "Open the report for {client}"
     },
     "figures": {
       "title": "Combined figures",
@@ -4381,7 +4727,7 @@
       "columns": {
         "open": "Columns…",
         "heading": "Choose the columns",
-        "intro": "Each figure you tick becomes a column, with its total beneath the table.",
+        "intro": "Each figure you tick becomes a column, with its total under Totals.",
         "legend": "Figures",
         "cancel": "Cancel",
         "apply": "Show these columns"
@@ -4394,19 +4740,22 @@
         "reported": "reported as {amount}"
       },
       "from": {
-        "draft": "A draft",
-        "filed": "A filed report"
+        "draft": "Draft",
+        "filed": "Filed report"
       },
       "totals": {
-        "heading": "Totals",
-        "caption": "Each figure’s total across the clients shown, per unit",
+        "caption": "Each figure’s total across the clients shown, per unit. Totals are added up before rounding.",
         "figure": "Figure",
         "unit": "Unit",
         "total": "Total",
         "rows": "Clients covered",
         "draftRows": "Of which drafts",
         "fromDrafts": "Amount from drafts",
-        "notAdded": "Not added up"
+        "notAdded": "Not added up",
+        "empty": {
+          "title": "Nothing to add up yet",
+          "body": "The companies shown have not filled in any of the figures you chose as columns. The totals appear with the first of them."
+        }
       },
       "empty": {
         "firstUse": {
@@ -4422,13 +4771,18 @@
       },
       "error": {
         "notMonitor": {
-          "title": "This organization follows no companies’ reports",
-          "body": "Combined figures are for organizations that follow other companies’ reporting. Your organization’s work is in the sections above."
+          "title": "This organisation follows no companies’ reports",
+          "body": "Combined figures are for organisations that follow other companies’ reporting. Your organisation’s work is in the sections above."
         },
         "unreachable": {
           "title": "The figures could not be loaded",
           "body": "We could not reach easyESG, so the figures are not shown. Reload the page in a few minutes."
         }
+      },
+      "views": {
+        "label": "Combined figures, by client or as totals",
+        "clients": "By client",
+        "totals": "Totals"
       }
     }
   }

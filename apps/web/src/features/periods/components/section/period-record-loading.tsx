@@ -1,4 +1,4 @@
-import { Panel, Spinner } from '@easyesg/ui';
+import { RecordCard, Spinner } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
 import { PERIODS_MESSAGES } from '../shared/periods-messages';
 import styles from '../shared/periods.module.css';
@@ -10,13 +10,12 @@ import styles from '../shared/periods.module.css';
 export async function PeriodRecordLoading() {
   const t = await getTranslations(PERIODS_MESSAGES);
   return (
-    <div className={styles.record}>
-      <h1 className="t-heading-1">{t('title')}</h1>
-      <Panel>
+    <div className={styles.screen} data-sunken-ground>
+      <RecordCard title={t('title')}>
         <p className="t-body" role="status">
           <Spinner /> {t('record.loading')}
         </p>
-      </Panel>
+      </RecordCard>
     </div>
   );
 }

@@ -143,6 +143,22 @@ const PROSE_GUIDANCE = new Set([
  */
 const KNOWN_UNITS = new Set(['MWh', 'ha', 'kg', 'm3', 'sqkm', 't', 'tCO2e']);
 
+/**
+ * The elements whose unit EFRAG states in its **Digital Template and not in the taxonomy** (project owner, 22 Dec 2026;
+ * `design_spec.md` OQ-22, `architecture.md` §12.5.6's task-290 row, item (6)).
+ *
+ * Both registered templates head B3's block *"B3 - Breakdown of energy consumption (in MWh)"* over the electricity, the
+ * self-generated and the fuels rows; the `measurementGuidance` role states MWh for the first alone. Nothing here reads
+ * the workbook: `digital-template-artefact.spec.ts` holds the artefacts to that heading, in every registered template.
+ *
+ * Declared by name, like the prose above and for its reason. A release that states guidance for one of these fails the
+ * run, so its own answer is read rather than overwritten, and so does one that no longer reports it.
+ */
+const TEMPLATE_UNITS = new Map([
+  ['EnergyConsumptionFromFuels', ['MWh']],
+  ['EnergyConsumptionFromSelfGeneratedElectricity', ['MWh']],
+]);
+
 /** Concept → its `measurementGuidance` text, followed through the arcs like every other label. */
 const readGuidance = (xml) => {
   const located = new Map();
@@ -517,7 +533,7 @@ const axesForElement = (name) => [...(elementAxes.get(name) ?? [])];
  * between them is the one OQ-43 draws. A VSME element's label is product UI text — the wording on a
  * form field — so it ships in `packages/i18n`'s catalogues with the release. A waste category's
  * name is the *value's own name*, part of the datum like a country's, which is why the CAEM
- * classifier carries its labels in `config/seed/nace-code.md.json` too. **EFRAG publishes English
+ * classifier carries its labels in `config/seed/nace-code.md.<revision>.json` too. **EFRAG publishes English
  * only for this taxonomy**, so `ro` and `ru` are outstanding and platform-authored — T-14's standing
  * for the Russian VSME labels, reaching one taxonomy further. Never machine-translated.
  */
@@ -591,7 +607,7 @@ const externalTaxonomy = (taxonomy, taxonomyVersion, root) => {
    * - **NACE** (task 91.1): the member name is `NACE_A0111` — the code without its point — and the
    *   label carries the section letter, the pointed code and the activity's name:
    *   `A - 01.11 Growing of cereals…`, or `A - AGRICULTURE, FORESTRY AND FISHING` at section level.
-   *   The pointed code is what CAEM prints and what `nace-code.md.json` is keyed by, so it is the
+   *   The pointed code is what CAEM prints and what `nace-code.md.<revision>.json` is keyed by, so it is the
    *   code carried here; the section letter is its own code where no number follows it.
    */
   const MEMBER_PARSERS = {
@@ -639,9 +655,26 @@ const externalTaxonomy = (taxonomy, taxonomyVersion, root) => {
     process.exit(1);
   }
 
+  /**
+   * Which revision of NACE these members are (task 297), which the api matches the national classifier's names and an
+   * entity's stored codes by: Rev. 2 and Rev. 2.1 share most of their codes and not what they name. EFRAG states it
+   * nowhere in the package, so it is proved from the members — Rev. 2.1 alone has a section V, and Rev. 2 ends at U —
+   * and a list this cannot place fails the run rather than being named by the wrong revision.
+   */
+  const REVISION_OF = {
+    nace: (codes) => (codes.has('V') && !codes.has('W') ? '2.1' : null),
+  };
+  const codes = new Set(entries.map(([, entry]) => entry.code));
+  const revision = REVISION_OF[taxonomy]?.(codes);
+  if (revision === null) {
+    console.error(`the ${taxonomy} classification is of no revision this script knows — name it rather than defaulting`);
+    process.exit(1);
+  }
+
   return {
     taxonomy,
     version: taxonomyVersion,
+    ...(revision === undefined ? {} : { revision }),
     source: SOURCE,
     root,
     members: Object.fromEntries(entries.sort(([a], [b]) => a.localeCompare(b))),
@@ -895,6 +928,14 @@ if (misread.length > 0) {
   process.exit(1);
 }
 
+const superseded = [...TEMPLATE_UNITS.keys()].filter((name) => guidance.has(name) || !reportableNames.has(name));
+if (superseded.length > 0) {
+  console.error('TEMPLATE_UNITS names element(s) this release states guidance for, or does not report — read the release:');
+  for (const name of superseded) console.error(`  ${name}: ${JSON.stringify(guidance.get(name) ?? null)}`);
+  process.exit(1);
+}
+for (const [name, units] of TEMPLATE_UNITS) unitsByElement.set(name, units);
+
 const strangers = [...new Set([...unitsByElement.values()].flat())].filter((u) => !KNOWN_UNITS.has(u));
 if (strangers.length > 0) {
   console.error(`unit code(s) outside KNOWN_UNITS — a release to read, not a default to take:`);
@@ -936,9 +977,9 @@ const payload = {
             // non-empty list is what makes `report_disclosure_value.dimension_key` meaningful.
             ...(axesForElement(name).length > 0 ? { axes: axesForElement(name) } : {}),
             // The units this element admits (task 91.4; UX-14). Omitted where EFRAG states none —
-            // 38 of 78 quantitative elements carry guidance — so an absent key is *the standard
-            // says nothing*, never *this element takes no unit*. One entry is a fixed unit the
-            // field shows; several are the constrained list it asks from.
+            // 40 of 78 quantitative elements have one, two of them by TEMPLATE_UNITS — so an absent
+            // key is *the standard says nothing*, never *this element takes no unit*. One entry is
+            // a fixed unit the field shows; several are the constrained list it asks from.
             ...(unitsByElement.has(name) ? { unitCodes: unitsByElement.get(name) } : {}),
           },
         ];
@@ -978,5 +1019,5 @@ console.log(
   `  units          ${unitsByElement.size} element(s) — ` +
     `${[...unitsByElement.values()].filter((u) => u.length === 1).length} fixed, ` +
     `${[...unitsByElement.values()].filter((u) => u.length > 1).length} chosen; ` +
-    `${prose.length} stated as prose`,
+    `${prose.length} stated as prose, ${TEMPLATE_UNITS.size} from the Digital Template`,
 );

@@ -18,6 +18,12 @@ export interface NotifyFactorSetReplacedCommand {
   readonly leavingRevision: number;
   /** The revision now in force there — a new one, or an earlier one restored by a revert. */
   readonly enteringRevision: number;
+  /**
+   * The calendar day the replacement starts from, where the new revision ended an open window rather than taking it
+   * whole (task 295): only a report whose period starts on or after it is calculated on the wrong set. Null for a window
+   * replaced whole.
+   */
+  readonly periodsFrom: string | null;
 }
 
 /**
@@ -32,7 +38,8 @@ export interface NotifyFactorSetReplacedCommand {
  *    runs use the restored set has nothing left to recalculate, so the notice that set's earlier replacement opened is
  *    cancelled. For a new revision no run uses it yet, and the pass reaches nobody.
  * 2. **The revision leaving raises one notice per affected organization** (rows (3), (6)): one whose open reports'
- *    latest runs used it. The key's subject is that revision, so a job run twice folds into the notice it opened.
+ *    latest runs used it — and, where the new revision only ended the old one's window, whose period starts once it had
+ *    ended (task 295). The key's subject is that revision, so a job run twice folds into the notice it opened.
  *
  * Cancellation comes first because the two keys differ, and a cancellation of one key never touches another's raise.
  */
@@ -64,16 +71,19 @@ export class NotifyFactorSetReplaced {
 
     const labels = { setLabel: await this.labelOf(leaving), newSetLabel: await this.labelOf(entering) };
     for (const organizationId of organizations) {
-      await this.tenantWork.inOrganization({ organizationId }, () => this.raiseIn({ organizationId, leaving, labels }));
+      await this.tenantWork.inOrganization({ organizationId }, () =>
+        this.raiseIn({ organizationId, leaving, periodsFrom: command.periodsFrom, labels }),
+      );
     }
   }
 
   private async raiseIn(input: {
     readonly organizationId: string;
     readonly leaving: FactorSetPin;
+    readonly periodsFrom: string | null;
     readonly labels: Pick<ReportUpdateParams, 'setLabel' | 'newSetLabel'>;
   }): Promise<void> {
-    const reports = await this.audience.affectedReports(input.leaving);
+    const reports = await this.audience.affectedReports({ pin: input.leaving, periodsFrom: input.periodsFrom });
     // Runs on the revision, but none an open report's latest: nothing here is left to recalculate.
     if (reports.length === 0) return;
 

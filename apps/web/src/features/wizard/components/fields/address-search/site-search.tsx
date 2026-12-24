@@ -1,0 +1,53 @@
+'use client';
+
+import type { AddressMatch, NearbyPoint } from '@easyesg/contracts';
+import { useTranslations } from 'next-intl';
+import { SEARCH_STANDING } from '../../../tools/address-search-state';
+import { SITE_MESSAGES } from '../shared/step-messages';
+import styles from '../styles/address-search.module.css';
+import { AddressBox } from './address-box';
+import { useAddressSearch } from './use-address-search';
+
+/**
+ * A site found by its address (task 292; UC-19, `design_spec.md` S-07 as amended 22 Dec 2026): choosing a match fills the
+ * card's five fields and drops the pin, which the card does with what this hands it.
+ *
+ * **The box is a way in, never the answer**: it opens empty beside fields already filled, holds the chosen address so the
+ * reader sees what was taken, and emptying it changes no field. So a search that cannot be reached costs the reader the
+ * shortcut alone, and says so.
+ */
+export function SiteSearch({
+  position,
+  mapped,
+  near,
+  onChoose,
+}: {
+  /** The site's place in the list, as its title counts. */
+  readonly position: number;
+  /** Whether the card has a map to put a pin on now. */
+  readonly mapped: boolean;
+  /** Where the company is already known to be, asked as a search leaves. */
+  readonly near: () => NearbyPoint | null;
+  readonly onChoose: (match: AddressMatch) => void;
+}) {
+  const t = useTranslations(`${SITE_MESSAGES}.search`);
+  const search = useAddressSearch({ initial: '', near });
+
+  return (
+    <div className={styles.search}>
+      <AddressBox
+        search={search}
+        label={t('label')}
+        guide={mapped ? t('guide') : t('guideWithoutMap')}
+        clearLabel={t('clear', { position })}
+        note={mapped ? t('pinYourself') : undefined}
+        onChoose={({ match }) => onChoose(match)}
+      />
+      {search.state.standing === SEARCH_STANDING.UNREACHABLE ? (
+        <p className={styles.unreachable} role="status">
+          {t('byHand')}
+        </p>
+      ) : null}
+    </div>
+  );
+}

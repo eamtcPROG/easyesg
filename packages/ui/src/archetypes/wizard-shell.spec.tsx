@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { WizardShell } from './wizard-shell';
+import styles from './wizard-shell.module.css';
 import { WIZARD_STEP_STATE } from './wizard-step-vocabulary';
 
 /**
@@ -86,6 +87,15 @@ describe('WizardShell', () => {
     expect(within(main).getByRole('link', { name: 'Next: B3' })).toBeInTheDocument();
   });
 
+  it('stands the state beside the position, above the name (task 290)', () => {
+    shell();
+
+    const main = within(screen.getByRole('main'));
+    const state = main.getByText('In progress · 1 outstanding');
+    expect(state.closest('div')).toContainElement(main.getByText('Module 2 of 11'));
+    expect(state.compareDocumentPosition(main.getByRole('heading', { level: 1 }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it('takes a navigation as its position — S-09\'s crumb — without putting it inside a paragraph', () => {
     // A `<nav>` inside a `<p>` is not HTML: the browser's parser closes the paragraph before it, so the server's markup
     // and React's tree disagree and hydration fails (found on S-09, which passes its crumb here).
@@ -110,5 +120,18 @@ describe('WizardShell', () => {
 
     expect(screen.getByRole('navigation', { name: 'Where you are' })).toBeInTheDocument();
     expect(container.querySelector('p nav, p ol')).toBeNull();
+  });
+
+  it('gives a step of cards the body’s width, and every other step the reading measure (task 291)', () => {
+    const drawn = (wide?: boolean) =>
+      render(
+        <WizardShell bar={null} modules={null} modulesLabel="Report sections" title="Carbon calculator" wide={wide}>
+          <p>step content</p>
+        </WizardShell>,
+      ).container;
+
+    // On the body, which the step and its foot both read their measure from.
+    expect(drawn(true).querySelector(`.${styles.wide}`)).toHaveTextContent('step content');
+    expect(drawn().querySelector(`.${styles.wide}`)).toBeNull();
   });
 });

@@ -64,7 +64,7 @@ describe('A-24 · what a publication sends', () => {
     renderSection();
 
     await user.click(await screen.findByRole('radio', { name: /Funcționare afectată/u }));
-    await user.type(screen.getByLabelText('Mesajul în română'), '  Exporturile întârzie. ');
+    await user.type(screen.getByLabelText('Română'), '  Exporturile întârzie. ');
     await user.click(screen.getByRole('checkbox', { name: 'Anunțați o mentenanță planificată' }));
     await user.type(screen.getByLabelText('Începe în ziua'), '2026-08-23');
     await user.type(screen.getByLabelText('Începe la ora'), '02:00');
@@ -86,12 +86,40 @@ describe('A-24 · what a publication sends', () => {
     const user = userEvent.setup();
     renderSection();
 
-    await user.type(await screen.findByLabelText('Mesajul în engleză'), 'Exports are slow.');
+    await user.type(await screen.findByLabelText('Engleză'), 'Exports are slow.');
     await user.click(screen.getByRole('button', { name: 'Publicați starea' }));
 
     // Once at the field and once in the summary above the form, which links to it.
     expect(await screen.findAllByText(/Mesajul în română lipsește/u)).toHaveLength(2);
-    expect(screen.getByLabelText('Mesajul în română')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Română')).toHaveAttribute('aria-invalid', 'true');
+    expect(mocks.publish).not.toHaveBeenCalled();
+  });
+});
+
+/** Task 294: beside the form, the help centre's card follows what is typed, before anything is published. */
+describe('A-24 · what readers will see', () => {
+  it('follows the state, the Romanian message and the window as they are typed', async () => {
+    const user = userEvent.setup();
+    renderSection();
+
+    const preview = await screen.findByRole('region', { name: 'Cum apare în centrul de ajutor' });
+    expect(preview).toHaveTextContent('Toate serviciile funcționează normal');
+
+    await user.click(screen.getByRole('radio', { name: /Întrerupere/u }));
+    await user.type(screen.getByLabelText('Română'), 'Revenim în curând.');
+    await user.type(screen.getByLabelText('Engleză'), 'Back soon.');
+    expect(preview).toHaveTextContent('Platforma nu este disponibilă');
+    expect(preview).toHaveTextContent('Revenim în curând.');
+    // In Romanian, whatever else is written.
+    expect(preview).not.toHaveTextContent('Back soon.');
+
+    await user.click(screen.getByRole('checkbox', { name: 'Anunțați o mentenanță planificată' }));
+    expect(preview).not.toHaveTextContent('Mentenanță planificată');
+    await user.type(screen.getByLabelText('Începe în ziua'), '2099-08-23');
+    await user.type(screen.getByLabelText('Începe la ora'), '02:00');
+    await user.type(screen.getByLabelText('Se încheie în ziua'), '2099-08-23');
+    await user.type(screen.getByLabelText('Se încheie la ora'), '04:00');
+    expect(preview).toHaveTextContent(/Mentenanță planificată: 23 august, 02:00.*04:00, ora Chișinăului\./u);
     expect(mocks.publish).not.toHaveBeenCalled();
   });
 });

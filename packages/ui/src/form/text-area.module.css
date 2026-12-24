@@ -38,3 +38,43 @@
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
+
+/* The help's own look is `TextField`'s; this only gives it a place beside the box. */
+.help {
+  min-inline-size: 0;
+}
+
+/* The label and the help at the box's leading edge (task 294), its first line level with the first line typed. The box
+   and what follows it keep the second column; on a phone there is no room for two, and `TextField`'s column stands. */
+@media (min-width: 40rem) {
+  .beside.beside {
+    display: grid;
+    grid-template-columns: 8.25rem minmax(0, 1fr);
+    /* The help follows the label at once; what the box is taller by falls beneath the help. */
+    grid-template-rows: auto 1fr;
+    gap: 2px var(--space-5);
+  }
+
+  /* As tall as its `rows` say: several boxes answer one thing, and each is a sentence or two. */
+  .beside .textarea {
+    min-block-size: 0;
+  }
+
+  .beside > * {
+    grid-column: 2;
+  }
+
+  .beside > label {
+    grid-column: 1;
+    grid-row: 1;
+    padding-block-start: 11px;
+  }
+
+  .beside > .control {
+    grid-row: 1 / span 2;
+  }
+
+  .beside > .help {
+    grid-column: 1;
+  }
+}

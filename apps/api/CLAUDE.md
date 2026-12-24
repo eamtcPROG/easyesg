@@ -15,7 +15,7 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
 
 - **The request pipeline**: the response envelope, the problem+json filter, `TenantTransactionGuard`
   binding `app.current_org` / `app.current_user` transaction-locally, commit in
-  `TransactionInterceptor` and rollback in `ProblemDetailsFilter`, both `DataSource`s registered —
+  `TransactionInterceptor` and rollback in `ProblemDetailsFilter`, the `DataSource`s registered —
   "The request pipeline" below.
 - **The port surface** in `contracts/`, OpenAPI emission diffed by `pnpm openapi:check`, and message
   resolution (`app/messages/`) — locale negotiation plus catalogue lookup over `packages/i18n`'s
@@ -64,12 +64,20 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   given on S-43 (`GET`/`POST /account/legal-acceptance`), `identity.legal_acceptance` one row per document accepted
   (195);
   AD-15's socket ticket (`POST /session/socket-ticket`, 147);
-  opt-in TOTP and password change (27); the profile (`GET/PUT /account/profile`, 52.3); memberships and roles (`GET/PATCH/DELETE /members`,
+  opt-in TOTP and password change (27); the profile (`GET/PUT /account/profile`, 52.3) and beside it the appearance the signed-in screens are drawn in (`PUT /account/appearance`, 288 — its own write, so S-27's save cannot undo it; read from the session's account block); memberships and roles (`GET/PATCH/DELETE /members`,
   `GET /memberships`), and choosing among them (`PUT /session/organization`, 83.1); invitations and acceptance (`GET/POST /invitations`,
   `POST /invitations/{id}/email`, `DELETE /invitations/{id}`,
   `POST /invitations/{preview,acceptance}`); and S-16's union read model (`GET /access`, 131).
 - **Organization** (`core/organization`, `core/entity`; task 29): organizations and reporting
-  entities, with the country's legal forms and NACE classifier as configuration artefacts. **Since task 175 the
+  entities, with the country's legal forms and NACE classifier as configuration artefacts. **Since task 297 the
+  classifier has revisions** (§12.5.6's task-297 row): `nace_code` is scoped `md.<revision>`, `nace_adoption` says which is
+  in force at Chișinău's day, `nace_correspondence` what an old code became, all three read through
+  `OrganizationVocabulary`. **A stored code carries its revision** (`2:10.71`), which a `CHECK` on
+  `core.reporting_entity.nace_codes` requires, so SQL that writes one writes the prefix; a snapshot or a trail row made
+  before it holds a bare code, read as Rev. 2's by `naceCodeOf` with `RECORDED_WITHOUT_REVISION`. A save admits a code
+  of the revision in force or one the record already holds, and `activitiesToReview` counts the others. **The date is
+  real**: a suite whose codes must be admitted on either side of 1 January 2027 uses codes both revisions hold, and one
+  that needs a revision in force publishes it and reverts, alone (`test/activity-revision.e2e-spec.ts`). **Since task 175 the
   IDNO and LEI are each entity's** (`core.reporting_entity`), and `POST /organizations` writes the organization's
   first entity, named after it, in the founding transaction (§12.5.6's task-175 row). **Since task 215 a subsidiary's
   two are judged by the same function**, `admitIdentifiers` in `ManageReportingEntity`, under refusals naming the
@@ -90,6 +98,15 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   because parsing a whole row was three quarters of the cost. A list that needs something of every answer reads that,
   never `DisclosureValue` in bulk, and a single-report read does not carry the member (§12.5.6's task-275 row (4));
   and `GET /reports/{id}/prior-period` (34.3).
+- **Location** (`core/location`; task 292; §12.5.6's task-292 row): `POST /addresses/search`, `GET /map` and
+  `GET /map/tiles/{z}/{x}/{y}`, for whoever may write a report, over two ports whose adapters are the only readers of
+  Photon and of the map file (`ADDRESS_SEARCH`, `MAP_TILES`; `ADDRESS_SEARCH_URL`, `MAP_FILE`). **It stores nothing**: an
+  address chosen is written by the browser as five ordinary answers. **Unset or unreachable is 503 with a type of its
+  own**, never a boot failure and never an empty list, which would read as *no such address*. Three things to know before
+  touching it. **What was typed goes in a body** and in no log line (NFR-30). **The order is this module's**
+  (`domain/address-order.ts`), Photon being asked for more than is shown: the town typed first, then the number. And
+  **`domain/russian-names.ts` is generated** by `infra/compose/geo/russian-names.mjs` from the full address files, so a
+  name is corrected by regenerating it, or in OpenStreetMap, never by hand.
 - **Calculator** (`core/calculator`; task 37): emission factor sets as configuration — `emission_factor_set`, one
   effective-dated artefact per country, seeded for `md` — and `FACTOR_SETS`, which answers the set in force for a
   reporting period's **start** and, by its pin `(country, revision)`, the set a run used after it has moved on
@@ -355,7 +372,8 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   officers able to open the report read inside the monitor's own query through `FIRM_WORK`, only for a relationship the
   client's bound read listed. Expiry is `ExpireRelationships`, task 116.3's night, which expires both types and announces
   the advisor's alone. **`audit.monitor_report_opening`** is the record of openings, append-only and yearly-partitioned
-  in the support access log's shape: `GET /monitoring-access/openings` reads it bound to the client, and since task 248
+  in the support access log's shape: `GET /monitoring-access/openings` reads it bound to the client, one monitor's rows alone where `monitorOrganizationId`
+  names it (task 289), and since task 248
   the entry inserts it, under one policy `TO esg_app`. A test that must see the append-only trigger refuse a delete
   lifts `FORCE` inside a rolled-back transaction: under forced row security the owner's `DELETE` matches no row.
   **The report request** (task 247; §12.5.6's task-247 row): `core.monitor_report_request`, one row per relationship and
@@ -364,12 +382,12 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   the Organization Administrator's. **The due date is a day in Chișinău** (`MONITOR_DAY_TIMEZONE`), refused before its today.
   **The naming's match is the database's**: the client's update policy admits a named report only of the request's year
   at its scope or wider, a guard trigger keeps each side to its own columns (the monitor what it asked, the client the
-  naming) and since task 283 the insert policy refuses an ask that names one, and triggers on `core.report` and
-  `core.reporting_period` un-name it when the
-  report's scope narrows, the report is deleted or its period's year moves; a change the report no longer meets clears it
-  in the same statement, and a withdrawal always does, which `monitor_report_request_withdrawn_unnamed` holds since task
-  282. A partial unique index holds one open request per relationship
-  and year, an ask over several clients refused whole, 409. `GET /reports/{id}/monitoring` names, to every member, the
+  naming) and since task 283 the insert policy refuses an ask that names one — **and since task 303 a naming holds the
+  period, then the report, before the request's row**, the order a change of either takes — and triggers on
+  `core.report` and `core.reporting_period` un-name it when the report's scope narrows, the report is deleted or its
+  period's year moves; a change the report no longer meets clears it in the same statement, and a withdrawal always
+  does, which `monitor_report_request_withdrawn_unnamed` holds since task 282. A partial unique index holds one open
+  request per relationship and year, an ask over several clients refused whole, 409. `GET /reports/{id}/monitoring` names, to every member, the
   organizations whose active access and open request name the report — S-07's notice — and answers an empty list for a
   report none names.
   **An officer's read-only entry** (task 248; §12.5.6's task-248 row): `PUT /session/organization` and `AuthGuard` judge a
@@ -406,7 +424,11 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   `officerReach`'s. **A request's state is one function**, `domain/progress-board.ts`'s `progressOf`, and a column of
   the figures is an element at one member (`domain/figure-column.ts`), its totals per unit (`domain/combined-figures.ts`,
   converting only mass to tonnes and area to hectares, `domain/figure-units.ts`' `inColumnUnit`) and none for a figure
-  `isAdditive` refuses. **What is offered comes from `pinFor`**, never the newest registered version
+  `isAdditive` refuses. **A figure stored with no unit, as every worked-out one is, is read in its element's one unit**
+  (`presentedUnit`, the exports' own function) where it is shown, never in the copy, whose unit `copyAgrees` compares
+  with the client's. **Each figure, and each total, is served exact with
+  the places it is rounded to** (`presentedPlaces`, task 293), which the web rounds by once and the workbook does not.
+  **What is offered comes from `pinFor`**, never the newest registered version
   (`providers/figure-vocabulary.provider.ts`, which carries no spec of its own — the e2e suite reads its columns). Both
   `…/export` routes are the read again written synchronously by `XlsxPortfolioWorkbookWriter`
   (`infrastructure/adapters/workbook/`, task 118's one-sheet writer) and not kept; the progress workbook is the whole
@@ -431,7 +453,7 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
 - **The locales offered** (`platform/localization`; task 252): `GET /locales`, the module's first route, HTTP only and
   `@Public()`'s fourth kind, answering `LOCALE_OFFER` — built and registered, the source locale alone where no
   registration is readable — which `apps/web`'s proxy routes by and its language choices list (§12.5.6's task-252 row (1)).
-- **The console's platform half** (task 67; §12.5.6's task-67.12 … task-67.8 rows): console roles held as data and read per request, each admin route naming the permission it needs (`@RequiresAdminPermission`, 67.13); a locked tenant account released with a reason on the system audit log (67.12); a reviewed set published by one transaction with each locale's sign-off, and drafts in the store (`ConfigurationDrafts`, 67.14/67.15); A-03's content console over them (`platform/content`, 67.5); A-04's versions, mappings, adoption and exposure (`TaxonomyConsoleModule`, 67.21/67.22); a migration run (`TaxonomyMigrationModule`, 67.23/67.24) — `config.migration_run` the platform's record, `core.report_migration` each report's retained state, moved one transaction per report on the worker and put back by `core.restore_report_migration`, whose decline is S-49's (`core/disclosure`, 67.20); and A-05's three rule families (`platform/configuration`, 67.8), a threshold change announced like a replaced factor set and compared, old rules against new over each open report's answers, by the worker (`NotifyApplicabilityReplaced`).
+- **The console's platform half** (task 67; §12.5.6's task-67.12 … task-67.8 rows): console roles held as data and read per request, each admin route naming the permission it needs (`@RequiresAdminPermission`, 67.13); a locked tenant account released with a reason on the system audit log (67.12); a reviewed set published by one transaction with each locale's sign-off, and drafts in the store (`ConfigurationDrafts`, 67.14/67.15); A-03's content console over them (`platform/content`, 67.5); A-04's versions, mappings, adoption and exposure (`TaxonomyConsoleModule`, 67.21/67.22); a migration run (`TaxonomyMigrationModule`, 67.23/67.24) — `config.migration_run` the platform's record, `core.report_migration` each report's retained state, moved one transaction per report on the worker and put back by `core.restore_report_migration`, whose decline is S-49's (`core/disclosure`, 67.20); and A-05's three rule families (`platform/configuration`, 67.8), a threshold change announced like a replaced factor set and compared, old rules against new over each open report's answers, by the worker (`NotifyApplicabilityReplaced`). Since task 295 each family has one draft, saved incomplete and refused as stale (409) where another operator's reached the store first, a publication that starts inside an open-ended set ends that one in the same transaction, and a revert announces what a publication does; `GET /admin/rules/vocabulary` names what an operator may choose, from the taxonomy and the release's Romanian catalogues. **Since task 296 a change says how many it reaches before it is made** (§12.5.6's task-296 row): `POST /admin/rules/{family}/{scope}/preview` and `…/reversion/preview`, judged by the functions the act is judged by (`RULES_CHANGE_JUDGE`, over `ConfigurationRevisions`) and named in `ADMIN_REALM_POST_READS`, and `GET /admin/rules/reach/{id}`. A factor set's and a validation rule set's are counted in the request; a threshold's is a row in `config.applicability_reach_count` and a job, whose answer the worker writes there (`CountApplicabilityReach`). **The notice and the count read one rule** — `reports-on-factor-set.ts` and `find-obliged-reports.ts` — so whom a change tells is changed there or the dialogue's number stops being the notice's. An api e2e run has no worker, so a suite previewing a threshold leaves the job's outbox row, which the helper that deletes the threshold notices' takes too.
 - **Not live**: billing (53 … 66), the console's screens beyond A-02 … A-08, A-17, A-18, A-19, A-21, A-22, A-23 and A-24 (68, 70), the production edge and
   deploy (71 … 73, staging's three sub-steps aside — architecture.md §10.5), the Comprehensive Module's plan scope (81) — its nine forms shipped with task 79, and its applicability, validation and both exports with task 80 —, the advisor domain's
   plan (120); and the socket's admission into a client: `AdmitSocket` still joins membership organizations alone.
@@ -713,12 +735,12 @@ Five things about it that are load-bearing:
   them. The facade emits such an element under **every** group, because a short `cThree` is the same
   defect one layer up.
 - **`unitCodes` is what the standard ADMITS; `unit_code` on a row is what it holds** (task 91.4).
-  UX-14's two branches are the list's `length` — 25 elements admit one unit and 13 admit several —
+  UX-14's two branches are the list's `length` — 27 elements admit one unit and 13 admit several —
   and **empty means EFRAG states none**, which is not the same as the element taking no unit: the
   role reaches 42 elements of which 38 state a *unit list*, out of 78 quantitative ones — the other
-  four are the intensities, whose guidance is a ratio in prose. `EnergyConsumptionFromFuels` carries
-  none
-  while its own `TotalEnergyConsumption` carries `[utr:MWh]`. It is on `DisclosureFieldDto` and
+  four are the intensities, whose guidance is a ratio in prose. B3's fuels and self-generated
+  electricity are the other two of the 40, in the MWh the Digital Template heads their rows with (OQ-22;
+  the extractor's `TEMPLATE_UNITS`). It is on `DisclosureFieldDto` and
   deliberately **not** on `DisclosureValueResponseDto`, for `origin`'s reason one direction over: a
   stored value has no business restating the taxonomy's answer.
 
@@ -833,6 +855,19 @@ Four things to know before touching it:
   (`isLineRefusal`) name the line. **That extension is how autosave tells an item's refusal from the report's**, so a
   new per-value check belongs in `valueRefusal` and a new line refusal in `isLineRefusal` — thrown anywhere else, it
   names no item and holds the reporter's whole queue.
+- **A write judged by the report holds it** (task 302; §12.5.6's task-302 row). `ReportStore.holdReport` is
+  `findReport` under a `FOR SHARE` lock kept until the transaction ends, so a change of scope, a period's lock or a
+  deletion waits for the save, and a later save reads what they left; both of S-07's writes read through it. **Since
+  task 303 the guard trigger takes the same lock** (§12.5.6's task-303 row), which is what orders the calculator's
+  writes against a period's lock, and any table given the guard. Three things follow: a new write judged by a report's
+  **scope** takes `holdReport`, the guard asking only about the lock and the archive; one that also changes
+  `core.report` must not, since two would deadlock; and `test/report-write-order.e2e-spec.ts` is how an order is
+  tested — hold one side open, on something that is not the report, and read who waits on whom from PostgreSQL.
+- **What an archive refuses holds the entity** (task 304; §12.5.6's task-304 row). `core.report_entity_archived` takes
+  `FOR KEY SHARE` on it, so whatever asks it holds it, and `hold_archived_entity` makes a change of the entity's status
+  take `FOR UPDATE`, which waits for that; an edit of the record takes neither. **Never a stronger hold on the entity**:
+  an edit goes on to write its periods, and a save holding its report would close a circle. New work under an entity
+  reads it through `holdEntity`, a new report its period through `holdPeriod`, which holds the period against its lock.
 - **The scope drives what a report holds** (task 78; §12.5.6's task-182 report-authoring row (10), (11) and its task-78
   row). `scopeAsks` over an element's **modules** decides: a write to an element no module of which the scope asks is
   refused per value, 409 `conflict` (`valueRefusal`), and the step read for such a module is refused 409 too — the eight
@@ -1384,7 +1419,7 @@ src/
 ├─ app/          cross-cutting only: dto/ filters/ interceptors/ guards/ decorators/ constants/ interfaces/ messages/
 ├─ config/       ConfigService schema. Never process.env in business logic
 ├─ contracts/    the ONLY cross-context surface: ports, events/, types/
-├─ modules/      core/(11) identity/(6) billing/(13) platform/(12) — 42, plus the four context modules: 49 `*.module.ts`, `platform/taxonomy` holding three (task 67) and `platform/metering` two (task 69)
+├─ modules/      core/(12) identity/(6) billing/(13) platform/(12) — 43, plus the four context modules: 50 `*.module.ts`, `platform/taxonomy` holding three (task 67) and `platform/metering` two (task 69)
 └─ infrastructure/  persistence/ outbox/ queue/ adapters/ openapi/ observability/ configuration/ provisioning/
 ```
 
@@ -2072,7 +2107,12 @@ because a trigger that never fires looks exactly like one that was never created
 3. **Two `DataSource`s** — `coreDataSource`, `billingDataSource`, with `audit` entities on both so
    an outbox row commits in the same transaction as the billing state change. A **third**,
    `migration.data-source.ts`, runs the migrations and is not one of them: it connects as
-   `esg_migrator`, a role the runtime never holds (§7.6, §7.7).
+   `esg_migrator`, a role the runtime never holds (§7.6, §7.7). **Two is the contexts; `core` holds two pools on the
+   api since task 300** (§12.5.6's task-300 row). A connection held for a request's length — the guard's transaction, a
+   read under a support-access grant — comes from `REQUEST_DATA_SOURCE`; a store opening a transaction of its own takes
+   `CORE_DATA_SOURCE`, **and calls no other such store from inside it**. Put both on one pool and ten requests at once
+   each hold a connection and wait for another none gives back. Every pool waits five seconds for a connection, then
+   fails; `test/connection-pools.e2e-spec.ts` holds all three.
 4. `numeric` stays a **string** (NFR-58). A `transformer` calling `parseFloat` is the failure mode.
 5. `RETURNING old.*, new.*` is raw `queryRunner.query()` — not expressible in the query builder.
    **Per-field capture itself is a trigger, not an application function** (AD-14 amended 20 Aug

@@ -148,7 +148,7 @@ describe('the api client (§6.8 wire conventions, in one place)', () => {
       refreshToken: 'refresh-token-1',
       refreshTokenExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
       remembered: true,
-      account: { id: 'a', email: 'ana@example.md', displayName: 'Ana Popescu', monogram: 'AP', locale: 'ro', status: 'active' },
+      account: { id: 'a', email: 'ana@example.md', displayName: 'Ana Popescu', monogram: 'AP', locale: 'ro', status: 'active', appearance: 'automatic' },
     };
     cookieJar.set(
       REFRESH_COOKIE,
@@ -186,7 +186,7 @@ describe('the api client (§6.8 wire conventions, in one place)', () => {
       refreshToken: 'refresh-token-1',
       refreshTokenExpiresAt: Date.now() - 1_000,
       remembered: true,
-      account: { id: 'a', email: 'ana@example.md', displayName: 'Ana Popescu', monogram: 'AP', locale: 'ro', status: 'active' },
+      account: { id: 'a', email: 'ana@example.md', displayName: 'Ana Popescu', monogram: 'AP', locale: 'ro', status: 'active', appearance: 'automatic' },
     };
     cookieJar.set(REFRESH_COOKIE, sealSession(ended, 'spec-secret-0000000000000000000000000000'));
 
@@ -480,7 +480,7 @@ describe('a request the api refuses because the session has ended (task 161)', (
           refreshToken: 'refresh-token-1',
           refreshTokenExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
           remembered: false,
-          account: { id: 'a', email: 'ana@example.md', displayName: 'Ana Popescu', monogram: 'AP', locale: 'ro', status: 'active' },
+          account: { id: 'a', email: 'ana@example.md', displayName: 'Ana Popescu', monogram: 'AP', locale: 'ro', status: 'active', appearance: 'automatic' },
         },
         SECRET,
       ),
@@ -576,7 +576,7 @@ describe('a request the api refuses because the session may no longer enter its 
           refreshToken: 'refresh-token-1',
           refreshTokenExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
           remembered: false,
-          account: { id: 'a', email: 'ana@example.md', displayName: 'Ana Popescu', monogram: 'AP', locale: 'ro', status: 'active' },
+          account: { id: 'a', email: 'ana@example.md', displayName: 'Ana Popescu', monogram: 'AP', locale: 'ro', status: 'active', appearance: 'automatic' },
         },
         SECRET,
       ),

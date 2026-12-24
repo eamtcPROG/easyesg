@@ -2,7 +2,6 @@
   "title": "Cereri de suport",
   "lede": "Cererile trimise echipei de suport, cele mai noi primele. Marcați fiecare cerere când îi răspundeți sau când o închideți: expeditorul vede starea în centrul de ajutor, iar timpul median de răspuns se calculează din aceste marcaje. Întrebarea însăși se află în căsuța de e-mail a suportului; referința o găsește acolo.",
   "views": {
-    "label": "Alegeți lista",
     "requests": "Cereri de suport",
     "data": "Cereri privind datele"
   },

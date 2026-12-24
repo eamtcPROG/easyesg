@@ -6,15 +6,15 @@ import type { SupportAccessActionResult } from '../../actions/action-results';
 import { SUPPORT_ACCESS_MESSAGES } from './support-access-messages';
 
 /**
- * One answer or end, sent (task 67.9) — the pending flag the buttons wear, and the refusal they show. Shared by
- * the banner's two control sets, which is its admission here.
+ * One answer or end, sent (task 67.9) — the pending flag the buttons wear, and the refusal they show. In
+ * `components/shared/` because the running bar's controls and the waiting card's both send by it.
  *
- * **No success value at all**: the action revalidates the layout, so on success the banner holding these controls
- * is re-rendered from the server as whatever is now true, and a success notice would describe a banner that has
+ * **No success value at all**: the action revalidates the layout, so on success the notice holding these controls
+ * is re-rendered from the server as whatever is now true, and a success notice would describe one that has
  * already changed. The refusal is one value — `null` until a send is refused, cleared when the next one starts.
  *
  * **The copy for an answer that never arrived is read here** (task 158). Both control sets showed the same words,
- * and each took them as a prop from its banner only to hand them straight to this hook.
+ * and each took them as a prop from its parent only to hand them straight to this hook.
  */
 export function useSupportAccessAction() {
   const t = useTranslations(SUPPORT_ACCESS_MESSAGES);

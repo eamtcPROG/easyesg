@@ -38,7 +38,7 @@ describe('readerAction', () => {
   });
 
   it('tells a view-only member who resolves it, and a monitor’s officer that the company does', () => {
-    expect(lineIn('en')(READ_ONLY_CAUSE.VIEWER)).toBe('An editor or an organization administrator can resolve it.');
+    expect(lineIn('en')(READ_ONLY_CAUSE.VIEWER)).toBe('An editor or an organisation administrator can resolve it.');
     expect(lineIn('en')(READ_ONLY_CAUSE.MONITOR)).toBe('The company resolves it in its report.');
   });
 });

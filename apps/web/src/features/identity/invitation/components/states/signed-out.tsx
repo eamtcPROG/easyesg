@@ -1,8 +1,9 @@
 import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
-import { Button, Panel, TextLink } from '@easyesg/ui';
+import { Button, TextLink } from '@easyesg/ui';
 import { SOCIAL_SIGN_IN_INTENT } from '@easyesg/contracts';
 import { Link } from '@/i18n/navigation';
+import { FocusCard } from '@/shared/focus-card';
 import { SocialProviders } from '../../../social/components/social-providers';
 import styles from '../../../shared/styles/identity-screens.module.css';
 import { invitationHandOff, type UsableInvitation } from '../../tools/invitation';
@@ -21,14 +22,10 @@ export async function SignedOut({ token, invitation }: { token: string; invitati
   const links = invitationHandOff(token);
 
   return (
-    <div className={styles.stack}>
-      <InvitationSummary invitation={invitation} />
-      <Panel className={styles.formPanel}>
-        <p className={styles.bodyText}>{t('signedOutIntro')}</p>
-        <Button asChild>
-          <Link href={links.register}>{t('createAccount')}</Link>
-        </Button>
-        <p className={`t-body-sm ${styles.altAction}`}>
+    <FocusCard
+      head={<InvitationSummary invitation={invitation} />}
+      beneath={
+        <p>
           {t.rich('haveAccount', {
             link: (chunks) => (
               <TextLink asChild>
@@ -37,13 +34,15 @@ export async function SignedOut({ token, invitation }: { token: string; invitati
             ),
           })}
         </p>
-      </Panel>
+      }
+    >
+      <p className={styles.bodyText}>{t('signedOutIntro')}</p>
+      <Button asChild>
+        <Link href={links.register}>{t('createAccount')}</Link>
+      </Button>
       <Suspense fallback={null}>
-        <SocialProviders
-          intent={SOCIAL_SIGN_IN_INTENT.REGISTER}
-          returnTo={links.returnPath}
-        />
+        <SocialProviders intent={SOCIAL_SIGN_IN_INTENT.REGISTER} returnTo={links.returnPath} />
       </Suspense>
-    </div>
+    </FocusCard>
   );
 }

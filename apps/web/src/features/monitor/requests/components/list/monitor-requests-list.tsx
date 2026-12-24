@@ -1,7 +1,14 @@
 'use client';
 
 import type { ReportRequest } from '@easyesg/contracts';
-import { Callout, COLUMN_SIZE, SORT_DIRECTION, toPageSize, type DataTableColumn } from '@easyesg/ui';
+import {
+  Callout,
+  COLUMN_SIZE,
+  StatusChip,
+  STATUS_MEANING,
+  toPageSize,
+  type DataTableColumn,
+} from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/navigation';
@@ -38,9 +45,6 @@ const REQUESTS_COLUMN = {
 } as const;
 
 type RequestsColumnKey = (typeof REQUESTS_COLUMN)[keyof typeof REQUESTS_COLUMN];
-
-const FIXED_SORT = { column: REQUESTS_COLUMN.DUE, direction: SORT_DIRECTION.ASCENDING } as const;
-const KEEP_ORDER = (): void => undefined;
 
 /**
  * S-46's list (task 247.2; FR-221; UC-225, UC-226; `design_spec.md` S-46), an instance of the Index archetype as S-44 is:
@@ -83,13 +87,14 @@ export function MonitorRequestsList({
       {
         key: REQUESTS_COLUMN.CLIENT,
         header: t('columns.client'),
-        cell: (request) => <span>{request.clientName}</span>,
+        cell: (request) => <span className={styles.name}>{request.clientName}</span>,
       },
       {
         key: REQUESTS_COLUMN.YEAR,
         header: t('columns.year'),
+        size: COLUMN_SIZE.FIT,
         // A year is text, never a number ICU would separate.
-        cell: (request) => <span className="t-numeric">{String(request.fiscalYear)}</span>,
+        cell: (request) => <span className={styles.year}>{String(request.fiscalYear)}</span>,
       },
       {
         key: REQUESTS_COLUMN.SCOPE,
@@ -99,18 +104,23 @@ export function MonitorRequestsList({
       {
         key: REQUESTS_COLUMN.DUE,
         header: t('columns.due'),
-        cell: (request) => (
-          <span className="t-numeric">{format.dateTime(calendarDay(request.dueDate), 'calendar')}</span>
-        ),
+        size: COLUMN_SIZE.FIT,
+        cell: (request) => <span>{format.dateTime(calendarDay(request.dueDate), 'calendar')}</span>,
       },
       {
         key: REQUESTS_COLUMN.ANSWER,
         header: t('columns.answer'),
+        size: COLUMN_SIZE.FIT,
         cell: (request) =>
           isAnswered(request) ? (
-            <span>{t('answer.named')}</span>
+            <span className={styles.answer}>
+              <StatusChip meaning={STATUS_MEANING.DONE}>{t('answer.named')}</StatusChip>
+              {request.namedAt === null ? null : (
+                <span className={`t-caption ${styles.day}`}>{format.dateTime(request.namedAt, 'short')}</span>
+              )}
+            </span>
           ) : (
-            <span className={styles.awaiting}>{t('answer.awaiting')}</span>
+            <StatusChip meaning={STATUS_MEANING.WAITING}>{t('answer.awaiting')}</StatusChip>
           ),
       },
       {
@@ -132,16 +142,19 @@ export function MonitorRequestsList({
           {notice.body}
         </Callout>
       )}
-      <ListSearch value={view.q} label={t('searchLabel')} onSearchAction={(q) => setView({ q })} />
-      <MonitorRequestsToolbar view={view} askable={askable} onViewChangeAction={setView} />
-
       <IndexView<ReportRequest, RequestsColumnKey>
+        toolbar={
+          <MonitorRequestsToolbar
+            search={<ListSearch value={view.q} label={t('searchLabel')} onSearchAction={(q) => setView({ q })} />}
+            view={view}
+            askable={askable}
+            onViewChangeAction={setView}
+          />
+        }
         page={page}
         caption={t('caption')}
         columns={columns}
         rowKey={(request) => request.id}
-        sort={FIXED_SORT}
-        onSortChange={KEEP_ORDER}
         onPageChange={(next) => setView({ page: next })}
         onPageSizeChange={(size) => setView({ pageSize: toPageSize(size) })}
         empty={{

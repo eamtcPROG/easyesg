@@ -422,6 +422,15 @@ function without<T>(record: Readonly<Record<string, T>>, key: string): Readonly<
   return rest;
 }
 
+/**
+ * The answer a field shows and the api has not acknowledged (task 292): the write on its way, or the one a refusal set
+ * aside, whose words are still in the control. `undefined` where the stored answer is what the field shows.
+ */
+export function unacknowledgedAnswer(state: AutosaveState, key: string): DisclosureValueWrite | undefined {
+  const write = state.pending[key]?.write ?? state.setAside[key]?.write;
+  return write === undefined || isQueuedLine(write) || isDerivationInputWrite(write) ? undefined : write;
+}
+
 /** Whether anything is set aside — what keeps the indicator at *failed* once the rest has landed (task 218). */
 export const hasSetAside = (state: AutosaveState): boolean => Object.keys(state.setAside).length > 0;
 
@@ -429,6 +438,12 @@ export const hasUnsynced = (state: AutosaveState): boolean =>
   Object.keys(state.pending).length > 0;
 
 export const unsyncedCount = (state: AutosaveState): number => Object.keys(state.pending).length;
+
+/**
+ * Whether everything the step holds has been acknowledged (task 301) — nothing unsent, **and the durable queue read**:
+ * until then nothing leaves and what an earlier step left is not yet known, so an empty pending set says nothing.
+ */
+export const isSettled = (state: AutosaveState): boolean => state.hydrated && !hasUnsynced(state);
 
 /** Whether a flush may leave now: something to send, nothing on the wire, a network and a session to send it on, and no standing refusal. */
 export const canFlush = (state: AutosaveState): boolean =>

@@ -1,0 +1,188 @@
+/* S-04's board (task 286): one field box, the code's part on the unit surface with a hairline after it. The box, its
+   ring and its messages are `TextField`'s values, so the two stand in one form as one kind of field. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font: 600 14px/20px var(--font-text);
+  color: var(--text-default);
+}
+
+.control {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  min-block-size: var(--field-block-size);
+  border: 1px solid var(--field-border-rest);
+  border-radius: var(--radius-1);
+  background: var(--surface-default);
+  transition: border-color var(--motion-instant) var(--motion-ease);
+}
+
+/* The whole box while the number has focus; the picker, a control of its own, takes a ring of its own below. */
+.control:has(.input:focus-visible) {
+  border-color: var(--field-border-focus);
+  box-shadow: 0 0 0 1px var(--field-border-focus), 0 0 0 4px var(--border-focus-halo);
+}
+
+.invalid {
+  border-color: var(--field-border-invalid);
+}
+
+.country {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline: var(--space-4) var(--space-3);
+  border: 0;
+  border-inline-end: 1px solid var(--border-default);
+  /* One under the box's own corner, whose hairline it sits inside. */
+  border-radius: 2px 0 0 2px;
+  background: var(--field-unit-surface);
+  color: var(--text-default);
+  font: 400 14px/20px var(--font-text);
+  cursor: pointer;
+}
+
+.country:hover:not(:disabled) {
+  background: var(--accent-tint);
+}
+
+.country:focus-visible {
+  position: relative;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--border-focus), 0 0 0 4px var(--border-focus-halo);
+}
+
+.country:disabled {
+  cursor: default;
+  color: var(--text-muted);
+}
+
+/* Radix's own value element takes no class, so the two parts are spaced inside it. */
+.chosen {
+  display: inline-flex;
+  gap: var(--space-3);
+}
+
+.code {
+  font-weight: 600;
+}
+
+.callingCode {
+  color: var(--text-body);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.chevron {
+  display: flex;
+  inline-size: 16px;
+  block-size: 16px;
+  color: var(--text-muted);
+}
+
+.chevron svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0 var(--space-4);
+  border: none;
+  background: transparent;
+  color: var(--text-default);
+  font: 400 15px/24px var(--font-text);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Replaced by the box's own ring above, never removed. */
+.input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.control:has(.input:disabled) {
+  background: var(--surface-sunken);
+}
+
+.input:disabled {
+  color: var(--text-muted);
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* `Select`'s menu surface, wider than its trigger: the trigger is a code and the list is names. */
+.menu {
+  inline-size: 20rem;
+  max-inline-size: var(--radix-select-content-available-width);
+  max-block-size: min(20rem, var(--radix-select-content-available-height));
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-2);
+  background: var(--surface-raised);
+  box-shadow: var(--elevation-1);
+  z-index: 10;
+}
+
+.viewport {
+  padding: var(--space-2);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-1);
+  color: var(--text-default);
+  font: 400 14px/20px var(--font-text);
+  cursor: pointer;
+  outline: none;
+}
+
+.item[data-highlighted] {
+  background: var(--accent-tint);
+}
+
+.tick {
+  display: flex;
+  color: var(--accent);
+}
+
+.tickMark {
+  display: flex;
+}
+
+.tick svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.itemCode {
+  color: var(--text-body);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.help {
+  font: 400 13px/19px var(--font-text);
+  color: var(--text-muted);
+}
+
+.error {
+  font: 400 13px/19px var(--font-text);
+  color: var(--state-error);
+}

@@ -6,7 +6,7 @@ import { fieldAnchor, fieldHref } from '@/lib/field-href';
 import { isPlainClick } from '../../../tools/plain-click';
 import { StepLink } from '../../shared/step-link';
 import { useFindingFollow } from '../shared/finding-follow';
-import { EntityFieldLink } from './entity-field-link';
+import { EntityFieldLink } from '../../shared/entity-field-link';
 
 /**
  * **A finding's way to its field: the field's address** (task 42.3; FR-42 items 1 … 5, UX-4; `architecture.md`

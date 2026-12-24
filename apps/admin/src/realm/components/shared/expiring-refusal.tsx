@@ -11,6 +11,9 @@ import { refusalCopy } from '../../tools/refusal-copy';
  * **Controlled**: it says it is done through `onDismiss`, and the caller stops rendering that failure — `useDismissible`
  * where the failure is local state, the reducer's own dismiss event where the notice moves between the board and a
  * record, since a notice that moves remounts and a hook's memory of it would not survive the move.
+ *
+ * **In `realm/components/shared/`** because the realm's own forms, A-19's and A-20's, and the features' all draw it,
+ * and nothing in `realm/` may reach into `features/` (`admin-realm-is-a-leaf`).
  */
 export function ExpiringRefusal({
   failure,

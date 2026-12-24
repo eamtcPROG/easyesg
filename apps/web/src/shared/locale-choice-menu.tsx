@@ -6,8 +6,8 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { useLocaleNames } from './use-locale-names';
 
 /**
- * The language switcher, wired to this app's router — the one copy, shared by the two chromes
- * that carry the standalone control (task 74.1).
+ * The language switcher, wired to this app's router — the one copy, in `shared/` for the two chromes that carry the
+ * standalone control (task 74.1).
  *
  * **A Client Component for exactly one reason**, and it is `AccountCorner`'s: language is URL
  * state (`routing.ts`), so choosing one is a link to *this* address in another locale, and the

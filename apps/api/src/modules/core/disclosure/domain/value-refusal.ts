@@ -17,6 +17,7 @@ import {
 } from '../errors/report.errors';
 import { DISCLOSURE_KIND, isChoiceKind } from '@easyesg/vsme';
 import { unitIsAdmitted } from '../models/admitted-unit';
+import { derivesRow, type Derivation } from '../models/derivation.model';
 import { admitsMember } from '../models/axis-leaves';
 import { holdsOnlyAdmitted } from './admitted-members';
 import { statesBasis } from './entity-defaults';
@@ -58,8 +59,8 @@ export function valueRefusal(input: {
   readonly breakdowns: ReadonlySet<string>;
   /** The axes one module asks at a base and a target year (`AxisShapes`, task 79.3). */
   readonly targets: ReadonlyMap<string, TargetAxis>;
-  /** The elements a registered derivation computes. */
-  readonly derived: ReadonlySet<string>;
+  /** The registered derivations, by the element each computes — which says which of its rows (`derivesRow`). */
+  readonly derivations: ReadonlyMap<string, Pick<Derivation, 'member'>>;
   /**
    * The qualified members each choice domain admits, by qualified domain (`admittedMembers`, task 258); a domain absent
    * admits nothing.
@@ -110,8 +111,10 @@ export function valueRefusal(input: {
     if (!admits) return new UnknownDisclosureDimensionError();
   }
 
-  // **And a figure the platform derives is not the reporter's to write** (task 36.10, FR-29).
-  if (input.derived.has(value.elementKey)) return new DerivedDisclosureNotWritableError();
+  // **And a figure the platform derives is not the reporter's to write** (task 36.10, FR-29) — the row, since task 290:
+  // an energy group's total is worked out and its two parts, rows of the same element, are what the reporter answers.
+  if (derivesRow({ derivation: input.derivations.get(value.elementKey), dimensionKey: value.dimensionKey }))
+    return new DerivedDisclosureNotWritableError();
 
   // **And a member of the field's own domain, since task 258** (§12.5.6's task-258 row (1)): an answer naming another
   // was stored and found by nothing — the Excel export then failed on it or dropped it. Refused with C7's refusal below,

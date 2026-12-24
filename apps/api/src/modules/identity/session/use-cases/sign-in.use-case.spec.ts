@@ -1,6 +1,7 @@
 import { AuthRateLimitedError } from '@api/modules/identity/account/errors/account.errors';
 import {
   ACCOUNT_STATUS,
+  APPEARANCE,
   type Account,
 } from '@api/modules/identity/account/models/account.model';
 import { FakePasswordHasher } from '@api/modules/identity/account/testing/account-store.fake';
@@ -57,6 +58,7 @@ describe('SignIn (UC-04, FR-4)', () => {
     email,
     status: ACCOUNT_STATUS.ACTIVE,
     locale: 'ro',
+    appearance: APPEARANCE.AUTOMATIC,
     givenName: null,
     familyName: null,
     verifiedAt: new Date('2026-08-01T00:00:00Z'),

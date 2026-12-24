@@ -10,10 +10,9 @@ import { useOfferedLocales } from './offered-locales';
  * §12.5.6's task-252 row (3)).
  *
  * **In `shared/` because more than one sibling reads it**: `account-corner.tsx`, `workspace-drawer.tsx`,
- * `public-drawer.tsx` and `locale-choice.tsx`. Each took the pair as props, resolved by the component
- * above it, and each of those callers wrote its own `LOCALES.map` — an operation over a vocabulary
- * retyped per caller, which is the shape the root `CLAUDE.md`'s vocabulary rule says belongs in one
- * place.
+ * `public-drawer-menu.tsx` and `locale-choice-menu.tsx`. Each took the pair as props, resolved by the component above
+ * it, and each of those callers wrote its own `LOCALES.map` — an operation over a vocabulary retyped per caller, which
+ * is the shape the root `CLAUDE.md`'s vocabulary rule says belongs in one place.
  *
  * **An array rather than a lookup**, so no caller reads the registry or needs a fallback for a code the
  * catalogue is missing: a bare `ro` rendered where *Română* belongs is the silent wrong answer a

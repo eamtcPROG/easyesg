@@ -11,9 +11,11 @@ import { useTranslations } from 'use-intl';
  * `@easyesg/validation`**, the one the api applies, so the list and the server's verdict cannot
  * disagree (§9.8). The api still refuses on its own.
  *
- * Here since task 151, when A-19's new password became its second reader; it was A-20's password
- * step's own until then (task 67.4). The caller watches its one field and passes the value, so the list
- * re-renders with that field and not with the whole form.
+ * In `components/shared/` since task 151, when A-19's new password became its second reader; it was A-20's password
+ * step's own until then (task 67.4). The caller watches its one field and passes the value, so the list re-renders with
+ * that field and not with the whole form.
+ *
+ * **Two columns where they fit** (task 294), as A-19's and A-20's boards draw them.
  */
 export function PasswordRequirements({ password }: { readonly password: string }) {
   const t = useTranslations('realm.passwordRequirements');
@@ -30,5 +32,9 @@ export function PasswordRequirements({ password }: { readonly password: string }
     { key: 'further', label: t('further'), met: verdict.further },
   ];
 
-  return <RequirementList items={items} metLabel={t('met')} unmetLabel={t('unmet')} />;
+  return (
+    <div className="[--requirement-list-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))]">
+      <RequirementList items={items} metLabel={t('met')} unmetLabel={t('unmet')} />
+    </div>
+  );
 }

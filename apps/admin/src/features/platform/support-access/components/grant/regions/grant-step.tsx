@@ -7,7 +7,7 @@ import { grantStepQuery } from '../../../queries/support-access';
 import { FIELD_DISPLAY, fieldDisplayOf } from '../../../tools/field-display';
 import type { GrantScope } from '../../../tools/support-access-search';
 import { SupportAccessLoading } from '../../shared/support-access-loading';
-import { GrantFailure } from '../shared/grant-failure';
+import { GrantFailure } from '../states/grant-failure';
 
 const fieldKey = (field: DisclosureField): string => `${field.elementKey}:${field.dimensionKey}:${field.ordinal}`;
 

@@ -195,6 +195,12 @@
     },
     "monitor-requests-unavailable": {
       "title": "Cererile către companii nu sunt disponibile"
+    },
+    "address-search-unavailable": {
+      "title": "Căutarea adreselor nu este disponibilă"
+    },
+    "map-unavailable": {
+      "title": "Harta nu este disponibilă"
     }
   },
   "validation": {
@@ -342,7 +348,7 @@
     },
     "profile": {
       "names_required": "Numele și prenumele sunt obligatorii, așa că profilul nu a fost salvat. Completați ambele câmpuri și salvați din nou.",
-      "phone_malformed": "Numărul de telefon nu este în format internațional, așa că profilul nu a fost salvat. Scrieți-l cu „+” și prefixul țării, de exemplu +373 69 123 456."
+      "phone_malformed": "Numărul de telefon nu este un număr complet, așa că profilul nu a fost salvat. Verificați prefixul țării și cifrele, de exemplu +373 69 123 456."
     }
   },
   "core": {
@@ -675,7 +681,8 @@
           "explanation": "Explicația cifrei"
         }
       },
-      "activity": "{code} · {label}"
+      "activity": "{code} · {label}",
+      "activityEarlier": "{code} · {label} (CAEM Rev. {revision})"
     },
     "advisor": {
       "relationship_not_found": "Organizația dvs. nu face parte din această relație cu o firmă de consultanță, așa că nu s-a schimbat nimic. Deschideți din nou lista firmelor de consultanță și alegeți din ea.",
@@ -791,6 +798,10 @@
       "reminder_not_overdue": "Una dintre solicitările alese nu este întârziată — termenul nu a trecut sau raportul a fost depus —, așa că nu a fost trimis niciun memento. Reîncărcați pagina și alegeți doar solicitările întârziate.",
       "reminder_throttled": "Una dintre companiile alese a primit un memento pentru această solicitare în ultimele 24 de ore, așa că nu a fost trimis niciun memento. Încercați din nou mâine sau scoateți-o din selecție.",
       "reminder_invalid": "Nota mementoului poate avea cel mult 500 de caractere, așa că nu a fost trimis niciun memento. Scurtați nota și trimiteți din nou."
+    },
+    "location": {
+      "search_unavailable": "Căutarea adreselor nu răspunde acum, așa că nu a fost completat nimic. Scrieți adresa în câmpuri sau încercați din nou puțin mai târziu.",
+      "map_unavailable": "Harta nu poate fi afișată acum, așa că punctul nu poate fi pus pe ea. Scrieți coordonatele în câmpul lor sau încercați din nou puțin mai târziu."
     }
   },
   "notification": {
@@ -1277,6 +1288,11 @@
           "editor": "Editare",
           "viewer": "Doar vizualizare"
         },
+        "appearances": {
+          "light": "Luminos",
+          "dark": "Întunecat",
+          "automatic": "Automat, ca dispozitivul"
+        },
         "records": {
           "organization": "Profilul organizației",
           "membership": "Accesul unui membru",
@@ -1385,8 +1401,37 @@
     },
     "rules": {
       "payload_refused": "Conținutul nu poate fi citit de platformă — o regulă sau un factor are o formă pe care calculul ori verificarea n-ar înțelege-o —, așa că nimic nu a fost publicat. Corectați conținutul și publicați din nou.",
-      "changed": "Un coleg a publicat o schimbare după ce ați deschis-o, așa că a dumneavoastră nu a fost salvată. Reîncărcați consola și refaceți schimbarea.",
-      "family_unknown": "Nu există o asemenea familie de reguli, așa că nimic nu a fost publicat. Reîncărcați consola și alegeți una dintre familiile afișate."
+      "changed": "Un coleg a publicat sau a salvat o schimbare după ce ați deschis consola, așa că a dumneavoastră nu a fost salvată. Reîncărcați consola și refaceți schimbarea.",
+      "family_unknown": "Nu există o asemenea familie de reguli, așa că nimic nu a fost publicat. Reîncărcați consola și alegeți una dintre familiile afișate.",
+      "window_invalid": "Perioada se încheie înainte să înceapă, așa că nimic nu s-a salvat. Alegeți o dată de sfârșit de după cea de început.",
+      "window_undated": "Pragurile și regulile de verificare se aplică fără limită de timp, așa că o schimbare cu dată de început sau de sfârșit nu a fost salvată. Reîncărcați consola și salvați din nou.",
+      "window_overlaps": "Perioada se suprapune cu cea a reviziei {revision}, care este publicată, așa că nimic nu s-a publicat. Începeți după sfârșitul ei sau corectați acea revizie.",
+      "nothing_to_revert": "Revizia este prima din perioada ei, așa că nu există una anterioară la care să se revină și nimic nu s-a schimbat. Pentru a o modifica, publicați o corecție.",
+      "reach_unknown": "Numărătoarea aceasta nu mai există — una se păstrează o zi —, așa că nu se poate spune câte rapoarte atinge schimbarea. Cereți o numărătoare nouă.",
+      "sections": {
+        "A": "Agricultură, silvicultură și pescuit",
+        "B": "Industria extractivă",
+        "C": "Industria prelucrătoare",
+        "D": "Producția și furnizarea de energie electrică și termică, gaze, apă caldă și aer condiționat",
+        "E": "Distribuția apei; salubritate, gestionarea deșeurilor, activități de decontaminare",
+        "F": "Construcții",
+        "G": "Comerț cu ridicata și cu amănuntul",
+        "H": "Transport și depozitare",
+        "I": "Hoteluri și restaurante",
+        "J": "Activități de editare; difuzarea de programe de radio și televiziune; activități de producție și distribuție de conținuturi",
+        "K": "Comunicații electronice; activități de programare și de consultanță în tehnologia informației; alte servicii informaționale",
+        "L": "Activități financiare și de asigurări",
+        "M": "Tranzacții imobiliare",
+        "N": "Activități profesionale, științifice și tehnice",
+        "O": "Activități de servicii administrative și activități de servicii suport",
+        "P": "Administrație publică și apărare; asigurări sociale din sistemul public",
+        "Q": "Învățământ",
+        "R": "Sănătate și asistență socială",
+        "S": "Activități de spectacole, culturale, sportive și recreative",
+        "T": "Alte activități de servicii",
+        "U": "Activități ale gospodăriilor private în calitate de angajator de personal casnic; activități ale gospodăriilor private de producere de bunuri și servicii destinate consumului propriu",
+        "V": "Activități ale organizațiilor și organismelor extrateritoriale"
+      }
     },
     "entitlement": {
       "quota_exceeded": "Organizația a atins limita planului său, de {limit}, așa că nu s-a creat nimic. Eliminați ceva de care nu mai aveți nevoie sau întrebați administratorul organizației despre plan.",

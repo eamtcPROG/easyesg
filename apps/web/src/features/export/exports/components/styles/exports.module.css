@@ -10,9 +10,14 @@
 }
 
 .body {
+  /* Keeps what it holds inside it — `shared/app-frame.module.css` says why. */
+  position: relative;
   flex: 1;
   min-block-size: 0;
   overflow-y: auto;
+  /* Kept clear of the support request that floats at the window's foot — the workspace layout's stylesheet says why. */
+  scroll-padding-block-end: var(--floating-block-size, 0px);
+  padding-block-end: var(--floating-block-size, 0px);
   background: var(--surface-sunken);
 }
 
@@ -58,8 +63,10 @@
   color: var(--text-body);
 }
 
-/* A region of the screen: its heading over what it holds. */
+/* A region of the screen: its heading over what it holds, an empty one on the card's own surface. */
 .region {
+  --empty-state-surface: var(--surface-default);
+
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -80,7 +87,122 @@
 
 .decisions {
   display: grid;
+  align-items: start;
   gap: var(--space-6);
+}
+
+.decisionLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.decisionNumber {
+  display: grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: 50%;
+  background: var(--accent-tint);
+  color: var(--accent);
+  font: 600 12px/16px var(--font-text);
+}
+
+/* The dialogue's foot: the file, what making it asks of the reader, and the act at the far end. */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--border-default);
+}
+
+.footIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  color: var(--text-default);
+}
+
+.footIcon > svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.footWords {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+
+.footFile {
+  margin: 0;
+  color: var(--text-default);
+  font: 600 14.5px/21px var(--font-text);
+}
+
+.footNote {
+  margin: 0;
+  color: var(--text-muted);
+  font: 400 13px/19px var(--font-text);
+}
+
+/* The filing card: what the mark is beside a ring not yet ticked, the control at the far end, the form beneath. */
+.filingHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.filingIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  align-self: flex-start;
+  box-sizing: border-box;
+  inline-size: 28px;
+  block-size: 28px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 50%;
+  color: var(--text-muted);
+}
+
+.filingIcon > svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.filingWords {
+  display: flex;
+  flex: 1 1 16rem;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.filingLede,
+.filingWaiting {
+  margin: 0;
+  color: var(--text-body);
+  font: 400 14px/20px var(--font-text);
+}
+
+.filingWaiting {
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+.filingForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--border-default);
 }
 
 @media (min-width: 64rem) {
@@ -126,11 +248,6 @@
 
 .filters > * {
   min-inline-size: 12rem;
-}
-
-.cellStack {
-  display: flex;
-  flex-direction: column;
 }
 
 .muted {

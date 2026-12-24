@@ -30,6 +30,9 @@ export interface TextFieldProps extends Omit<ComponentPropsWithRef<'input'>, 'id
   id?: string;
   /** Rendered inside the field's border, after the input — the password reveal lives here. */
   trailing?: ReactNode;
+  /** The box's leading icon, for a box that looks through what is already on the page (task 295). Decorative, as
+   *  `Combobox`'s is: the label names the field. */
+  icon?: ReactNode;
   /**
    * Rendered on the LABEL's row, at its end — S-01's *Forgot password?* beside the password label
    * (task 97's screen pass; the Identity artboard draws it there at all three widths).
@@ -52,6 +55,7 @@ export function TextField({
   error,
   id,
   trailing,
+  icon,
   labelAction,
   labelHidden = false,
   className,
@@ -85,6 +89,11 @@ export function TextField({
         </span>
       )}
       <span className={[styles.control, error ? styles.invalid : ''].filter(Boolean).join(' ')}>
+        {icon === undefined ? null : (
+          <span className={styles.icon} aria-hidden="true">
+            {icon}
+          </span>
+        )}
         <input
           {...input}
           id={fieldId}

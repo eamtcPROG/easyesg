@@ -6,7 +6,8 @@
  * locales are separately authored — machine translation is prohibited, and Romanian is the source. The screen is
  * `features/platform/localization/`; this route owns only its addressable state.
  *
- * **Every part of the view is in the URL** (UX-4): the open item, a new item's kind, the publication dialogue.
+ * **Every part of the view is in the URL** (UX-4): which of the three views is open (task 294), the open
+ * item, a new item's kind, the publication dialogue.
  *
  * **The realm guard admits any operator; the api decides who reads** — an operator whose roles hold no content
  * permission sees §5.2's permission state, drawn from the api's 403.

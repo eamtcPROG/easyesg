@@ -9,7 +9,8 @@ import { CALCULATOR_MODULE } from '../../tools/calculator-module';
 
 /**
  * Recording a run and handing back to B3 (task 39.2; UC-33, `design_spec.md` S-09's *"exits: back to the B3 step"*) —
- * the summary's *use these figures in B3* and UX-44's *recalculate* are the same act, so they share this.
+ * the summary's *use these figures in B3* and UX-44's *recalculate* are the same act, so it is in `components/shared/`
+ * for the two.
  *
  * **On success the reader lands on B3**, where the figures now stand marked as calculated: the sub-flow computes and
  * hands back, which is the row's own wording. **On a refusal it stays**, holding the outcome to show — a single value

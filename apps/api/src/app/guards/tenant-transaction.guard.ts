@@ -1,7 +1,7 @@
 import { Injectable, type CanActivate } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
-import { CORE_DATA_SOURCE } from '@api/infrastructure/persistence/data-source';
+import { REQUEST_DATA_SOURCE } from '@api/infrastructure/persistence/data-source';
 import { openTenantTransaction } from '@api/infrastructure/persistence/tenant-transaction';
 
 /**
@@ -17,14 +17,17 @@ import { openTenantTransaction } from '@api/infrastructure/persistence/tenant-tr
  * runs in the right place, and a guard that denied here would be making an access decision that
  * belongs to `AuthGuard`.
  *
- * The `core` DataSource holds the transaction even for a billing request, and that is deliberate.
+ * The connection comes from `REQUEST_DATA_SOURCE`, the pool of what a request holds to its end, so a store that opens a
+ * transaction of its own inside the request never waits for a connection another request is holding (task 300).
+ *
+ * It is a `core` connection even for a billing request, and that is deliberate.
  * DR-1 gives the two contexts separate connections precisely so they cannot share a transaction;
  * tenancy is bound on the one the compliance core uses, and billing's own tenant binding is its
  * concern when its tables arrive.
  */
 @Injectable()
 export class TenantTransactionGuard implements CanActivate {
-  constructor(@InjectDataSource(CORE_DATA_SOURCE) private readonly dataSource: DataSource) {}
+  constructor(@InjectDataSource(REQUEST_DATA_SOURCE) private readonly dataSource: DataSource) {}
 
   async canActivate(): Promise<boolean> {
     await openTenantTransaction(this.dataSource);

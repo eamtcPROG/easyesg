@@ -47,11 +47,19 @@ const DESTRUCTIVE: ReadonlySet<AccountControl> = new Set([
 
 export const controlIsDestructive = (control: AccountControl): boolean => DESTRUCTIVE.has(control);
 
-export const accountControlsFor = (input: {
+interface RowForOperator {
   readonly row: Pick<AdminRosterRow, 'id' | 'kind' | 'standing'>;
   /** The signed-in operator's account id. */
   readonly operatorId: string;
-}): readonly AccountControl[] => {
+}
+
+/**
+ * Whether the row is the reader's own account (task 294; project owner, 22 Dec 2026) — the one that leads to A-19,
+ * where what an operator may do to their own account is: until then its ⋯ held nothing at all.
+ */
+export const isOwnAccount = ({ row, operatorId }: RowForOperator): boolean => row.id === operatorId;
+
+export const accountControlsFor = (input: RowForOperator): readonly AccountControl[] => {
   const { row } = input;
   if (row.kind === ADMIN_ROSTER_KIND.INVITATION) {
     return [ACCOUNT_CONTROL.RESEND, ACCOUNT_CONTROL.REVOKE];
@@ -59,8 +67,7 @@ export const accountControlsFor = (input: {
 
   // Nobody suspends or removes themselves; releasing one's own lockout is allowed, since the lock is
   // usually someone else's guessing.
-  const own = row.id === input.operatorId;
-  const endable = own ? [] : [ACCOUNT_CONTROL.SUSPEND, ACCOUNT_CONTROL.REMOVE];
+  const endable = isOwnAccount(input) ? [] : [ACCOUNT_CONTROL.SUSPEND, ACCOUNT_CONTROL.REMOVE];
 
   switch (row.standing) {
     case ADMIN_STANDING.ACTIVE:

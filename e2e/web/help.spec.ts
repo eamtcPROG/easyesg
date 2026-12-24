@@ -241,7 +241,10 @@ test.describe('S-32, the library', () => {
     const field = card.getByRole('textbox', { name: 'Ce căutați?' });
     await expect(field).toHaveValue(`Căutare ${RUN_PREFIX}`);
     await field.fill(`Factura de energie pe care nu o plătim ${RUN_PREFIX}`);
-    await card.getByRole('button', { name: 'Trimiteți' }).click();
+    // The send is as wide as the form it closes, which is the card's own width (task 287).
+    const send = card.getByRole('button', { name: 'Trimiteți' });
+    expect((await send.boundingBox())?.width).toBe((await card.locator('form').boundingBox())?.width);
+    await send.click();
     await expect(card.getByRole('status')).toContainText('Vă mulțumim');
     await expect(field).toHaveCount(0);
     // The whole of what this run recorded: the search, then the report — nothing else, and nothing twice.
@@ -323,8 +326,11 @@ test.describe('S-32, the platform’s status', () => {
         status.getByText('Unele servicii merg mai lent decât de obicei sau sunt parțial indisponibile', { exact: true }),
       ).toHaveCount(1);
       // The window as Chișinău's wall clock reads it, whatever zone the server runs in — the caption's second sentence,
-      // after the publication's own.
-      const window = new Intl.DateTimeFormat('ro', STATUS_WINDOW).formatRange(new Date(startsAt), new Date(startsAt + 2 * 3_600_000));
+      // after the publication's own. A window that crosses midnight, which this one does in the last two hours of the day,
+      // names both days and sets its dash between thin spaces, which the page writes as ordinary ones (`lib/date-range.ts`).
+      const window = new Intl.DateTimeFormat('ro', STATUS_WINDOW)
+        .formatRange(new Date(startsAt), new Date(startsAt + 2 * 3_600_000))
+        .replace(/\u2009/gu, ' ');
       const caption = new RegExp(`^Publicat azi la \\d{2}:\\d{2}\\. Mentenanță planificată: ${window.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}, ora Chișinăului\\.$`, 'u');
       await expect(status.getByText(caption)).toHaveCount(1);
     } finally {
@@ -856,9 +862,10 @@ test.describe('S-34, writing to support', () => {
 
     await expect(page.getByText('Cererea a fost trimisă')).toBeVisible();
     await expect(page.getByText(/^Verificăm fișierele atașate de programe malițioase/u)).toBeVisible();
-    // Recorded as sent, awaiting the worker's scan: the refused file never left the browser.
-    expect(await supportAttachmentsFrom(email)).toEqual([
-      { file_name: 'consum.csv', kind: 'csv', byte_size: consumption.length, verdict: 'pending' },
-    ]);
+    // Recorded alone, the refused file never having left the browser, and judged by the worker this run starts. The
+    // verdict is waited for: read once, it was `pending` or `clean` by whichever came first (task 298).
+    await expect
+      .poll(() => supportAttachmentsFrom(email), { timeout: 30_000 })
+      .toEqual([{ file_name: 'consum.csv', kind: 'csv', byte_size: consumption.length, verdict: 'clean' }]);
   });
 });

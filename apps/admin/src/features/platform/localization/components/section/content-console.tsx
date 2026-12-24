@@ -15,8 +15,6 @@ export function ContentConsoleScreen({
   readonly onSearchChange: SearchChange<ContentConsoleSearch>;
 }) {
   return (
-    <div className="flex flex-col gap-[var(--space-7)] p-[var(--space-6)]">
-      <ConsoleSection search={search} onSearchChange={onSearchChange} />
-    </div>
+    <ConsoleSection search={search} onSearchChange={onSearchChange} />
   );
 }

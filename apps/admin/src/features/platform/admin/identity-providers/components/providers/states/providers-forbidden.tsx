@@ -9,7 +9,7 @@ export function ProvidersForbidden() {
   const t = useTranslations('platform.identityProviders.forbidden');
 
   return (
-    <Callout intent={CALLOUT_INTENT.ATTENTION} title={t('title')} action={null}>
+    <Callout intent={CALLOUT_INTENT.WARNING} title={t('title')} action={null}>
       {t('body')}
     </Callout>
   );

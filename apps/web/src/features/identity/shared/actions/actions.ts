@@ -19,11 +19,11 @@ import { ROUTES } from '@/lib/routes';
  * client-side for feedback at the point of entry, but a bypassed form still meets the same policy as a
  * 400 here.
  *
- * **One `actions/` per journey** (task 134): this file kept sign-out, whose readers are the chrome
- * and S-03's permission state rather than any one journey; `register/`, `sign-in/`, `verify/`,
- * `reset/` and `invitation/` each carry their own beside the components that call them. **The one
- * identity request that is not an action here** is task 92's re-authentication dialogue, whose three
- * requests go to `/auth/session` handlers for the reasons `architecture.md` §12.5.6 records.
+ * **One `actions/` per journey** (task 134): this file kept sign-out, in `identity/shared/` because its readers are the
+ * chrome and S-03's permission state rather than any one journey; `register/`, `sign-in/`, `verify/`, `reset/` and
+ * `invitation/` each carry their own beside the components that call them. **The one identity request that is not an
+ * action here** is task 92's re-authentication dialogue, whose three requests go to `/auth/session` handlers for the
+ * reasons `architecture.md` §12.5.6 records.
  */
 /**
  * FR-5, UC-06. The two halves — the api's termination by refresh token, and the cookie cleared whatever

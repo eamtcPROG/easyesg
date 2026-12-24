@@ -3,10 +3,17 @@ import { CONSOLIDATION_BASIS } from '@api/modules/core/entity/models/reporting-e
 import { TAXONOMY_STANDARD } from '@api/modules/platform/taxonomy/constants/taxonomy.constants';
 import { TaxonomyRegistryService } from '@api/modules/platform/taxonomy/services/taxonomy-registry.service';
 import { readSeedEntries, seedConfigurationStore } from '@api/testing/seed-configuration-store';
+import type { NaceCodeRef } from '@api/modules/core/organization/models/nace-code.model';
 import type { EntitySnapshot } from '../models/entity-snapshot.model';
 import { REPORT_SCOPE } from '../models/report.model';
 import { B1_ELEMENT } from '../models/b1-element.model';
-import { B1_DOMAIN, BASIS_MEMBER, SCOPE_MEMBER, entityDefaults } from './entity-defaults';
+import {
+  B1_DOMAIN,
+  BASIS_MEMBER,
+  SCOPE_MEMBER,
+  entityDefaults as entityDefaultsOf,
+  type EntityDefaultsInput,
+} from './entity-defaults';
 
 /**
  * B1's defaults (task 91.2; FR-27, UX-109, D-2) — every mapping as a unit case, and the pinned
@@ -25,6 +32,7 @@ const enumeration = (
     key,
     taxonomy: taxonomy as RegisteredTaxonomy['enumerations'][number]['taxonomy'],
     external: null,
+    revision: taxonomy === ENUMERATION_TAXONOMY.NACE ? '2.1' : null,
     members: members.map((member) => ({ key: member.key, code: member.code ?? null, hazardous: null, parent: null, labels: {} })),
   };
 };
@@ -49,13 +57,35 @@ const FULL = registered([
   enumeration(B1_DOMAIN.ACTIVITY_CODES, [
     { key: 'NACE_C1071', code: '10.71' },
     { key: 'NACE_G4711', code: '47.11' },
+    { key: 'NACE_G4712', code: '47.12' },
+    { key: 'NACE_G4719', code: '47.19' },
+    { key: 'NACE_I5622', code: '56.22' },
+    { key: 'NACE_I5629', code: '56.29' },
   ]),
 ]);
+
+const rev2 = (code: string): NaceCodeRef => ({ revision: '2', code });
+
+/** What each earlier code became, as the correspondence would say; a code absent here became nothing it knows of. */
+const SUCCESSORS: Readonly<Record<string, readonly string[]>> = {
+  '10.71': ['10.71'],
+  '47.11': ['47.11'],
+  // Renumbered, whole.
+  '47.19': ['47.12'],
+  // Split, one part keeping the code.
+  '56.29': ['56.22', '56.29'],
+  // Split, and every part moved.
+  '47.91': ['47.11', '47.12'],
+};
+
+/** The defaults over the correspondence above, which only the activity codes read. */
+const entityDefaults = (input: Omit<EntityDefaultsInput, 'successorsOf'>) =>
+  entityDefaultsOf({ ...input, successorsOf: ({ code }) => SUCCESSORS[code.code] ?? [] });
 
 const snapshot = (over: Partial<EntitySnapshot> = {}): EntitySnapshot => ({
   takenAt: new Date('2026-01-01T00:00:00.000Z'),
   legalForm: 'srl',
-  naceCodes: ['10.71'],
+  naceCodes: [rev2('10.71')],
   consolidationBasis: null,
   consolidationMembers: [],
   sites: [],
@@ -118,27 +148,53 @@ describe('entityDefaults (task 91.2; FR-27)', () => {
       legalFormMember: 'PrivateLimitedLiabilityUndertakingMember',
     });
     expect([...bare.defaults.keys()]).toEqual([]);
-    expect(bare.unmappedActivityCodes).toEqual(['10.71']);
+    expect(bare.unmappedActivityCodes).toEqual([rev2('10.71')]);
   });
 
   it('maps activity codes by pointed code into one space-separated set, naming the codes that map to nothing', () => {
     const result = entityDefaults({
       registered: FULL,
-      snapshot: snapshot({ naceCodes: ['47.11', '99.99', '10.71'] }),
+      snapshot: snapshot({ naceCodes: ['47.11', '99.99', '10.71'].map(rev2) }),
       scope: REPORT_SCOPE.BASIC,
       legalFormMember: null,
     });
     // The owner's decision on task 91.2: the codes that map are served, in the entity's order.
     expect(textOf(result.defaults, B1_ELEMENT.ACTIVITY_CODES)).toEqual(['nace:NACE_G4711 nace:NACE_C1071']);
-    expect(result.unmappedActivityCodes).toEqual(['99.99']);
+    expect(result.unmappedActivityCodes).toEqual([rev2('99.99')]);
 
     const none = entityDefaults({
       registered: FULL,
-      snapshot: snapshot({ naceCodes: ['99.99'] }),
+      snapshot: snapshot({ naceCodes: [rev2('99.99')] }),
       scope: REPORT_SCOPE.BASIC,
       legalFormMember: null,
     });
     expect(none.defaults.has(B1_ELEMENT.ACTIVITY_CODES)).toBe(false);
+  });
+
+  it('carries an earlier code to what it became, and leaves a split none of whose parts kept it (task 297)', () => {
+    const activitiesOf = (naceCodes: readonly NaceCodeRef[]) => {
+      const result = entityDefaults({
+        registered: FULL,
+        snapshot: snapshot({ naceCodes }),
+        scope: REPORT_SCOPE.BASIC,
+        legalFormMember: null,
+      });
+      return { value: textOf(result.defaults, B1_ELEMENT.ACTIVITY_CODES)?.[0], unmapped: result.unmappedActivityCodes };
+    };
+
+    // Renumbered: its successor, though B1 has a member of the old number, which is another activity.
+    expect(activitiesOf([rev2('47.19')])).toEqual({ value: 'nace:NACE_G4712', unmapped: [] });
+    // Split, keeping the code: the same code, the owner's decision.
+    expect(activitiesOf([rev2('56.29')])).toEqual({ value: 'nace:NACE_I5629', unmapped: [] });
+    // Split, and every part moved: the reporter's to choose, never one of the parts.
+    expect(activitiesOf([rev2('47.91')])).toEqual({ value: undefined, unmapped: [rev2('47.91')] });
+    // A code of the members' own revision is itself, whatever an earlier one of the same digits became.
+    expect(activitiesOf([{ revision: '2.1', code: '47.19' }])).toEqual({ value: 'nace:NACE_G4719', unmapped: [] });
+    // Two codes that became one activity are one member, in the order the record holds them.
+    expect(activitiesOf([rev2('47.19'), { revision: '2.1', code: '47.12' }, rev2('10.71')])).toEqual({
+      value: 'nace:NACE_G4712 nace:NACE_C1071',
+      unmapped: [],
+    });
   });
 
   it('discloses the boundary as its member, and the subsidiaries only under a consolidated one', () => {

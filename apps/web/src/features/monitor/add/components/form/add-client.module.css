@@ -1,0 +1,7 @@
+/* S-45 (task 245.3; the design review's card since task 293). The page and the card are `shared/`'s, S-41's too. */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}

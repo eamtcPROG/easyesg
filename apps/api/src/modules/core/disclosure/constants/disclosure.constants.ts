@@ -1,3 +1,5 @@
+import type { JobRetry } from '@api/infrastructure/queue/retries-with';
+
 /**
  * The configuration-store `kind`s `core/disclosure` reads (AD-4, DR-3).
  *
@@ -19,6 +21,15 @@ export const DISCLOSURE_APPLICABILITY_CONFIG_KIND = 'disclosure_applicability';
  * (task 37.3). The worker tells each organization whose open report the change obliges.
  */
 export const APPLICABILITY_REPLACED = 'disclosure.applicability_replaced';
+
+/**
+ * How many a threshold change would reach, asked before it is published (task 296; UX-123) — written with the question
+ * it names, `config.applicability_reach_count`, and answered there by the worker.
+ */
+export const APPLICABILITY_REACH_REQUESTED = 'disclosure.applicability_reach_requested';
+
+/** One attempt (§12.5.6's task-296 row (9)): whoever asked is watching, and asks again rather than waiting for a retry. */
+export const APPLICABILITY_REACH_RETRY: JobRetry = { attempts: 1, backoff: { type: 'fixed', delay: 0 } };
 
 /**
  * Which explicit axes are **breakdowns** rather than classifications (task 36.4).

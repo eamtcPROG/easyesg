@@ -89,6 +89,11 @@ export const CONDITION_KIND = {
 
 export type ConditionKind = (typeof CONDITION_KIND)[keyof typeof CONDITION_KIND];
 
+const CONDITIONS: ReadonlySet<string> = new Set(Object.values(CONDITION_KIND));
+
+/** Whether an unvalidated value — a condition's `kind` as read from the store — is one of the conditions above. */
+export const isConditionKind = (value: unknown): value is ConditionKind => typeof value === 'string' && CONDITIONS.has(value);
+
 /** A condition on an answer as a whole — given, or a yes. */
 export interface AnswerCondition {
   readonly kind: typeof CONDITION_KIND.ANSWERED | typeof CONDITION_KIND.IS_TRUE;
@@ -187,6 +192,33 @@ export type Rule =
   | UrlRule
   | ExclusiveRule
   | YearOverYearRule;
+
+/** The kinds whose rules carry a property, read off the definitions above. */
+type KindWith<Property extends string, R extends Rule = Rule> = R extends Rule
+  ? Property extends keyof R
+    ? R['kind']
+    : never
+  : never;
+
+const CONDITIONAL_KINDS: Readonly<Record<KindWith<'when'>, true>> = {
+  [RULE_KIND.REQUIRED]: true,
+  [RULE_KIND.REQUIRED_ANY]: true,
+  [RULE_KIND.EXCLUSIVE]: true,
+};
+
+/** Whether a rule of this kind may wait for another answer. */
+export const takesCondition = (kind: RuleKind): boolean => kind in CONDITIONAL_KINDS;
+
+const SELECTING_KINDS: Readonly<Record<KindWith<'fields'> | KindWith<'parts'>, true>> = {
+  [RULE_KIND.REQUIRED]: true,
+  [RULE_KIND.REQUIRED_ANY]: true,
+  [RULE_KIND.SUM]: true,
+  [RULE_KIND.RANGE]: true,
+  [RULE_KIND.URL]: true,
+};
+
+/** Whether a rule of this kind may be about one member of a breakdown, rather than every row of the element. */
+export const selectsMembers = (kind: RuleKind): boolean => kind in SELECTING_KINDS;
 
 /** A configuration payload's shape — `{ rules }`, as the applicability artefact's is. */
 export interface RuleSet {

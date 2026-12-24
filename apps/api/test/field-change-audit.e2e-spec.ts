@@ -169,6 +169,37 @@ describe('per-field audit capture (FR-54, FR-55, P-11)', () => {
         expect(updates.map((r) => r.new_value)).toEqual(['Alpha SRL']);
       });
     });
+
+    /**
+     * The firms a change came through (task 271), held to a list below the application: `setTenantContext` binds an
+     * array or nothing, and a value of any other shape would be a trail S-12 could not word. `advisor-entry.e2e-spec.ts`
+     * drives the whole path; this is the column's own half (task 298).
+     */
+    describe('the firms a change came through', () => {
+      const FIRM = { organizationId: ORG_B, name: 'Firma Contabilă SRL' };
+
+      const createThrough = async (runner: QueryRunner, through: unknown) => {
+        await bind(runner, ORG_A, ACTOR);
+        await runner.query(`SELECT set_config('app.acting_through', $1, true)`, [JSON.stringify(through)]);
+        await runner.query(`INSERT INTO core.organization (id, name, country_code) VALUES ($1, 'Alpha', 'MD')`, [ORG_A]);
+      };
+
+      it('records them as the list they were bound as', async () => {
+        await inTransaction(app, async (runner) => {
+          await createThrough(runner, [FIRM]);
+          const rows = (await runner.query(`SELECT DISTINCT acting_through FROM core.field_change`)) as {
+            acting_through: unknown;
+          }[];
+          expect(rows).toEqual([{ acting_through: [FIRM] }]);
+        });
+      });
+
+      it('refuses anything but a list, the change with it', async () => {
+        await inTransaction(app, async (runner) => {
+          await expect(createThrough(runner, FIRM)).rejects.toThrow(/field_change_acting_through_array/u);
+        });
+      });
+    });
   });
 
   describe('the trail cannot be authored, altered or erased by the application', () => {

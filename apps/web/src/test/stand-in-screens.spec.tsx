@@ -1,3 +1,6 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { INVITATION_STANDING } from '@easyesg/contracts';
 import { MAIN_CONTENT_ID } from '@easyesg/ui';
 import { render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
@@ -10,7 +13,12 @@ import { ExportsRefused } from '@/features/export/exports/components/states/expo
 import { ExportsUnreachable } from '@/features/export/exports/components/states/exports-unreachable';
 import { PreviewNotPermitted } from '@/features/export/preview/components/states/preview-not-permitted';
 import { PreviewUnreachable } from '@/features/export/preview/components/states/preview-unreachable';
+import { Unusable } from '@/features/identity/invitation/components/states/unusable';
+import { INVITATION_REMEDY } from '@/features/identity/invitation/tools/invitation';
 import { OrganizationUnavailableSection } from '@/features/identity/unavailable/components/organization-unavailable-section';
+import { RecordLoading } from '@/features/organization/access/components/states/record-loading';
+import { RecordNotRunning } from '@/features/organization/access/components/states/record-not-running';
+import { ACCESS_TAB } from '@/features/organization/access/tools/access-tabs';
 import { ProfileUnreachable } from '@/features/profile/components/states/profile-unreachable';
 import { ArticleUnavailable } from '@/features/public/help/article/components/states/article-unavailable';
 import { MigrationDecided } from '@/features/report-migration/components/states/migration-decided';
@@ -32,6 +40,9 @@ import ro from '@/messages/ro.json';
  * runs beside it. Those a journey can reach are also `e2e/web/global-tier.spec.ts`'s, by keyboard — and so are S-13's,
  * S-14's and S-15's, whose heading their section draws above the state.
  *
+ * **Which states these are is read from the sources** (task 298): a component drawing one of the patterns that bring the
+ * heading, or a state drawing a heading of its own, is imported here or named with where it is held.
+ *
  * **In `src/test/`** because its subject is no one feature.
  */
 vi.mock('next-intl/server', async () => {
@@ -43,6 +54,7 @@ vi.mock('next-intl/server', async () => {
 });
 vi.mock('@/i18n/navigation', () => ({
   redirect: vi.fn(),
+  getPathname: ({ href }: { href: string }) => href,
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
 }));
 vi.mock('@/server/session/post-sign-in', () => ({
@@ -55,8 +67,9 @@ type State = readonly [
   words: { readonly heading: string; readonly says: string },
 ];
 
-const { wizard, calculator, preview, exports, reports } = ro.organization;
+const { access, wizard, calculator, preview, exports, reports } = ro.organization;
 const { migration } = reports;
+const { expired } = ro.identity.invitation.standing;
 const words = (heading: string, says: string) => ({ heading, says });
 const MOVE = {
   entityName: 'Brutăria Lina SRL',
@@ -105,6 +118,21 @@ const IN_A_FRAME: readonly State[] = [
     () => <MigrationDecided decision={DECISION.PUT_BACK} reportId="r1" words={MOVE} />,
     words(migration.title, migration.outcome.putBack.title),
   ],
+  [
+    'S-03 past its days',
+    () => Unusable({ standing: INVITATION_STANDING.EXPIRED, remedy: { kind: INVITATION_REMEDY.SIGN_IN, href: '/sign-in' } }),
+    words(expired.title, expired.body),
+  ],
+  [
+    'S-16, a firm’s page with nothing running',
+    () => RecordNotRunning({ tab: ACCESS_TAB.ADVISORS, answer: null }),
+    words(access.record.advisors.title, access.record.advisors.notRunning),
+  ],
+  [
+    'S-16, a monitor’s page while it is read',
+    () => RecordLoading({ tab: ACCESS_TAB.MONITORING }),
+    words(access.record.monitoring.title, access.record.loading),
+  ],
   ['S-27 unreachable', ProfileUnreachable, words(ro.profile.title, ro.profile.unreachable.title)],
 ];
 
@@ -115,7 +143,41 @@ const show = async (draw: State[1]) =>
     </NextIntlClientProvider>,
   );
 
+const SRC = join(import.meta.dirname, '..');
+
+/** The patterns that bring the page's heading, and the heading a state may draw itself. */
+const PATTERN = /<(?:StandInScreen|DeadEnd|AddressNotice)\b/u;
+const OWN_HEADING = /<(?:h1|[A-Z]\w*Heading)\b/u;
+
+/** The states held somewhere other than here, with where — and a part of a state, which the states it is in hold. */
+const HELD_ELSEWHERE: Readonly<Record<string, string>> = {
+  'features/report-migration/components/states/migration-heading':
+    'no state but the heading of two: S-49 with nothing to decide and S-49 decided, both drawn here',
+  'shared/not-yet-available': 'its way back asks for the session: `e2e/web/address-states.spec.ts` opens it',
+};
+
+/** Every component that stands in for a whole screen, by its path under `src/`. */
+const standIns = (): string[] =>
+  ['features', 'shared']
+    .flatMap((root) => readdirSync(join(SRC, root), { recursive: true, encoding: 'utf8' }).map((path) => `${root}/${path}`))
+    .filter((path) => path.endsWith('.tsx') && !path.endsWith('.spec.tsx'))
+    .filter((path) => {
+      const source = readFileSync(join(SRC, path), 'utf8');
+      return PATTERN.test(source) || (path.includes('/states/') && OWN_HEADING.test(source));
+    })
+    .map((path) => path.slice(0, -'.tsx'.length));
+
+/** The components this spec imports: an import nothing draws is a lint error, so each is drawn above. */
+const drawnHere = (): string[] =>
+  [...readFileSync(import.meta.filename, 'utf8').matchAll(/from '@\/(features\/[^']+\/components\/[^']+)'/gu)].map(
+    ([, path]) => path,
+  );
+
 describe('a state that is the whole screen', () => {
+  it('is drawn here, or held somewhere this says', () => {
+    expect(standIns().toSorted()).toEqual([...drawnHere(), ...Object.keys(HELD_ELSEWHERE)].toSorted());
+  });
+
   it.each([...WITH_MAIN, ...IN_A_FRAME])('%s has the page’s one heading, over what it says', async (_, draw, said) => {
     await show(draw);
 

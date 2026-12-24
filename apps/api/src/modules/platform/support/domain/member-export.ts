@@ -31,6 +31,7 @@ export const memberExportFile = (input: {
       interfaceLanguage: profile.locale,
       messageLanguage: profile.emailLocale,
       exportLanguage: profile.exportLocale,
+      appearance: say(`appearances.${profile.appearance}`),
       registeredAt: instant(profile.registeredAt),
       emailConfirmedAt: instantOrNull(profile.emailConfirmedAt),
     },

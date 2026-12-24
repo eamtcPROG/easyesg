@@ -143,7 +143,7 @@ test('the record lists the organization’s people, and shows a phone one person
   await expect(maria.getByRole('link', { name: '+37369123456' })).toHaveAttribute('href', 'tel:+37369123456');
 
   // A-08's log names what was done and whose number it was.
-  await page.goto('/accounts');
+  await page.goto('/accounts?view=log');
   await expect(
     page.getByRole('row').filter({ hasText: 'A văzut numărul de telefon al unei persoane' }).filter({ hasText: reachable }),
   ).toHaveCount(1);
@@ -209,7 +209,7 @@ test('a locked member is released from the record with a reason, and the log sho
   );
   await expect(elena).not.toContainText('Cont blocat');
 
-  await page.goto('/accounts');
+  await page.goto('/accounts?view=log');
   await expect(
     page
       .getByRole('row')

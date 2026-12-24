@@ -27,7 +27,9 @@ export type OptionVocabulary = Pick<OrganizationVocabulary, 'registeredLegalForm
  * **Three sources, one shape.** A `vsme` domain's members are wording in the catalogues, in the
  * request's locale with the catalogue's standing. NACE's members come from the classification the
  * package ships — English is EFRAG's — and their Romanian and Russian names from the platform's own
- * CAEM classifier by pointed code, which is why the artefact carries `01.11` and not `NACE_A0111`.
+ * CAEM classifier by pointed code, which is why the artefact carries `01.11` and not `NACE_A0111`. **The classifier is
+ * read at the revision the members are of** (task 297): Rev. 2 gives 227 of the codes it shares with Rev. 2.1 to another
+ * activity or another wording of it, and a member named from it told a reporter they had chosen what they had not.
  * The country domain is ISO 3166, which the package only references: the members are the countries
  * the platform registers a vocabulary for, named from the shared catalogue the browser reads too (task 260), in the
  * request's locale — `null` where it does not word one, so a reader shows the code rather than an English word for a
@@ -123,11 +125,13 @@ export class OptionResolver {
     }
 
     if (enumeration.taxonomy === ENUMERATION_TAXONOMY.NACE) {
-      // CAEM Rev.2 is NACE Rev.2 with Moldova's typesetting; both are keyed by the pointed code, and
-      // the platform's classifier carries the two authored locales EFRAG does not.
-      const named = new Map(
-        (this.input.vocabulary.naceClassifierFor(VOCABULARY_COUNTRY) ?? []).map((code) => [code.code, code.labels]),
-      );
+      // CAEM is NACE of the same revision with Moldova's typesetting; both are keyed by the pointed code, and the
+      // platform's classifier carries the two locales EFRAG does not. A revision it does not register names nothing,
+      // and the member's own published name is what is left — another revision's would be another activity's.
+      const { revision } = enumeration;
+      const classifier =
+        revision === null ? null : this.input.vocabulary.naceClassifierFor({ countryCode: VOCABULARY_COUNTRY, revision });
+      const named = new Map((classifier ?? []).map((code) => [code.code, code.labels]));
       return enumeration.members.map((member) => ({
         value: qualify(member.key),
         code: member.code,
@@ -136,8 +140,8 @@ export class OptionResolver {
           (member.code === null ? undefined : named.get(member.code)?.[this.input.locale]) ??
           member.labels[this.input.locale] ??
           // **Not marked as borrowed, and that is a decision** (spec review, 8 Sep 2026): this
-          // fallback is per MEMBER, not per domain — most NACE classes are named in the reader's
-          // language and a few are not — so a domain-level note would assert something false about
+          // fallback is per MEMBER, not per domain — a member the classifier does not name is the
+          // exception — so a domain-level note would assert something false about
           // the classification as a whole. A per-member marker is a different mechanism and belongs
           // with whichever task first needs one; `architecture.md` §12.5.6 carries the reasoning.
           member.labels[PUBLISHED_CLASSIFICATION_LOCALE] ??

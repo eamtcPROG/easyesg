@@ -139,12 +139,15 @@ describe('tenant context propagation (AD-2, T-11)', () => {
    * A leaked transaction shows up here and almost nowhere else. It is not an error at the point of
    * the bug — the request succeeds — it is a connection never returned to the pool, which presents
    * as the application hanging under load some time later.
+   *
+   * **Every pool the api holds is counted**, by the start of its name: the request's own transaction has a pool to
+   * itself since task 300, and a check naming one pool would go on answering zero for a leak in another.
    */
   const connectionsStuckInTransaction = async (): Promise<number> => {
     const rows = await dataSource.query<{ count: string }[]>(
       `SELECT count(*)::text AS count FROM pg_stat_activity
-        WHERE application_name = $1 AND state = 'idle in transaction'`,
-      ['easyesg-http-core'],
+        WHERE application_name LIKE $1 AND state = 'idle in transaction'`,
+      ['easyesg-http-%'],
     );
     return Number(rows[0].count);
   };

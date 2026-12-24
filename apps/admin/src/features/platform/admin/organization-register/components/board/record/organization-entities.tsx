@@ -1,8 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
-import { API_OUTCOME } from '@easyesg/contracts';
+import { API_OUTCOME, type OrganizationEntity } from '@easyesg/contracts';
+import { STATUS_MEANING, StatusChip, type StatusMeaning } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
 import { RefusalCallout } from '~/realm/components/shared/refusal-callout';
 import { organizationEntitiesQuery } from '../../../queries/organization-entities';
+import { RecordRow } from './record-row';
+import { RecordRows } from './record-rows';
+
+/** An archived entity is an ending, not something to put right. */
+const STANDING_MEANING = {
+  active: STATUS_MEANING.DONE,
+  archived: STATUS_MEANING.INACTIVE,
+} as const satisfies Record<OrganizationEntity['status'], StatusMeaning>;
 
 /**
  * The organization's reporting entities, in its record (task 175; `design_spec.md` A-02) — each company it reports
@@ -23,21 +32,22 @@ export function OrganizationEntities({ organizationId }: { readonly organization
     body = <p className="t-body text-[var(--text-muted)]">{t('none')}</p>;
   } else {
     body = (
-      <ul className="flex flex-col gap-[var(--space-3)]">
+      <RecordRows>
         {data.value.items.map((entity) => (
-          <li key={entity.id} className="t-body flex flex-col gap-[var(--space-1)]">
-            <span className="t-body-strong">{entity.name}</span>
+          <RecordRow key={entity.id} name={entity.name}>
             {entity.idno === null ? (
               <span className="text-[var(--text-muted)]">{t('noIdno')}</span>
             ) : (
-              <span className="t-numeric" translate="no">
+              <span className="tabular-nums" translate="no">
                 {t('idno', { idno: entity.idno })}
               </span>
             )}
-            <span className="t-caption text-[var(--text-muted)]">{t(`status.${entity.status}`)}</span>
-          </li>
+            <span>
+              <StatusChip meaning={STANDING_MEANING[entity.status]}>{t(`status.${entity.status}`)}</StatusChip>
+            </span>
+          </RecordRow>
         ))}
-      </ul>
+      </RecordRows>
     );
   }
 

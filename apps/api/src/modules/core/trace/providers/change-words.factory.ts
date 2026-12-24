@@ -4,6 +4,7 @@ import { translate } from '@api/app/messages/catalogue';
 import { DISCLOSURE_LABELS, type DisclosureLabelResolver } from '@api/contracts/disclosure-label.port';
 import { documentWords } from '@api/infrastructure/adapters/document/document-words';
 import { NaceCodeLookup } from '@api/modules/core/entity/use-cases/search-nace-codes.use-case';
+import { RECORDED_WITHOUT_REVISION, naceCodeOf } from '@api/modules/core/organization/models/nace-code.model';
 import { wordAnswer, type AnswerWords } from '../domain/answer-words';
 import type { ChangeWords } from '../domain/entry-words';
 import type { AnswerContext, HistorySubjectKind } from '../models/change-history.model';
@@ -22,6 +23,9 @@ const VOCABULARY_NAMESPACE = 'vocabulary';
  * history as the report prints it. **A closed vocabulary's word is the shared catalogue's**, read by the browser too;
  * **an activity code's label is the classifier's**, through the lookup S-13 reads, resolved once for the codes the page
  * names. A field's name is the history's own.
+ *
+ * **A code of a revision no longer in force says which** (task 297): carrying a code over often keeps its number and its
+ * name, and the entry would otherwise read as a change from an activity to itself.
  */
 @Injectable()
 export class ChangeWordsFactory {
@@ -40,7 +44,7 @@ export class ChangeWordsFactory {
     const { locale, context } = input;
     const document = documentWords(locale);
     const resolved = input.codes.length === 0 ? [] : await this.activities.resolve({ codes: input.codes, locale });
-    const activityLabels = new Map(resolved.map((match) => [match.code, match.label]));
+    const activities = new Map(resolved.map((match) => [match.key, match]));
     const members = context === null ? null : this.labels.memberLabels({ version: context.taxonomyVersion, locale });
 
     const answerWords: AnswerWords = {
@@ -60,9 +64,12 @@ export class ChangeWordsFactory {
       // An unworded name prints nothing rather than a key (UX-97); `history-wording.spec.ts` holds every one worded.
       field: (key) => translate(locale, `${NAMESPACE}.fields.${input.subject}.${key}`) ?? '',
       term: (vocabulary, term) => translate(locale, `${VOCABULARY_NAMESPACE}.${vocabulary}.${term}`) ?? null,
-      activity: (code) => {
-        const label = activityLabels.get(code);
-        return label === undefined ? code : (translate(locale, `${NAMESPACE}.activity`, { code, label }) ?? code);
+      activity: (key) => {
+        const { revision, code } = naceCodeOf({ text: key, unqualified: RECORDED_WITHOUT_REVISION });
+        const activity = activities.get(key);
+        if (activity === undefined) return code;
+        const words = activity.successors === null ? 'activity' : 'activityEarlier';
+        return translate(locale, `${NAMESPACE}.${words}`, { code, label: activity.label, revision }) ?? code;
       },
       answer: (answer) =>
         wordAnswer({ answer, kind: context?.kind ?? null, currency: context?.currency ?? null, words: answerWords }),

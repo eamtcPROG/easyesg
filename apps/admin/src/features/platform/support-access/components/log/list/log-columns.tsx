@@ -3,10 +3,13 @@ import {
   type SupportAccessDecision,
   type SupportAccessLogEntry,
 } from '@easyesg/contracts';
-import { COLUMN_ALIGN, type DataTableColumn } from '@easyesg/ui';
-import { useMemo } from 'react';
+import { COLUMN_ALIGN, COLUMN_SIZE, type DataTableColumn } from '@easyesg/ui';
+import { useMemo, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { ROW_OPENS, RowActions } from '~/shared/row-actions';
+import { EmailAddress } from '~/shared/email-address';
+import { UnboundedText } from '~/shared/unbounded-text';
+import { wholeDate } from '~/shared/whole-date';
 
 export const LOG_COLUMN = {
   REQUESTED_AT: 'requestedAt',
@@ -44,12 +47,13 @@ export function useLogColumns({
   const format = useFormatter();
 
   return useMemo(() => {
-    const decided = (decision: SupportAccessDecision | null): string => {
+    const decided = (decision: SupportAccessDecision | null): ReactNode => {
       if (decision === null) return t('log.noDecision');
-      const email = decision.actorEmail ?? t('log.formerMember');
+      const who = () =>
+        decision.actorEmail === null ? t('log.formerMember') : <EmailAddress email={decision.actorEmail} />;
       return decision.kind === SUPPORT_ACCESS_DECISION.GRANT
-        ? t('log.granted', { email })
-        : t('log.declined', { email });
+        ? t.rich('log.granted', { who })
+        : t.rich('log.declined', { who });
     };
     const organizationOf = (entry: SupportAccessLogEntry): string =>
       entry.organizationName ?? t('log.deletedOrganization');
@@ -58,26 +62,30 @@ export function useLogColumns({
       {
         key: LOG_COLUMN.REQUESTED_AT,
         header: t('log.requestedAt'),
-        cell: (entry: SupportAccessLogEntry) => format.dateTime(entry.requestedAt, 'stamp'),
+        size: COLUMN_SIZE.SNUG,
+        cell: (entry: SupportAccessLogEntry) => wholeDate(format.dateTime(entry.requestedAt, 'stamp')),
       },
       {
         key: LOG_COLUMN.ORGANIZATION,
         header: t('log.organization'),
-        cell: organizationOf,
+        cell: (entry: SupportAccessLogEntry) => <UnboundedText>{organizationOf(entry)}</UnboundedText>,
       },
       {
         key: LOG_COLUMN.REQUESTER,
         header: t('log.requester'),
-        cell: (entry: SupportAccessLogEntry) => entry.requesterEmail ?? t('log.formerOperator'),
+        cell: (entry: SupportAccessLogEntry) =>
+          entry.requesterEmail === null ? t('log.formerOperator') : <EmailAddress email={entry.requesterEmail} />,
       },
       {
         key: LOG_COLUMN.TICKET,
         header: t('log.ticket'),
+        size: COLUMN_SIZE.FIT,
         cell: (entry: SupportAccessLogEntry) => entry.ticketReference,
       },
       {
         key: LOG_COLUMN.STATE,
         header: t('log.state'),
+        size: COLUMN_SIZE.SNUG,
         cell: (entry: SupportAccessLogEntry) => t(`state.${entry.state}`),
       },
       {
@@ -94,6 +102,7 @@ export function useLogColumns({
         key: LOG_COLUMN.ACTIONS,
         header: tChrome('header'),
         align: COLUMN_ALIGN.END,
+        size: COLUMN_SIZE.FIT,
         cell: (entry: SupportAccessLogEntry) => (
           <RowActions
             name={t('log.rowName', {

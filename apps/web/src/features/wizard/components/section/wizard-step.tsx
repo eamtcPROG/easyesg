@@ -224,6 +224,7 @@ export async function WizardStep({
                     priorValues={prior}
                     readOnly={readOnly}
                     scope={{ accountId: session.account.id, reportId }}
+                    entityId={read.report.subject.reportingEntityId}
                   />
                 </StepFiguresProvider>
               </HistoryScope>

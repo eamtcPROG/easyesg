@@ -1,0 +1,16 @@
+{
+  "schedule": [
+    {
+      "validTo": "2027-01-01",
+      "payload": {
+        "revision": "2"
+      }
+    },
+    {
+      "validFrom": "2027-01-01",
+      "payload": {
+        "revision": "2.1"
+      }
+    }
+  ]
+}

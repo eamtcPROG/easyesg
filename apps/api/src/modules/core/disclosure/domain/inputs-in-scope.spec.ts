@@ -7,29 +7,32 @@ describe('inputsInScope', () => {
     element: 'PercentageOfEmployeesCoveredByCollectiveBargainingAgreements',
     formula: DERIVATION_FORMULA.SHARE_OF_HEADCOUNT,
     operands: {
-      part: { from: OPERAND_SOURCE.INPUT, key: 'NumberOfEmployeesCoveredByCollectiveBargainingAgreements', fallback: null },
-      whole: { from: OPERAND_SOURCE.DISCLOSURE, key: 'NumberOfEmployees', fallback: null },
+      part: { from: OPERAND_SOURCE.INPUT, key: 'NumberOfEmployeesCoveredByCollectiveBargainingAgreements', fallback: null, member: null },
+      whole: { from: OPERAND_SOURCE.DISCLOSURE, key: 'NumberOfEmployees', fallback: null, member: null },
     },
     along: null,
+    member: null,
   };
   const payGap: Derivation = {
     element: 'PercentageGapInPayBetweenFemaleAndMaleEmployees',
     formula: DERIVATION_FORMULA.RELATIVE_GAP,
     operands: {
-      reference: { from: OPERAND_SOURCE.INPUT, key: 'AverageGrossHourlyPayLevelOfMaleEmployees', fallback: null },
-      compared: { from: OPERAND_SOURCE.INPUT, key: 'AverageGrossHourlyPayLevelOfFemaleEmployees', fallback: null },
+      reference: { from: OPERAND_SOURCE.INPUT, key: 'AverageGrossHourlyPayLevelOfMaleEmployees', fallback: null, member: null },
+      compared: { from: OPERAND_SOURCE.INPUT, key: 'AverageGrossHourlyPayLevelOfFemaleEmployees', fallback: null, member: null },
     },
     along: null,
+    member: null,
   };
   const accidentRate: Derivation = {
     element: 'RateOfRecordableWorkRelatedAccidentsInTheReportingPeriod',
     formula: DERIVATION_FORMULA.ACCIDENT_RATE,
     operands: {
-      accidents: { from: OPERAND_SOURCE.DISCLOSURE, key: 'NumberOfRecordableWorkRelatedAccidentsInTheReportingPeriod', fallback: null },
-      hours: { from: OPERAND_SOURCE.INPUT, key: 'HoursWorkedByOneFullTimeEmployee', fallback: '2000' },
-      employees: { from: OPERAND_SOURCE.DISCLOSURE, key: 'NumberOfEmployees', fallback: null },
+      accidents: { from: OPERAND_SOURCE.DISCLOSURE, key: 'NumberOfRecordableWorkRelatedAccidentsInTheReportingPeriod', fallback: null, member: null },
+      hours: { from: OPERAND_SOURCE.INPUT, key: 'HoursWorkedByOneFullTimeEmployee', fallback: '2000', member: null },
+      employees: { from: OPERAND_SOURCE.DISCLOSURE, key: 'NumberOfEmployees', fallback: null, member: null },
     },
     along: null,
+    member: null,
   };
   const derivations = new Map([coverage, payGap, accidentRate].map((derivation) => [derivation.element, derivation]));
 

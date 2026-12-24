@@ -23,6 +23,9 @@ type WireGhgScope = components['schemas']['CalcFactorSourceDto']['ghgScope'];
 
 export const GHG_SCOPE_MIRRORS_WIRE: SameSet<GhgScope, WireGhgScope> = true;
 
+/** Whether a value read out of a factor set's own content names one — A-05 reads that content as the store holds it. */
+export const isGhgScope = (value: unknown): value is GhgScope => Object.values(GHG_SCOPE).some((scope) => scope === value);
+
 /**
  * A line's outcome in a computation (task 38.4) — measured, explained with no figure, or measured and its tonnes
  * replaced — the mirror of `apps/api`'s `LINE_OUTCOME`, held to the generated enum like `GHG_SCOPE`. S-09 branches on it

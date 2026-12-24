@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { Panel, Spinner } from '@easyesg/ui';
+import { ListCard, ListCardMessage, Spinner } from '@easyesg/ui';
 import { ENTITIES_MESSAGES } from '@/features/entities/components/shared/entity-messages';
 import styles from '@/features/entities/components/styles/entities.module.css';
 
@@ -15,16 +15,18 @@ export default async function EntitiesIndexLoading() {
   const t = await getTranslations(ENTITIES_MESSAGES);
 
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} data-sunken-ground>
       <hgroup>
         <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
         <p className={`t-body ${styles.lede}`}>{t('lede')}</p>
       </hgroup>
-      <Panel>
-        <p className="t-body" role="status">
-          <Spinner /> {t('loading')}
-        </p>
-      </Panel>
+      <ListCard>
+        <ListCardMessage>
+          <p className="t-body" role="status">
+            <Spinner /> {t('loading')}
+          </p>
+        </ListCardMessage>
+      </ListCard>
     </div>
   );
 }

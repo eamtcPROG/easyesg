@@ -71,6 +71,20 @@ describe('entriesOf', () => {
     expect(entries.every((entry) => entry.source === null)).toBe(true);
   });
 
+  it('reads a code recorded without its revision as the one it was, so writing the revision is no change (task 297)', () => {
+    const rows = [
+      ...insert(5_000_000, { name: 'Brutăria', nace_codes: '["10.71"]' }),
+      // The first save after the live record was rewritten: its codes gained their revision, and only its name moved.
+      row({ statement: 6_000_000, field: 'name', from: 'Brutăria', to: 'Brutăria Lina' }),
+      row({ statement: 6_000_000, field: 'nace_codes', from: '["10.71"]', to: '["2:10.71"]' }),
+      // The code carried to the revision after, under the same digits: that is a change.
+      row({ statement: 7_000_000, field: 'nace_codes', from: '["2:10.71"]', to: '["2.1:10.71"]' }),
+    ];
+    const entries = entriesOf({ rows, fields: ENTITY.fields, sourced: false });
+    expect(entries.map((entry) => entry.changes.map((change) => change.field))).toEqual([['activities'], ['name'], ['name', 'activities']]);
+    expect(entries[0]?.changes[0]).toMatchObject({ from: { codes: ['2:10.71'] }, to: { codes: ['2.1:10.71'] } });
+  });
+
   it('orders by the microsecond count as a number, not as text', () => {
     const rows = [
       row({ statement: 10_000_000, field: 'name', from: 'Doi', to: 'Trei' }),

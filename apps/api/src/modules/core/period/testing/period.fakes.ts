@@ -92,6 +92,10 @@ export class FakeReportingPeriodStore implements ReportingPeriodStore {
     return Promise.resolve(this.rows.find((row) => row.id === input.periodId) ?? null);
   }
 
+  holdPeriod(input: { periodId: string }): Promise<ReportingPeriod | null> {
+    return this.findPeriod(input);
+  }
+
   /**
    * The read, modelled; **the unique constraint behind it is not**, for the reason the overlap is not — `open` and
    * `update` here store a repeated year as readily as an overlapping one. So a spec that sees a held year refused is

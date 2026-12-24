@@ -17,7 +17,7 @@ import { CONSOLE_ROLE, type ConsoleRole } from '../src/modules/platform/admin/mo
 import { AUDIT_ACTION } from '../src/modules/platform/audit/models/audit-action.model';
 import { REQUESTER_ERASED, SUPPORT_TIMEZONE } from '../src/modules/platform/support/constants/support.constants';
 import { ACQUISITION_PURPOSE } from '../src/modules/platform/support-access/models/support-access-log.model';
-import { asOrganization, connectAs } from './support/database';
+import { asOrganization, connectAs, rolledBack } from './support/database';
 import { cleanupSignedInAccounts, PASSWORD, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 import { ADMIN_ORIGIN, cleanupSignedInOperators, signInOperator, type SignedInOperator } from './support/signed-in-operator';
 
@@ -67,6 +67,29 @@ interface FieldChange {
   table_name: string;
   operation: string;
 }
+
+/**
+ * Every column of a tenant or audit store that can name a person, as `schema.table.column` — read from the catalogue by
+ * the names such columns take, less those a foreign key to the account already takes or clears at its deletion.
+ */
+const columnsNamingAPerson = async (run: (sql: string) => Promise<unknown>): Promise<string[]> => {
+  const rows = (await run(`
+    SELECT format('%s.%s.%s', n.nspname, c.relname, a.attname) AS column
+      FROM pg_attribute a
+      JOIN pg_class c ON c.oid = a.attrelid
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+     WHERE n.nspname IN ('identity', 'core', 'notification', 'audit', 'billing')
+       AND c.relkind IN ('r', 'p') AND NOT c.relispartition AND a.attnum > 0 AND NOT a.attisdropped
+       AND a.atttypid IN ('uuid'::regtype, 'text'::regtype)
+       AND a.attname ~ '(_by|account_id|actor_id|requester_id|email|address_key|recipient_address)$'
+       -- The console's own accounts, and the account itself.
+       AND c.relname NOT LIKE 'admin\\_%' AND c.relname <> 'account'
+       AND NOT EXISTS (SELECT 1 FROM pg_constraint k
+                        WHERE k.conrelid = c.oid AND k.contype = 'f' AND k.confrelid = 'identity.account'::regclass
+                          AND a.attnum = ANY (k.conkey) AND k.confdeltype IN ('c', 'n'))
+     ORDER BY 1`)) as { column: string }[];
+  return rows.map(({ column }) => column);
+};
 
 describe('erasing a requester’s account data (task 197)', () => {
   let app: NestExpressApplication;
@@ -600,21 +623,25 @@ describe('erasing a requester’s account data (task 197)', () => {
       'core.monitor_request_reminder.sent_by',
       'core.org_relationship.requested_by',
     ];
-    const rows = await owner.query<{ column: string }[]>(`
-      SELECT format('%s.%s.%s', n.nspname, c.relname, a.attname) AS column
-        FROM pg_attribute a
-        JOIN pg_class c ON c.oid = a.attrelid
-        JOIN pg_namespace n ON n.oid = c.relnamespace
-       WHERE n.nspname IN ('identity', 'core', 'notification', 'audit', 'billing')
-         AND c.relkind IN ('r', 'p') AND NOT c.relispartition AND a.attnum > 0 AND NOT a.attisdropped
-         AND a.atttypid IN ('uuid'::regtype, 'text'::regtype)
-         AND a.attname ~ '(_by|account_id|actor_id|requester_id|email|address_key|recipient_address)$'
-         -- The console's own accounts, and the account itself.
-         AND c.relname NOT LIKE 'admin\\_%' AND c.relname <> 'account'
-         AND NOT EXISTS (SELECT 1 FROM pg_constraint k
-                          WHERE k.conrelid = c.oid AND k.contype = 'f' AND k.confrelid = 'identity.account'::regclass
-                            AND a.attnum = ANY (k.conkey) AND k.confdeltype IN ('c', 'n'))
-       ORDER BY 1`);
-    expect(rows.map(({ column }) => column).sort()).toEqual([...ERASED, ...KEPT].sort());
+    const named = await columnsNamingAPerson((sql) => owner.query(sql));
+    expect([...named].sort()).toEqual([...ERASED, ...KEPT].sort());
+  });
+
+  /**
+   * **The scan's own failing state** (task 298): a store given today is one the case above would refuse tomorrow. Made
+   * and scanned in a transaction rolled back, so no other suite's catalogue ever holds it.
+   */
+  it('finds a column that names a person on a store nobody has decided about', async () => {
+    const found = await rolledBack(owner, async ({ run }) => {
+      await run(`CREATE TABLE core.scan_probe (
+        id uuid PRIMARY KEY, approved_by uuid, witness_account_id uuid, witness_email text,
+        approved_at timestamptz, note text)`);
+      return columnsNamingAPerson(run);
+    });
+    expect(found.filter((column) => column.startsWith('core.scan_probe.'))).toEqual([
+      'core.scan_probe.approved_by',
+      'core.scan_probe.witness_account_id',
+      'core.scan_probe.witness_email',
+    ]);
   });
 });

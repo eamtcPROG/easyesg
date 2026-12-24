@@ -56,11 +56,12 @@ export interface WriteDisclosureValuesCommand {
  *
  * **The lock is not checked here.** FR-22 is enforced by the trigger beneath the store, which the
  * repository translates into `ReportNotEditableError` (task 31.3, P-4). A read-then-write check here
- * would be a second copy of the rule and would lose the race the trigger cannot.
+ * would be a second copy of the rule. **The trigger reads the report's status as it stands**, so what keeps a period
+ * from locking between that and this write's commit is the report being held (`holdReport`, task 302).
  */
 export class WriteDisclosureValues {
   constructor(
-    private readonly reports: ReportStore,
+    private readonly reports: Pick<ReportStore, 'holdReport'>,
     private readonly values: DisclosureValueStore,
     private readonly taxonomy: TaxonomyRegistry,
     private readonly derivations: Derivations,
@@ -70,7 +71,8 @@ export class WriteDisclosureValues {
   ) {}
 
   async write(command: WriteDisclosureValuesCommand): Promise<WriteDisclosureValuesOutcome> {
-    const report = await this.reports.findReport({ reportId: command.reportId });
+    // Held, not only read: what follows is judged by the report's scope and its lock (task 302).
+    const report = await this.reports.holdReport({ reportId: command.reportId });
     // RLS makes "not yours" and "not there" one answer (task 31.3).
     if (report === null) throw new ReportNotFoundError();
 
@@ -92,7 +94,7 @@ export class WriteDisclosureValues {
       const element = known.get(value.elementKey);
       return element === undefined ? [] : modulesAskingRow({ element, dimensionKey: value.dimensionKey, targets });
     };
-    const derived = new Set(this.derivations.all({ standard: TAXONOMY_STANDARD.VSME }).keys());
+    const derivations = this.derivations.all({ standard: TAXONOMY_STANDARD.VSME });
     // What the report's scope asks, and the basis for preparation it states (tasks 78.1, 78.3) — read once per batch.
     const basisForPreparation = basisForPreparationOf({ registered, scope: report.scope });
 
@@ -108,7 +110,7 @@ export class WriteDisclosureValues {
         known,
         breakdowns,
         targets,
-        derived,
+        derivations,
         domains,
         offered,
         axisOf: (key) => this.axisOf({ version: report.taxonomyVersion, key }),
@@ -155,6 +157,7 @@ export class WriteDisclosureValues {
             reportId: command.reportId,
             standard: TAXONOMY_STANDARD.VSME,
             touched: new Set(stored.map((value) => value.elementKey)),
+            members: new Set(stored.map((value) => value.dimensionKey)),
           })
         : [];
     // The modules this write reached (task 62.5): each stored row's, by the row's own modules as a refusal names them.

@@ -1,7 +1,7 @@
 'use client';
 
 import { ACCOUNT_STATUS } from '@easyesg/contracts';
-import { Button, Callout, CALLOUT_INTENT, ExpiringCallout, Panel, TextLink, useDismissible } from '@easyesg/ui';
+import { Button, Callout, CALLOUT_INTENT, ExpiringCallout, TextLink, useDismissible } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useHydrated } from '@/client/hydration/use-hydrated';
@@ -13,6 +13,7 @@ import type { VerifyResult } from '../actions/action-results';
 import styles from '../../shared/styles/identity-screens.module.css';
 import { SignedInElsewhere } from '../../shared/components/signed-in-elsewhere';
 import { ROUTES, signInRoute } from '@/lib/routes';
+import { FocusCard } from '@/shared/focus-card';
 
 /**
  * S-02 · the verification link's landing surface (UC-03) — `/verify?token=…`.
@@ -131,12 +132,12 @@ export function ConfirmEmail({ token, returnTo }: { token: string; returnTo?: st
         </ExpiringCallout>
       ) : null}
 
-      <Panel className={styles.formPanel}>
+      <FocusCard>
         <p className={styles.bodyText}>{t('confirmIntro')}</p>
         <Button busy={pending} disabled={!hydrated} onClick={confirm}>
           {t('confirm')}
         </Button>
-      </Panel>
+      </FocusCard>
     </div>
   );
 }

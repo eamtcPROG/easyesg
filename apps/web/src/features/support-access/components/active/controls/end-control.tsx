@@ -12,7 +12,7 @@ import styles from '../../styles/support-access.module.css';
  * *End access now*, an Organization Administrator's (task 67.9). No confirmation: ending takes nothing from the
  * organization and gives nothing away — the operator can ask again, with a new reason, which needs a new grant.
  *
- * **Its words are its own** (task 158), from the running request's keys; the banner passes only which request.
+ * **Its words are its own** (task 158), from the running request's keys; the bar passes only which request.
  */
 export function EndControl({ requestId }: { readonly requestId: string }) {
   const t = useTranslations(`${SUPPORT_ACCESS_MESSAGES}.active`);

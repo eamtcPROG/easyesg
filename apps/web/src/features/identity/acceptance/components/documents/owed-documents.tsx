@@ -1,6 +1,7 @@
 import type { OwedLegalDocument } from '@easyesg/contracts';
 import { LEGAL_DOCUMENT, LEGAL_STANDING, type AcceptedLegalDocument } from '@easyesg/i18n';
 import { TextLink } from '@easyesg/ui';
+import { ExternalLink, FileText } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { calendarDay } from '@/lib/legal-date';
@@ -25,7 +26,8 @@ const HREF: Readonly<Record<AcceptedLegalDocument, string>> = {
  * applies from, and whether the account is accepting it for the first time or a newer version of one it had accepted.
  *
  * **Each link opens in a new tab and says so** (project owner, 23 Oct 2026, for the checkbox's links below it, and
- * here for their reason): the reader returns to the box as they left it.
+ * here for their reason): the reader returns to the box as they left it. Since task 287 it is said by the arrow leaving
+ * its box, and in words to a screen reader; the box's own links beneath still say it in the sentence.
  *
  * **The standing is the release's** (`@easyesg/i18n`), the same that S-30 states and that the form sends — what the page
  * displays is what is recorded. Which documents are owed, and what was accepted, are the api's. The standing's two
@@ -44,19 +46,24 @@ export async function OwedDocuments({ owed }: { readonly owed: readonly OwedLega
       {owed.map(({ document, acceptedVersion }) => {
         const standing = LEGAL_STANDING[document];
         return (
-          <li key={document}>
-            <TextLink asChild>
-              <Link href={HREF[document]} target="_blank" rel="noopener">
-                {tDocuments(document)} {t(NEW_TAB[document])}
-              </Link>
-            </TextLink>
-            <span className={styles.documentStanding}>
-              <span>{tStanding('version', { version: standing.version })}</span>
-              <span>{tStanding('effective', { date: format.dateTime(calendarDay(standing.effective), 'calendar') })}</span>
-            </span>
-            <span className={styles.documentFacts}>
-              {acceptedVersion === null ? t('documentNew') : t('documentUpdated', { accepted: acceptedVersion })}
-            </span>
+          <li key={document} className={styles.document}>
+            <FileText className={styles.documentIcon} aria-hidden="true" />
+            <div className={styles.documentWords}>
+              <TextLink asChild className={styles.documentLink}>
+                <Link href={HREF[document]} target="_blank" rel="noopener">
+                  {tDocuments(document)}
+                  <ExternalLink className={styles.newTabIcon} aria-hidden="true" />
+                  <span className={styles.visuallyHidden}> {t(NEW_TAB[document])}</span>
+                </Link>
+              </TextLink>
+              <span className={styles.documentStanding}>
+                <span>{tStanding('version', { version: standing.version })}</span>
+                <span>{tStanding('effective', { date: format.dateTime(calendarDay(standing.effective), 'calendar') })}</span>
+              </span>
+              <span className={styles.documentFacts}>
+                {acceptedVersion === null ? t('documentNew') : t('documentUpdated', { accepted: acceptedVersion })}
+              </span>
+            </div>
           </li>
         );
       })}

@@ -16,7 +16,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 
 ### FR-24 — The guided wizard
 
-**Status.** Built — delivered 35.1, 35.2, 35.3, 36.1 … 36.14, 89, 91.1 … 91.4, 94 (help for every element), 179, 180, 183
+**Status.** Built — delivered 35.1, 35.2, 35.3, 36.1 … 36.14, 89, 91.1 … 91.4, 94 (help for every element), 179, 180, 183, 292 (B1's sites found by their address and placed on a map), 297 (each activity named in its own revision)
 
 **Obligation.** The system shall provide a guided, stepped wizard over every VSME Basic Module disclosure B1 … B11, one step per module, capturing a module's structured and narrative content together, and entering a report at the module where work last happened or, where nothing is answered, at the first incomplete step.
 
@@ -24,7 +24,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 |---|---|
 | **Actors** | Editor or OA writes. A view-only member reads the same steps read-only. |
 | **Traces** | UC-18, UC-19 … UC-29 (UC-20 named, OQ-4) · D-2 · AD-3 · AD-9 · UX-9, UX-10, UX-13 · FR-155 |
-| **Surfaces** | S-07 (Wizard archetype) · `GET /reports/{id}/modules` · `GET /reports/{id}/modules/{module}` · `PUT /reports/{id}/values` · `PUT /reports/{id}/derivation-inputs` |
+| **Surfaces** | S-07 (Wizard archetype) · `GET /reports/{id}/modules` · `GET /reports/{id}/modules/{module}` · `PUT /reports/{id}/values` · `PUT /reports/{id}/derivation-inputs` · `POST /addresses/search` · `GET /map` · `GET /map/tiles/{z}/{x}/{y}` |
 
 **Preconditions.** A report exists for an open or locked period (FR-21). A locked period serves its steps read-only.
 
@@ -36,10 +36,12 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 5. The module list derives each module's state in the browser — omitted, not applicable (waiting on B1 / ruled out), complete, in progress, not started — and never gates navigation (task-179.1 row).
 6. Entry follows FR-39's position rule.
 7. Every field shows help (UX-17): EFRAG's documentation label where one exists, and the platform's own sentence for every other element, authored in three locales. Each help carries its own standing, so an English field can show EFRAG's label above a platform-authored sentence (task-91.1 and task-94 rows).
+8. **A site in B1 is found by its address and placed on a map** (owner, 22 Dec 2026). The search is the platform's own, over OpenStreetMap's data for Moldova and Romania, typed in Romanian or in Russian; no address leaves the platform (NFR-27). A match chosen fills the site's address, postal code, city, country and coordinates as ordinary answers the reporter may change, and moving the pin writes the coordinates alone. **Neither is ever needed**: where the search or the map is missing, the card says so and the fields are filled by hand (§12.5.6's task-292 row).
 
 **Refusals.**
 - A step read for a module the pinned taxonomy lacks → 404 `not-found` (`core.report.module_not_found`; task 183; §12.5.6's task-182 row (6))
 - A report pinned to a withdrawn taxonomy version → 500 `taxonomy-version-unavailable` (task-89 row)
+- The address search out of reach → 503 `address-search-unavailable`; the map not held → 503 `map-unavailable`; the step's fields stay editable (§12.5.6's task-292 row (8))
 - Unknown report, or one outside the active organization → 404 `not-found`
 
 **Boundaries.** Conditional display is FR-28. Saving is FR-37. The Comprehensive modules are FR-177. Validation findings are FR-40 and FR-41.
@@ -51,12 +53,14 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 - **AC-4** Given a view-only member, then every step reads with no editable control and a banner naming the cause. *(source: §12.5.6 task-35.2 row; UX-13)*
 - **AC-5** Given a module code the pinned taxonomy lacks, when its step is read, then the answer is 404. *(source: §12.5.6 task-182 row (6))*
 - **AC-6** Given any element of the pinned version, when its step is read in any locale, then the field carries help and the help's own standing — official only where EFRAG wrote it, in English. *(source: §12.5.6 task-94 row (1); UX-17)*
+- **AC-7** Given a site in B1, when the reporter types its address and chooses a match, then its address, postal code, city, country and coordinates are filled and each stays editable; and when the search or the map cannot be reached, then the same fields can be filled by hand. *(source: §12.5.6 task-292 row (6), (8))*
 
 **History.**
 - 18 Aug 2026 · OQ-4 closed · UC-20 named explicitly in Source UC · index §10
 - 2 Sep 2026 · project owner · entry at the module of last work, with the first incomplete step only where nothing is answered · §12.5.6 task-35.3 row; UC-18, UX-10
 - 5 Oct 2026 · project owner · an unknown module is a 404 · §12.5.6 task-182 row (6)
 - 9 Oct 2026 · project owner · help for every element, EFRAG's or the platform's, with its standing per entry · §12.5.6 task-94 row; UX-17
+- 22 Dec 2026 · project owner · a site found by its address and placed on a map, on the platform's own search and map · §12.5.6 task-292 row (written here on 23 Dec 2026, by Stage 7's specification review)
 
 ### FR-25 — The reports list
 
@@ -122,7 +126,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 
 ### FR-27 — B1 pre-filled from the company record
 
-**Status.** Built — delivered 31.1, 36.2, 91.2, 180.2, 180.3, 78.3
+**Status.** Built — delivered 31.1, 36.2, 91.2, 180.2, 180.3, 78.3, 297 (an earlier activity code as what it became)
 
 **Obligation.** The system shall pre-fill B1 from the reporting entity's point-in-time snapshot (FR-18), keep every pre-filled value editable in the report without altering the entity record, and refresh the snapshot from the entity until B1 is first opened. The basis for preparation is the report's scope rather than the record's, and follows it (FR-177).
 
@@ -134,18 +138,19 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 
 **Behaviour.**
 1. The step read serves a `defaultValue` per field, resolved from the period's snapshot and the report's scope. It is `null` once any row for that field exists, in any state. The api never writes on a read (task-91.2 row).
-2. Legal form maps to EFRAG's five members through the country's legal-form artefact. An activity code with no NACE member is left out and logged. The basis for preparation defaults from the scope (Basic → Option A; Basic-and-Comprehensive → Option B), **and follows it**: it is not typed into in B1, a scope change rewrites it where B1 holds it, and a write naming the other option is refused (§12.5.6 task-78 row (1)).
+2. Legal form maps to EFRAG's five members through the country's legal-form artefact. **An activity code of an earlier revision of the classifier pre-fills what it became** — the one code that replaced it, or the same code where the activity was split and one part kept it; one with neither, or with no NACE member, is left out and logged (§12.5.6 task-297 row (2)). The basis for preparation defaults from the scope (Basic → Option A; Basic-and-Comprehensive → Option B), **and follows it**: it is not typed into in B1, a scope change rewrites it where B1 holds it, and a write naming the other option is refused (§12.5.6 task-78 row (1)).
 3. A shown default becomes the report's answer when the reporter leaves the field, and otherwise **when its step opens**. An unvisited step holds nothing (task-36.2 row).
 4. **The snapshot follows the entity until B1 is opened.** Saving the entity re-takes the snapshot of each unlocked period whose report holds none of B1's record answers. After that, a correction does not re-fill. A locked period's snapshot never moves (task-180.2 row).
 5. A pre-filled value is marked as coming from the company record (task-180.3 row).
 
-**Configuration-held values.** The legal-form classification (`organization-legal-form.md.json`), the NACE mapping (`nace-code.md.json`, `vsme-nace-classification.*.json`) and the template default (`disclosure-template-default.vsme.json`).
+**Configuration-held values.** The legal-form classification (`organization-legal-form.md.json`), the NACE mapping (`nace-code.md.*.json`, `nace-correspondence.md.*.json`, `vsme-nace-classification.*.json`) and the template default (`disclosure-template-default.vsme.json`).
 
 **Acceptance criteria.**
 - **AC-1** Given an entity with legal form, NACE codes and sites, when B1 is opened for the first time, then those values show pre-filled and marked as from the record. *(source: FR text; §12.5.6 task-91.2 and task-180.3 rows)*
 - **AC-2** Given a pre-filled value, when it is edited in the report, then the entity record is unchanged. *(source: FR text; D-2)*
 - **AC-3** Given B1 has not been opened, when the entity is saved with new values, then B1 opens showing the new values. *(source: §12.5.6 task-180.2 row)*
 - **AC-4** Given B1 has been opened, when the entity is corrected, then B1's answers are unchanged. *(source: §12.5.6 task-180.2 row)*
+- **AC-5** Given an entity holding 62.01 and 56.10 of Rev. 2, when B1 is opened for the first time, then it shows 62.10, which replaced the first, and leaves the second, split into two, to the reporter. *(source: §12.5.6 task-297 row (2))*
 - **AC-5** Given B1 was opened and left without an edit, then its shown defaults are stored as answers. *(source: §12.5.6 task-36.2 row)*
 
 **History.**
@@ -202,9 +207,9 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 
 ### FR-29 — Quantities in the standard's units, intensities derived
 
-**Status.** Built — delivered 36.4 … 36.12, 38.4, 39.2, 39.3, 91.4, 183, 46 (a figure with no unit, rounded in the exports), 211 (and on S-07)
+**Status.** Built — delivered 36.4 … 36.12, 38.4, 39.2, 39.3, 91.4, 183, 46 (a figure with no unit, rounded in the exports), 211 (and on S-07), 290 (B3's energy totals and B7's waste-row totals; MWh on B3's fuels and self-generated electricity)
 
-**Obligation.** The system shall capture each quantitative disclosure in the unit the standard states for it, or with no unit where it states none, letting the reporter choose where several are admitted and defaulting to none; and shall derive, rather than accept typed, the figures the standard computes. Those figures are B3's total and GHG intensity, B8's turnover rate, B9's accident rate and B10's collective-agreement coverage and pay gap.
+**Obligation.** The system shall capture each quantitative disclosure in the unit the standard states for it, or with no unit where it states none, letting the reporter choose where several are admitted and defaulting to none; and shall derive, rather than accept typed, the figures the standard computes. Those figures are B3's total and GHG intensity, B8's turnover rate, B9's accident rate, B10's collective-agreement coverage and pay gap, the total of each of B3's three energy groups, and B7's total for each kind of waste in mass and in volume.
 
 | | |
 |---|---|
@@ -215,12 +220,12 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 **Inputs.** A value with its `unitCode` where the element admits several units. A fixed unit is the field's own. A monetary value is in the report's single currency (`core.report.reporting_currency`, ISO 4217, default MDL). Derivation inputs that the taxonomy does not carry (B8, B9) go through `derivation-inputs`.
 
 **Behaviour.**
-1. The unit lists are EFRAG's `measurementGuidance`. Of 42 elements, 25 admit one unit, 13 admit several and 4 (the intensities) admit none. The unit is chosen per element, not per row (task-91.4 and task-36.5 rows).
+1. The unit lists are EFRAG's `measurementGuidance`. Of 42 elements, 25 admit one unit, 13 admit several and 4 (the intensities) admit none. B3's fuels and self-generated electricity admit one more, MWh, which EFRAG states in its Digital Template and not in the taxonomy (`design_spec.md` OQ-22; §12.5.6 task-290 row (6)). The unit is chosen per element, not per row (task-91.4 and task-36.5 rows).
 2. Headcount and FTE are B1's two **bases** of a count, not units (task-36.9).
-3. Derivations: turnover rate; accident rate = accidents ÷ (hours × headcount) × 200 000, where hours default to 2 000 as data; coverage = covered ÷ headcount; pay gap = (male − female) ÷ male, kept signed; B3 total = Scope 1 + location-based Scope 2; **B3 intensity = that total ÷ B1 turnover, in the report's currency** (task-36.10, task-36.11, task-38.4 rows; §12.5.6 task-182 row (2)).
+3. Derivations: turnover rate; accident rate = accidents ÷ (hours × headcount) × 200 000, where hours default to 2 000 as data; coverage = covered ÷ headcount; pay gap = (male − female) ÷ male, kept signed; B3 total = Scope 1 + location-based Scope 2; **B3 intensity = that total ÷ B1 turnover, in the report's currency** (task-36.10, task-36.11, task-38.4 rows; §12.5.6 task-182 row (2)); an energy group's total = its renewable + its non-renewable energy, and a waste row's total = what was recycled or reused + what was disposed of, in mass and in volume apart. **These last add whichever parts are answered**, one alone included, and are absent where none is, as EFRAG's workbook computes the same cells (§12.5.6 task-290 row (1)); every other derivation needs all of its inputs.
 4. **Rounding.** Derived and computed figures are stored exact, apart from intensity at ten significant figures half-up. Each surface rounds once, half-up, to a precision held as configuration (§12.5.6 task-182 row (3)):
    - per-unit places, and for a figure with no unit (B3's intensity, B8 … B10's rates) its **element's** places, both in `presentation_precision`, the element's set to the digits EFRAG's template shows the same cell at (project owner, 11 Oct 2026, task 46; §12.5.6's task-46 row (10));
-   - a figure stored with no unit whose element admits one unit is in that unit: B3's calculated scopes and total in tonnes CO2e;
+   - a figure stored with no unit whose element admits one unit is in that unit: B3's calculated scopes and total in tonnes CO2e. S-07, the PDF, the Excel file and S-48's combined figures read it so (§12.5.6's task-250 row (6)), and the change history states what was stored;
    - the PDF and the Excel export read these places, and S-07 does too (§12.5.6's task-211 row): the step read serves each field's places, chosen by the rule the PDF chooses them by;
    - S-07 shows a computed or derived figure rounded to them; a share, a field of the percent kind, as a percentage, two places further along; UX-28's notice quotes a hidden one the same way;
    - half-up on a signed figure, B10's pay gap, rounds its magnitude and keeps the sign, as the PDF does.
@@ -232,7 +237,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 
 **Configuration-held values.** `disclosure-derivation.vsme.json` (formula kinds; hours default `2000`). Unit lists in the taxonomy artefact (seven codes: `MWh ha kg m3 sqkm t tCO2e`).
 
-**Boundaries.** The 40 of 78 quantitative elements with no stated unit are OQ-22's in `design_spec.md`. B3's two scopes are FR-34's.
+**Boundaries.** The 38 of 78 quantitative elements with no unit are counts, average hours a person, ratios, rates, percentages and money (`design_spec.md` OQ-22). B3's two scopes are FR-34's.
 
 **Acceptance criteria.**
 - **AC-1** Given an element admitting one unit, then its value is stored in that unit with no choice offered. *(source: §12.5.6 task-91.4 row)*
@@ -243,6 +248,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 - **AC-6** Given turnover is absent or zero, then there is no B3 intensity. *(source: §12.5.6 task-38.4 row)*
 - **AC-7** Given a computed figure with no stored unit — B3's intensity, B9's accident rate — then S-07 shows it rounded once, half-up, to its element's places, as the PDF prints it. *(source: behaviour 4; §12.5.6 task-46 row (10), task-211 row (1))*
 - **AC-8** Given a share — B8's turnover rate, B10's coverage and pay gap — then S-07 shows it as a percentage to its element's places of the percent, signed where it is negative, and a hidden one is quoted the same way in UX-28's notice. *(source: behaviour 4; §12.5.6 task-211 row (2), (a), (c))*
+- **AC-9** Given an energy group or a kind of waste with one part answered, then its total is that part, and with both, their sum; given neither, then there is no total. *(source: §12.5.6 task-290 row (1))*
 
 **History.**
 - 8 Sep 2026 · project owner · unit lists from EFRAG, chosen per element, no default · §12.5.6 task-91.4 and task-36.5 rows
@@ -250,6 +256,8 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 - 9 Sep 2026 · project owner · EFRAG's derivations computed; the currency on the report · §12.5.6 task-36.10, task-36.11 and task-36.12 rows
 - 5 Oct 2026 · project owner · the derived set named; intensity over turnover; one rounding rule · §12.5.6 task-182 row (2), (3)
 - 12 Oct 2026 · project owner · S-07 rounds a figure with no unit to its element's places, served per field; a share as a percentage, in the field and in UX-28's notice · §12.5.6 task-211 row
+- 22 Dec 2026 · project owner · B3's energy totals and B7's waste-row totals derived, never typed, adding as EFRAG's workbook adds · §12.5.6 task-290 row (1)
+- 22 Dec 2026 · project owner · B3's fuels and self-generated electricity in MWh, the unit EFRAG's Digital Template states over their rows · OQ-22; §12.5.6 task-290 row (6)
 
 ### FR-30 — Zero is an answer
 

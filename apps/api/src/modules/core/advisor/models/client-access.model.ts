@@ -2,7 +2,7 @@ import type { AdvisorRelationship } from './advisor-relationship.model';
 import type { NamedEntity } from './roster.model';
 
 /**
- * S-16's *Advisor access* region (task 119.2; FR-198, UC-204; §12.5.6's task-119 row): every path a firm holds to the
+ * S-16's *Advisors* view (task 119.2; FR-198, UC-204; §12.5.6's task-119 row): every path a firm holds to the
  * organization, and every request it has made, as the client reads them. Not a TypeORM entity (AD-14 constraint 1).
  */
 

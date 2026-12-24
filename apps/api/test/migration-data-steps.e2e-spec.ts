@@ -27,6 +27,10 @@ import { backfillOrganizationType } from '../src/infrastructure/persistence/migr
 import { backfillReportingEntity } from '../src/infrastructure/persistence/migrations/1795651200000-entity-dimension';
 import { deleteWaitingRequests } from '../src/infrastructure/persistence/migrations/1795996800000-monitor-relationship';
 import { clearWithdrawnNamings } from '../src/infrastructure/persistence/migrations/1797033600000-writes-below-the-api';
+import {
+  qualifyActivityCodes,
+  unqualifyActivityCodes,
+} from '../src/infrastructure/persistence/migrations/1797465600000-activity-code-revision';
 import { connectAs } from './support/database';
 
 /**
@@ -373,6 +377,53 @@ describe('the migrations’ data steps, against rows (task 164)', () => {
         runner.query(`SELECT count(*)::int AS n FROM core.field_change WHERE organization_id = $1`, [organizationId]),
       )) as { n: number }[];
       expect(trailAfter).toEqual(trailBefore);
+    });
+  });
+
+  it('task 297’s rewrite gives every stored activity code its revision, an archived entity’s too, and records nothing', async () => {
+    await inRolledBack(async (runner) => {
+      const ENTITY = 'core.reporting_entity';
+      // The column as it was before the check, which the migration adds after its data step.
+      await runner.query(`ALTER TABLE ${ENTITY} DROP CONSTRAINT reporting_entity_nace_codes_carry_revision`);
+      const [{ id: organizationId }] = (await unforced(runner, 'core.organization', () =>
+        runner.query(`INSERT INTO core.organization (name, country_code) VALUES ('Moara SRL', 'MD') RETURNING id`),
+      )) as { id: string }[];
+      await unforced(runner, ENTITY, () =>
+        runner.query(
+          `INSERT INTO core.reporting_entity (organization_id, name, nace_codes, status, archived_at)
+           VALUES ($1, 'Activă', '{10.71,A}', 'active', NULL),
+                  ($1, 'Arhivată', '{47.91}', 'archived', now()),
+                  ($1, 'Neclasificată', '{}', 'active', NULL)`,
+          [organizationId],
+        ),
+      );
+      const held = async () =>
+        (await unforced(runner, ENTITY, () =>
+          runner.query(`SELECT name, nace_codes, updated_at = created_at AS untouched FROM ${ENTITY} WHERE organization_id = $1 ORDER BY name`, [
+            organizationId,
+          ]),
+        )) as { name: string; nace_codes: string[]; untouched: boolean }[];
+      const trail = async () =>
+        (await unforced(runner, 'core.field_change', () =>
+          runner.query(`SELECT count(*)::int AS n FROM core.field_change WHERE organization_id = $1`, [organizationId]),
+        )) as { n: number }[];
+      const before = { rows: await held(), trail: await trail() };
+
+      await qualifyActivityCodes(runner);
+
+      expect((await held()).map((row) => row.nace_codes)).toEqual([['2:10.71', '2:A'], ['2:47.91'], []]);
+      expect((await held()).map((row) => row.untouched)).toEqual(before.rows.map((row) => row.untouched));
+      expect(await trail()).toEqual(before.trail);
+
+      await unqualifyActivityCodes(runner);
+      expect(await held()).toEqual(before.rows);
+      const [guarantees] = (await runner.query(
+        `SELECT relforcerowsecurity AS forced,
+                (SELECT string_agg(DISTINCT t.tgenabled::text, '') FROM pg_trigger t
+                  WHERE t.tgrelid = c.oid AND NOT t.tgisinternal) AS triggers
+           FROM pg_class c WHERE c.oid = '${ENTITY}'::regclass`,
+      )) as { forced: boolean; triggers: string }[];
+      expect(guarantees).toEqual({ forced: true, triggers: 'O' });
     });
   });
 

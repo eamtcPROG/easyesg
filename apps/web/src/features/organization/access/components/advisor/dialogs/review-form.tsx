@@ -112,7 +112,7 @@ export function ReviewForm({
         {entities === null ? (
           <p className="t-body">{t('grant.entitiesUnavailable')}</p>
         ) : (
-          <GrantFields control={control} entities={entities} />
+          <GrantFields control={control} entities={entities} help={t('grant.help')} />
         )}
         <FormTextArea
           control={control}

@@ -2,11 +2,12 @@ import type { DataSourceOptions } from 'typeorm';
 import type { AppConfig } from '@api/config/configuration';
 
 /**
- * Runtime connection options — AD-14, constraint 3: two DataSources, not one.
+ * Runtime connection options — AD-14, constraint 3: a DataSource per bounded context, not one for both.
  *
- * They are two because a cross-context entity relation must be impossible to *declare*, not
+ * The contexts are apart because a cross-context entity relation must be impossible to *declare*, not
  * merely forbidden by review (DR-1). It also makes NFR-1's "disable the billing context" test
- * a matter of not registering the second one, rather than a flag threaded through call sites.
+ * a matter of not registering billing's, rather than a flag threaded through call sites. The core
+ * holds two pools on the api, `core` and `request` (task 300), and the console's reads a third role's.
  *
  * These are options, not DataSources. Nothing here opens a connection: `TypeOrmModule` is
  * wired in task 11, where the request's QueryRunner first has work to do. Registering it
@@ -17,6 +18,8 @@ import type { AppConfig } from '@api/config/configuration';
 
 /** Connection names, which are also the injection tokens `@InjectDataSource` resolves against. */
 export const CORE_DATA_SOURCE = 'core';
+/** The connections a request holds to its end, and nothing else (task 300) — `requestDataSourceOptions` says why. */
+export const REQUEST_DATA_SOURCE = 'request';
 export const BILLING_DATA_SOURCE = 'billing';
 /** `esg_admin_ro`'s connection (task 67.3) — reached only through `admin-readonly.ts`. */
 export const ADMIN_READONLY_DATA_SOURCE = 'admin_readonly';
@@ -46,7 +49,7 @@ export const ADMIN_READONLY_DATA_SOURCE = 'admin_readonly';
 export type NamedDataSourceOptions = DataSourceOptions & { name: string };
 
 /**
- * Shared by both, and every line of it is a decision rather than a default.
+ * Shared by every one, and every line of it is a decision rather than a default.
  *
  * `synchronize: false` is AD-14 constraint 1 and is permanent. TypeORM's schema generation
  * cannot express RLS policies, FORCE ROW LEVEL SECURITY, the GRANT/REVOKE model, WITHOUT
@@ -82,12 +85,17 @@ const base = (config: AppConfig) => ({
   dropSchema: false,
   entities: [],
 
-  // §12.5, set with task 11. Every request holds a QueryRunner for its lifetime (AD-2's binding is
-  // transaction-local), so this is what bounds concurrency until PgBouncer arrives — §16 defers it
-  // on the grounds that ~150 peak concurrent sessions do not need a pooler. Four pools exist at
-  // peak, core + billing on each of api and worker, so 40 of PostgreSQL's default max_connections
-  // of 100, leaving room for the migration job, esg_admin_ro, monitoring and an operator's psql.
+  // §12.5, set with task 11. A request acting for an organization holds a QueryRunner for its lifetime
+  // (AD-2's binding is transaction-local), so this is what bounds concurrency until PgBouncer arrives —
+  // §16 defers it on the grounds that ~150 peak concurrent sessions do not need a pooler. Five pools
+  // exist at peak, core + billing on each of api and worker and request on the api, so 50 of
+  // PostgreSQL's default max_connections of 100 — for one replica of each, which §12.5 says.
   poolSize: 10,
+
+  // §12.5, set with task 300. Unset, pg-pool waits for a free connection without end, so an exhausted
+  // pool is a request that never answers; half of the ten seconds apps/web gives one, so the failure
+  // reaches a caller that is still there.
+  connectTimeoutMS: 5_000,
 });
 
 /**
@@ -101,6 +109,25 @@ export const coreDataSourceOptions = (config: AppConfig): NamedDataSourceOptions
   name: CORE_DATA_SOURCE,
   schema: 'core',
   applicationName: `easyesg-${config.mode}-core`,
+});
+
+/**
+ * The connections a request holds from its first guard to its response: `TenantTransactionGuard`'s, and the one a read
+ * under a support-access grant lends the request (task 300; §12.5.6's task-300 row).
+ *
+ * **A pool of its own because its holders wait on `core`.** A store that opens a transaction of its own does it inside
+ * the request that already holds one, and while both came from one pool, ten such requests at once each held a
+ * connection and waited for another none of them would give back. The order is one-way: a holder of one of these may
+ * wait for a `core` connection, and **a holder of a `core` connection waits for none**, so `core` always comes free.
+ * Anything new held for a request's length takes this source; a store opening its own transaction never does.
+ *
+ * The role and the schema are `core`'s: only which pool lends the connection differs.
+ */
+export const requestDataSourceOptions = (config: AppConfig): NamedDataSourceOptions => ({
+  ...base(config),
+  name: REQUEST_DATA_SOURCE,
+  schema: 'core',
+  applicationName: `easyesg-${config.mode}-request`,
 });
 
 /**
@@ -119,8 +146,8 @@ export const billingDataSourceOptions = (config: AppConfig): NamedDataSourceOpti
  * `esg_admin_ro` — the `BYPASSRLS` role, for the console's reads across organizations (§7.6; task 67.3).
  *
  * **Registered in HTTP mode only, with a pool of two**: its caller is an operator paging a register,
- * not a tenant tier, and `base`'s budget above already counted this role among the connections left
- * outside the four application pools. **It throws without both credentials**, which is the point: a
+ * not a tenant tier, and its two are among the connections `base`'s budget above leaves outside the
+ * application pools. **It throws without both credentials**, which is the point: a
  * deployment missing them fails at boot with the variable named, rather than at an operator's first
  * read. No `schema`, because every statement through it is schema-qualified.
  */

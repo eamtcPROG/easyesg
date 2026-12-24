@@ -1,4 +1,4 @@
-import { Panel, Spinner } from '@easyesg/ui';
+import { RecordCard, Spinner } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
 import { PROFILE_MESSAGES } from '../shared/profile-messages';
 import styles from '../styles/profile.module.css';
@@ -13,16 +13,12 @@ export async function ProfileLoading() {
   const t = await getTranslations(PROFILE_MESSAGES);
 
   return (
-    <div className={styles.screen}>
-      <hgroup>
-        <h1 className="t-heading-1">{t('title')}</h1>
-        <p className="t-body">{t('lede')}</p>
-      </hgroup>
-      <Panel>
+    <div className={styles.screen} data-sunken-ground>
+      <RecordCard title={t('title')} summary={t('lede')}>
         <p className="t-body" role="status">
           <Spinner /> {t('loading')}
         </p>
-      </Panel>
+      </RecordCard>
     </div>
   );
 }

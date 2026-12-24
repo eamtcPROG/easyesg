@@ -1,3 +1,4 @@
+import type { DisclosureKind } from '@easyesg/vsme';
 import type { LegalDate } from '@api/contracts/types/time';
 import type { ReportRequest } from './report-request.model';
 import type { SharedReportState } from './shared-copy.model';
@@ -55,6 +56,10 @@ export interface OfferedColumn extends FigureColumn {
   /** The member's words, `null` for the default member. */
   readonly memberLabel: string | null;
   readonly additive: boolean;
+  /** The element's kind: a share is stored as a fraction and shown as a percentage (FR-29 behaviour 4). */
+  readonly kind: DisclosureKind;
+  /** The units the element admits — one, several or none — which say what a figure stored with no unit is in (row (6)). */
+  readonly unitCodes: readonly string[];
 }
 
 /** An amount in a unit, a decimal string — never a float, these are summed (NFR-58). */
@@ -68,6 +73,8 @@ export interface Amount {
  * what the client reported where it was converted.
  */
 export interface RowFigure extends Amount {
+  /** How many decimals a surface rounds it to (`presentedPlaces`), or `null` for every digit; a share's, of the percent. */
+  readonly places: number | null;
   readonly reported: Amount | null;
 }
 
@@ -88,6 +95,8 @@ export interface FigureTotal {
   readonly unit: string | null;
   /** The sum, or `null` for a column whose figures do not add up (row (7)). */
   readonly value: string | null;
+  /** The places both sums are rounded to **once added up**, or `null` for every digit. */
+  readonly places: number | null;
   /** How many rows hold the figure in this unit. */
   readonly rows: number;
   /** How many of those rows are drafts. */

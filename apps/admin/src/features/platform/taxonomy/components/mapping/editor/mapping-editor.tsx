@@ -12,6 +12,7 @@ import { BUTTON_VARIANT, Button, RadioGroup, Select, TextField, useDismissible }
 import { useReducer, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
+import { FormActions } from '~/shared/form-actions';
 import { RUN_PREVIEW_SCOPE } from '../../../queries/migration-runs';
 import { publishVersionMapping, taxonomyConsoleQuery } from '../../../queries/taxonomy-console';
 import {
@@ -72,7 +73,7 @@ export function MappingEditor({
   return (
     <form
       method="post"
-      className="flex flex-col gap-[var(--space-4)]"
+      className="flex flex-col gap-[var(--space-5)]"
       onSubmit={(event) => {
         event.preventDefault();
         setFailure(null);
@@ -141,11 +142,11 @@ export function MappingEditor({
         }))}
       />
 
-      <div>
+      <FormActions>
         <Button type="submit" busy={isPending}>
           {t('publish')}
         </Button>
-      </div>
+      </FormActions>
       {shownFailure === null ? null : (
         <ExpiringRefusal failure={shownFailure} title={t('problemTitle')} fallback={t('problemBody')} onDismiss={dismissFailure} />
       )}

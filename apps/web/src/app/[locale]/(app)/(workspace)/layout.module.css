@@ -40,11 +40,17 @@
    long screen scrolled down would otherwise hand its offset to the next one and land it with `<main>`'s top inset cut
    off. With the padding, that scroll lands at the region's top exactly. */
 .scroll {
+  /* Keeps what it holds inside it — `shared/app-frame.module.css` says why. */
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
   overflow-y: auto;
   scroll-padding-block-start: var(--page-block);
+  /* A support request floats over the foot of the window (task 288; UX-86): what is scrolled to is kept clear of it, and
+     the last line can be scrolled above it (WCAG 2.2 SC 2.4.11). */
+  scroll-padding-block-end: var(--floating-block-size, 0px);
+  padding-block-end: var(--floating-block-size, 0px);
 }
 
 /* **A screen drawn on the page ground says so, and the region takes it** (task 255). The workspace artboards lay their

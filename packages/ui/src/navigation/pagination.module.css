@@ -10,7 +10,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4) var(--space-6);
-  padding-block-start: var(--space-4);
+  /* Inside a `ListCard` the pager is the card's foot and is inset from its edges (task 286); the card hands it that. */
+  padding: var(--pager-inset, var(--space-4) 0 0);
   border-block-start: 1px solid var(--border-default);
 }
 
@@ -25,6 +26,12 @@
 
 .summary {
   gap: var(--space-6);
+}
+
+/* One page, so no numbers to stand opposite: the position and the size choice take the foot's two ends (task 288). */
+.summary:only-child {
+  flex: 1;
+  justify-content: space-between;
 }
 
 .size {
@@ -55,7 +62,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  /* The whole box, borders included, as the select's is — the tenant app has no global reset to say so. */
+  /* The whole box, borders included, as the select's is — said here for a page without the applications' reset. */
   box-sizing: border-box;
   min-block-size: var(--pager-control-size);
   border: 1px solid var(--border-strong);
@@ -111,6 +118,32 @@
   block-size: 16px;
 }
 
-.position {
+.position,
+.note {
   color: var(--text-muted);
+}
+
+/* Read on from the position, the size choice at the row's other end. */
+.note {
+  margin-inline-start: calc(var(--space-6) * -1 + var(--space-2));
+}
+
+.note::before {
+  content: '·';
+  margin-inline-end: var(--space-2);
+}
+
+.summary:has(.note):only-child .size {
+  margin-inline-start: auto;
+}
+
+/* On a phone the row wraps, and a separator with nothing before it separates nothing. */
+@media (max-width: 39.9375rem) {
+  .note {
+    margin-inline-start: 0;
+  }
+
+  .note::before {
+    content: none;
+  }
 }

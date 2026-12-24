@@ -1,0 +1,26 @@
+/* A site's search (task 292), and what both address searches say outside their box. */
+.search {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* The search is lost and the fields are not: said beneath the box, in the quiet voice of a field's own help, since
+   nothing the reader did is wrong. */
+.unreachable {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-1);
+  background: var(--state-attention-tint);
+  color: var(--state-attention);
+  font: 400 13.5px/21px var(--font-text);
+}
+
+.search > .unreachable {
+  margin: 0;
+}
+
+/* The licence's credit, on its own line beneath what the note says. */
+.credit {
+  display: block;
+  color: var(--text-muted);
+}

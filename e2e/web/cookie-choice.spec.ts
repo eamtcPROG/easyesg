@@ -8,6 +8,7 @@ import {
   grantMembership,
   verificationTokenFor,
 } from './support/db';
+import { cookieBanner } from './support/cookie-banner';
 
 /**
  * S-31, the cookie choice, in a real browser (task 223; FR-206 AC-2, AC-3, AC-5, AC-8, AC-10; `design_spec.md` S-31,
@@ -31,8 +32,6 @@ test.afterAll(async () => {
   await cleanupAccounts(RUN_PREFIX);
 });
 
-const banner = (page: Page) => page.getByRole('region', { name: 'Cookie-uri pe acest site' });
-
 /** The record's id the browser holds — and remembered, so the run removes what it caused. */
 async function answerHeld(context: BrowserContext): Promise<{ id: string; policyVersion: string }> {
   const cookie = (await context.cookies()).find((held) => held.name === COOKIE);
@@ -46,7 +45,7 @@ async function answerHeld(context: BrowserContext): Promise<{ id: string; policy
 async function footClearsBanner(page: Page, foot: ReturnType<Page['locator']>): Promise<void> {
   await foot.scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 10_000);
-  const [footBox, bannerBox] = await Promise.all([foot.boundingBox(), banner(page).boundingBox()]);
+  const [footBox, bannerBox] = await Promise.all([foot.boundingBox(), cookieBanner(page).boundingBox()]);
   expect(footBox!.y + footBox!.height).toBeLessThanOrEqual(bannerBox!.y + 1);
 }
 
@@ -55,13 +54,13 @@ test('a first visit shows the banner, which covers nothing; an answer is kept, a
   context,
 }) => {
   await page.goto('/');
-  await expect(banner(page)).toBeVisible();
+  await expect(cookieBanner(page)).toBeVisible();
   // Nothing optional, so nothing to decline: two actions, and the second only opens the settings.
-  await expect(banner(page).getByRole('button')).toHaveText(['Am înțeles', 'Setări cookie-uri']);
+  await expect(cookieBanner(page).getByRole('button')).toHaveText(['Am înțeles', 'Setări cookie-uri']);
   await footClearsBanner(page, page.getByRole('contentinfo'));
 
-  await banner(page).getByRole('button', { name: 'Am înțeles' }).click();
-  await expect(banner(page)).toBeHidden();
+  await cookieBanner(page).getByRole('button', { name: 'Am înțeles' }).click();
+  await expect(cookieBanner(page)).toBeHidden();
 
   const answer = await answerHeld(context);
   expect(answer.policyVersion).toBe(COOKIE_POLICY_VERSION_IN_FORCE);
@@ -69,7 +68,7 @@ test('a first visit shows the banner, which covers nothing; an answer is kept, a
 
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(banner(page)).toBeHidden();
+  await expect(cookieBanner(page)).toBeHidden();
 
   // The cookie policy states the answer, read in the browser from the same cookie.
   await page.goto('/legal/cookies');
@@ -91,7 +90,7 @@ test('the settings open from a footer, offer one category always on and nothing 
 
   await settings.getByRole('button', { name: 'Salvați' }).click();
   await expect(settings).toBeHidden();
-  await expect(banner(page)).toBeHidden();
+  await expect(cookieBanner(page)).toBeHidden();
   const answer = await answerHeld(context);
   await expect.poll(() => cookieChoiceRecord(answer.id)).toEqual({ policyVersion: COOKIE_POLICY_VERSION_IN_FORCE, email: null });
 });
@@ -119,11 +118,11 @@ test('a signed-in reader’s answer names their account, and the banner covers n
   await page.waitForURL('**/home');
 
   // The signed-in column is the viewport less the banner, so its own foot is never beneath it.
-  await expect(banner(page)).toBeVisible();
+  await expect(cookieBanner(page)).toBeVisible();
   await footClearsBanner(page, page.getByRole('contentinfo'));
 
-  await banner(page).getByRole('button', { name: 'Am înțeles' }).click();
-  await expect(banner(page)).toBeHidden();
+  await cookieBanner(page).getByRole('button', { name: 'Am înțeles' }).click();
+  await expect(cookieBanner(page)).toBeHidden();
   const answer = await answerHeld(context);
   await expect.poll(() => cookieChoiceRecord(answer.id)).toEqual({ policyVersion: COOKIE_POLICY_VERSION_IN_FORCE, email });
 });

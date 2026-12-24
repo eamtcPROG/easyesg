@@ -641,6 +641,56 @@
         ]
       }
     },
+    "/api/v1/account/appearance": {
+      "put": {
+        "description": "Light, dark, or automatic, which follows the device. Kept on the account, so it applies on every device: at once in the session that chose it, once that session is renewed, and in any other at its next renewal.",
+        "operationId": "AppearanceController_choose",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChooseAppearanceRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The appearance, as kept.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/AppearanceResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not one of the three (problem type validation-failed). Nothing was saved.",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Choose how the signed-in screens are drawn",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
     "/api/v1/account/legal-acceptance": {
       "get": {
         "description": "The terms of service and the privacy notice each appear when the person has not accepted the version in force — never, or an earlier one — with that version and the one last accepted. Empty once nothing is owed; until then every other signed-in request is refused.",
@@ -2388,7 +2438,7 @@
             }
           },
           "400": {
-            "description": "An activity code the organization’s country does not register (problem type nace-code-unknown) — the classifier is CAEM Rev.2 for Moldova, 1:1 with NACE Rev.2 — a legal form it does not register (legal-form-unknown), a consolidated basis with nothing inside the boundary (consolidation-boundary-empty), or an identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO or an LEI (identifier-check-digits).",
+            "description": "An activity code that is not in the classifier in force for the organization’s country (problem type nace-code-unknown), a legal form it does not register (legal-form-unknown), a consolidated basis with nothing inside the boundary (consolidation-boundary-empty), or an identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO or an LEI (identifier-check-digits).",
             "content": {
               "application/problem+json": {}
             }
@@ -2414,7 +2464,7 @@
     },
     "/api/v1/entities/nace-codes": {
       "get": {
-        "description": "FR-17’s NACE code(s), offered rather than only validated. The classifier is CAEM Rev.2 for Moldova, 1:1 with NACE Rev.2, and it is configuration (AD-4) — so the set moves without a redeploy. **This searches server-side and answers a bounded page**: the classifier is 996 entries across three languages, and shipping it to a browser to filter there is a payload no screen budget admits. The query matches a code by its digits — 10.71, 1071 and 10 71 are one query — and a label by its words, in any order, without regard to case, diacritics or an inflected ending, because a reader types paine for pâinii. Results are ranked: a code match, then a label beginning with the query, then every word beginning a word of the label, then its stem doing so, then every word appearing inside it — each rank in classifier order. An empty query answers the classifier’s first classes, the four-character codes B1 exports, in code order. Labels arrive in the request’s negotiated language.",
+        "description": "FR-17’s NACE code(s), offered rather than only validated. The classifier is CAEM for Moldova, 1:1 with NACE of the same revision, and it is configuration (AD-4) — so the set moves without a redeploy, on the day a new revision comes into force. A search offers the revision in force. **This searches server-side and answers a bounded page**: the classifier is a thousand entries across three languages, and shipping it to a browser to filter there is a payload no screen budget admits. The query matches a code by its digits — 10.71, 1071 and 10 71 are one query — and a label by its words, in any order, without regard to case, diacritics or an inflected ending, because a reader types paine for pâinii. Results are ranked: a code match, then a label beginning with the query, then every word beginning a word of the label, then its stem doing so, then every word appearing inside it — each rank in classifier order. An empty query answers the classifier’s first classes, the four-character codes B1 exports, in code order. Labels arrive in the request’s negotiated language.",
         "operationId": "EntitiesController_searchNaceCodes",
         "parameters": [
           {
@@ -2430,7 +2480,7 @@
             "name": "codes",
             "required": false,
             "in": "query",
-            "description": "Comma-separated codes a record already holds, resolved to their words in the negotiated language. Takes precedence over q, matches exactly rather than by prefix, answers in the order given, and drops a code the classifier no longer carries rather than inventing a label for it.",
+            "description": "Comma-separated codes a record already holds, as it holds them, resolved to their words in the negotiated language. Takes precedence over q, matches exactly rather than by prefix, answers in the order given, and drops a code no registered classifier carries rather than inventing a label for it. Each is named in its own revision, and one of an earlier revision comes with what it became in the one in force.",
             "schema": {}
           },
           {
@@ -2568,7 +2618,7 @@
             }
           },
           "400": {
-            "description": "A consolidated basis with nothing inside the boundary (problem type consolidation-boundary-empty), an unregistered activity code (nace-code-unknown) or legal form (legal-form-unknown), or an identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO or an LEI (identifier-check-digits).",
+            "description": "A consolidated basis with nothing inside the boundary (problem type consolidation-boundary-empty), an activity code neither in the classifier in force nor already held by the entity (nace-code-unknown), an unregistered legal form (legal-form-unknown), or an identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO or an LEI (identifier-check-digits).",
             "content": {
               "application/problem+json": {}
             }
@@ -7262,9 +7312,18 @@
     },
     "/api/v1/monitoring-access/openings": {
       "get": {
-        "description": "Each opening of the organization’s report by an officer of a monitoring organization, newest first: which officer, of which organization, which report and when. Openings by an organization no longer following stay.",
+        "description": "Each opening of the organization’s report by an officer of a monitoring organization, newest first: which officer, of which organization, which report and when. Openings by an organization no longer following stay. With `monitorOrganizationId`, that organization’s alone — one that never followed answers an empty page.",
         "operationId": "MonitoringAccessController_openings",
         "parameters": [
+          {
+            "name": "monitorOrganizationId",
+            "required": false,
+            "in": "query",
+            "description": "One monitoring organization’s openings.",
+            "schema": {
+              "format": "uuid"
+            }
+          },
           {
             "name": "onpage",
             "required": false,
@@ -7307,6 +7366,12 @@
                   ]
                 }
               }
+            }
+          },
+          "400": {
+            "description": "Not a well-formed id (problem type bad-request).",
+            "content": {
+              "application/problem+json": {}
             }
           }
         },
@@ -7686,6 +7751,151 @@
         "summary": "The organizations able to see the report as it is filled in",
         "tags": [
           "core"
+        ]
+      }
+    },
+    "/api/v1/addresses/search": {
+      "post": {
+        "description": "Searched by the platform itself over the map data it holds, which is OpenStreetMap’s: no address asked for here is sent to anybody else, and none is logged. Typed in Russian, an address is looked for as typed and in its Romanian spelling. At most six are answered, the likeliest first — the town typed before any other, then the number typed. Nothing found is an empty list. Show “© OpenStreetMap” beside what is answered.",
+        "operationId": "AddressesController_search",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchAddressesRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The likeliest addresses, best first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/AddressMatchResponseDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fewer than two characters, more than two hundred, or a point off the map."
+          },
+          "503": {
+            "description": "The search cannot be asked (address-search-unavailable); the address is typed by hand."
+          }
+        },
+        "summary": "Find an address, by its street and number and its town",
+        "tags": [
+          "location"
+        ]
+      }
+    },
+    "/api/v1/map": {
+      "get": {
+        "description": "Read before a map is drawn: a site outside it is given no map. The map is OpenStreetMap’s data, held and served by the platform; show “© OpenStreetMap” on it.",
+        "operationId": "MapController_extent",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The area covered and the zoom levels held.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/MapExtentResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No map can be read (map-unavailable); coordinates are typed by hand."
+          }
+        },
+        "summary": "What the platform’s map covers",
+        "tags": [
+          "location"
+        ]
+      }
+    },
+    "/api/v1/map/tiles/{z}/{x}/{y}": {
+      "get": {
+        "description": "A vector tile, in the layers of the Protomaps basemap.",
+        "operationId": "MapController_tile",
+        "parameters": [
+          {
+            "name": "z",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "x",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "y",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The tile.",
+            "content": {
+              "application/vnd.mapbox-vector-tile": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "The map is blank there."
+          },
+          "503": {
+            "description": "No map can be read (map-unavailable)."
+          }
+        },
+        "summary": "One tile of the map",
+        "tags": [
+          "location"
         ]
       }
     },
@@ -9801,6 +10011,9 @@
                 "admin.taxonomy.migration_run_retried",
                 "admin.taxonomy.migration_run_reverted",
                 "admin.rules.published",
+                "admin.rules.draft_saved",
+                "admin.rules.draft_discarded",
+                "admin.rules.reverted",
                 "admin.metrics.exported",
                 "admin.help_search.chip_chosen",
                 "admin.help_search.chip_removed",
@@ -13331,8 +13544,8 @@
     },
     "/api/v1/admin/rules": {
       "get": {
-        "description": "Task 67.8.",
-        "operationId": "AdminRulesController_slots",
+        "description": "Tasks 67.8, 295. One set per family and scope: its revisions in force with their windows, and its open draft.",
+        "operationId": "AdminRulesController_sets",
         "parameters": [],
         "responses": {
           "200": {
@@ -13369,7 +13582,238 @@
             }
           }
         },
-        "summary": "The factor sets, thresholds and validation rules in force",
+        "summary": "The factor sets, thresholds and validation rules in force, each with its draft",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/rules/vocabulary": {
+      "get": {
+        "description": "Task 295. The questions of every registered version of the standard, their choices, the sections of activity, the energy sources and units, and the messages a check may give — what the release can word, and nothing else.",
+        "operationId": "AdminRulesController_vocabulary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The names A-05’s tables read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/RulesVocabularyResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "What a rule may name, in the operator’s language",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/rules/{family}/{scope}/draft": {
+      "put": {
+        "description": "Task 295 (FR-71 … FR-73). Creates the set’s one draft or edits it, against what was read. A draft applies to no report until it is published, and may be saved before it could be.",
+        "operationId": "AdminRulesController_saveDraft",
+        "parameters": [
+          {
+            "name": "family",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "factor_set",
+                "applicability",
+                "validation_rules"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "md",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleRevisionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The draft as saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/RuleDraftResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A window the family cannot have (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No such rule family (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "A colleague changed the set or its draft since it was read (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Save a set’s draft",
+        "tags": [
+          "platform"
+        ]
+      },
+      "delete": {
+        "description": "Task 295. What is in force is untouched.",
+        "operationId": "AdminRulesController_discardDraft",
+        "parameters": [
+          {
+            "name": "family",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "factor_set",
+                "applicability",
+                "validation_rules"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "md",
+              "type": "string"
+            }
+          },
+          {
+            "name": "draftedAt",
+            "required": true,
+            "in": "query",
+            "description": "When the draft was last saved, as read — epoch milliseconds.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The draft given up.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/DiscardedRuleDraftResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No such rule family (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "There is no such draft, or a colleague saved it since (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Give up a set’s draft",
         "tags": [
           "platform"
         ]
@@ -13377,7 +13821,7 @@
     },
     "/api/v1/admin/rules/{family}/{scope}": {
       "put": {
-        "description": "Task 67.8 (UC-80 … UC-82; 182/50, 182/51). Put in force for the window read, against the revision read. A payload the family’s reader would refuse is refused, and nothing is published.",
+        "description": "Tasks 67.8, 295 (UC-80 … UC-82; 182/50, 182/51). Put in force for its window as sent, the draft becoming the revision where there is one. A window that starts inside a published one with no end ends that one on the day; any other overlap is refused, as is a payload the family’s reader would refuse, and nothing is published.",
         "operationId": "AdminRulesController_publish",
         "parameters": [
           {
@@ -13408,7 +13852,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PublishRulesRequestDto"
+                "$ref": "#/components/schemas/RuleRevisionRequestDto"
               }
             }
           }
@@ -13426,7 +13870,7 @@
                     {
                       "properties": {
                         "object": {
-                          "$ref": "#/components/schemas/PublishedRulesResponseDto"
+                          "$ref": "#/components/schemas/RuleVersionResponseDto"
                         }
                       }
                     }
@@ -13436,7 +13880,7 @@
             }
           },
           "400": {
-            "description": "A payload the family’s reader refuses (problem type validation-failed).",
+            "description": "A payload the family’s reader refuses, or a window it cannot have (problem type validation-failed).",
             "content": {
               "application/problem+json": {}
             }
@@ -13460,13 +13904,353 @@
             }
           },
           "409": {
-            "description": "A colleague changed it since it was read (problem type conflict).",
+            "description": "A colleague changed it since it was read, or its window overlaps a published revision’s (problem type conflict).",
             "content": {
               "application/problem+json": {}
             }
           }
         },
         "summary": "Publish a factor set, the thresholds or the validation rule set",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/rules/{family}/{scope}/reversion": {
+      "post": {
+        "description": "Task 295 (NFR-85; UX-123). In the window the named revision is in force for; the later one is kept. The organizations a publication would tell are told.",
+        "operationId": "AdminRulesController_revert",
+        "parameters": [
+          {
+            "name": "family",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "factor_set",
+                "applicability",
+                "validation_rules"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "md",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevertRulesRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The revision put back in force.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/RuleVersionResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No such rule family (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The revision is no longer in force, or is the first of its window (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Go back to the revision before the one in force",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/rules/reach/{id}": {
+      "get": {
+        "description": "Task 296. Its reach is null until the worker has counted it. A count is kept for a day.",
+        "operationId": "AdminRulesReachController_read",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The count as it stands.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/RuleReachResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "There is no such count (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "A count of how many a threshold change reaches",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/rules/{family}/{scope}/preview": {
+      "post": {
+        "description": "Task 296 (UX-123). Judged as the publication would be and refused where it would be; nothing is put in force. A factor set reaches the reports last calculated with the revision it replaces, the thresholds the reports whose questions they change, the validation rules every open report.",
+        "operationId": "AdminRulesReachController_ofPublication",
+        "parameters": [
+          {
+            "name": "family",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "factor_set",
+                "applicability",
+                "validation_rules"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "md",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleRevisionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The organizations and open reports reached — or, for the thresholds, the count to ask after while the worker makes it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/RuleReachResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A payload the family’s reader refuses, or a window it cannot have (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No such rule family (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "A colleague changed it since it was read, or its window overlaps a published revision’s (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "How many publishing a set would reach",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/rules/{family}/{scope}/reversion/preview": {
+      "post": {
+        "description": "Task 296 (UX-123, NFR-85). Judged as the revert would be; nothing is put back.",
+        "operationId": "AdminRulesReachController_ofReversion",
+        "parameters": [
+          {
+            "name": "family",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "factor_set",
+                "applicability",
+                "validation_rules"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "md",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevertRulesRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The organizations and open reports reached — or, for the thresholds, the count to ask after while the worker makes it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/RuleReachResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No such rule family (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The revision is no longer in force, or is the first of its window (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "How many going back a revision would reach",
         "tags": [
           "platform"
         ]
@@ -15157,6 +15941,40 @@
           "exportLocale"
         ]
       },
+      "AppearanceResponseDto": {
+        "type": "object",
+        "properties": {
+          "appearance": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark",
+              "automatic"
+            ],
+            "description": "How the signed-in screens are drawn: `light`, `dark`, or `automatic`, which follows the device’s own scheme."
+          }
+        },
+        "required": [
+          "appearance"
+        ]
+      },
+      "ChooseAppearanceRequestDto": {
+        "type": "object",
+        "properties": {
+          "appearance": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark",
+              "automatic"
+            ],
+            "description": "How the signed-in screens are drawn: `light`, `dark`, or `automatic`, which follows the device’s own scheme."
+          }
+        },
+        "required": [
+          "appearance"
+        ]
+      },
       "OwedLegalDocumentDto": {
         "type": "object",
         "properties": {
@@ -15236,6 +16054,15 @@
             ],
             "description": "The interface language persisted on the account (FR-10)."
           },
+          "appearance": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark",
+              "automatic"
+            ],
+            "description": "How the person chose to have the signed-in screens drawn; `automatic` follows the device (FR-9)."
+          },
           "displayName": {
             "type": "string",
             "example": "Ana Popescu"
@@ -15258,6 +16085,7 @@
           "id",
           "email",
           "locale",
+          "appearance",
           "displayName",
           "monogram",
           "status"
@@ -16544,10 +17372,19 @@
             "format": "email"
           },
           "naceCodes": {
+            "example": [
+              "2.1:10.71"
+            ],
+            "description": "Its activity codes, each with the revision of the classifier it was chosen from. GET /entities/nace-codes?codes= names them.",
             "type": "array",
             "items": {
               "type": "string"
             }
+          },
+          "activitiesToReview": {
+            "type": "number",
+            "example": 0,
+            "description": "How many of its activity codes are of a classifier revision no longer in force, for an administrator to check. Zero for an archived entity, whose master data is read-only."
           },
           "status": {
             "type": "string",
@@ -16606,6 +17443,7 @@
           "reportContactName",
           "reportContactEmail",
           "naceCodes",
+          "activitiesToReview",
           "status",
           "archivedAt",
           "consolidationBasis",
@@ -16615,23 +17453,63 @@
           "updatedAt"
         ]
       },
-      "NaceCodeResponseDto": {
+      "NamedActivityDto": {
         "type": "object",
         "properties": {
+          "key": {
+            "type": "string",
+            "example": "2.1:10.71",
+            "description": "What an entity stores: the code with the revision of the classifier it is from."
+          },
           "code": {
             "type": "string",
             "example": "10.71",
-            "description": "CAEM Rev.2, 1:1 with NACE Rev.2 to four characters. Sections are one character, divisions two, groups four and classes five including the dot."
+            "description": "CAEM, 1:1 with NACE of the same revision to four characters. Sections are one character, divisions two, groups four and classes five including the dot."
           },
           "label": {
             "type": "string",
             "example": "Fabricarea pâinii; fabricarea prăjiturilor",
-            "description": "The activity’s name in the request’s negotiated language, falling back to a language the classifier does carry rather than hiding the entry."
+            "description": "The activity’s name in its own revision, in the request’s negotiated language, falling back to a language the classifier does carry rather than hiding the entry."
           }
         },
         "required": [
+          "key",
           "code",
           "label"
+        ]
+      },
+      "NaceCodeResponseDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "2.1:10.71",
+            "description": "What an entity stores: the code with the revision of the classifier it is from."
+          },
+          "code": {
+            "type": "string",
+            "example": "10.71",
+            "description": "CAEM, 1:1 with NACE of the same revision to four characters. Sections are one character, divisions two, groups four and classes five including the dot."
+          },
+          "label": {
+            "type": "string",
+            "example": "Fabricarea pâinii; fabricarea prăjiturilor",
+            "description": "The activity’s name in its own revision, in the request’s negotiated language, falling back to a language the classifier does carry rather than hiding the entry."
+          },
+          "successors": {
+            "nullable": true,
+            "description": "Null for a code of the revision in force. For an earlier one, what it became there: one entry where the change is clear, several where the activity was split, none where the correspondence does not say.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedActivityDto"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "code",
+          "label",
+          "successors"
         ]
       },
       "SiteRequestDto": {
@@ -16773,10 +17651,10 @@
           },
           "naceCodes": {
             "example": [
-              "10.71",
-              "56.10"
+              "2.1:10.71",
+              "2.1:49.33"
             ],
-            "description": "CAEM Rev.2 codes — 1:1 with NACE Rev.2 to four characters, which is what B1 exports. Each is admitted against the classifier registered for the organization’s country; an empty array means the entity is not classified yet, which FR-17 permits.",
+            "description": "Activity codes, each with the revision of the classifier it is from — the `key` GET /entities/nace-codes answers. A code sent without a revision is read as the one in force. Each is admitted against the revision in force for the organization’s country, or because the entity already holds it: a code of an earlier revision stays until it is replaced. Repeats are kept once. An empty array means the entity is not classified yet, which FR-17 permits.",
             "type": "array",
             "items": {
               "type": "string"
@@ -16871,10 +17749,10 @@
           },
           "naceCodes": {
             "example": [
-              "10.71",
-              "56.10"
+              "2.1:10.71",
+              "2.1:49.33"
             ],
-            "description": "CAEM Rev.2 codes — 1:1 with NACE Rev.2 to four characters, which is what B1 exports. Each is admitted against the classifier registered for the organization’s country; an empty array means the entity is not classified yet, which FR-17 permits.",
+            "description": "Activity codes, each with the revision of the classifier it is from — the `key` GET /entities/nace-codes answers. A code sent without a revision is read as the one in force. Each is admitted against the revision in force for the organization’s country, or because the entity already holds it: a code of an earlier revision stays until it is replaced. Repeats are kept once. An empty array means the entity is not classified yet, which FR-17 permits.",
             "type": "array",
             "items": {
               "type": "string"
@@ -18086,13 +18964,20 @@
             "nullable": true,
             "example": "B1",
             "description": "The module whose step asks a disclosure; null for an input, which is on the figure’s own step."
+          },
+          "dimensionKey": {
+            "type": "string",
+            "nullable": true,
+            "example": "RenewableEnergyMember",
+            "description": "The breakdown member the disclosure is read at — a part of the figure’s own element, as B3’s energy totals have (task 290). Null where it is read at the figure’s own row, and for an input."
           }
         },
         "required": [
           "source",
           "key",
           "label",
-          "module"
+          "module",
+          "dimensionKey"
         ]
       },
       "DisclosureOptionDto": {
@@ -18200,8 +19085,12 @@
             "type": "boolean",
             "description": "Whether the platform derives this figure rather than asking for it (FR-29): render it read-only, since a write to it is refused. From the same artefact the refusal reads."
           },
+          "summed": {
+            "type": "boolean",
+            "description": "Whether that figure is the values `derivedFrom` names, added up — a total of its parts, so a screen may print the addition beneath it. False for a ratio, a rate or a yes/no, and for every figure the platform does not derive."
+          },
           "derivedFrom": {
-            "description": "What a computed figure is worked out from (FR-29), for a screen to name while it cannot yet be: each operand the reporter answers, in the formula’s order. Empty for a figure the platform does not compute, and an operand the platform offers a value for is left out, since the figure never waits on it.",
+            "description": "What a computed figure is worked out from (FR-29), for a screen to name while it cannot yet be: each operand the reporter answers, in no order to rely on. Empty for a figure the platform does not compute, and an operand the platform offers a value for is left out, since the figure never waits on it.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DerivationSourceDto"
@@ -18416,6 +19305,7 @@
           "explanation",
           "overriddenBy",
           "derived",
+          "summed",
           "derivedFrom",
           "ordinal",
           "kind",
@@ -21494,6 +22384,12 @@
             "nullable": true,
             "description": "A decimal, as a string — never a float, these are summed. Null for a column that does not add up."
           },
+          "places": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2,
+            "description": "How many decimals a surface rounds it to, half-up, or null for every digit. A share’s count decimals of the percent. The sums are added up before rounding."
+          },
           "rows": {
             "type": "integer",
             "description": "How many rows hold the figure in this unit."
@@ -21511,6 +22407,7 @@
         "required": [
           "unit",
           "value",
+          "places",
           "rows",
           "draftRows",
           "fromDrafts"
@@ -21550,6 +22447,12 @@
             "example": "tCO2e",
             "description": "The unit or currency code, or null where the figure has none."
           },
+          "places": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2,
+            "description": "How many decimals a surface rounds it to, half-up, or null for every digit. A share’s count decimals of the percent."
+          },
           "reported": {
             "nullable": true,
             "description": "What the client reported, where it was converted; otherwise null.",
@@ -21564,6 +22467,7 @@
         "required": [
           "value",
           "unit",
+          "places",
           "reported"
         ]
       },
@@ -21753,13 +22657,37 @@
           "additive": {
             "type": "boolean",
             "description": "Whether the column’s figures add up across clients; a percentage, an average or a ratio does not."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "text_block",
+              "boolean",
+              "date",
+              "year",
+              "monetary",
+              "numeric",
+              "percent",
+              "enumeration",
+              "enumeration_set"
+            ],
+            "description": "The figure’s kind: a `percent` is a fraction, shown as a percentage."
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "example": "tCO2e",
+            "description": "The unit the standard states for the figure, or null where it admits several or none — the column’s own while no row holds a figure."
           }
         },
         "required": [
           "key",
           "label",
           "memberLabel",
-          "additive"
+          "additive",
+          "kind",
+          "unit"
         ]
       },
       "FigureRowDto": {
@@ -22399,6 +23327,156 @@
         },
         "required": [
           "name"
+        ]
+      },
+      "AddressKind": {
+        "type": "string",
+        "enum": [
+          "house",
+          "street",
+          "settlement"
+        ],
+        "description": "A building, a street whose number was not given or is not held, or a town or village as a whole."
+      },
+      "AddressMatchResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "A building, a street whose number was not given or is not held, or a town or village as a whole.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AddressKind"
+              }
+            ]
+          },
+          "street": {
+            "type": "string",
+            "nullable": true,
+            "description": "The street with its kind, as signed — in Romanian wherever the map names it so; null for a settlement."
+          },
+          "houseNumber": {
+            "type": "string",
+            "nullable": true,
+            "description": "The building’s number, where the match is a building."
+          },
+          "settlement": {
+            "type": "string",
+            "description": "The town or village."
+          },
+          "district": {
+            "type": "string",
+            "nullable": true,
+            "description": "The district or county around the settlement, which tells two villages of one name apart."
+          },
+          "postalCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "countryCode": {
+            "type": "string",
+            "description": "ISO 3166 alpha-2.",
+            "example": "MD"
+          },
+          "latitude": {
+            "type": "string",
+            "description": "Decimal degrees as a string (NFR-58).",
+            "example": "47.760633"
+          },
+          "longitude": {
+            "type": "string",
+            "description": "Decimal degrees as a string (NFR-58).",
+            "example": "27.926722"
+          }
+        },
+        "required": [
+          "kind",
+          "street",
+          "houseNumber",
+          "settlement",
+          "district",
+          "postalCode",
+          "countryCode",
+          "latitude",
+          "longitude"
+        ]
+      },
+      "NearbyPointDto": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "string",
+            "example": "47.761200",
+            "description": "Decimal degrees as a string."
+          },
+          "longitude": {
+            "type": "string",
+            "example": "27.928900",
+            "description": "Decimal degrees as a string."
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ]
+      },
+      "SearchAddressesRequestDto": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "example": "Strada Independenței 12, Bălți",
+            "description": "The address as typed, in Romanian or in Russian, with or without diacritics."
+          },
+          "near": {
+            "description": "Where another site of the report is: of addresses alike, the nearer is answered first.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NearbyPointDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "MapExtentResponseDto": {
+        "type": "object",
+        "properties": {
+          "west": {
+            "type": "number",
+            "example": 26.6
+          },
+          "south": {
+            "type": "number",
+            "example": 45.44
+          },
+          "east": {
+            "type": "number",
+            "example": 30.2
+          },
+          "north": {
+            "type": "number",
+            "example": 48.52
+          },
+          "minZoom": {
+            "type": "integer",
+            "example": 0
+          },
+          "maxZoom": {
+            "type": "integer",
+            "example": 15
+          }
+        },
+        "required": [
+          "west",
+          "south",
+          "east",
+          "north",
+          "minZoom",
+          "maxZoom"
         ]
       },
       "SupportAccessReportResponseDto": {
@@ -23626,6 +24704,9 @@
               "admin.taxonomy.migration_run_retried",
               "admin.taxonomy.migration_run_reverted",
               "admin.rules.published",
+              "admin.rules.draft_saved",
+              "admin.rules.draft_discarded",
+              "admin.rules.reverted",
               "admin.metrics.exported",
               "admin.help_search.chip_chosen",
               "admin.help_search.chip_removed",
@@ -26075,6 +27156,10 @@
               "ru"
             ]
           },
+          "appearance": {
+            "type": "string",
+            "description": "Light, dark or as the device, as the person chose, worded in the file’s language."
+          },
           "registeredAt": {
             "type": "string",
             "format": "date-time",
@@ -26096,6 +27181,7 @@
           "interfaceLanguage",
           "messageLanguage",
           "exportLanguage",
+          "appearance",
           "registeredAt",
           "emailConfirmedAt"
         ]
@@ -26957,7 +28043,93 @@
           "organizations"
         ]
       },
-      "RulesSlotResponseDto": {
+      "RuleRevisionResponseDto": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "number"
+          },
+          "validFrom": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-01",
+            "description": "The first day it applies to, a calendar day; null where it applies from the start or carries no dates."
+          },
+          "validTo": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-01",
+            "description": "The day it stops applying — the first it does not reach; null for no end."
+          },
+          "publishedAt": {
+            "type": "integer",
+            "description": "When it was published — epoch milliseconds."
+          },
+          "revertsTo": {
+            "type": "integer",
+            "nullable": true,
+            "description": "The revision a revert puts back; null where this one opened its window."
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The artefact in force."
+          }
+        },
+        "required": [
+          "revision",
+          "validFrom",
+          "validTo",
+          "publishedAt",
+          "revertsTo",
+          "payload"
+        ]
+      },
+      "RuleDraftResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The version the draft is."
+          },
+          "validFrom": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-01",
+            "description": "The first day it applies to, a calendar day; null where it applies from the start or carries no dates."
+          },
+          "validTo": {
+            "type": "string",
+            "nullable": true,
+            "example": "2028-01-01",
+            "description": "The day it stops applying — the first it does not reach; null for no end."
+          },
+          "draftedAt": {
+            "type": "integer",
+            "description": "When it was last saved — epoch milliseconds, and what the next change to it is made against."
+          },
+          "draftedBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "The operator who saved it last, by address."
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The artefact as saved, complete or not."
+          }
+        },
+        "required": [
+          "id",
+          "validFrom",
+          "validTo",
+          "draftedAt",
+          "draftedBy",
+          "payload"
+        ]
+      },
+      "RuleFamilySetResponseDto": {
         "type": "object",
         "properties": {
           "family": {
@@ -26973,50 +28145,358 @@
             "example": "md",
             "description": "A factor set’s country; the standard for the other two families."
           },
-          "revision": {
-            "type": "number",
-            "description": "The revision a change is made against."
+          "nextRevision": {
+            "type": "integer",
+            "description": "The number the next publication takes, the draft’s included."
           },
-          "validFrom": {
-            "type": "string",
+          "revisions": {
+            "description": "The revisions in force, earliest window first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleRevisionResponseDto"
+            }
+          },
+          "draft": {
             "nullable": true,
-            "description": "Inclusive; null for an undated slot or a window open to the past."
-          },
-          "validTo": {
-            "type": "string",
-            "nullable": true,
-            "description": "Exclusive; null for an open window."
-          },
-          "payload": {
+            "description": "The set’s one draft; null where there is none.",
             "type": "object",
-            "additionalProperties": true,
-            "description": "The artefact in force."
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleDraftResponseDto"
+              }
+            ]
           }
         },
         "required": [
           "family",
           "scope",
-          "revision",
-          "validFrom",
-          "validTo",
-          "payload"
+          "nextRevision",
+          "revisions",
+          "draft"
         ]
       },
       "RulesConsoleResponseDto": {
         "type": "object",
         "properties": {
-          "slots": {
+          "sets": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/RulesSlotResponseDto"
+              "$ref": "#/components/schemas/RuleFamilySetResponseDto"
             }
           }
         },
         "required": [
-          "slots"
+          "sets"
         ]
       },
-      "PublishedRulesResponseDto": {
+      "NamedKeyDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "As a rule stores it."
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ]
+      },
+      "RuleQuestionDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "As a rule stores it."
+          },
+          "name": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string",
+            "nullable": true,
+            "example": "B1",
+            "description": "The module it is asked in."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "text_block",
+              "boolean",
+              "date",
+              "year",
+              "monetary",
+              "numeric",
+              "percent",
+              "enumeration",
+              "enumeration_set"
+            ],
+            "nullable": true,
+            "description": "What it is answered with; null for a value that is no disclosure."
+          },
+          "rows": {
+            "type": "boolean",
+            "description": "Answered once per row of a list the organization adds to."
+          },
+          "choices": {
+            "type": "string",
+            "nullable": true,
+            "description": "The member list its choices come from."
+          },
+          "breakdown": {
+            "type": "string",
+            "nullable": true,
+            "description": "The member list it is broken down by."
+          },
+          "bySection": {
+            "type": "boolean",
+            "description": "Answered from the economic classification, whose sections a threshold may name."
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "module",
+          "kind",
+          "rows",
+          "choices",
+          "breakdown",
+          "bySection"
+        ]
+      },
+      "NamedMemberDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "As a rule stores it."
+          },
+          "name": {
+            "type": "string"
+          },
+          "qualified": {
+            "type": "string",
+            "description": "The same member as a threshold names it."
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "qualified"
+        ]
+      },
+      "MemberListDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedMemberDto"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "members"
+        ]
+      },
+      "SectorSectionDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "As a rule stores it."
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "C",
+            "description": "The section’s letter in the classification."
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "code"
+        ]
+      },
+      "RuleMessageDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "happened": {
+            "type": "string"
+          },
+          "consequence": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "quotes": {
+            "description": "The values it quotes; a check that fills them all may name it.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "locales": {
+            "type": "array",
+            "description": "The languages it is written in.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ro",
+                "en",
+                "ru"
+              ]
+            }
+          }
+        },
+        "required": [
+          "key",
+          "happened",
+          "consequence",
+          "action",
+          "quotes",
+          "locales"
+        ]
+      },
+      "RulesVocabularyResponseDto": {
+        "type": "object",
+        "properties": {
+          "modules": {
+            "description": "The standard’s modules, in its order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedKeyDto"
+            }
+          },
+          "questions": {
+            "description": "The questions a rule may name, in the standard’s order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleQuestionDto"
+            }
+          },
+          "memberLists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberListDto"
+            }
+          },
+          "sections": {
+            "description": "The sections of the economic classification reports store.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SectorSectionDto"
+            }
+          },
+          "sources": {
+            "description": "The energy sources the calculator names.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedKeyDto"
+            }
+          },
+          "units": {
+            "description": "The units an amount may be entered in.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedKeyDto"
+            }
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleMessageDto"
+            }
+          }
+        },
+        "required": [
+          "modules",
+          "questions",
+          "memberLists",
+          "sections",
+          "sources",
+          "units",
+          "messages"
+        ]
+      },
+      "RuleSetReadingDto": {
+        "type": "object",
+        "properties": {
+          "revisions": {
+            "description": "The revisions in force, as read.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "draftedAt": {
+            "type": "integer",
+            "nullable": true,
+            "description": "When the draft was last saved, as read — epoch milliseconds; null where there was none."
+          }
+        },
+        "required": [
+          "revisions"
+        ]
+      },
+      "RuleRevisionRequestDto": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The artefact, whole."
+          },
+          "validFrom": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-01",
+            "description": "The first day it applies to, a calendar day; null where it applies from the start or carries no dates."
+          },
+          "validTo": {
+            "type": "string",
+            "nullable": true,
+            "example": "2028-01-01",
+            "description": "The day it stops applying — the first it does not reach; null for no end."
+          },
+          "read": {
+            "$ref": "#/components/schemas/RuleSetReadingDto"
+          }
+        },
+        "required": [
+          "payload",
+          "read"
+        ]
+      },
+      "DiscardedRuleDraftResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The version the draft was."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "RuleVersionResponseDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -27033,33 +28513,59 @@
           "revision"
         ]
       },
-      "PublishRulesRequestDto": {
+      "RevertRulesRequestDto": {
         "type": "object",
         "properties": {
-          "payload": {
-            "type": "object",
-            "additionalProperties": true,
-            "description": "The artefact to put in force, whole."
-          },
-          "validFrom": {
-            "type": "string",
-            "nullable": true,
-            "description": "The window it is published for, as read."
-          },
-          "validTo": {
-            "type": "string",
-            "nullable": true,
-            "description": "The window’s exclusive end, as read."
-          },
-          "expectedRevision": {
-            "type": "number",
-            "minimum": 0,
-            "description": "The slot’s revision as read."
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The revision in force that is gone back from."
           }
         },
         "required": [
-          "payload",
-          "expectedRevision"
+          "revision"
+        ]
+      },
+      "RuleReachDto": {
+        "type": "object",
+        "properties": {
+          "organizations": {
+            "type": "integer",
+            "description": "The organizations with an open report the change reaches."
+          },
+          "reports": {
+            "type": "integer",
+            "description": "The open reports the change reaches."
+          }
+        },
+        "required": [
+          "organizations",
+          "reports"
+        ]
+      },
+      "RuleReachResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The count to ask after again; null where the reach was found at once."
+          },
+          "reach": {
+            "nullable": true,
+            "description": "Null while it is being counted.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleReachDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "reach"
         ]
       },
       "HelpTopicResponseDto": {

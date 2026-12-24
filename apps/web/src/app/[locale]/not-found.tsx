@@ -1,5 +1,6 @@
-import { FocusColumn } from '@easyesg/ui';
+import { FOCUS_MEASURE } from '@easyesg/ui';
 import { AddressNotFound } from '@/shared/address-not-found';
+import { FocusFrame } from '@/shared/focus-frame';
 
 /**
  * §8.1's `error — not found`, as the localized 404 (task 103).
@@ -11,8 +12,8 @@ import { AddressNotFound } from '@/shared/address-not-found';
  * **It renders outside every route group's layout**, which is a property of where the file sits
  * rather than a choice — a not-found boundary renders inside the layouts ABOVE its own segment, and
  * the group layouts are below `[locale]`. So there is no `GlobalTier`, no `PublicHeader` and no
- * `<main>`, which is why `FocusColumn` is here: §4.6 makes the centred column the Focus archetype's
- * fixed element and it emits the landmark this page would otherwise lack entirely.
+ * `<main>`, and this file brings the page all three: the Focus archetype's landmark, with the header and footer the
+ * identity screens have (task 287), so a lost reader can reach help or change the language.
  *
  * **`[...rest]` is what actually routes an unmatched path here**, and the two files are one
  * mechanism rather than a page and a spare. A nested not-found boundary fires only on an explicit
@@ -42,8 +43,8 @@ import { AddressNotFound } from '@/shared/address-not-found';
  */
 export default function NotFound() {
   return (
-    <FocusColumn>
+    <FocusFrame measure={FOCUS_MEASURE.BESIDE}>
       <AddressNotFound />
-    </FocusColumn>
+    </FocusFrame>
   );
 }

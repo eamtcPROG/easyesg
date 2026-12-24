@@ -1,9 +1,5 @@
-import { BrandMark, FocusShell } from '@easyesg/ui';
-import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
-import { IdentityHeaderActions } from '@/features/identity/shared/components/identity-chrome';
-import { SiteFooter } from '@/shared/site-footer';
-import { Link } from '@/i18n/navigation';
+import { FocusFrame } from '@/shared/focus-frame';
 import { OfferedLocalesScope } from '@/shared/offered-locales-scope';
 
 /**
@@ -27,26 +23,11 @@ import { OfferedLocalesScope } from '@/shared/offered-locales-scope';
  */
 export const dynamic = 'force-dynamic';
 
-export default async function IdentityLayout({ children }: { children: ReactNode }) {
-  const t = await getTranslations('chrome');
-
+export default function IdentityLayout({ children }: { children: ReactNode }) {
   // The header's language choice lists the platform's offer (task 252).
   return (
     <OfferedLocalesScope>
-      <FocusShell
-        brand={
-          // **Not prefetched** (task 74.4), for `public-header.tsx`'s reason: the landing is static since that task, and
-          // the router prefetches a static page in segments it partly leaves unread, holding requests open for the life of
-          // the page — found as `networkidle` never arriving on S-36.
-          <Link href="/" prefetch={false} aria-label={t('brandHome')}>
-            <BrandMark />
-          </Link>
-        }
-        actions={<IdentityHeaderActions />}
-        footer={<SiteFooter />}
-      >
-        {children}
-      </FocusShell>
+      <FocusFrame>{children}</FocusFrame>
     </OfferedLocalesScope>
   );
 }

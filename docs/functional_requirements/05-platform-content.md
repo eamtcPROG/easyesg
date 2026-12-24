@@ -181,7 +181,7 @@ Business rules held here: BR-VER-1, BR-VER-3, BR-ID-6, BR-ACC-6 (§5). Entities 
 
 ## 2. Taxonomy and versioning (index §3.14)
 
-Registering a version and authoring a mapping write configuration. A migration run is a worker job over report data (`architecture.md` §11.5; AD-10). None of them is a schema migration (NFR-86). The console for all six requirements is A-04, whose rows are 67.6 and 67.7 and are `TODO`. **The api half has rows of its own** (§12.5.6 task-182 tracking row, 182/160): 67.21 registers a version and authors a mapping, 67.22 lists exposure, 67.23 starts and reads a migration run, and 67.24 is the run's worker job, a sub-step of its own because AD-10 keeps it off the request tier. Each is ahead of the console row over it, because DR-11 and AD-9 require the console to be an ordinary client of the public API.
+Registering a version and authoring a mapping write configuration. A migration run is a worker job over report data (`architecture.md` §11.5; AD-10). None of them is a schema migration (NFR-86). The console for all six requirements is A-04, built by 67.6 and 67.7. **The api half has rows of its own** (§12.5.6 task-182 tracking row, 182/160): 67.21 registers a version and authors a mapping, 67.22 lists exposure, 67.23 starts and reads a migration run, and 67.24 is the run's worker job, a sub-step of its own because AD-10 keeps it off the request tier. Each is ahead of the console row over it, because DR-11 and AD-9 require the console to be an ordinary client of the public API.
 
 ### FR-65 — Register a template and taxonomy version
 
@@ -407,11 +407,11 @@ Registering a version and authoring a mapping write configuration. A migration r
 
 ## 3. Rules and factors (index §3.15)
 
-All four requirements ride on task 16's configuration store (AD-4, DR-3): immutable versions, publication as one transaction that moves a pointer, revert as moving it back, effective dating by `PRIMARY KEY (kind, scope, validity WITHOUT OVERLAPS)` on what is in force, and a replica cache invalidated by a poll of at most 5 seconds. Their editor is A-05, whose row is 67.8 (`TODO`). Until it ships, an artefact reaches the store by the seed loader or by a publication made in code. The loader publishes a file only over a slot that is empty or seed-owned, and keeps an operator's edit (`config/seed/README.md`; task 172).
+All four requirements ride on task 16's configuration store (AD-4, DR-3): immutable versions, publication as one transaction that moves a pointer, revert as moving it back, effective dating by `PRIMARY KEY (kind, scope, validity WITHOUT OVERLAPS)` on what is in force, and a replica cache invalidated by a poll of at most 5 seconds. Their editor is A-05, built by 67.8 and edited in tables since task 295. An artefact reaches the store by the seed loader or by a publication there. The loader publishes a file only over a slot that is empty or seed-owned, and keeps an operator's edit (`config/seed/README.md`; task 172).
 
 ### FR-71 — Emission and conversion factor sets as data
 
-**Status.** Built — delivered 16, 37.1, 37.2, 37.3, 37.4, 201 (the version-pinned regression suite), 67.8 (A-05's editor, and its 400), 263 (A-05's publication in a browser)
+**Status.** Built — delivered 16, 37.1, 37.2, 37.3, 37.4, 201 (the version-pinned regression suite), 67.8 (A-05's editor, and its 400), 263 (A-05's publication in a browser), 295 (drafts, tables, the open window closed, the console's revert), 296 (its reach said before it is confirmed)
 
 **Obligation.** The system shall maintain versioned, effective-dated emission and conversion factor sets as data, one artefact per country, so that a set serves the periods that start within its window and no two sets are in force for one period.
 
@@ -427,13 +427,17 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 1. **One effective-dated artefact per country**: kind `emission_factor_set`, scope the country (`md`), one schedule window per set. The store's `WITHOUT OVERLAPS` key refuses two sets over one period as a write (task-37 row (1)).
 2. A set is identified by `(country, revision)`. The revision is unique per scope and immutable, and the label is what a reader is shown (task-37 row (3)).
 3. Which set a period uses is decided by the period's start date. That resolution, and the pin on a run, are FR-35's (task-37 row (2)).
-4. Each configuration version records the window it was published for. **Revert moves that one slot**, so reverting a 2026 correction cannot put 2026's factors in force for 2027. A superseded version of a multi-window scope with no recorded window cannot be reverted to (task-37 row (4); task 37.2).
+4. Each configuration version records the window it was published for. **Revert moves that one slot**, found by the day it starts, so reverting a 2026 correction cannot put 2026's factors in force for 2027. A superseded version of a multi-window scope with no recorded window cannot be reverted to (task-37 row (4); task 37.2; task-295 row (4)). **PA reverts from A-05** to the revision that was in force in that window before (task-295 row (5)).
 5. A correction supersedes the set for later runs. A run already made keeps the pin it was made under (FR-35; UC-80).
 6. A set that cannot be read whole answers no set, and a calculation is refused with that said, rather than run against a half-read payload (`FactorSetCatalog`; task 37.2).
 7. A factor update that obliges review of an existing report raises a notice (UC-80; UC-171; FR-166; task 37.3). **A set is replaced when the revision in force for its window changes**, by a publication over it or a revert, and the publisher announces it on the change's own transaction (§12.5.6 task-37.3/37.4 row (2)).
 8. A factor-set payload is validated at publication against the schema the reader parses with, and a payload that fails is refused and nothing is published, as A-18 refuses an incomplete provider. Without this a set could publish and then not be read, and every run for its window would be refused until someone reverted (182/50). **A source the reader would drop refuses the set too** (owner, 6 Oct 2026), and the rule binds the seed loader as well as the console (§12.5.6 task-37.3/37.4 row (1); task 37.4).
+9. **A revision is prepared as a draft** (owner, 23 Dec 2026): one per country, shared by the operators who may publish it, saved incomplete or whole, affecting no report until it is published. An annual update starts as a draft from the set in force (§12.5.6's task-295 row (1), (2)).
+10. **A revision that starts inside a published one with no end ends that one on the day it starts** (owner, 23 Dec 2026). The closed set's factors and its revision do not change, so a run pinned to it still reads it. An open report whose period starts on or after that day, already calculated on the closed set, is the one item 7's notice reaches (task-295 row (4)). **Where the new revision has an end of its own, the periods that start after it have no set** until one is published for them, since the closed one does not resume; A-05 says so before the publication.
+11. A source is added from those the release has a name for (OQ-43); a new one needs its name in a release first (task-295 row (3)).
+12. **PA confirms a publication and a revert over how many they reach** (UX-123; owner, 23 Dec 2026): the organizations and open reports item 7's notice would reach, counted when the change is asked for and judged as the act would be, so a change that would be refused is refused then. Where the number cannot be had, PA is told so and may go on (§12.5.6's task-296 row).
 
-**Refusals.** A factor-set payload that does not parse with the reader's schema, or would parse with a source dropped → refused at the publisher (`ConfigurationPayloadRefusedError`), which A-05's route answers as 400 `validation-failed` (task 67.8).
+**Refusals.** A publication, a draft saved or given up, over a set or a draft a colleague changed since it was read → 409 `conflict`, nothing written. A window that overlaps a published revision in any way item 10 does not describe → 409, naming the revision. A revert where the window held no revision before → 409. A window that ends before it starts → 400 `validation-failed`. A factor-set payload that does not parse with the reader's schema, or would parse with a source dropped → refused at the publisher (`ConfigurationPayloadRefusedError`), which A-05's route answers as 400 `validation-failed` (task 67.8).
 
 **Effects.** A factor-set update is a platform event for the system audit log (FR-81).
 
@@ -449,6 +453,10 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 - **AC-5** Given a factor update that supersedes a set a stored calculation used, then each affected organization receives a notice that the figure must be recalculated, and an organization no run of which used the set receives none. *(source: UC-80; UC-171; task 37.3 Expected result)*
 - **AC-6** Given a set that cannot be read whole, when a run is requested, then it is refused and no figure is filed. *(source: `FactorSetCatalog`; FR-34)*
 - **AC-7** Given a factor-set payload the reader could not parse, when it is published, then it is refused with 400 and the set in force is unchanged. *(source: §12.5.6 task-182 content row, 182/50)* The refusal and the unchanged set are met (task 37.4); the 400 is A-05's route's, met by 67.8.
+- **AC-8** Given a draft saved for a country, then no calculation and no report reads it, and the operator who opens A-05 next finds it with who saved it and when. *(source: §12.5.6 task-295 row (1), (2))*
+- **AC-9** Given a published set with no end, when a set starting on a later day is published, then the first serves the periods that start before that day and the second the rest; and only an organization whose open report's period starts on or after that day, calculated on the first, is told. Given the later set also ends, then a period starting after it is refused a calculation until a set is published for it. *(source: §12.5.6 task-295 row (4))*
+- **AC-10** Given a correction published over a set, when PA goes back to the revision before it on A-05, then that revision is in force in that window alone, and the organizations of item 7 are told. *(source: §12.5.6 task-295 row (5))*
+- **AC-11** Given a correction PA is about to publish, then before confirming PA reads how many organizations and open reports it reaches, the same ones item 7's notice then reaches, and a correction that would be refused is refused with nothing counted. *(source: UX-123; §12.5.6 task-296 row (5), (6))*
 
 **History.**
 - 1 Oct 2026 · project owner · one effective-dated artefact per country, chosen by the period's start; the revert stays in its window; the starting values reviewed source by source · §12.5.6 task-37 row; §9.9 amended
@@ -456,10 +464,12 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 - 6 Oct 2026 · project owner · a dropped source refuses the set too; the rule binds the seed loader; the 400 is the publishing route's mapping · §12.5.6 task-37.3/37.4 row (1) (task 37.4)
 - 8 Oct 2026 · project owner · every set the seed ships is kept with runs pinned to it and replayed on every unit run; a source, scope or unit no kept run exercises fails the suite · §12.5.6's task-201 row (task 201)
 - 18 Nov 2026 · project owner · a factor set is published from A-05 for the window read, a refused payload answering 400 · §12.5.6's task-67.8 row
+- 23 Dec 2026 · project owner · a revision is prepared as a draft; a source is added from those the release names; an open-ended set ends where the next starts; A-05 reverts · §12.5.6's task-295 row
+- 23 Dec 2026 · project owner · a publication and a revert are confirmed over how many they reach · §12.5.6's task-296 row
 
 ### FR-72 — Applicability thresholds as configuration
 
-**Status.** Built — delivered 16, 91.3, 67.8 (A-05's editor, and the publication rule), 263 (A-05's publication in a browser)
+**Status.** Built — delivered 16, 91.3, 67.8 (A-05's editor, and the publication rule), 263 (A-05's publication in a browser), 295 (drafts, the table, the console's revert), 296 (its reach said before it is confirmed)
 
 **Obligation.** The system shall maintain conditional-applicability thresholds as effective-dated configuration rather than code, read as of today so that a published change reaches reports already in progress.
 
@@ -477,6 +487,8 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 5. A rule says what makes a field apply. An element no rule names always applies, so a taxonomy version that adds elements needs no line (`config/seed/README.md`).
 6. An element governed by several rules applies when every one holds (task-91.3 row).
 7. A threshold change that obliges review of an existing report raises a notice to the organizations it reaches (UC-81; UC-171; FR-166; task-67.8 row).
+8. **A change is prepared as a draft and may be reverted from A-05**, as FR-71's items 4 and 9 say. **It applies from its publication**: the store dates these rows, and A-05 names no date for them, so a change the law sets for a later day is published on that day (§12.5.6's task-295 row (1), (5), (10)). A draft or a publication that names a date is refused with 400 `validation-failed`.
+9. **PA confirms a publication and a revert over how many they reach** (UX-123; owner, 23 Dec 2026): the open reports whose applicability outcome the change moves, by FR-166's own comparison, and their organizations. The worker counts them once PA asks to publish, and PA may go on where the number cannot be had (§12.5.6's task-296 row).
 
 **Effects.** A threshold publication is a platform event for the system audit log (FR-81).
 
@@ -490,15 +502,18 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 - **AC-3** Given a payload that will not parse, then every field applies. *(source: §12.5.6 task-91.3 row)*
 - **AC-4** Given a taxonomy version that adds elements no rule names, then they apply with no change to the artefact. *(source: `config/seed/README.md`; AD-4)*
 - **AC-5** Given a threshold change that obliges review of an existing report, then each organization it reaches receives a notice. *(source: UC-81; task-67.8 row)* Met by 67.8.
+- **AC-6** Given a threshold change PA is about to publish, then before confirming PA reads how many organizations and open reports it obliges, the ones AC-5 tells. Given the count fails or takes longer than a minute, then PA is told the number is not known and may count again or publish. *(source: UX-123; §12.5.6 task-296 row (1), (4), (5))*
 
 **History.**
 - 2–3 Sep 2026 · project owner · the rules are an effective-dated artefact scoped by the standard, resolved as at today, failing open · §12.5.6 task-91.3 rows
 - 21 Sep 2026 · project owner · publishing a threshold change raises the report-update notice · `task.md` 67.8 (task 49.1)
 - 18 Nov 2026 · project owner · the thresholds are published from A-05, and a rule the wizard would drop is refused at publication · §12.5.6's task-67.8 row
+- 23 Dec 2026 · project owner · a change is prepared as a draft, in a table, and A-05 reverts · §12.5.6's task-295 row
+- 23 Dec 2026 · project owner · a publication and a revert are confirmed over how many they reach, counted by the worker · §12.5.6's task-296 row
 
 ### FR-73 — Validation rule definitions as configuration
 
-**Status.** Built — delivered 40 (the rule definition, its reader and the interpreter, run identically in both runtimes), 41.1 (the rule set from the store, read as at a date, refused at publication without wording), 201 (the version-pinned regression suite), 67.8 (A-05's editor, and the 400 its publication answers), 263 (A-05's publication in a browser)
+**Status.** Built — delivered 40 (the rule definition, its reader and the interpreter, run identically in both runtimes), 41.1 (the rule set from the store, read as at a date, refused at publication without wording), 201 (the version-pinned regression suite), 67.8 (A-05's editor, and the 400 its publication answers), 263 (A-05's publication in a browser), 295 (drafts, the table and each rule's editor, the console's revert), 296 (its reach said before it is confirmed)
 
 **Obligation.** The system shall maintain validation rule definitions as configuration, each naming the message it fires by a key whose wording is committed in the catalogues, separately from applicability thresholds.
 
@@ -506,7 +521,7 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 |---|---|
 | **Actors** | PA maintains (A-05). The api and the browser evaluate. |
 | **Traces** | UC-82 · FR-40, FR-42 · NFR-12, NFR-85, NFR-87 · AD-4 · OQ-43, OQ-49 · `architecture.md` §9.8 · entity *Validation rule definition* |
-| **Surfaces** | A-05 · `packages/validation` · `config/seed/validation-rule-set.vsme.json` · no route publishes a rule set yet (67.8) |
+| **Surfaces** | A-05 · `packages/validation` · `config/seed/validation-rule-set.vsme.json` |
 
 **Behaviour.**
 1. Rules are data interpreted by one interpreter in `packages/validation`, which `apps/api` and `apps/web` both run, so the server verdict and the inline verdict cannot drift (§9.8; task 40).
@@ -519,6 +534,8 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 8. A publication is refused with 400 `validation-failed` when any locale's catalogue lacks the message key a rule names, as A-17 refuses a notification category with no wording. UX-97 makes a missing key invisible at runtime, so publication is the only place the gap is seen (182/51). **The configuration store refuses it before writing**, against the release's committed catalogues, so the seed meets the same refusal as A-05 will; the 400 is A-05's to answer (task 41.1, §12.5.6's task-41 row (c)).
 9. Rules are read as at today while a period is open, and once it is locked, **the set in force when the period was locked** — its revision recorded on the period by the lock and cleared by a reopening (§12.5.6's task-41 row (5), 8 Oct 2026). A rule published mid-year reaches drafts, and a locked report's findings do not move under a later rule (NFR-87). A reopened period is open again and reads as at today (182/44). *Today* is the day in the period's own zone (§12.5.6's task-41 row (b)).
 10. **A rule reads the report's answers in its scope, and the fields the reporting entity's record answers** — today the IDNO, which a run adds to the scope under B1 so that FR-16's *no filing without an IDNO* is a rule like any other (§12.5.6's task-210 row (1), (g)).
+11. **A change is prepared as a draft and may be reverted from A-05**, as FR-71's items 4 and 9 say; **it applies from its publication**, as a threshold's does, and one that names a date is refused with 400 `validation-failed` (§12.5.6's task-295 row (1), (5), (10)). A rule's message is chosen among those the release has written, each shown in its three parts with the languages it is written in: item 3 holds, so no wording is typed there (task-295 row (3)).
+12. **PA confirms a publication and a revert over how many they reach** (UX-123; owner, 23 Dec 2026): every open report, whose next validation reads the new rules, and their organizations. Nobody is told (§12.5.6's task-296 row (3)).
 
 **Boundaries.** The five validation states and who they roll up to are FR-40 and FR-41. The finding's shape (field, rule, plain-language explanation, link) is FR-42. The notice a rule change may owe is FR-166's (task 67.8).
 
@@ -530,6 +547,7 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 - **AC-5** Given a rule or factor change, then the version-pinned regression suite runs and no previously reported figure is silently restated. *(source: NFR-87)* By task 201 (§12.5.6's task-201 row): a seed change lands only with its version kept in `config/version-pinned/`, and every kept version's recorded findings and run results are re-evaluated on every unit run. A publication through A-05 is held by the pin and by NFR-19's replay (46.4), not by CI (the row's (c)).
 - **AC-6** Given a rule whose message key has no wording in some locale's catalogue, when it is published, then it is refused with 400 and nothing is published. *(source: §12.5.6 task-182 content row, 182/51)* The refusal is the store's since 41.1; the 400 is met by 67.8.
 - **AC-7** Given a rule published after a period was locked, then the locked report's findings are those of the rule set in force on the date of the lock. Given a rule published while the period is open, then the next validation applies it. *(source: §12.5.6 task-182 content row, 182/44)* By the lock's pin (§12.5.6's task-41 row (5)), proven over real HTTP by 41.2's e2e.
+- **AC-8** Given a rule set PA is about to publish, then before confirming PA reads how many organizations and open reports will read it. *(source: UX-123; §12.5.6 task-296 row (3))*
 
 **History.**
 - 19 Aug 2026 · architecture.md OQ-43 · the message a rule fires is a key whose wording is committed; the rule stays configuration · `architecture.md` OQ-43, AD-4's artefact table; NFR-85
@@ -539,10 +557,12 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 - 8 Oct 2026 · project owner · every rule set the seed ships is kept with reports pinned to it and re-evaluated on every unit run; a rule no kept report makes fire fails the suite · §12.5.6's task-201 row (task 201)
 - 12 Oct 2026 · project owner · a rule may read the fields the reporting entity's record answers, the IDNO first; no new rule kind · §12.5.6's task-210 row
 - 18 Nov 2026 · project owner · the rule set is published from A-05, an unworded message refused with 400 · §12.5.6's task-67.8 row
+- 23 Dec 2026 · project owner · a change is prepared as a draft, each rule edited in its own fields, and A-05 reverts · §12.5.6's task-295 row
+- 23 Dec 2026 · project owner · a publication and a revert are confirmed over how many they reach, though nobody is told · §12.5.6's task-296 row
 
 ### FR-74 — Content-only and rule-only changes without a redeploy
 
-**Status.** Partial — delivered 16, 67.5, 67.10, 67.11, 172, 67.8 (the editors), 263 (A-05's three families published on a running stack in a browser) · remaining 73.5 (the timed rehearsal)
+**Status.** Partial — delivered 16, 67.5, 67.10, 67.11, 172, 67.8 (the editors), 263 (A-05's three families published on a running stack in a browser), 295 (A-05's drafts and its revert) · remaining 73.5 (the timed rehearsal)
 
 **Obligation.** The system shall apply content-only and rule-only changes without a redeploy, supporting a quarterly regulatory-watch cadence. Content is FR-61's. A rule is a threshold, a factor set, a validation rule, an effective date or a notification behaviour.
 
@@ -558,7 +578,7 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 3. A change to the wording of a label, a help text, a finding message or a notification template is not covered. It ships with a release (NFR-12 as amended; OQ-43).
 4. A seed run never undoes an operator's edit. A version the console publishes carries the operator's account, and the loader publishes only over an empty or seed-owned slot (task 172).
 5. A publication made against a revision no longer in force is refused, so two operators editing one artefact never silently overwrite each other (task-67.11 row). A-18 uses it, and 409 `identity-provider-changed` is its answer.
-6. The built editors are A-17 (notification categories, task 67.10) and A-18 (identity providers, task 67.11). A-03 and A-05 are not built.
+6. The built editors are A-03 (content, task 67.5), A-05 (factor sets, thresholds and validation rules, tasks 67.8 and 295), A-17 (notification categories, task 67.10) and A-18 (identity providers, task 67.11).
 
 **Boundaries.** Notification behaviour is FR-163 and FR-173's. The notices a change may owe are FR-166's.
 
@@ -573,6 +593,7 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 - 19 Aug 2026 · architecture.md OQ-43 · scope narrowed to non-wording changes; a catalogue wording change is a release · NFR-12 and NFR-85 amended
 - 25 Sep 2026 · project owner · the seeder keeps what an operator published · task 172
 - 18 Nov 2026 · project owner · A-05's three families are published with no redeploy · §12.5.6's task-67.8 row
+- 23 Dec 2026 · project owner · A-05 saves a draft and reverts, and a stale draft or revision is refused as item 5 says · §12.5.6's task-295 row
 
 ## 4. Platform administration (index §3.16)
 
@@ -876,7 +897,7 @@ The administrative console is a separate application on a separate host, a clien
 2. **`AuditInterceptor` records every successful state-changing admin-realm request**, one row each, under the action its route declares (`@AuditAction`). A route that declares none is refused by the route-permission spec. The row holds the operator, the action, the target and the time (§12.5.6 task-67.4 row (5)).
 3. A use case writes explicitly only where no session-bearing request carries the event: every sign-in attempt (task 28.4), an invitation's acceptance, and the provisioning CLI (task-67.4 row (5)).
 4. **Both outcomes of a sign-in are recorded**, so the log answers who tried as well as who got in. A row carries a `subject`, the SHA-256 of the normalised presented address and never the address (§12.5.6 task-28.4 row).
-5. The actions recorded today: sign-in (succeeded, credential refused, factor refused, blocked, throttled, recovered, recovery refused), invitation (issued, resent, revoked, accepted), account (suspended, reactivated, removed, lockout released, provisioned), credentials (password changed, re-enrolment started, re-enrolled, recovery codes issued), support access (requested, ended), identity provider (configured, enabled, disabled), notification category (published, reverted), legal controller (published), a member's phone disclosed, an account's console roles changed (task 67.13), content drafted, sent to review, discarded, published, reverted and the locale registration changed (task 67.5), a member's lockout released, the row carrying the operator's reason (task 67.12), a taxonomy version registered, a mapping published, an adoption changed and a migration run started, retried or reverted (tasks 67.6, 67.7), a factor set, threshold or rule set published (task 67.8), the metrics exported (task 69.1), a search offered to members and withdrawn (task 232), the platform's status published (task 233), a request to support marked (task 239), a data-subject request recorded (task 196), a requester's account data erased (task 197) and a member's data exported (task 198) (`SYSTEM_AUDIT_ACTION`).
+5. The actions recorded today: sign-in (succeeded, credential refused, factor refused, blocked, throttled, recovered, recovery refused), invitation (issued, resent, revoked, accepted), account (suspended, reactivated, removed, lockout released, provisioned), credentials (password changed, re-enrolment started, re-enrolled, recovery codes issued), support access (requested, ended), identity provider (configured, enabled, disabled), notification category (published, reverted), legal controller (published), a member's phone disclosed, an account's console roles changed (task 67.13), content drafted, sent to review, discarded, published, reverted and the locale registration changed (task 67.5), a member's lockout released, the row carrying the operator's reason (task 67.12), a taxonomy version registered, a mapping published, an adoption changed and a migration run started, retried or reverted (tasks 67.6, 67.7), a factor set, threshold or rule set published (task 67.8), its draft saved or given up and a publication reverted (task 295), the metrics exported (task 69.1), a search offered to members and withdrawn (task 232), the platform's status published (task 233), a request to support marked (task 239), a data-subject request recorded (task 196), a requester's account data erased (task 197) and a member's data exported (task 198) (`SYSTEM_AUDIT_ACTION`).
 6. Reading it is an acquisition of the cross-tenant role, logged before the read (task-67.4 row (6)).
 7. Tenant mutations are not this log's. `core.field_change` attributes them per field (FR-54) and billing's ledger its own (DR-6) (task-67.4 row (5)).
 8. A version rollout is **two actions**: a taxonomy version registered, and the adoption schedule changed. Registering is not adopting (OQ-45), and either can be what an operator is asked about (182/52).

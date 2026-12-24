@@ -1,6 +1,7 @@
 'use client';
 
 import { EmptyState } from '@easyesg/ui';
+import { Files } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { EXPORTS_MESSAGES } from '../shared/exports-messages';
 
@@ -11,7 +12,7 @@ import { EXPORTS_MESSAGES } from '../shared/exports-messages';
 export function ExportsFirstUse() {
   const t = useTranslations(`${EXPORTS_MESSAGES}.history.empty.firstUse`);
   return (
-    <EmptyState title={t('title')} action={null}>
+    <EmptyState icon={<Files />} title={t('title')} action={null}>
       {t('body')}
     </EmptyState>
   );

@@ -37,7 +37,6 @@ export function useContentColumns({
       {
         key: CONTENT_COLUMN.ITEM,
         header: t('item'),
-        size: COLUMN_SIZE.FILL,
         cell: (item: ContentItem) => (
           <span className="flex flex-col">
             <span className="t-body-strong">

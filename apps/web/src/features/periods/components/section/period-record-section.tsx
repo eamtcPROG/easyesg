@@ -39,7 +39,7 @@ export async function PeriodRecordSection({
     // A choice not made is S-37's to answer, and this arm renders on every navigation (the gate says why).
     if (read.status === TENANT_READ.FORBIDDEN) await redirectToChoiceIfOwed();
     return (
-      <div className={styles.record}>
+      <div className={styles.screen} data-sunken-ground>
         <PeriodsHeading entity={null} from={null} />
         {read.status === TENANT_READ.FORBIDDEN ? <PeriodsNotPermitted /> : <PeriodsUnreachable />}
       </div>
@@ -47,7 +47,7 @@ export async function PeriodRecordSection({
   }
 
   return (
-    <div className={styles.record}>
+    <div className={styles.screen} data-sunken-ground>
       <PeriodRecordForm
         entity={{ id: read.entity.id, name: read.entity.name }}
         period={read.period}

@@ -13,6 +13,7 @@ import { usageRegion } from '@/lib/usage-region';
 import { AccessNotice } from '../../shared/access-notice';
 import { NOTICE_REGION } from '../../../tools/access-state';
 import { AccessProvider } from '../../shared/access-context';
+import { PeopleProvider } from '../../shared/people-context';
 import { InviteMember } from './invite-member';
 
 /**
@@ -74,9 +75,11 @@ const screenWith = (seats: { allowance?: number; used: number }) => (
     timeZone="Europe/Chisinau"
     messages={{ organization: ro.organization, identity: ro.identity, forms: ro.forms, chrome: ro.chrome }}
   >
-    <AccessProvider page={emptyPage} view={DEFAULT_ACCESS_VIEW} seats={usageRegion(seats)} firm={{ arm: FIRM_ARM.NOT_FIRM }} selfAccountId={null}>
-      <AccessNotice region={NOTICE_REGION.LIST} />
-      <InviteMember />
+    <AccessProvider>
+      <PeopleProvider page={emptyPage} view={DEFAULT_ACCESS_VIEW} seats={usageRegion(seats)} firm={{ arm: FIRM_ARM.NOT_FIRM }} selfAccountId={null}>
+        <AccessNotice region={NOTICE_REGION.LIST} />
+        <InviteMember />
+      </PeopleProvider>
     </AccessProvider>
   </NextIntlClientProvider>
 );

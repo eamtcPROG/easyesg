@@ -12,7 +12,7 @@ import {
 import { isWordedAsFindingInEveryLocale } from '@api/app/messages/committed-catalogues';
 import type { ConfigurationHistory } from '@api/infrastructure/configuration/configuration-history.service';
 import { DerivationService } from '@api/modules/core/disclosure/services/derivation.service';
-import { OPERAND_SOURCE } from '@api/modules/core/disclosure/models/derivation.model';
+import { OPERAND_SOURCE, derivesRow } from '@api/modules/core/disclosure/models/derivation.model';
 import { TAXONOMY_STANDARD } from '@api/modules/platform/taxonomy/constants/taxonomy.constants';
 import { TaxonomyRegistryService } from '@api/modules/platform/taxonomy/services/taxonomy-registry.service';
 import { readSeedEntries, seedConfigurationStore } from '@api/testing/seed-configuration-store';
@@ -72,9 +72,17 @@ describe('the shipped validation rule set', () => {
   });
 
   it('names no figure the platform computes (task 254) — a finding on one asks for what no reporter can type', () => {
-    expect(rules.flatMap((rule) => elementsOf(rule).filter((key) => derivations.has(key)).map((key) => `${rule.id}: ${key}`))).toEqual(
-      [],
-    );
+    // The row, where a rule names one: B3's energy breakdown adds each group's two parts, which the reporter types, and
+    // the total they come to is a third row of the same element, which nobody does (task 290).
+    const computed = (key: string, dimensionKey: string) => derivesRow({ derivation: derivations.get(key), dimensionKey });
+    const named = rules.flatMap((rule) => {
+      const rows: readonly FieldSelector[] =
+        rule.kind === RULE_KIND.SUM ? [...rule.parts, rule.total] : elementsOf(rule).map((element) => ({ element }));
+      return rows
+        .filter(({ element, member }) => (member === undefined ? derivations.has(element) : computed(element, member)))
+        .map(({ element }) => `${rule.id}: ${element}`);
+    });
+    expect(named).toEqual([]);
   });
 
   it('requires the values B8’s, B10’s and C8’s figures are worked out from, on their own boxes (task 254)', () => {

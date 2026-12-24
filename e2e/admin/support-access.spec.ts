@@ -12,6 +12,7 @@ import {
   verificationTokenFor,
 } from '../web/support/db';
 import { OPERATOR_ROLE, cleanupOperators, provisionOperator } from './support/provision';
+import { openView } from './support/system-log';
 import { currentTotpCode } from './support/totp';
 
 /**
@@ -128,7 +129,7 @@ test('a request raised from the register is granted by the organization, read un
     page.getByRole('navigation', { name: 'Secțiunile consolei' }).getByRole('link', { name: 'Acces de suport' }),
   ).toHaveAttribute('aria-current', 'page');
 
-  const request = page.getByRole('region', { name: 'Cerere de acces de suport' });
+  const request = page.getByRole('region', { name: 'Cereți acces la rapoartele organizației' });
   await expect(request).toContainText(ORGANIZATION);
   await expect(request).toContainText('60 de minute de la acceptare');
   await expect(request).toContainText('Doar citire');
@@ -139,19 +140,29 @@ test('a request raised from the register is granted by the organization, read un
   await request.getByRole('button', { name: 'Trimiteți cererea organizației' }).click();
   await expect(page.getByText('Cererea a fost trimisă')).toBeVisible();
 
-  const inProgress = page.getByRole('region', { name: 'Cereri în curs' });
+  // This run's own request: the region lists everybody's, and one left running by a run that failed stays for its hour.
+  const inProgress = page
+    .getByRole('region', { name: 'În curs', exact: true })
+    .getByRole('listitem')
+    .filter({ hasText: ORGANIZATION });
   await expect(inProgress).toContainText('Așteaptă răspunsul organizației');
   // A request grants nothing: only a running grant offers its reports.
   await expect(inProgress.getByRole('button', { name: 'Citiți rapoartele' })).toHaveCount(0);
 
   // The organization's administrator sees it in their own application, and grants it.
   await signInOwner(tenant);
-  const awaiting = tenant.getByRole('status').filter({ hasText: 'cere acces la rapoartele organizației' });
-  await expect(awaiting).toContainText(OPERATOR);
+  // A card over the screen since task 288, named for who asks; it announces itself and holds no focus.
+  const awaiting = tenant.getByRole('region', {
+    name: `${OPERATOR} de la EasyESG cere acces la rapoartele organizației`,
+    exact: true,
+  });
   await expect(awaiting).toContainText(TICKET);
   await expect(awaiting).toContainText(REASON);
   await awaiting.getByRole('button', { name: 'Acordați acces pentru 60 de minute' }).click();
-  const running = tenant.getByRole('status').filter({ hasText: 'citește acum rapoartele organizației' });
+  await expect(awaiting).toHaveCount(0);
+  const running = tenant
+    .getByRole('status')
+    .filter({ hasText: 'Echipa de suport EasyESG poate citi acum rapoartele organizației' });
   await expect(running.getByRole('button', { name: 'Încheiați accesul acum' })).toBeVisible();
 
   // The operator reads the reports, under the countdown and the sentence that says it is observed.
@@ -161,8 +172,7 @@ test('a request raised from the register is granted by the organization, read un
   await inProgress.getByRole('button', { name: 'Citiți rapoartele' }).click();
   await page.waitForURL(/[?&]request=/u);
 
-  const grant = page.getByRole('region', { name: 'Rapoartele organizației, doar citire' });
-  await expect(grant.getByRole('heading', { name: `Rapoartele organizației ${ORGANIZATION}` })).toBeVisible();
+  const grant = page.getByRole('region', { name: `Rapoartele organizației ${ORGANIZATION}` });
   await expect(grant.getByRole('timer')).toContainText('minute rămase');
   await expect(grant).toContainText('Organizația vede că accesul este activ');
   await grant.getByRole('button', { name: `${ENTITY} · anul 2025` }).click();
@@ -186,7 +196,8 @@ test('a request raised from the register is granted by the organization, read un
   await expect(grant).toHaveCount(0);
 
   // The log keeps the story: the grant's author, the end's side, and what was read.
-  const log = page.getByRole('region', { name: 'Jurnalul accesului de suport' });
+  await openView(page, 'Jurnal');
+  const log = page.getByRole('region', { name: 'Jurnal', exact: true });
   const row = log.getByRole('row').filter({ hasText: ORGANIZATION });
   await expect(row).toContainText('Încheiat');
   await expect(row).toContainText(`Acceptată de ${OWNER}`);

@@ -537,7 +537,7 @@ test('axe finds no violations on the notification centre', async ({ page }) => {
   await page.goto('/notifications?show=all');
   await expect(page.getByRole('heading', { name: 'Notificări', level: 1 })).toBeVisible();
   // Named, so the scan is known to include what it claims: both items, and the bell with its count.
-  await expect(page.getByRole('list', { name: 'Notificările dumneavoastră' }).getByRole('listitem')).toHaveCount(2);
+  await expect(page.getByRole('region', { name: 'Notificările dumneavoastră' }).getByRole('listitem')).toHaveCount(2);
   await expect(page.getByRole('banner').getByRole('button', { name: 'Notificări, 1 necitită' })).toBeVisible();
   await scan(page);
 

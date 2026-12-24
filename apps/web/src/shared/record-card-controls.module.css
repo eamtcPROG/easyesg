@@ -1,0 +1,6 @@
+/* At the foot's start, so the two buttons keep its end whether or not it is drawn. */
+.unsaved {
+  margin: 0;
+  margin-inline-end: auto;
+  color: var(--text-muted);
+}

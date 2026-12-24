@@ -5,7 +5,7 @@ import { useTranslations } from 'use-intl';
 import { grantModulesQuery } from '../../../queries/support-access';
 import type { GrantScope } from '../../../tools/support-access-search';
 import { SupportAccessLoading } from '../../shared/support-access-loading';
-import { GrantFailure } from '../shared/grant-failure';
+import { GrantFailure } from '../states/grant-failure';
 
 /**
  * One report's modules under a grant (task 67.9) — as the organization's wizard lists them, with how much of each is

@@ -1,8 +1,9 @@
 import { marksFrom, type ConsoleSupportRequest, type SupportRequestStatus } from '@easyesg/contracts';
-import { BUTTON_VARIANT, Button, OverflowMenu, StatusChip, type DataTableColumn } from '@easyesg/ui';
+import { COLUMN_SIZE, BUTTON_VARIANT, Button, OverflowMenu, StatusChip, type DataTableColumn } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
-import { SUPPORT_REQUEST_STATUS_TONE } from '../../../tools/support-request-status';
+import { wholeDate } from '~/shared/whole-date';
+import { SUPPORT_REQUEST_STATUS_MEANING } from '../../../tools/support-request-status';
 import { SUPPORT_REQUESTS_MESSAGES } from '../../shared/support-requests-messages';
 
 export const SUPPORT_REQUESTS_COLUMN = {
@@ -47,6 +48,7 @@ export function useSupportRequestsColumns({
       {
         key: SUPPORT_REQUESTS_COLUMN.REFERENCE,
         header: t('columns.reference'),
+        size: COLUMN_SIZE.FIT,
         cell: (request: ConsoleSupportRequest) => <span translate="no">{request.reference}</span>,
       },
       {
@@ -71,16 +73,18 @@ export function useSupportRequestsColumns({
       {
         key: SUPPORT_REQUESTS_COLUMN.SENT,
         header: t('columns.sent'),
-        cell: (request: ConsoleSupportRequest) => format.dateTime(request.sentAt, 'stamp'),
+        size: COLUMN_SIZE.SNUG,
+        cell: (request: ConsoleSupportRequest) => wholeDate(format.dateTime(request.sentAt, 'stamp')),
       },
       {
         key: SUPPORT_REQUESTS_COLUMN.STATUS,
         header: t('columns.status'),
+        size: COLUMN_SIZE.SNUG,
         cell: (request: ConsoleSupportRequest) => (
           <span className="flex flex-col items-start gap-[var(--space-1)]">
-            <StatusChip tone={SUPPORT_REQUEST_STATUS_TONE[request.status]}>{t(`statuses.${request.status}`)}</StatusChip>
+            <StatusChip meaning={SUPPORT_REQUEST_STATUS_MEANING[request.status]}>{t(`statuses.${request.status}`)}</StatusChip>
             <span className="t-caption text-[var(--text-muted)]">
-              {t('changed', { time: format.dateTime(request.changedAt, 'stamp') })}
+              {t('changed', { time: wholeDate(format.dateTime(request.changedAt, 'stamp')) })}
             </span>
           </span>
         ),
@@ -88,8 +92,10 @@ export function useSupportRequestsColumns({
       {
         key: SUPPORT_REQUESTS_COLUMN.ACTION,
         header: t('columns.action'),
+        size: COLUMN_SIZE.FIT,
         cell: (request: ConsoleSupportRequest) => (
-          <span className="flex flex-wrap items-center gap-[var(--space-2)]">
+          // One row where the table has its width, and two below 1280 px, where one would leave the request no room.
+          <span className="flex items-center gap-[var(--space-3)] max-xl:w-36 max-xl:flex-wrap [&_button]:min-h-8 [&_button]:shrink-0">
             {marksFrom(request.status).map((status) => (
               <Button
                 key={status}

@@ -68,7 +68,7 @@ export async function ReportsSection({
   }
 
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} data-sunken-ground>
       <ReportsHeading />
       <ReportDeletedNotice query={query} />
       {body}

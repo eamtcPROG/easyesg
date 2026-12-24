@@ -3,6 +3,7 @@ import { expect, test, type Page } from '../support/test';
 import { STACK_API_BASE } from '../stack';
 import { settleAnimations } from './support/animations';
 import { cleanupAccounts, cleanupOrganizations, grantMembership, verificationTokenFor } from './support/db';
+import { cookieBanner } from './support/cookie-banner';
 
 /**
  * S-30's legal set and the cookie policy's disclosure (FR-205, FR-206; tasks 75.3 … 75.6) in a real browser.
@@ -95,7 +96,7 @@ test('reading the policy stores nothing until it is answered, and raises no dial
 
   // FR-206 AC-3, AC-5: nothing recorded before an answer, and the banner (task 223) is a region at the foot that blocks
   // nothing — not a dialogue.
-  await expect(page.getByRole('region', { name: 'Cookie-uri pe acest site' })).toBeVisible();
+  await expect(cookieBanner(page)).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(await page.evaluate(() => [sessionStorage.length, localStorage.length])).toEqual([0, 0]);
   // Whatever the visit set is one of the cookies the policy lists.

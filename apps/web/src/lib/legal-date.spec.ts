@@ -1,7 +1,8 @@
 import { createFormatter } from 'next-intl';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { formats } from '@/i18n/formats';
-import { calendarDay, calendarDayOf } from './legal-date';
+import { dateRange } from './date-range';
+import { NAMED_DAY, calendarDay, calendarDayOf, namedDayOf } from './legal-date';
 
 describe('calendarDay', () => {
   // **The host's zone, set east of UTC for this file** (task 179's gate-integrity review): CI's runners are on UTC,
@@ -37,14 +38,14 @@ describe('calendarDay', () => {
   it('formats a period as the bar does — a range, its shared year said once', () => {
     const west = createFormatter({ locale: 'en', formats, timeZone: 'America/Los_Angeles' });
 
-    const range = west.dateTimeRange(
-      calendarDay({ date: '2025-01-01', timezone: 'Europe/Chisinau' }),
-      calendarDay({ date: '2025-12-31', timezone: 'Europe/Chisinau' }),
-      'calendar',
-    );
+    const range = dateRange({
+      format: west,
+      from: calendarDay({ date: '2025-01-01', timezone: 'Europe/Chisinau' }),
+      to: calendarDay({ date: '2025-12-31', timezone: 'Europe/Chisinau' }),
+      as: 'calendar',
+    });
 
-    // ICU sets the dash between thin spaces; the words and the day are the subject, not the spacing.
-    expect(range.replace(/\s/gu, ' ')).toBe('January 1 – December 31, 2025');
+    expect(range).toBe('January 1 – December 31, 2025');
   });
 });
 
@@ -52,5 +53,17 @@ describe('calendarDayOf (task 255)', () => {
   it('is calendarDay for a day held without its zone — the same midnight UTC', () => {
     expect(calendarDayOf('2027-05-31').toISOString()).toBe('2027-05-31T00:00:00.000Z');
     expect(calendarDayOf('2027-05-31')).toEqual(calendarDay({ date: '2027-05-31', timezone: 'Europe/Chisinau' }));
+  });
+});
+
+describe('namedDayOf', () => {
+  it.each([
+    ['the day itself', '2026-12-23', '2026-12-23', NAMED_DAY.TODAY],
+    ['the day before, across a year’s end', '2026-12-31', '2027-01-01', NAMED_DAY.YESTERDAY],
+    ['the day before, across a clock change', '2026-10-25', '2026-10-26', NAMED_DAY.YESTERDAY],
+    ['any day before that', '2026-12-21', '2026-12-23', NAMED_DAY.EARLIER],
+    ['a day still to come, to a clock behind', '2026-12-24', '2026-12-23', NAMED_DAY.TODAY],
+  ])('names %s', (_case, day, today, named) => {
+    expect(namedDayOf({ day, today })).toBe(named);
   });
 });

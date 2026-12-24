@@ -121,4 +121,16 @@ describe('Button (§11.5)', () => {
     expect(button).toHaveAttribute('aria-busy', 'true');
     expect(button).toBeDisabled();
   });
+
+  it('keeps subtle’s two weights apart — the one that adds to the page and the one that stands by (task 291)', () => {
+    render(
+      <>
+        <Button variant={BUTTON_VARIANT.SUBTLE_TINTED}>Add a source</Button>
+        <Button variant={BUTTON_VARIANT.SUBTLE}>Cancel</Button>
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'Add a source' })).toHaveClass(styles.subtleTinted);
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveClass(styles.subtle);
+    expect(screen.getByRole('button', { name: 'Cancel' })).not.toHaveClass(styles.subtleTinted);
+  });
 });

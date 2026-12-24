@@ -33,6 +33,10 @@ export const formats = {
     // Audit and ledger surfaces: A-08, the reconciliation exception detail, support-access
     // grants. Every one of these is read to answer "when exactly", so it carries a time.
     stamp: { dateStyle: 'medium', timeStyle: 'short' },
+    // A-24's preview of the help centre's card (task 294): the web's two, under the web's names, so the preview writes a
+    // maintenance window as S-32 will. The zone is the console's, which is Chișinău's.
+    supportClock: { timeStyle: 'short' },
+    statusWindow: { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' },
   },
   number: {
     integer: { maximumFractionDigits: 0 },

@@ -73,7 +73,7 @@ describe('SweepRequestDeadlines (task 251.1; FR-228 behaviour 3, AC-5)', () => {
         organizationId: CLIENT_ID,
         recipientUserIds: ['client-admin'],
         subjectRef: 'monitor-request:req-1:deadline:7',
-        deepLink: '/organization/users',
+        deepLink: '/organization/users/monitoring',
         params: {
           entityName: 'Brutăria Lina SRL',
           fiscalYear: '2026',

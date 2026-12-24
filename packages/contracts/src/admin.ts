@@ -118,6 +118,10 @@ export const SYSTEM_AUDIT_ACTION = {
   ADMIN_TAXONOMY_MIGRATION_RUN_REVERTED: 'admin.taxonomy.migration_run_reverted',
   /** Task 67.8 — a factor set, the thresholds or the validation rule set published on A-05. */
   ADMIN_RULES_PUBLISHED: 'admin.rules.published',
+  /** Task 295 — one of the three saved as its draft, its draft given up, and a published revision gone back from. */
+  ADMIN_RULES_DRAFT_SAVED: 'admin.rules.draft_saved',
+  ADMIN_RULES_DRAFT_DISCARDED: 'admin.rules.draft_discarded',
+  ADMIN_RULES_REVERTED: 'admin.rules.reverted',
   ADMIN_METRICS_EXPORTED: 'admin.metrics.exported',
   /** Task 232 — a search chosen for S-32's *Others searched for* on A-23, and one taken off. */
   ADMIN_HELP_SEARCH_CHIP_CHOSEN: 'admin.help_search.chip_chosen',

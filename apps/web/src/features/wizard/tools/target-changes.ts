@@ -1,5 +1,6 @@
 import type { DisclosureTarget } from '@easyesg/contracts';
 import type { FieldValue } from '@easyesg/validation';
+import { relativeChange } from './relative-change';
 
 /**
  * **What a target seeks, and how far the undertaking has come**, for one of C3's emissions (task 79.3; UC-185 step 3;
@@ -30,8 +31,8 @@ export interface TargetFigures {
 
 export function targetChanges(figures: TargetFigures): TargetChanges {
   return {
-    sought: changeFrom({ base: figures.base, later: figures.target }),
-    sinceBase: changeFrom({ base: figures.base, later: figures.current }),
+    sought: relativeChange({ base: figures.base, later: figures.target }),
+    sinceBase: relativeChange({ base: figures.base, later: figures.current }),
   };
 }
 
@@ -49,25 +50,4 @@ export function targetFigures(input: {
         (answer.ordinal ?? 0) === 0,
     )?.valueNumeric ?? null;
   return { base: at(input.target.base), target: at(input.target.target), current: at('') };
-}
-
-/**
- * Below this a change is no change: `String` writes a smaller fraction in exponent notation, which no decimal reader
- * takes, and a millionth of a percent is not a movement anyone reports.
- */
-const NEGLIGIBLE = 1e-9;
-
-function changeFrom(input: { readonly base: string | null; readonly later: string | null }): string | null {
-  const base = figure(input.base);
-  const later = figure(input.later);
-  if (base === null || later === null || base === 0) return null;
-  const change = later / base - 1;
-  return Math.abs(change) < NEGLIGIBLE ? '0' : String(change);
-}
-
-/** A stated figure as a number, or `null` for nothing stated or nothing a number can be read from. */
-function figure(text: string | null): number | null {
-  if (text === null || text.trim() === '') return null;
-  const value = Number(text);
-  return Number.isFinite(value) ? value : null;
 }

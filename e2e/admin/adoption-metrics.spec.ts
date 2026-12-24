@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '../support/test';
 import { settleAnimations } from '../web/support/animations';
 import { OPERATOR_ROLE, cleanupOperators, provisionOperator } from './support/provision';
+import { openView } from './support/system-log';
 import { currentTotpCode } from './support/totp';
 
 /**
@@ -56,17 +57,25 @@ test('an operator reads the adoption metrics, narrows them to a period and expor
   const funnel = page.getByRole('region', { name: 'Parcursul pe module' });
   const steps = funnel.getByRole('row').locator('td:first-child');
   await expect(steps).toHaveText(['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'Verificare → depus']);
-  await expect(page.getByRole('region', { name: 'Regulile declanșate cel mai des' })).toBeVisible();
 
   await settleAnimations(page);
   const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
   expect(results.violations).toEqual([]);
 
-  // The period, which every stack offers whatever it metered: held in the address, and the export is the same view.
+  // The other view stands under the same figures, and is an address of its own.
+  await openView(page, 'Regulile declanșate');
+  await expect(page).toHaveURL(/\/metrics\?view=rules$/u);
+  await expect(page.getByRole('region', { name: 'Regulile declanșate cel mai des' })).toBeVisible();
+  await expect(funnel).toHaveCount(0);
+  await expect(figures).toBeVisible();
+
+  // The period, which every stack offers whatever it metered: held in the address beside the view, and the export is the
+  // same figures.
   await page.getByLabel('De la').fill('2026-04-01');
   await page.getByLabel('Până la').fill('2026-05-31');
   await page.getByRole('button', { name: 'Filtrați' }).click();
   await expect(page).toHaveURL(/[?&]from=2026-04-01&to=2026-05-31/u);
+  await expect(page).toHaveURL(/[?&]view=rules/u);
   await expect(page.getByText('Perioada 2026-04-01 – 2026-05-31')).toBeVisible();
 
   const exportLink = page.getByRole('link', { name: 'Exportați CSV' });

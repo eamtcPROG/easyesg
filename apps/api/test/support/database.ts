@@ -120,7 +120,7 @@ export const ENDING = `state = 'ended', ${MOVED_NOW}`;
  * the owner may write neither an active row nor an answer (task 283). Leaves the owner bound.
  */
 export const grantedRelationship = async (
-  { bind, run }: SeveralSides,
+  { bind, run }: Pick<SeveralSides, 'bind' | 'run'>,
   relationship: { readonly ownerId: string; readonly clientId: string; readonly organizationType: string },
 ): Promise<string> => {
   await bind({ organizationId: relationship.ownerId });
@@ -178,13 +178,15 @@ export const databaseNow = async (connection: DataSource): Promise<Date> => {
  * Removes the applicability replacements a suite's publications announced (task 67.8): since a rule set replaced in
  * force writes `disclosure.applicability_replaced`, a suite that publishes one and puts it back leaves two rows no
  * worker drains in an api e2e run. Scoped by the time the suite began, on the database's clock, as the factor set's are.
+ *
+ * And the counts asked of the worker before a change is confirmed (task 296), each a platform row too.
  */
 export const deleteApplicabilityReplacements = async (input: {
   readonly owner: DataSource;
   readonly since: Date;
 }): Promise<void> => {
   await input.owner.query(
-    `DELETE FROM audit.outbox_event WHERE event_type = 'disclosure.applicability_replaced' AND organization_id IS NULL AND occurred_at >= $1`,
+    `DELETE FROM audit.outbox_event WHERE event_type IN ('disclosure.applicability_replaced', 'disclosure.applicability_reach_requested') AND organization_id IS NULL AND occurred_at >= $1`,
     [input.since],
   );
 };
@@ -285,9 +287,10 @@ export const deleteRelationshipChangesOf = async (input: {
 
 /**
  * Deletes the events a suite's monitors' relationships left in the outbox, for `deleteRelationshipChangesOf`'s reason:
- * an api e2e run has no worker, so every row stays pending and `outbox.e2e-spec.ts` names it. Two kinds, each filed
- * under its monitor: the invitation to register (task 245.1), and the shared-figures copy gone stale (task 249.1) —
- * written by the database on a grant, a naming, a withdrawal, a revocation and a save or run of a named report.
+ * an api e2e run has no worker, so every row stays pending and `outbox.e2e-spec.ts` names it. Three kinds. Two are filed
+ * under the monitor: the invitation to register (task 245.1), and the shared-figures copy gone stale (task 249.1) —
+ * written by the database on a grant, a naming, a withdrawal, a revocation and a save or run of a named report. **The
+ * third, a change either side is told of (task 251.1), is filed under the company**, so a suite passes the company too.
  */
 export const deleteMonitorEventsOf = async (input: {
   /** A connection as `esg_migrator` — the only role holding DELETE on `audit.outbox_event`. */

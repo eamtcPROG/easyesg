@@ -47,6 +47,12 @@ export const MONITOR_REQUESTS_PATH = '/[locale]/(app)/(workspace)/monitor/reques
 /** S-47, the monitoring organization's progress board (task 251.2): a reminder sent changes when each row was reminded. */
 export const MONITOR_PROGRESS_PATH = '/[locale]/(app)/(workspace)/monitor/progress';
 
+/**
+ * S-16 — its four views and the two pages beneath them, under one segment (task 289). Revalidated as a `layout`, so an
+ * answer given over one tab also changes the counts the tabs carry and the page the relationship then has.
+ */
+export const ACCESS_LAYOUT_PATH = '/[locale]/(app)/(workspace)/organization/users';
+
 /** S-06's index. Creating a report changes what it shows. */
 export const REPORTS_PATH = '/[locale]/(app)/(workspace)/reports';
 

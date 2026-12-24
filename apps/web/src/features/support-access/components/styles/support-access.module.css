@@ -1,25 +1,218 @@
-/* The support-access banners (task 67.9): a stack under the global tier, each banner spanning the page. */
+/* What support is doing here, on every signed-in screen (tasks 67.9, 288; UX-124): a slim bar under the band while access
+   runs, and a card at the foot of the window's end for a request that waits. */
 
-.banners {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-5) 0;
+/* ── Access running now ── */
+
+/* Three places: the mark, what is said, and its one control at the end — which keeps to the first line however many lines
+   the words take, a language's or an open reason's. */
+.bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--space-4);
+  padding: var(--space-3) var(--page-gutter);
+  border-block-end: 1px solid var(--border-default);
+  background: var(--state-ok-tint);
+  color: var(--text-body);
+  font: 400 14px/20px var(--font-text);
+
+  /* The bar's one control is a row's height rather than a form's. */
+  --button-block-size: var(--list-row-control-size);
+  /* What brings a line of text level with that control. */
+  --bar-line-inset: calc((var(--list-row-control-size) - 20px) / 2);
 }
 
+.barSay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  min-inline-size: 0;
+  padding-block: var(--bar-line-inset);
+}
+
+.bar p {
+  margin: 0;
+}
+
+.barIcon {
+  flex-shrink: 0;
+  inline-size: 18px;
+  block-size: 18px;
+  margin-block-start: calc(var(--bar-line-inset) + 1px);
+  color: var(--state-ok);
+}
+
+.bar .barTitle {
+  color: var(--text-default);
+  font-weight: 600;
+}
+
+.barTicket > summary {
+  cursor: pointer;
+}
+
+/* The word is the ticket's label, and only its reference is drawn as a link. **The label is the body colour, not
+   `--text-muted`**, which on a tint is under 4.5:1 (`tokens.css`). */
+.barReference {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Open, it takes a line of its own beneath the bar's, so the reason has the page's width to be read in. */
+.barTicket[open] {
+  order: 1;
+  flex-basis: 100%;
+}
+
+.barEnd > p {
+  padding-block: var(--bar-line-inset);
+}
+
+/* On a phone the control follows the words, under them. */
+@media (max-width: 39.9375rem) {
+  .bar {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .barEnd {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* ── A request that waits ── */
+
+.requests {
+  position: fixed;
+  inset-block-end: calc(var(--cookie-banner-block-size, 0px) + var(--space-5));
+  inset-inline-end: var(--space-5);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  inline-size: min(26rem, 100vw - 2 * var(--space-5));
+  /* On a window shorter than the card it scrolls inside itself, and its answers stay reachable. */
+  max-block-size: calc(100dvh - var(--cookie-banner-block-size, 0px) - 2 * var(--space-5));
+  overflow-y: auto;
+}
+
+.request {
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--state-attention);
+  border-radius: var(--radius-2);
+  background: var(--surface-default);
+  box-shadow: var(--elevation-2);
+}
+
+.requestHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  background: var(--state-attention-tint);
+}
+
+.requestIcon {
+  flex-shrink: 0;
+  inline-size: 18px;
+  block-size: 18px;
+  margin-block-start: 2px;
+  color: var(--state-attention);
+}
+
+.requestTitle {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--text-default);
+  font: 600 15px/21px var(--font-text);
+  overflow-wrap: anywhere;
+}
+
+.requestFold {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  margin-block: -3px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-1);
+  background: none;
+  color: var(--text-default);
+  cursor: pointer;
+}
+
+.requestFold svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.requestBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  color: var(--text-body);
+  font: 400 14px/20px var(--font-text);
+}
+
+.requestBody[hidden] {
+  display: none;
+}
+
+.requestBody p {
+  margin: 0;
+}
+
+.requestBody .requestLapse {
+  color: var(--text-muted);
+  font: 400 13px/18px var(--font-text);
+}
+
+/* ── Both ── */
+
 .details {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-1) var(--space-3);
-  margin: var(--space-2) 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin: 0;
+}
+
+.detail {
+  display: flex;
+  gap: var(--space-3);
+  min-inline-size: 0;
 }
 
 .details dt {
+  flex-shrink: 0;
   color: var(--text-muted);
 }
 
 .details dd {
+  min-inline-size: 0;
   margin: 0;
+  color: var(--text-default);
+  overflow-wrap: anywhere;
+}
+
+.bar .details dt {
+  color: var(--text-body);
+}
+
+/* In the card the terms are a column and the values another, one fact to a line. */
+.requestBody .details {
+  flex-direction: column;
+}
+
+.requestBody .details dt {
+  inline-size: 6rem;
 }
 
 .controls {
@@ -28,8 +221,13 @@
   gap: var(--space-2);
 }
 
+/* The refusal beside the thing refused, then the grant, which takes what is left. */
 .buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-3);
+}
+
+.buttons > :last-child {
+  flex: 1;
 }

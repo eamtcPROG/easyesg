@@ -3,7 +3,7 @@ import { COMPLETION_STATUS } from '@api/modules/core/validation/models/roll-up.m
 import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import { SHARED_REPORT_STATE, type SharedReport } from '../models/shared-copy.model';
 import { aReportRequest } from '../testing/monitor.fakes';
-import { FakeFigureVocabulary, FakePortfolioReads, listingOf } from '../testing/portfolio.fakes';
+import { FakeFigureVocabulary, FakePortfolioReads, FakePrecision, listingOf } from '../testing/portfolio.fakes';
 import { ReadCombinedFigures } from './read-combined-figures.use-case';
 
 const NOW = new Date('2027-01-15T10:00:00.000Z');
@@ -50,7 +50,7 @@ const read = (input: { limits?: Map<string, readonly string[]> } = {}) => {
   const { requests, reads } = world();
   return {
     reads,
-    use: new ReadCombinedFigures(listingOf({ requests, limits: input.limits, now: NOW }), reads, new FakeFigureVocabulary()),
+    use: new ReadCombinedFigures(listingOf({ requests, limits: input.limits, now: NOW }), reads, new FakeFigureVocabulary(), new FakePrecision(), new FakePrecision()),
   };
 };
 
@@ -61,7 +61,7 @@ describe('ReadCombinedFigures (task 250.2; FR-224)', () => {
     expect(figures.year).toBe(2026);
     expect(figures.rows.map((row) => row.clientName)).toEqual(['Alfa SA', 'Zeta SRL']);
     expect(figures.columns).toHaveLength(7);
-    expect(figures.totals[0]).toEqual([{ unit: 'tCO2e', value: '10', rows: 2, draftRows: 1, fromDrafts: '4' }]);
+    expect(figures.totals[0]).toEqual([{ unit: 'tCO2e', value: '10', places: 2, rows: 2, draftRows: 1, fromDrafts: '4' }]);
   });
 
   it('shows the year asked, and a member the copy holds is offered and may be shown (AC-1)', async () => {
@@ -93,7 +93,7 @@ describe('ReadCombinedFigures (task 250.2; FR-224)', () => {
 
   it('answers no year and no rows where nothing is shared, without reading figures', async () => {
     const reads = new FakePortfolioReads();
-    const use = new ReadCombinedFigures(listingOf({ requests: [aReportRequest()], now: NOW }), reads, new FakeFigureVocabulary());
+    const use = new ReadCombinedFigures(listingOf({ requests: [aReportRequest()], now: NOW }), reads, new FakeFigureVocabulary(), new FakePrecision(), new FakePrecision());
     expect(await use.execute(administrator)).toMatchObject({ years: [], year: null, rows: [] });
     expect(reads.asked).toEqual([]);
   });

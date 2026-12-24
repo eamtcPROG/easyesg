@@ -56,7 +56,7 @@ const sessionWith = (overrides: Partial<SessionPayload> = {}): SessionPayload =>
   refreshToken: 'refresh-token-1',
   refreshTokenExpiresAt: Date.now() + 7 * DAY_MS,
   remembered: true,
-  account: { id: 'a', email: 'ana@example.md', displayName: 'Ana Popescu', monogram: 'AP', locale: 'ro', status: 'active' },
+  account: { id: 'a', email: 'ana@example.md', displayName: 'Ana Popescu', monogram: 'AP', locale: 'ro', status: 'active', appearance: 'automatic' },
   ...overrides,
 });
 

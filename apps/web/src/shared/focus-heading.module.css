@@ -1,0 +1,52 @@
+/* The one-card layout's title (task 287), from the canvas's identity boards. */
+
+.heading {
+  margin: 0 0 var(--space-6);
+}
+
+.title {
+  margin: 0;
+  color: var(--text-default);
+  text-wrap: balance;
+  /* A word too long for the column breaks rather than pushing it sideways — the +40% harness's run of padding. */
+  overflow-wrap: break-word;
+}
+
+.lede {
+  margin: var(--space-3) 0 0;
+  color: var(--text-body);
+  overflow-wrap: break-word;
+}
+
+/* The title at the start and the leaf at the end, both on the card's top edge; the title keeps a gap of its own above
+   it, so a title of any length stays clear of the card. */
+.standing {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.words {
+  flex: 1;
+  min-inline-size: 0;
+  padding-block-end: 20px;
+}
+
+.figure {
+  flex: none;
+  inline-size: auto;
+  block-size: clamp(112px, 12vw, 136px);
+  margin-inline-end: 20px;
+}
+
+/* On the narrowest phones the inset goes to the title, whose longest word — *Приглашение* — broke in two beside it. */
+@media (max-width: 22.4375rem) {
+  .standing {
+    gap: var(--space-3);
+  }
+
+  .figure {
+    margin-inline-end: 0;
+  }
+}

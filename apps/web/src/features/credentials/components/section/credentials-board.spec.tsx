@@ -190,7 +190,7 @@ describe('CredentialsBoard', () => {
   it('names what happened when the recovery codes run out, and offers the fix once', () => {
     draw({ ...READY, factor: { status: SECTION_READ.READY, value: { enrolled: true, recoveryCodesRemaining: 0, enrolmentPromptDismissed: false } } });
 
-    const notice = screen.getByRole('status');
+    const notice = screen.getByRole('alert');
     expect(notice).toHaveTextContent(copy.factor.noCodesTitle);
     expect(notice).toHaveTextContent(copy.factor.noCodesBody);
     // The re-issue lives INSIDE the warning and nowhere else while it stands: the row's own trigger steps aside.
@@ -270,14 +270,19 @@ describe('CredentialsBoard', () => {
     const factor = region(copy.factor.heading);
     const steps = () => within(factor).getByRole('list', { name: copy.factor.stepsEnrolment });
     const current = () => within(steps()).getByRole('listitem', { current: 'step' });
+    const heading = (name: string) => within(factor).getByRole('heading', { name, level: 3 });
 
     await user.click(within(factor).getByRole('button', { name: copy.factor.enable }));
     expect(within(steps()).getAllByRole('listitem')).toHaveLength(3);
     expect(current()).toHaveTextContent(copy.factor.stepConfirm);
+    // The trigger left with the row at rest, so focus is handed to the step rather than dropped at the page's top.
+    expect(within(factor).queryByRole('button', { name: copy.factor.enable })).toBeNull();
+    expect(heading(copy.factor.beginHeading)).toHaveFocus();
+    expect(within(factor).getByRole('heading', { name: copy.factor.needs.heading })).toBeVisible();
 
     await user.type(within(factor).getByLabelText(/Parola actuală/u), 'Parola-Veche-1');
     await user.click(within(factor).getByRole('button', { name: copy.factor.beginSubmit }));
-    expect(await within(factor).findByText(copy.factor.secretHeading)).toBeVisible();
+    expect(await within(factor).findByRole('heading', { name: copy.factor.scanHeading, level: 3 })).toHaveFocus();
     expect(current()).toHaveTextContent(copy.factor.stepAuthenticator);
 
     await user.click(within(factor).getByRole('button', { name: copy.factor.copyKey }));
@@ -288,6 +293,11 @@ describe('CredentialsBoard', () => {
     await user.click(within(factor).getByRole('button', { name: copy.factor.confirm }));
     expect(await within(factor).findByText(codes[0] ?? '')).toBeVisible();
     expect(current()).toHaveTextContent(copy.factor.stepCodes);
+    expect(heading(copy.factor.codesHeading)).toHaveFocus();
+    // Said before the codes, and nothing but putting them away leaves the step.
+    const once = within(factor).getByText(copy.factor.codesOnceTitle);
+    expect(once.compareDocumentPosition(within(factor).getByText(codes[0] ?? ''))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(factor).queryByRole('button', { name: copy.factor.abandon })).toBeNull();
 
     await user.click(within(factor).getByRole('button', { name: copy.factor.copyCodes }));
     expect(await navigator.clipboard.readText()).toBe(codes.join('\n'));
@@ -299,5 +309,20 @@ describe('CredentialsBoard', () => {
       `${copy.factor.codesFileHeading}\r\n${copy.factor.codesFileNote}\r\n\r\n${codes.join('\r\n')}\r\n`,
     );
     click.mockRestore();
+
+    await user.click(within(factor).getByRole('button', { name: copy.factor.codesDone }));
+    expect(within(factor).queryByText(codes[0] ?? '')).toBeNull();
+    expect(within(factor).getByRole('heading', { name: copy.factor.heading, level: 2 })).toHaveFocus();
+  });
+
+  it('leaves focus on the trigger of another row, opened while a step was open', async () => {
+    const user = userEvent.setup();
+    draw({ ...READY, factor: { status: SECTION_READ.READY, value: { enrolled: false, recoveryCodesRemaining: 0, enrolmentPromptDismissed: false } } });
+
+    await user.click(within(region(copy.factor.heading)).getByRole('button', { name: copy.factor.enable }));
+    const change = within(region(copy.password.heading)).getByRole('button', { name: copy.password.change });
+    await user.click(change);
+
+    expect(change).toHaveFocus();
   });
 });

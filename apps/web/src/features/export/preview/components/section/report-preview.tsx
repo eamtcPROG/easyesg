@@ -1,4 +1,4 @@
-import { DocumentFrame, DocumentPages, DocumentShell } from '@easyesg/ui';
+import { DocumentFrame, DocumentShell } from '@easyesg/ui';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { WIZARD_MESSAGES } from '@/features/wizard/components/shared/wizard-messages';
@@ -10,6 +10,7 @@ import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
 import { PREVIEW_FRAME, documentAddress, documentPages, previewLanguage } from '../../tools/preview';
 import { PreviewBar } from '../bar/preview-bar';
 import { PreviewHeading } from '../heading/preview-heading';
+import { PreviewPages } from '../pages/preview-pages';
 import { PREVIEW_MESSAGES } from '../shared/preview-messages';
 import { PreviewNotPermitted } from '../states/preview-not-permitted';
 import { PreviewRefused } from '../states/preview-refused';
@@ -60,14 +61,15 @@ export async function ReportPreview({
       heading={<PreviewHeading reportId={reportId} language={read.mayPreview ? language : null} />}
       pages={
         read.mayPreview ? (
-          <DocumentPages
-            label={t('pages')}
+          // Keyed as the frame is: another language is another document, read from its first page.
+          <PreviewPages
+            key={language}
             document={document}
-            frame={PREVIEW_FRAME}
-            pages={documentPages({
+            groups={documentPages({
               modules: read.modules,
               scope: read.report.scope,
               pageName: (page) => t(`pageNames.${page}`),
+              groupName: (group) => tWizard(`rail.groups.${group}`),
               // The bare name: the list shows the module's reference beside it.
               moduleName: (module) => moduleName(tWizard, module) ?? module,
             })}

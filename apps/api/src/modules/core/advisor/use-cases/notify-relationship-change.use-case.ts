@@ -13,18 +13,23 @@ import type { RelationshipChange } from '../interfaces/relationship-announcement
 import type { RelationshipNoticeParties, RelationshipNoticeParty } from '../interfaces/relationship-notice-parties.interface';
 
 /**
- * Where each side's notice opens (S-26's destinations, UX-63): the client's S-16, whose *Advisor access* region lists the
- * firm — a request with its review dialogue open, at the address S-16 gives it — and the firm's S-40.
+ * Where each side's notice opens (S-26's destinations, UX-63): the client's S-16 *Advisors* view, which lists the firm —
+ * a request with its review dialogue open, at the address S-16 gives it, and a grant about to run out on the firm's own
+ * page, where its last day is changed (task 289) — and the firm's S-40.
  */
 const LINK_OF_SIDE: Readonly<Record<RelationshipNoticeSide, string>> = {
-  [RELATIONSHIP_NOTICE_SIDE.CLIENT]: '/organization/users',
+  [RELATIONSHIP_NOTICE_SIDE.CLIENT]: '/organization/users/advisors',
   [RELATIONSHIP_NOTICE_SIDE.FIRM]: '/clients',
 };
 
-const linkOf = (input: { readonly side: RelationshipNoticeSide; readonly change: RelationshipChange }): string =>
-  input.side === RELATIONSHIP_NOTICE_SIDE.CLIENT && input.change.notice === RELATIONSHIP_NOTICE.REQUESTED
-    ? `${LINK_OF_SIDE[input.side]}?panel=review&relationship=${encodeURIComponent(input.change.relationshipId)}`
-    : LINK_OF_SIDE[input.side];
+const linkOf = (input: { readonly side: RelationshipNoticeSide; readonly change: RelationshipChange }): string => {
+  const link = LINK_OF_SIDE[input.side];
+  if (input.side === RELATIONSHIP_NOTICE_SIDE.FIRM) return link;
+  const relationship = encodeURIComponent(input.change.relationshipId);
+  if (input.change.notice === RELATIONSHIP_NOTICE.REQUESTED) return `${link}?panel=review&relationship=${relationship}`;
+  if (input.change.notice === RELATIONSHIP_NOTICE.EXPIRING) return `${link}/${relationship}`;
+  return link;
+};
 
 export interface NotifyRelationshipChangeCommand {
   readonly change: RelationshipChange;

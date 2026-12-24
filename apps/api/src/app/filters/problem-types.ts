@@ -228,6 +228,11 @@ export const ProblemType = {
    *  stored (§12.5.6's task-259 row). It answered `internal` until then — the parser's refusal reached the filter as an
    *  unexpected error. Its own slug because its way out is to send less, which no other refusal says. */
   PayloadTooLarge: 'payload-too-large',
+  /** Task 292: the platform's own address search could not be asked (§12.5.6's task-292 row (8)). Its own slug, since a
+   *  site's card says which of its two helps is missing and that the fields are filled by hand. */
+  AddressSearchUnavailable: 'address-search-unavailable',
+  /** Task 292: this environment holds no map to place a site on — the other of the two (§12.5.6's task-292 row (8)). */
+  MapUnavailable: 'map-unavailable',
   RateLimited: 'rate-limited',
   Internal: 'internal',
 } as const;

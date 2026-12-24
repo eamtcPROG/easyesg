@@ -208,6 +208,8 @@ export interface DisclosureField {
    * disclosures — B3's total and intensity — lists no derivation input a screen could infer it from.
    */
   readonly derived: boolean;
+  /** Whether that figure is what `derivedFrom` names, added up (task 290; `isSum`) — `false` wherever `derived` is. */
+  readonly summed: boolean;
   /**
    * What a computed figure is worked out from, for the screen to name while it cannot yet be (task 254; FR-29, UC-27) —
    * each operand the reporter answers, a disclosure by its label and module, an input by its key. Empty for a figure the
@@ -293,9 +295,9 @@ export interface DisclosureField {
    * The units the standard admits for this element (task 91.4; UX-14).
    *
    * **Empty is *EFRAG states none*, and the two branches UX-14 names are `length` rather than a
-   * flag**: one code is a unit the field *shows*, several are a list it *asks* from. 38 of the 78
-   * quantitative elements carry any — B4's three emissions take `kg` or `t`, B3's total energy is
-   * fixed at `MWh`, and its two fuel breakdowns state nothing at all.
+   * flag**: one code is a unit the field *shows*, several are a list it *asks* from. 40 of the 78
+   * quantitative elements carry any — B4's three emissions take `kg` or `t`, B3's energy is fixed at
+   * `MWh` throughout, and a headcount or a ratio carries none.
    *
    * Distinct from `unitCode` beside it, which is what a stored row *holds*: this is what it may.
    */
@@ -365,6 +367,8 @@ export interface DerivationSource {
   readonly label: string | null;
   /** The module whose step asks a disclosure; `null` for an input, which is on the figure's own step. */
   readonly module: string | null;
+  /** The breakdown member a disclosure is read at (task 290); `null` where it is read at the figure's own row. */
+  readonly dimensionKey: string | null;
 }
 
 /**

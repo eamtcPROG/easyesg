@@ -45,7 +45,7 @@ const draw = (node: ReactNode) =>
  * row ⋯'s since 19 Oct 2026, and `report-row-menu.spec.tsx` holds it.
  */
 describe('a filed row on S-06', () => {
-  it('names the day it was filed as the mark records it, and counts its finished files beneath', () => {
+  it('names the day it was filed as the mark records it, and counts its finished files beside it', () => {
     draw(<ReportState row={ROW} />);
 
     expect(screen.getByText('Depus la 19 mai 2026')).toBeInTheDocument();
@@ -58,7 +58,7 @@ describe('a filed row on S-06', () => {
     expect(screen.getByText('1 export')).toBeInTheDocument();
   });
 
-  it('draws an unfiled row as its status’s word alone', () => {
+  it('draws an unfiled row’s status as its word, with no count of files', () => {
     draw(<ReportState row={{ ...ROW, status: REPORT_STATUS.READY_TO_FILE, filed: null }} />);
 
     expect(screen.getByText('Gata de depunere')).toBeInTheDocument();

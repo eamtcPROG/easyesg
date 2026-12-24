@@ -4,22 +4,27 @@ import type { ProgressBoard, ProgressEntry } from '@easyesg/contracts';
 import {
   Callout,
   COLUMN_SIZE,
-  SORT_DIRECTION,
   StatusChip,
   toPageSize,
   type DataTableColumn,
 } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState, useTransition } from 'react';
-import { Link, useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { calendarDay } from '@/lib/legal-date';
 import type { Notice } from '@/lib/notice';
 import { ROUTES, withQuery } from '@/lib/routes';
+import { CompletionPercent } from '@/shared/completion-percent';
 import { IndexView } from '@/shared/index-view';
 import { ListSearch } from '@/shared/list-search';
+import { useWorkbookExport } from '@/shared/use-workbook-export';
+import { saveMonitorWorkbook } from '../../../shared/save-monitor-workbook';
+import { MonitorExportNotice } from '../../../shared/monitor-export-notice';
 import {
+  PROGRESS_EXPORT_NAME,
+  PROGRESS_EXPORT_PATH,
   STATE_FILTER_ANY,
-  STATE_TONE,
+  STATE_MEANING,
   applyProgressView,
   mayOpenReport,
   progressViewQuery,
@@ -49,8 +54,11 @@ const PROGRESS_COLUMN = {
 
 type ProgressColumnKey = (typeof PROGRESS_COLUMN)[keyof typeof PROGRESS_COLUMN];
 
-const FIXED_SORT = { column: PROGRESS_COLUMN.DUE, direction: SORT_DIRECTION.ASCENDING } as const;
-const KEEP_ORDER = (): void => undefined;
+/** The board whole, every row the reader may see, whatever the facet and the search hold (task-250 row (9)). */
+const saveProgress = saveMonitorWorkbook({ path: PROGRESS_EXPORT_PATH, fallbackName: PROGRESS_EXPORT_NAME });
+
+/** The element saying a row's company has chosen no report yet, which its waiting control points at. */
+const notNamedId = (entry: ProgressEntry): string => `${entry.request.id}-not-named`;
 
 /**
  * S-47's list (task 250.1; FR-223; UC-228, UC-232; `design_spec.md` S-47), the Index skeleton S-46 is: the counts of each
@@ -71,6 +79,7 @@ export function MonitorProgressList({ board, view }: { readonly board: ProgressB
   const [, startNavigation] = useTransition();
   const [notice, setNotice] = useState<Notice | null>(null);
   const { panel } = useProgressPanel();
+  const workbook = useWorkbookExport(saveProgress);
   const page = useMemo(() => applyProgressView({ entries: board.entries, view }), [board.entries, view]);
   const remindable = useMemo(() => remindableEntries(board.entries), [board.entries]);
 
@@ -89,13 +98,14 @@ export function MonitorProgressList({ board, view }: { readonly board: ProgressB
       {
         key: PROGRESS_COLUMN.CLIENT,
         header: t('columns.client'),
-        cell: (entry) => <span>{entry.request.clientName}</span>,
+        cell: (entry) => <span className={styles.name}>{entry.request.clientName}</span>,
       },
       {
         key: PROGRESS_COLUMN.YEAR,
         header: t('columns.year'),
+        size: COLUMN_SIZE.FIT,
         // A year is text, never a number ICU would separate.
-        cell: (entry) => <span className="t-numeric">{String(entry.request.fiscalYear)}</span>,
+        cell: (entry) => <span className={styles.year}>{String(entry.request.fiscalYear)}</span>,
       },
       {
         key: PROGRESS_COLUMN.SCOPE,
@@ -105,16 +115,20 @@ export function MonitorProgressList({ board, view }: { readonly board: ProgressB
       {
         key: PROGRESS_COLUMN.DUE,
         header: t('columns.due'),
-        cell: (entry) => (
-          <span className="t-numeric">{format.dateTime(calendarDay(entry.request.dueDate), 'calendar')}</span>
-        ),
+        size: COLUMN_SIZE.FIT,
+        cell: (entry) => <span>{format.dateTime(calendarDay(entry.request.dueDate), 'calendar')}</span>,
       },
       {
         key: PROGRESS_COLUMN.STATE,
         header: t('columns.state'),
         cell: (entry) => (
           <span className={styles.state}>
-            <StatusChip tone={STATE_TONE[entry.state]}>{t(`state.${entry.state}`)}</StatusChip>
+            <StatusChip meaning={STATE_MEANING[entry.state]}>{t(`state.${entry.state}`)}</StatusChip>
+            {mayOpenReport(entry) ? null : (
+              <span id={notNamedId(entry)} className={`t-caption ${styles.muted}`}>
+                {t('notNamed')}
+              </span>
+            )}
             {entry.remindedAt === null ? null : (
               <span className={`t-caption ${styles.muted}`}>
                 {t('reminded', { date: format.dateTime(entry.remindedAt, 'short') })}
@@ -130,23 +144,21 @@ export function MonitorProgressList({ board, view }: { readonly board: ProgressB
           entry.completionPercent === null || entry.figuresFrom === null ? (
             <span className={styles.muted}>{t('completion.none')}</span>
           ) : (
-            <span className={styles.completion}>
-              <span className="t-numeric">{format.number(entry.completionPercent / 100, 'percent')}</span>
-              <span className={`t-caption ${styles.muted}`}>{t(`completion.from.${entry.figuresFrom}`)}</span>
-            </span>
+            <CompletionPercent percent={entry.completionPercent} note={t(`completion.from.${entry.figuresFrom}`)} />
           ),
       },
       {
         key: PROGRESS_COLUMN.ACTIONS,
         header: t('columns.actions'),
         size: COLUMN_SIZE.FIT,
-        cell: (entry) =>
-          mayOpenReport(entry) ? (
-            <MonitorProgressOpen
-              clientOrganizationId={entry.request.clientOrganizationId}
-              client={entry.request.clientName}
-            />
-          ) : null,
+        cell: (entry) => (
+          <MonitorProgressOpen
+            clientOrganizationId={entry.request.clientOrganizationId}
+            client={entry.request.clientName}
+            // The words beneath the state say why the control waits.
+            unavailable={mayOpenReport(entry) ? null : { describedBy: notNamedId(entry) }}
+          />
+        ),
       },
     ],
     [format, t],
@@ -159,20 +171,23 @@ export function MonitorProgressList({ board, view }: { readonly board: ProgressB
           {notice.body}
         </Callout>
       )}
+      <MonitorExportNotice workbook={workbook} />
       <MonitorProgressCounts counts={board.counts} />
-      <p className={`t-body ${styles.sibling}`}>
-        <Link href={ROUTES.MONITOR_FIGURES}>{t('toFigures')}</Link>
-      </p>
-      <ListSearch value={view.q} label={t('searchLabel')} onSearchAction={(q) => setView({ q })} />
-      <MonitorProgressToolbar view={view} remindable={remindable.length > 0} onViewChangeAction={setView} />
 
       <IndexView<ProgressEntry, ProgressColumnKey>
+        toolbar={
+          <MonitorProgressToolbar
+            search={<ListSearch value={view.q} label={t('searchLabel')} onSearchAction={(q) => setView({ q })} />}
+            view={view}
+            workbook={workbook}
+            remindable={remindable.length > 0}
+            onViewChangeAction={setView}
+          />
+        }
         page={page}
         caption={t('caption')}
         columns={columns}
         rowKey={(entry) => entry.request.id}
-        sort={FIXED_SORT}
-        onSortChange={KEEP_ORDER}
         onPageChange={(next) => setView({ page: next })}
         onPageSizeChange={(size) => setView({ pageSize: toPageSize(size) })}
         empty={{

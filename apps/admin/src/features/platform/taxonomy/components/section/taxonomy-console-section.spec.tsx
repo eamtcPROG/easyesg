@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import type { TaxonomyConsole } from '@easyesg/contracts';
 import { ro } from '~/test/whole-catalogue';
 import { CONSOLE_LOCALE, CONSOLE_TIME_ZONE, formats } from '~/i18n';
+import { TAXONOMY_VIEW, type TaxonomyView } from '../../tools/taxonomy-search';
 import { TaxonomyConsoleSection } from './taxonomy-console-section';
 
 /**
@@ -16,14 +17,26 @@ import { TaxonomyConsoleSection } from './taxonomy-console-section';
  *
  * A write stays busy until the console read lands and for nothing else: that read brings the revision the next press
  * must carry. A run's start waits for no read at all.
+ *
+ * **What a write changes on another view is read when that view is next opened** (task 294): only the open view is
+ * mounted. The cache here keeps an answer until something says it is old, so what is read again is what a write said so
+ * about, and not what a view reads each time it opens.
  */
 const mocks = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), navigate: vi.fn() }));
 
 vi.mock('~/realm/api/api-client', () => ({ api: { get: mocks.get, post: mocks.post, put: mocks.put } }));
-vi.mock('@tanstack/react-router', () => ({
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
   useLocation: () => ({ href: '/taxonomy' }),
   useNavigate: () => mocks.navigate,
   Link: ({ children }: { readonly children: ReactNode }) => <span>{children}</span>,
+}));
+vi.mock('~/shared/console-link', () => ({
+  ConsoleLink: ({ href, children, ...rest }: { readonly href: string; readonly children: ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
 }));
 
 /** jsdom implements none of these, and Radix Select calls them while opening (`form-select.spec.tsx`'s stubs). */
@@ -39,6 +52,8 @@ const NEWER = '2027-01-01';
 const CONSOLE = '/admin/taxonomy';
 const EXPOSURE = '/admin/taxonomy/exposure';
 const PROPOSAL = `/admin/taxonomy/mappings/${FROM}/${TO}/proposal`;
+const LABELS = `/admin/taxonomy/label-diff/${FROM}/${TO}?locale=ro`;
+const RUNS = '/admin/taxonomy/migration-runs';
 const PREVIEW = '/admin/taxonomy/migration-runs/preview';
 
 const consoleAt = (revision: number, over: Partial<TaxonomyConsole> = {}): TaxonomyConsole => ({
@@ -58,8 +73,15 @@ const OPENING: Readonly<Record<string, unknown>> = {
   [CONSOLE]: consoleAt(4),
   [EXPOSURE]: { newest: TO, versions: [], organizations: [] },
   [PROPOSAL]: { from: FROM, to: TO, determination: 'compatible', fields: [] },
-  [`/admin/taxonomy/label-diff/${FROM}/${TO}?locale=ro`]: { from: FROM, to: TO, locale: 'ro', official: true, entries: [] },
-  '/admin/taxonomy/migration-runs': { runs: [] },
+  [LABELS]: { from: FROM, to: TO, locale: 'ro', official: true, entries: [] },
+  [RUNS]: { runs: [] },
+};
+
+/** What each view asks for as it opens over an empty cache, the exposure read on request beside the runs'. */
+const READS: Readonly<Record<TaxonomyView, readonly string[]>> = {
+  [TAXONOMY_VIEW.VERSIONS]: [CONSOLE],
+  [TAXONOMY_VIEW.MAPPING]: [CONSOLE, LABELS, PROPOSAL],
+  [TAXONOMY_VIEW.RUNS]: [CONSOLE, EXPOSURE, RUNS],
 };
 
 /** The reads asked for since `hold`, and the way to let one go. */
@@ -79,21 +101,32 @@ const land = async (path: string, value: unknown) => {
 const words = ro.platform.taxonomy;
 const region = (title: string) => screen.getByRole('region', { name: title });
 
-async function openScreen() {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  render(
+/** The screen at `view`, every read that view has answered, and the way to its other views. */
+async function openScreen(view: TaxonomyView) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } },
+  });
+  const at = (open: TaxonomyView) => (
     <IntlProvider locale={CONSOLE_LOCALE} messages={ro} formats={formats} timeZone={CONSOLE_TIME_ZONE}>
       <QueryClientProvider client={queryClient}>
-        <TaxonomyConsoleSection search={{ from: FROM, to: TO }} onSearchChange={() => undefined} />
+        <TaxonomyConsoleSection
+          search={open === TAXONOMY_VIEW.VERSIONS ? {} : { view: open, from: FROM, to: TO }}
+          onSearchChange={() => undefined}
+        />
       </QueryClientProvider>
-    </IntlProvider>,
+    </IntlProvider>
   );
   const user = userEvent.setup();
-  // The exposure is read too, so every read the screen has is one a write could wait for.
-  await user.click(await screen.findByRole('button', { name: words.exposure.read }));
-  await waitFor(() => expect(mocks.get).toHaveBeenCalledTimes(Object.keys(OPENING).length));
+  const readExposure = async () => user.click(await screen.findByRole('button', { name: words.exposure.read }));
+  const { rerender } = render(at(view));
+  if (view === TAXONOMY_VIEW.RUNS) await readExposure();
+  await waitFor(() => expect(readAgain()).toEqual(READS[view].toSorted()));
   await settled();
-  return user;
+  const turnTo = async (next: TaxonomyView) => {
+    rerender(at(next));
+    await settled();
+  };
+  return { user, turnTo, readExposure };
 }
 
 const choose = async (input: { readonly user: ReturnType<typeof userEvent.setup>; readonly field: string; readonly option: string }) => {
@@ -111,7 +144,7 @@ beforeEach(() => {
 
 describe('A-04 · a write and the reads after it', () => {
   it('frees the mapping’s button on the console read alone, and publishes next against the revision it brought', async () => {
-    const user = await openScreen();
+    const { user } = await openScreen(TAXONOMY_VIEW.MAPPING);
     const publish = () => within(region(words.mapping.title)).getByRole('button', { name: words.mapping.publish });
     hold();
 
@@ -131,7 +164,7 @@ describe('A-04 · a write and the reads after it', () => {
 
   it('frees the adoption’s button on the console read alone, and adopts next against the revision it brought', async () => {
     mocks.post.mockResolvedValue(ok({ id: 'adopted' }));
-    const user = await openScreen();
+    const { user } = await openScreen(TAXONOMY_VIEW.VERSIONS);
     const form = within(region(words.adoption.title));
     const adopt = () => form.getByRole('button', { name: words.adoption.adopt });
     await choose({ user, field: words.adoption.version, option: TO });
@@ -154,19 +187,28 @@ describe('A-04 · a write and the reads after it', () => {
     await waitFor(() => expect(written()).toEqual([4, 5]));
   });
 
-  it('settles a registration on the console read, with what else it changed still being read', async () => {
+  it('settles a registration on the console read, and reads what else it changed when its view next opens', async () => {
     mocks.post.mockResolvedValue(ok({ id: 'registered' }));
-    const user = await openScreen();
+    const { user, turnTo, readExposure } = await openScreen(TAXONOMY_VIEW.RUNS);
+    await turnTo(TAXONOMY_VIEW.MAPPING);
+    await turnTo(TAXONOMY_VIEW.VERSIONS);
     const versions = within(region(words.versions.title));
     hold();
 
     await user.click(versions.getByRole('button', { name: words.versions.register }));
-    await waitFor(() => expect(readAgain()).toEqual([CONSOLE, EXPOSURE, PROPOSAL].toSorted()));
+    await waitFor(() => expect(readAgain()).toEqual([CONSOLE]));
     expect(versions.getByRole('button', { name: words.versions.register })).toHaveAttribute('aria-busy', 'true');
 
     await land(CONSOLE, consoleAt(4, { candidates: [] }));
     expect(versions.queryByRole('button', { name: words.versions.register })).not.toBeInTheDocument();
     expect(versions.getByText(words.versions.noCandidates)).toBeInTheDocument();
+
+    // The pair's label diff and the runs are as they were: a version registered changes neither.
+    await turnTo(TAXONOMY_VIEW.MAPPING);
+    expect(readAgain()).toEqual([CONSOLE, PROPOSAL].toSorted());
+    await turnTo(TAXONOMY_VIEW.RUNS);
+    await readExposure();
+    expect(readAgain()).toEqual([CONSOLE, EXPOSURE, PROPOSAL].toSorted());
   });
 
   it('goes to a started run’s page with nothing read again, and counts what a run reaches afresh next time', async () => {
@@ -176,7 +218,7 @@ describe('A-04 · a write and the reads after it', () => {
       ),
     );
     const previews = () => mocks.post.mock.calls.filter(([path]: string[]) => path === PREVIEW).length;
-    const user = await openScreen();
+    const { user } = await openScreen(TAXONOMY_VIEW.RUNS);
     const start = `Mutați rapoartele de la ${FROM} la ${TO}`;
     await user.click(screen.getByRole('button', { name: start }));
     const confirm = await screen.findByRole('button', { name: 'Mutați 3 rapoarte' });
@@ -196,7 +238,7 @@ describe('A-04 · a write and the reads after it', () => {
 
   it('counts what a run reaches afresh once the mapping that decides how it lands is published', async () => {
     mocks.post.mockResolvedValue(ok({ determination: 'compatible', reports: 3, organizations: 2, leftOut: 0 }));
-    const user = await openScreen();
+    const { user, turnTo } = await openScreen(TAXONOMY_VIEW.RUNS);
     const openStart = () => user.click(screen.getByRole('button', { name: `Mutați rapoartele de la ${FROM} la ${TO}` }));
     const cancel = () => user.click(screen.getByRole('button', { name: words.start.cancel }));
     const read = () => screen.findByRole('button', { name: 'Mutați 3 rapoarte' });
@@ -210,9 +252,11 @@ describe('A-04 · a write and the reads after it', () => {
     expect(mocks.post).toHaveBeenCalledTimes(1);
     await cancel();
 
+    await turnTo(TAXONOMY_VIEW.MAPPING);
     await user.click(within(region(words.mapping.title)).getByRole('button', { name: words.mapping.publish }));
     await waitFor(() => expect(mocks.put).toHaveBeenCalledTimes(1));
     await settled();
+    await turnTo(TAXONOMY_VIEW.RUNS);
     await openStart();
     await waitFor(() => expect(mocks.post).toHaveBeenCalledTimes(2));
   });

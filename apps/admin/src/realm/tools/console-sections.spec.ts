@@ -1,136 +1,98 @@
-import { describe, expect, it } from 'vitest';
 import { ADMIN_PERMISSION, ADMIN_ROLE } from '@easyesg/contracts';
-
-const EVERY_PERMISSION = Object.values(ADMIN_PERMISSION);
-import { Activity, Bell, Building2, ChartColumn, Inbox, KeyRound, Landmark, Languages, Layers, LifeBuoy, Search, SlidersHorizontal, UserCog } from 'lucide-react';
+import { Building2, Landmark, UserCog } from 'lucide-react';
+import { describe, expect, it } from 'vitest';
 import { CONSOLE_DESTINATIONS, consoleSectionsFor, type ConsoleDestinations } from './console-sections';
 
+const EVERY_PERMISSION = Object.values(ADMIN_PERMISSION);
+
 /**
- * The console nav's two rules (task 67.1): an operator sees their own realm's section, and a section
+ * The console nav's two rules (tasks 67.1, 294): an operator sees their own realm's groups, and a group
  * is drawn only when it has a destination that renders.
  *
  * **The billing label is cast**, because a destination's label is typed as a catalogue key and no
- * billing destination has one yet — the guarantee `console-sections.ts` states. The platform label
- * needs no cast since task 67.3 gave `organizations` its words. Section keys are asserted as literals: they
- * are the catalogue's `sections.*` keys, and a renamed value must fail here.
+ * billing destination has one yet — the guarantee `console-sections.ts` states. Section keys are asserted as literals:
+ * they are the catalogue's `sections.*` keys, and a renamed value must fail here.
  */
 const DESTINATIONS: ConsoleDestinations = {
-  platform: [{ href: '/organizations', label: 'destinations.organizations', icon: Building2 }],
+  support: [{ href: '/organizations', label: 'destinations.organizations', icon: Building2 }],
+  content: [],
+  standard: [],
+  administration: [{ href: '/accounts', label: 'destinations.accounts', icon: UserCog }],
   billing: [{ href: '/billing/reconciliation', label: 'destinations.reconciliation' as never, icon: Landmark }],
 };
 
+/** What an operator sees, as the headings and the addresses beneath each. */
+const drawn = (sections: ReturnType<typeof consoleSectionsFor>) =>
+  sections.map((section) => [section.key, section.items.map((item) => item.href)]);
+
 describe('consoleSectionsFor (§5.2)', () => {
-  it('shows a Platform Administrator the platform section, and only that', () => {
+  it('shows a Platform Administrator the platform’s groups that hold something, and no billing', () => {
     expect(
       consoleSectionsFor({ role: ADMIN_ROLE.PLATFORM_ADMINISTRATOR, permissions: EVERY_PERMISSION, destinations: DESTINATIONS }),
-    ).toEqual([{ key: 'platform', items: DESTINATIONS.platform }]);
+    ).toEqual([
+      { key: 'support', items: DESTINATIONS.support },
+      { key: 'administration', items: DESTINATIONS.administration },
+    ]);
   });
 
-  it('shows a Billing Operator the billing section, and only that', () => {
+  it('shows a Billing Operator the billing group, and only that', () => {
     expect(
       consoleSectionsFor({ role: ADMIN_ROLE.BILLING_OPERATOR, permissions: [], destinations: DESTINATIONS }),
     ).toEqual([{ key: 'billing', items: DESTINATIONS.billing }]);
   });
 
-  it('draws no section for a realm with no destination, even when the other realm has one', () => {
+  it('draws no group for a realm with no destination, even when the other realm has one', () => {
     expect(
       consoleSectionsFor({
         role: ADMIN_ROLE.BILLING_OPERATOR,
         permissions: [],
-        destinations: { platform: DESTINATIONS.platform, billing: [] },
+        destinations: { ...DESTINATIONS, billing: [] },
       }),
     ).toEqual([]);
   });
 
-  /**
-   * **The chrome carries what renders, pinned as of today.** A-02 is the first console screen to
-   * ship (task 67.3), so a Platform Administrator has one destination and a Billing Operator still
-   * none — the section a BO would see is empty, and an empty section is not drawn. The next screen to
-   * ship changes this assertion deliberately, with its own destination.
-   */
-  it('shows a Platform Administrator every platform screen that renders, and a Billing Operator nothing, as shipped', () => {
+  /** **The chrome carries what renders, as shipped**: the next screen changes this deliberately, with its destination. */
+  it('shows a Platform Administrator every platform screen in its four groups, and a Billing Operator nothing', () => {
     expect(
-      consoleSectionsFor({
-        role: ADMIN_ROLE.PLATFORM_ADMINISTRATOR,
-        permissions: EVERY_PERMISSION,
-        destinations: CONSOLE_DESTINATIONS,
-      }),
+      drawn(
+        consoleSectionsFor({
+          role: ADMIN_ROLE.PLATFORM_ADMINISTRATOR,
+          permissions: EVERY_PERMISSION,
+          destinations: CONSOLE_DESTINATIONS,
+        }),
+      ),
     ).toEqual([
-      {
-        key: 'platform',
-        items: [
-          {
-            href: '/organizations',
-            label: 'destinations.organizations',
-            icon: Building2,
-            permission: 'organizations.read',
-          },
-          { href: '/content', label: 'destinations.content', icon: Languages, permission: 'content.edit' },
-          { href: '/help-searches', label: 'destinations.helpSearches', icon: Search, permission: 'content.edit' },
-          { href: '/taxonomy', label: 'destinations.taxonomy', icon: Layers, permission: 'taxonomy.manage' },
-          { href: '/rules', label: 'destinations.rules', icon: SlidersHorizontal, permission: 'rules.manage' },
-          { href: '/metrics', label: 'destinations.metrics', icon: ChartColumn, permission: 'metrics.read' },
-          { href: '/accounts', label: 'destinations.accounts', icon: UserCog, permission: 'accounts.read' },
-          {
-            href: '/support-access',
-            label: 'destinations.supportAccess',
-            icon: LifeBuoy,
-            permission: 'support_access.read',
-          },
-          {
-            href: '/support-requests',
-            label: 'destinations.supportRequests',
-            icon: Inbox,
-            permission: 'support_requests.manage',
-          },
-          {
-            href: '/identity-providers',
-            label: 'destinations.identityProviders',
-            icon: KeyRound,
-            permission: 'identity_providers.manage',
-          },
-          {
-            href: '/notification-templates',
-            label: 'destinations.notificationCategories',
-            icon: Bell,
-            permission: 'notification_categories.manage',
-          },
-          {
-            href: '/legal-controller',
-            label: 'destinations.legalController',
-            icon: Landmark,
-            permission: 'legal_controller.manage',
-          },
-          {
-            href: '/platform-status',
-            label: 'destinations.platformStatus',
-            icon: Activity,
-            permission: 'platform_status.publish',
-          },
-        ],
-      },
+      ['support', ['/organizations', '/metrics', '/support-access', '/support-requests']],
+      ['content', ['/content', '/help-searches', '/notification-templates', '/platform-status']],
+      ['standard', ['/taxonomy', '/rules']],
+      ['administration', ['/accounts', '/identity-providers', '/legal-controller']],
     ]);
     expect(
       consoleSectionsFor({ role: ADMIN_ROLE.BILLING_OPERATOR, permissions: [], destinations: CONSOLE_DESTINATIONS }),
     ).toEqual([]);
   });
 
-  it('leaves out a destination the operator’s roles do not open, and the section when none is left (task 67.13)', () => {
-    const contentOnly = consoleSectionsFor({
-      role: ADMIN_ROLE.PLATFORM_ADMINISTRATOR,
-      permissions: [ADMIN_PERMISSION.CONTENT_EDIT],
-      destinations: CONSOLE_DESTINATIONS,
-    });
-    expect(contentOnly.flatMap((section) => section.items.map((item) => item.href))).toEqual(['/content', '/help-searches']);
+  /** A destination that asks for no permission would be shown to everybody, and its screen refuse most of them. */
+  it('asks a permission of every destination', () => {
+    const permissions = Object.values(CONSOLE_DESTINATIONS).flatMap((items) => items.map((item) => item.permission));
+    expect(permissions).toHaveLength(13);
+    expect(permissions).not.toContain(undefined);
+  });
 
-    const support = consoleSectionsFor({
-      role: ADMIN_ROLE.PLATFORM_ADMINISTRATOR,
-      permissions: [ADMIN_PERMISSION.ORGANIZATIONS_READ, ADMIN_PERMISSION.SUPPORT_ACCESS_READ],
-      destinations: CONSOLE_DESTINATIONS,
-    });
-    expect(support.flatMap((section) => section.items.map((item) => item.href))).toEqual([
-      '/organizations',
-      '/support-access',
+  it('leaves out a destination the operator’s roles do not open, and a group when none is left (task 67.13)', () => {
+    const permitted = (permissions: Parameters<typeof consoleSectionsFor>[0]['permissions']) =>
+      drawn(
+        consoleSectionsFor({
+          role: ADMIN_ROLE.PLATFORM_ADMINISTRATOR,
+          permissions,
+          destinations: CONSOLE_DESTINATIONS,
+        }),
+      );
+
+    expect(permitted([ADMIN_PERMISSION.CONTENT_EDIT])).toEqual([['content', ['/content', '/help-searches']]]);
+    expect(permitted([ADMIN_PERMISSION.ORGANIZATIONS_READ, ADMIN_PERMISSION.TAXONOMY_MANAGE])).toEqual([
+      ['support', ['/organizations']],
+      ['standard', ['/taxonomy']],
     ]);
   });
 });

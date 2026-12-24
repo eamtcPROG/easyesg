@@ -18,6 +18,7 @@ const field = (over: Partial<DisclosureField>): DisclosureField => ({
   dimensionLabel: null,
   origin: DISCLOSURE_ORIGIN.REPORTED,
   derived: false,
+  summed: false,
   derivedFrom: [],
   explanation: null,
   overriddenBy: null,

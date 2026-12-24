@@ -5,9 +5,5 @@ import { LegalControllerSection } from '../record/section/legal-controller-secti
  * regions** (`shell-composes-only`): the one record, which reads its own data and draws its own states.
  */
 export function LegalController() {
-  return (
-    <div className="flex flex-col gap-[var(--space-7)] p-[var(--space-6)]">
-      <LegalControllerSection />
-    </div>
-  );
+  return <LegalControllerSection />;
 }

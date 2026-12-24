@@ -8,28 +8,26 @@ import {
 } from '@easyesg/contracts';
 import { DateField, RadioGroup, Select, TextArea, TextField } from '@easyesg/ui';
 import { ANSWER_MAX_LENGTH, answerIsTooLong } from '@easyesg/validation';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState, type FocusEvent } from 'react';
-import { decimalForReading } from '@/lib/decimal-input';
 import { NumberField } from '@/shared/number-field';
 import {
-  BOOLEAN_CHOICE,
   COLUMN_OF_KIND,
   VALUE_COLUMN,
   draftOf,
   storedDraftOf,
   writeFor,
 } from '../../../tools/values';
-import { computedFigureOf, computedFigureWords } from '../../../tools/computed-figure';
-import { CHOICE_CONTROL, choiceOf } from '../../../tools/option-cards';
+import { CHOICE_CONTROL, choiceOf, isReadWhole } from '../../../tools/option-cards';
 import { FIELD_MESSAGES } from '../shared/step-messages';
 import { ChoiceSet } from './choice-set';
-import styles from '../styles/step.module.css';
+import { TickedChoices } from './ticked-choices';
 
 /**
- * The control for one field's kind — the slot §6.2's anatomy leaves open (task 35.2).
+ * The control for one field's kind — the slot §6.2's anatomy leaves open (task 35.2) — for an answer the reader may
+ * change. What an answer nobody can change here looks like is `field/field-answer.tsx`'s to choose (task 290).
  *
- * **Ten kinds, four controls, one commit rule.** A control commits on blur (FR-37, UX-34) — or, for
+ * **Ten kinds, one commit rule.** A control commits on blur (FR-37, UX-34) — or, for
  * a choice, on the choice — and only when the draft differs from what the field last committed, so
  * tabbing through a step writes nothing. The draft is the input's own `useState`: one value nothing
  * else moves with, which is the case the reducer rule leaves to a single state.
@@ -67,14 +65,12 @@ import styles from '../styles/step.module.css';
  */
 export function DisclosureControl({
   field,
-  readOnly,
   labelledBy,
   describedBy,
   unit,
   onCommit,
 }: {
   readonly field: DisclosureFieldShape;
-  readonly readOnly: boolean;
   /** The id of the visible label the input is named by. */
   readonly labelledBy: string;
   /**
@@ -87,7 +83,6 @@ export function DisclosureControl({
   readonly onCommit: (write: DisclosureValueWrite) => void;
 }) {
   const t = useTranslations(FIELD_MESSAGES);
-  const format = useFormatter();
   // One value, because its three parts move together (the reducer rule): `draft` is what the input
   // shows, `committed` is what this control last sent, `server` is what the field arrived holding.
   // A blur with `draft === committed` writes nothing.
@@ -107,55 +102,19 @@ export function DisclosureControl({
   // **An acknowledgement this control did not send still reaches the input.** A queue restored from
   // an earlier tab drains after the page rendered, so the server's value arrives while the input
   // shows the old one; task 35.3's return-path journey is the case. Adopted only while the control
-  // holds no edit of its own (`draft === committed`), so typing is never overwritten. Adjusting
-  // state from a changed prop during render is React's own idiom for this, not an effect.
+  // holds no edit of its own, so typing is never overwritten: the draft is what it last sent, or what
+  // the field arrived showing — a default the record gave, which nobody has touched and a chosen
+  // address replaces (task 292). Adjusting state from a changed prop during render is React's own
+  // idiom for this, not an effect.
   const server = draftOf(field);
   if (server !== values.server) {
     setValues(
-      values.draft === values.committed
+      values.draft === values.committed || values.draft === values.server
         ? { draft: server, committed: server, server }
         : { ...values, server },
     );
   }
   const { draft } = values;
-
-  if (readOnly) {
-    if (field.kind === DISCLOSURE_KIND.ENUMERATION_SET) {
-      return (
-        <ChoiceSet
-          options={field.options ?? []}
-          held={field.held ?? NOTHING_HELD}
-          draft={draft}
-          onCommit={() => undefined}
-          readOnly
-          labelledBy={labelledBy}
-          label={label}
-        />
-      );
-    }
-    // **A computed or derived figure is shown rounded** — once, half-up, to the places the step read serves its field,
-    // its unit's or its element's, and a share as a percentage (tasks 39.3, 211; §12.5.6's task-211 row): the rule S-09,
-    // the PDF and the Excel export round by. A figure the reporter typed keeps every digit it was typed with: it is an
-    // answer, not a computation (`computedFigureOf` answers `null` for it) — laid out in the reader's format since task
-    // 220 (UX-96).
-    const figure = computedFigureOf(field, draft);
-    const shown =
-      field.kind === DISCLOSURE_KIND.ENUMERATION
-        ? enumerationWord(field, draft, t('unnamed'))
-        : column === VALUE_COLUMN.BOOLEAN
-          ? booleanLabel(draft, { yes: t('yes'), no: t('no') })
-          : figure !== null
-            ? computedFigureWords({ figure, format })
-            : column === VALUE_COLUMN.NUMERIC
-              ? decimalForReading({ value: draft, format })
-              : draft;
-    // A computed figure holding none is not unanswered — nobody answers it — but not worked out yet (task 254).
-    return shown === '' ? (
-      <p className={styles.readOnlyEmpty}>{field.derived ? t('notWorkedOut') : t('unanswered')}</p>
-    ) : (
-      <p className={styles.readOnlyValue}>{shown}</p>
-    );
-  }
 
   /** Commit a draft-form value: `''` clears, anything else is the column's value. */
   const commit = (asDraft: string) => {
@@ -176,13 +135,15 @@ export function DisclosureControl({
   const lengthError = answerIsTooLong(draft) ? t('tooLong', { maximum: ANSWER_MAX_LENGTH }) : undefined;
 
   if (field.kind === DISCLOSURE_KIND.ENUMERATION_SET) {
-    return (
+    // A short list is read whole and ticked, a long one searched (task 290; `tools/option-cards.ts`).
+    return isReadWhole(field.options) ? (
+      <TickedChoices field={field} draft={draft} labelledBy={labelledBy} describedBy={describedBy} onCommit={commit} />
+    ) : (
       <ChoiceSet
         options={field.options ?? []}
         held={field.held ?? NOTHING_HELD}
         draft={draft}
         onCommit={commit}
-        readOnly={false}
         labelledBy={labelledBy}
         describedBy={describedBy}
         label={label}
@@ -295,28 +256,4 @@ interface ControlValues {
   readonly draft: string;
   readonly committed: string;
   readonly server: string;
-}
-
-function booleanLabel(draft: string, words: { readonly yes: string; readonly no: string }): string {
-  if (draft === BOOLEAN_CHOICE.YES) return words.yes;
-  if (draft === BOOLEAN_CHOICE.NO) return words.no;
-  return '';
-}
-
-/**
- * What a chosen enumeration member is called, read-only.
- *
- * The stored value is the member's taxonomy-qualified name, so falling back to it would print
- * `vsme:IndividualMember` at a reporter — the exact shape the user-facing-text rule forbids. The
- * classification's own code is the honest middle step; a neutral word is the floor. **Found among what the field offers,
- * then among what it holds and does not offer** (task 260) — a site's country outside the picker's.
- */
-function enumerationWord(
-  field: Pick<DisclosureFieldShape, 'options' | 'held'>,
-  draft: string,
-  unnamed: string,
-): string {
-  if (draft === '') return '';
-  const chosen = [...(field.options ?? []), ...(field.held ?? [])].find((option) => option.value === draft);
-  return chosen?.label ?? chosen?.code ?? unnamed;
 }

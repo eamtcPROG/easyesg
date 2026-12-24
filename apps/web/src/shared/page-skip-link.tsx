@@ -9,6 +9,8 @@ import { getTranslations } from 'next-intl/server';
  *
  * **A Server Component handed the locale**: the layout renders it outside `NextIntlClientProvider`, and the layout
  * already holds the request's locale, so the part asks for that catalogue rather than relying on the request's.
+ *
+ * **In `shared/` because no feature owns it**: the root layout draws it on every page.
  */
 export async function PageSkipLink({ locale }: { readonly locale: Locale }) {
   const t = await getTranslations({ locale, namespace: 'chrome' });

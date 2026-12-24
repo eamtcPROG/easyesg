@@ -40,7 +40,7 @@ export function UnsyncedBanner() {
 
   if (state.connection === CONNECTION.OFFLINE) {
     return (
-      <Banner intent={CALLOUT_INTENT.ATTENTION} title={t('offlineTitle')} action={null}>
+      <Banner intent={CALLOUT_INTENT.WARNING} title={t('offlineTitle')} action={null}>
         {t('offlineBody', { count: unsynced })}
         {durable ? null : ` ${t('notDurable')}`}
       </Banner>

@@ -1,0 +1,205 @@
+/* A site's map (task 292): its frame at one height whether or not the map has arrived, what stands over it, and the line
+   beneath. The map's own colours are the token cascade's, read by `tools/map-style.ts`. */
+.map {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.frame {
+  position: relative;
+  block-size: 220px;
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-2);
+  background: var(--map-ground);
+}
+
+/* Under its frame's class, so it stands over the library's own `.maplibregl-map` whichever stylesheet loads last. */
+.frame > .canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* Over the canvas until the first of the map is whole, so its pieces do not arrive one by one behind the words. */
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: var(--map-ground);
+  color: var(--text-body);
+  font: 400 13.5px/20px var(--font-text);
+}
+
+/* The tip of the pin at the place, wherever the map has moved to. */
+.pin {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-2);
+  background: none;
+  color: var(--map-pin-edge);
+  cursor: grab;
+  touch-action: none;
+  transform: translate(calc(var(--pin-x) - 50%), calc(var(--pin-y) - 40px));
+}
+
+.pin > svg {
+  inline-size: 36px;
+  block-size: 36px;
+  fill: var(--map-pin);
+  stroke-width: 1.5;
+  filter: drop-shadow(var(--elevation-1));
+}
+
+.pin > svg > circle {
+  fill: var(--map-pin-edge);
+}
+
+.pin:hover > svg {
+  fill: var(--accent-hover);
+}
+
+.pin[data-dragging] {
+  cursor: grabbing;
+}
+
+/* Inside the frame, which would cut the token sheet's outer ring: drawn within the part instead, here and below. */
+.pin:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+/* Said to a reader who cannot see the pin land; the sighted see it. */
+.said {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.zoom {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 10px;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-1);
+  background: var(--surface-default);
+}
+
+.zoom > button {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-default);
+  cursor: pointer;
+}
+
+.zoom > button + button {
+  border-block-start: 1px solid var(--border-default);
+}
+
+.zoom > button:hover {
+  background: var(--surface-sunken);
+}
+
+.zoom > button:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.zoom > button[aria-disabled='true'] {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.zoom svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.credit {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  padding: 1px var(--space-3);
+  border-start-start-radius: var(--radius-1);
+  background: var(--surface-default);
+  color: var(--text-body);
+  font: 400 12px/18px var(--font-text);
+}
+
+.credit:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+/* How the pin is moved, or the act that puts it there first. */
+.how {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--text-muted);
+  font: 400 13px/20px var(--font-text);
+}
+
+.how > svg {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  margin-block-start: 3px;
+}
+
+.beneath {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+}
+
+/* A button with no edge of its own lines its words up with the text beside it, or beneath which it wraps. */
+.beneath > button,
+.none > button {
+  margin-inline: calc(-1 * var(--space-5));
+}
+
+/* What stands in the map's place: one line in the voice of a field's help, since the fields beneath answer all the same. */
+.none {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-2);
+  background: var(--surface-sunken);
+  color: var(--text-body);
+  font: 400 13.5px/21px var(--font-text);
+}
+
+.none > p {
+  margin: 0;
+}
