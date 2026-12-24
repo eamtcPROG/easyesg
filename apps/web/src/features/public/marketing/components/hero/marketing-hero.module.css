@@ -11,3 +11,35 @@
   color: var(--text-body);
   text-wrap: balance;
 }
+
+.phone {
+  display: none;
+}
+
+/* A phone's opening is drawn for a phone (`HeroPhoneScene`): the title as wide as the screen allows, the way in under a
+   thumb, and a picture whose figures can be read. The band's own boundary for a phone (`marketing-header.module.css`). */
+@media (max-width: 39.9375rem) {
+  .title {
+    font-size: clamp(44px, 14vw, 58px);
+  }
+
+  .lede {
+    font-size: 18px;
+  }
+
+  .start {
+    display: grid;
+    inline-size: 100%;
+    max-inline-size: 26rem;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  /* Up under the way in: the room's gap is a wide picture's, and the trees fill what is left of it. */
+  .phone {
+    display: block;
+    margin-block-start: -14px;
+  }
+}

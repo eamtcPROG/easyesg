@@ -113,6 +113,21 @@
   }
 }
 
+@keyframes fly-phone {
+  0% {
+    translate: -290px 28px;
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  55% {
+    translate: -130px -46px;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .rise {
     animation: rise 0.7s var(--motion-ease) both;
@@ -150,5 +165,9 @@
 
   .flyPeople {
     animation: fly-people 0.7s 1.85s var(--motion-ease) both;
+  }
+
+  .flyPhone {
+    animation: fly-phone 0.7s 1.35s var(--motion-ease) both;
   }
 }

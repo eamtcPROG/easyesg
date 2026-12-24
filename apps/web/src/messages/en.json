@@ -4217,7 +4217,8 @@
     "hero": {
       "title": "ESG reporting from your bills",
       "lede": "Answer plain questions. Get a report your bank can read.",
-      "scene": "A leaf character stands on the floor between a stack of bills and a finished ESG report, a hand on each. The totals on the bills become the figures in the report."
+      "scene": "A leaf character stands on the floor between a stack of bills and a finished ESG report, a hand on each. The totals on the bills become the figures in the report.",
+      "phoneScene": "A leaf character stands in front of an electricity bill, a hand on a finished ESG report. The total on the bill becomes a figure in the report."
     },
     "sample": {
       "report": "ESG report",

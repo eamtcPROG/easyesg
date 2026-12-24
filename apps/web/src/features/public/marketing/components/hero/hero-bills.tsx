@@ -3,10 +3,8 @@ import { SAMPLE_REPORT } from '../../tools/sample-report';
 import { SCENE_FIT } from '../../tools/scene-fit';
 import { MARKETING_MESSAGES } from '../shared/marketing-messages';
 import colours from '../shared/scene.module.css';
+import { BILL_MONTHS } from './bill-months';
 import styles from './hero-scene.module.css';
-
-/** Twelve months' use, as the bars an electricity bill prints. */
-const MONTHS = [44, 48, 40, 34, 26, 32, 40, 38, 32, 40, 48, 54] as const;
 
 /** The three papers a small company already has — electricity, diesel, payroll — each with its total marked. */
 export async function HeroBills() {
@@ -23,7 +21,7 @@ export async function HeroBills() {
             {t('sample.electricity')}
           </text>
           <g className={colours.bill} opacity=".36">
-            {MONTHS.map((height, month) => (
+            {BILL_MONTHS.map((height, month) => (
               <rect key={month} x={58 + month * 19} y={234 - height} width="12" height={height} />
             ))}
           </g>

@@ -4,6 +4,7 @@ import { MARKETING_BAND, headingIdOf } from '../shared/marketing-bands';
 import { MARKETING_MESSAGES } from '../shared/marketing-messages';
 import { MarketingRoom } from '../shared/marketing-room';
 import { MarketingStart } from '../shared/marketing-start';
+import { HeroPhoneScene } from './hero-phone-scene';
 import { HeroScene } from './hero-scene';
 import styles from './marketing-hero.module.css';
 
@@ -21,10 +22,21 @@ export async function MarketingHero() {
             {t('title')}
           </h1>
           <p className={styles.lede}>{t('lede')}</p>
-          <MarketingStart />
+          <div className={styles.start}>
+            <MarketingStart />
+          </div>
         </>
       }
-      scene={<HeroScene />}
+      scene={
+        <>
+          <div className={styles.wide}>
+            <HeroScene />
+          </div>
+          <div className={styles.phone}>
+            <HeroPhoneScene />
+          </div>
+        </>
+      }
     />
   );
 }

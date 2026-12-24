@@ -18,6 +18,9 @@ const NARROW = {
   [GROVE.SUN]: '/marketing/grove-sun-small.svg',
 } as const satisfies Record<GroveKind, string>;
 
+/** The hero's on a phone, taller than the rest: its picture fills the width, so the trees show over it, not beside it. */
+const PHONE_OPENING = { src: '/marketing/grove-light-phone.svg', size: { width: 2800, height: 867 } } as const;
+
 /**
  * The trees behind a band, standing on its floor or its foot. Decoration, behind everything and out of the
  * accessibility tree.
@@ -32,6 +35,7 @@ export function Grove({ kind }: { readonly kind: GroveKind }) {
   return (
     <div className={styles.grove} data-rises={opens ? undefined : ''} aria-hidden="true">
       <picture>
+        {opens ? <source media="(max-width: 39.9375rem)" srcSet={PHONE_OPENING.src} {...PHONE_OPENING.size} /> : null}
         <source media="(max-width: 56.25rem)" srcSet={NARROW[kind]} {...size} />
         <source media="(max-width: 81.25rem)" srcSet={`/marketing/grove-${kind}-medium.svg`} {...size} />
         <img alt="" src={`/marketing/grove-${kind}-large.svg`} loading={opens ? undefined : 'lazy'} {...size} />

@@ -3,7 +3,7 @@ import { expect, test, type Page } from '../support/test';
 import { cleanupAccounts, cleanupOrganizations, grantMembership, verificationTokenFor } from './support/db';
 
 /**
- * S-29, the marketing home (tasks 74.3 and 305; FR-204, UC-177), in a real browser — the prerendered page the bundle
+ * S-29, the marketing home (tasks 74.3, 305 and 306; FR-204, UC-177), in a real browser — the prerendered page the bundle
  * serves.
  *
  * **What the page must say is FR-204's acceptance, read from the page**: what the platform produces with no sign-in
@@ -105,6 +105,28 @@ for (const home of HOMES) {
     await expect(topics.getByText(home.firstTopic, { exact: true })).toBeVisible();
   });
 }
+
+test('the opening is one picture, drawn for the width it is read at', async ({ page }) => {
+  const opening = page.getByRole('main').getByRole('region', { name: HOMES[0].heading });
+  const picture = opening.getByRole('img');
+  const trees = opening.locator('picture img');
+
+  await page.setViewportSize({ width: 640, height: 900 });
+  await page.goto('/');
+  await expect(picture).toHaveCount(1);
+  await expect(picture).toHaveAccessibleName(/un teanc de facturi/);
+  await expect(trees).toHaveJSProperty('currentSrc', new URL('/marketing/grove-light-small.svg', page.url()).href);
+
+  // One pixel narrower is a phone: one bill in place of the stack, trees of its own, and the way in across the column.
+  await page.setViewportSize({ width: 639, height: 900 });
+  await expect(picture).toHaveCount(1);
+  await expect(picture).toHaveAccessibleName(/unei facturi de energie electrică/);
+  await expect(trees).toHaveJSProperty('currentSrc', new URL('/marketing/grove-light-phone.svg', page.url()).href);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const way = await opening.getByRole('link', { name: HOMES[0].start, exact: true }).boundingBox();
+  const title = await opening.getByRole('heading', { level: 1 }).boundingBox();
+  expect(way?.width).toBeCloseTo(title?.width ?? 0, 0);
+});
 
 test('the header’s sections land below the band that stays in view', async ({ page }) => {
   await page.goto('/');

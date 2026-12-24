@@ -42921,3 +42921,28 @@ passed, the one left being A-07's above. Beside them, on a dev server: cut text 
 swipe of each carousel, and axe at three widths, each in three languages. **Not run**: `gates:clean` and the review
 agents, which are the Stage's; `pnpm e2e`, `pnpm e2e:worker`, `migrations:check` and the contract checks, since nothing
 in the api, the wire or the schema changed; `image:check`, which CI runs. The page has not been read on a real phone.
+
+## Task 306 — The marketing home's opening, drawn for a phone · 2026-12-24
+
+The project owner, on seeing task 305's home: *"On phone we should improve hero section, on desktop it looks great"*.
+`design_spec.md` S-29 says what the phone's opening draws; `architecture.md` §12.5.6's task-305 row (9) says why it is a
+second drawing.
+
+**What was wrong was a scale, not a style.** The wide picture at a phone's width is itself at half size: three bills and
+the leaf in each other's way, the report's figures at 13 px, no tree in sight and an empty strip above. No spacing mends
+that, so the picture was composed again at one unit to the pixel.
+
+**Three drawings were discarded on sight.** Trees as tall as the wide page's read as spikes behind a phone's text; larger
+ones tangled behind the button; and small ones on a hill, whole, are what stayed. The leaf stood first over the report's
+*G*: its hand now meets the page's edge, and it was the arrival, filmed frame by frame, that showed the arm crossing the
+letter on its way up.
+
+**The canvas was brought to match**, in its three languages, so the approved drawing and the page agree.
+
+**What ran**: `pnpm lint`; the web typecheck; `@easyesg/web`'s unit suite (3,333 tests); `pnpm e2e:web` over `identity` and
+`expansion`, 343 and 120 tests, all passing, one of them new — one picture at 640 px and the other at 639, each with its
+own trees; `docs:check`. Beside them, on a dev server: the opening in the three languages from 320 to 639 px, cut text at
+sixteen widths, axe at a phone's width, and the desktop's opening at 1440 px compared with task 305's pixel by pixel, the
+same but for the leaf's eyes, which move. **Not run**: `pnpm e2e`, `pnpm e2e:worker`, `migrations:check` and the contract
+checks, since nothing in the api, the wire or the schema changed; the admin project, `gates:clean` and the review agents,
+which are the Stage's. The page has not been read on a real phone.

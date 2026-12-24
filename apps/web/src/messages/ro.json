@@ -4217,7 +4217,8 @@
     "hero": {
       "title": "Raportul ESG din facturi",
       "lede": "Răspundeți la întrebări simple. Primiți un raport pe care banca îl poate citi.",
-      "scene": "Un personaj în formă de frunză stă între un teanc de facturi și un raport ESG finalizat, cu câte o mână pe fiecare. Totalurile de pe facturi devin cifrele din raport."
+      "scene": "Un personaj în formă de frunză stă între un teanc de facturi și un raport ESG finalizat, cu câte o mână pe fiecare. Totalurile de pe facturi devin cifrele din raport.",
+      "phoneScene": "Un personaj în formă de frunză stă în fața unei facturi de energie electrică, cu o mână pe un raport ESG finalizat. Totalul de pe factură devine o cifră din raport."
     },
     "sample": {
       "report": "Raport ESG",
