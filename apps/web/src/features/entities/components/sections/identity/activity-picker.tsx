@@ -2,6 +2,7 @@
 
 import { Combobox, type ComboboxOption } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
+import { unstable_rethrow } from 'next/navigation';
 import { useEffect, useReducer, useRef, useTransition } from 'react';
 import type { NaceCodeMatch } from '@easyesg/contracts';
 import { searchActivityCodesAction } from '../../../actions/actions';
@@ -10,6 +11,8 @@ import {
   ACTIVITY_SEARCH_EVENT,
   INITIAL_ACTIVITY_SEARCH,
   activitySearchReducer,
+  asksForActivities,
+  isSearching,
   offeredActivities,
 } from '../../../tools/activity-search-state';
 import { ENTITY_RECORD_MESSAGES } from '../../shared/entity-messages';
@@ -32,6 +35,9 @@ import { ActivityReview } from './activity-review';
  * that a word costs one request rather than seven. Which answer is shown is `tools/activity-search-state.ts`'s — the
  * latest search's, never a slower earlier one's.
  *
+ * **The list says which of three things a search came to**: still out, matched nothing, or could not be made. A failure
+ * is said in the list and nowhere else, since the reader is still typing into the control it is about.
+ *
  * **Chosen codes are removed from the offered set.** Adding a code twice is not an error the API
  * would refuse — it would simply store a duplicate — so the control makes it unrepresentable
  * instead of refusing it afterwards.
@@ -53,10 +59,24 @@ export interface ActivityPickerProps {
 
 const DEBOUNCE_MS = 250;
 
+/**
+ * The search, with a call that never came back read as one that failed: a browser that lost its connection rejects, and
+ * a rejection left to the transition takes the page down with what the reader had not saved. A redirect rejects too —
+ * the session has ended — and that one is Next's to act on.
+ */
+async function searchActivities(query: string): Promise<readonly NaceCodeMatch[] | null> {
+  try {
+    return await searchActivityCodesAction(query);
+  } catch (error) {
+    unstable_rethrow(error);
+    return null;
+  }
+}
+
 export function ActivityPicker({ chosen, suggestions, onChange }: ActivityPickerProps) {
   const t = useTranslations(`${ENTITY_RECORD_MESSAGES}.identity`);
   const [state, dispatch] = useReducer(activitySearchReducer, INITIAL_ACTIVITY_SEARCH);
-  const [searching, startSearch] = useTransition();
+  const [, startSearch] = useTransition();
   // Refs, not state: neither is drawn, and a timer or a counter in state re-renders the picker to hold a number.
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const asked = useRef(0);
@@ -90,15 +110,17 @@ export function ActivityPicker({ chosen, suggestions, onChange }: ActivityPicker
     dispatch({ kind: ACTIVITY_SEARCH_EVENT.TYPED, query, asked: number });
     if (timer.current) clearTimeout(timer.current);
     // Nothing typed is the suggestions, which are already here.
-    if (query.trim() === '') return;
+    if (!asksForActivities(query)) return;
     timer.current = setTimeout(() => {
       startSearch(async () => {
-        const matches = await searchActivityCodesAction(query);
+        const matches = await searchActivities(query);
         dispatch({ kind: ACTIVITY_SEARCH_EVENT.ANSWERED, asked: number, matches });
       });
     }, DEBOUNCE_MS);
   };
 
+  const searching = isSearching(state);
+  const answer = state.results === null ? t('activityUnavailable') : t('activityEmpty');
   const offered = offeredActivities({ state, suggestions, chosen });
   const options: ComboboxOption[] = offered.map((match) => ({
     value: match.key,
@@ -115,7 +137,7 @@ export function ActivityPicker({ chosen, suggestions, onChange }: ActivityPicker
         promptLabel={t('activityPrompt')}
         // While the first answer to a query is out there is nothing to show yet, and *no activity matches* would be a
         // verdict on a search that has not come back.
-        emptyLabel={searching ? t('activitySearching') : t('activityEmpty')}
+        emptyLabel={searching ? t('activitySearching') : answer}
         loadingLabel={t('activitySearching')}
         loading={searching}
         options={options}

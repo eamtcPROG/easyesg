@@ -1113,6 +1113,7 @@
           "activityPlaceholder": "de exemplu: brutărie sau 10.71",
           "activityPrompt": "Începeți să scrieți ca să căutați o activitate.",
           "activityEmpty": "Nicio activitate nu corespunde. Încercați alt cuvânt din denumirea ei.",
+          "activityUnavailable": "Activitățile nu pot fi căutate acum. Modificați textul ca să încercați din nou sau adăugați activitatea mai târziu.",
           "activitySearching": "Se caută activități",
           "activityRemove": "Ștergeți activitatea {activity}",
           "activityRemoveShort": "Ștergeți",

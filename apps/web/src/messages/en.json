@@ -1113,6 +1113,7 @@
           "activityPlaceholder": "for example: bakery or 10.71",
           "activityPrompt": "Start typing to search for an activity.",
           "activityEmpty": "No activity matches. Try another word from its name.",
+          "activityUnavailable": "Activities can’t be searched right now. Change the text to try again, or add the activity later.",
           "activitySearching": "Searching activities",
           "activityRemove": "Remove the activity {activity}",
           "activityRemoveShort": "Remove",

@@ -66,12 +66,20 @@ export async function archiveEntityAction(input: {
  * this is an ordinary read the Next server tier makes as the API's client, and the pass-through
  * stays scoped to traffic that cannot come through here — byte streams, the offline drain, polls.
  * It is also what keeps the session cookie out of the browser's reach on a keystroke path.
+ *
+ * **`null` is a search that failed, and an empty list one that matched nothing.** While both were an empty list, neither
+ * the reader nor a log could tell them apart. So a refusal is logged here — the api logs only what it did not expect —
+ * by its type, its status and its reference, never the words typed nor the refusal's own (NFR-30). An api that was not
+ * reached is already logged, with its reason, by the api client.
  */
-export async function searchActivityCodesAction(query: string): Promise<readonly NaceCodeMatch[]> {
+export async function searchActivityCodesAction(query: string): Promise<readonly NaceCodeMatch[] | null> {
   const outcome = await api.getList<NaceCodeMatch>(
     `/entities/nace-codes?q=${encodeURIComponent(query)}`,
   );
-  // The combobox shows its empty state either way; a failed search is not worth a callout over a
-  // control the reader is still typing into.
-  return outcome.status === API_OUTCOME.Ok ? outcome.value.items : [];
+  if (outcome.status === API_OUTCOME.Ok) return outcome.value.items;
+  if (outcome.status === API_OUTCOME.Problem) {
+    const { type, status, correlationId } = outcome.problem;
+    console.error('activity search: refused', { type, status, correlationId });
+  }
+  return null;
 }

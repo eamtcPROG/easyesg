@@ -100,6 +100,33 @@ test('the first-use empty state teaches, and creating from it lands on the recor
   await expect(page.getByRole('heading', { level: 1 })).toContainText(`${RUN_PREFIX} Brutăria`);
 });
 
+/**
+ * The connection lost under a search, which only a browser can lose: the call to the server rejects there, and a
+ * rejection nobody catches takes the whole form off the screen with what was typed into it.
+ */
+test('a search that cannot be made says so, keeps the form, and works again with the connection', async ({
+  page,
+  context,
+}) => {
+  await signedIn(page, 'search-lost');
+  await page.goto('/entities/new');
+  const name = page.getByLabel('Denumirea entității');
+  const activity = page.getByRole('combobox', { name: /Activitățile entității/ });
+  await name.fill(`${RUN_PREFIX} Moara`);
+
+  await context.setOffline(true);
+  await activity.fill('brutarie');
+
+  const list = page.getByRole('listbox');
+  await expect(list).toContainText('Activitățile nu pot fi căutate acum');
+  await expect(list).not.toContainText('Nicio activitate nu corespunde');
+  await expect(name).toHaveValue(`${RUN_PREFIX} Moara`);
+
+  await context.setOffline(false);
+  await activity.fill('brutari');
+  await expect(page.getByRole('option').first()).toBeVisible();
+});
+
 test('each entity leads to its reporting periods, from the list and from its record', async ({ page }) => {
   // 29 Sep 2026, project owner: S-14 had shipped with no way in from S-13 but a typed address.
   await signedIn(page, 'periods');

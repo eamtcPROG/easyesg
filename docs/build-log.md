@@ -43070,3 +43070,37 @@ altered to break it: the measure lifted at 1440 as before, lifted everywhere, an
 module was photographed at 1,180, 1,280 and 1,366 px in Romanian and Russian, four of them full length from 1,024 to
 1,439 in Romanian and English, and read by the script for a broken word, a name past its card and any room left at the
 right. **Not run**: what the entry above names.
+
+## Task 310 — A failed activity search says it failed · 2026-12-28
+
+**Where it came from.** CI's first run on task 308's commit failed one browser test: S-13's activity list stood open with no
+activity in it after *brutarie* was typed. The re-run of the same commit passed. The search answered an empty list both when
+nothing matched and when it failed, and logged nothing, so neither the screen nor the log could say which had happened.
+**The cause is still not known.** 127 tries on this Mac, some with the processor slowed eight times, never showed it. What this
+task changes is that the next one explains itself: a refusal is in the server's log, and the screen tells a failure from an
+empty answer.
+
+**What changed.** `searchActivityCodesAction` answers `null` for a failure and logs a refusal's type, status and reference:
+the api logs only what it did not expect, so a refusal was written nowhere. The picker keeps a failure apart from an empty
+answer, as the address search does since task 292, and shows it as searching from the first letter; it used to say *no
+activity matches* for the quarter of a second before a search left. No §12.5.6 row: nothing here was chosen between, beyond
+the words.
+
+**Writing the tests found a worse one.** A connection lost during the search made the call reject, and React takes a
+rejection inside a transition to the nearest error boundary. The app has none, so the whole form went, with what had been
+typed. The picker reads that as a failed search now, and still lets a redirect through, which is how an ended session reaches
+sign-in.
+
+**What was searched, and what it left.** Every read in `apps/web` that turns a failure into nothing, and every combobox in
+both front ends: no other one tells the reader something false. Two things were found and **not** fixed here:
+
+- **A save pressed with no connection loses the page.** Tried in a browser on S-13's create form: *Adăugați entitatea*
+  replaced it with *"This page couldn't load"*, Next's own page, in English, and the form was gone. By a search for the
+  shape, 43 other components call a Server Action the same way and catch nothing; that one was tried, the rest were not.
+- **A list with nothing in it is not announced.** `Combobox` says aloud that it is searching, and never what came back when
+  that is nothing, a failure included. It is the shared component's, so it is so for every search in both applications.
+
+**What ran**: `pnpm lint`, `pnpm typecheck` over the workspace, `docs:check`; the web unit suite, 3,407 tests; `pnpm e2e:web`
+over `identity` and `expansion`, 472 of 473. The one was this task's own new test, whose locator met the open list as well as
+its box; corrected, it passed with the rest of its file, against the same build. **Not run**: the admin project and the ui
+suite, since neither was touched; the api's suites; `gates:clean` and the review agents, which are the Stage's.
