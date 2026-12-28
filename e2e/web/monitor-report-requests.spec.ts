@@ -8,6 +8,7 @@ import {
   seedReport,
   verificationTokenFor,
 } from './support/db';
+import { confirmFromAnotherDevice } from './support/session';
 
 /**
  * Report requests in a real browser (task 247.2; FR-221, FR-222; UC-225 … UC-227).
@@ -44,9 +45,7 @@ async function registerAndVerify(page: Page, input: { email: string; given: stri
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(input.email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
-  await expect(page.getByText('Adresa este confirmată')).toBeVisible();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(input.email));
 }
 
 async function signIn(page: Page, input: { email: string; landing: string }): Promise<void> {

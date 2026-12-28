@@ -96,6 +96,9 @@ export class ChangePassword {
       // password replacement, and it costs nothing here, where an authenticated caller was never
       // locked out to begin with.
       await tx.replaceCredentialPassword({ accountId: command.accountId, passwordHash }, now);
+      // Task 308: a registration grant stands for the password just replaced, so it goes with it — as does a reset
+      // link asked for before the change, which shares the table and has nothing left to reset.
+      await tx.invalidateOutstandingPasswordResetTokens(command.accountId, now);
 
       if (!command.terminateOtherSessions) return { otherSessionsTerminated: 0 };
 

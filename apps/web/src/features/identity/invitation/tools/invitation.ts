@@ -1,6 +1,7 @@
 import { INVITATION_STANDING, PROBLEM_TYPE, type InvitationPreview } from '@easyesg/contracts';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
 import { ROUTES, signInRoute } from '@/lib/routes';
+import { isSameAddress } from '@/lib/same-address';
 import { endsHeldSession, type PostSignInTarget } from '../../shared/tools/post-sign-in';
 
 /**
@@ -134,10 +135,9 @@ export const invitationView = (input: {
     return { kind: INVITATION_VIEW.SIGN_IN_REQUIRED, invitation };
   }
 
-  // Case-insensitively, matching what the API compares (`emailIdentityKey`) and what
-  // `account_email_key` means by identity — `Ana@x.md` and `ana@x.md` are one person, and a screen
-  // that disagreed would offer a sign-out the acceptance would then not have needed.
-  return input.signedInAs.toLowerCase() === invitedEmail.toLowerCase()
+  // A screen that read `Ana@x.md` and `ana@x.md` as two people would offer a sign-out the acceptance would then not
+  // have needed.
+  return isSameAddress(input.signedInAs, invitedEmail)
     ? { kind: INVITATION_VIEW.ACCEPT, invitation }
     : { kind: INVITATION_VIEW.WRONG_ACCOUNT, invitation, signedInAs: input.signedInAs };
 };

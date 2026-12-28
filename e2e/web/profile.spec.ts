@@ -3,7 +3,7 @@ import { expect, test, type Page } from '../support/test';
 import { settleAnimations } from './support/animations';
 import { cleanupAccounts, cleanupOrganizations, grantMembership, verificationTokenFor } from './support/db';
 import { PASSWORD } from './support/second-factor';
-import { accountTrigger } from './support/session';
+import { accountTrigger, confirmFromAnotherDevice } from './support/session';
 
 /**
  * S-27 — profile, languages and notification preferences (task 52.3; UC-13, UC-14, UC-168), from the browser.
@@ -35,8 +35,7 @@ async function signedIn(page: Page, label: string): Promise<string> {
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   organizations.push(await grantMembership({ email, organizationName: `${RUN_PREFIX}-${label}` }));
 

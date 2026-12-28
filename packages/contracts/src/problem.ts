@@ -103,6 +103,10 @@ export const PROBLEM_TYPE = {
   /** The proof a first password needs has lapsed — the provider sign-in or the confirmation link is older than a
    *  quarter-hour (task 155). S-36 offers signing in with the provider again rather than a retry. */
   AccountSetupProofStale: 'https://easyesg.md/problems/account-setup-proof-stale',
+  /** The grant a registration answered signs its browser in no more (task 308): spent, past its day, or its account
+   *  protected or its password changed since. The web forgets it and offers sign-in; `EmailUnverified` on the same
+   *  route means the address is not confirmed yet, and to ask again. */
+  RegistrationGrantStale: 'https://easyesg.md/problems/registration-grant-stale',
   /** An account owing an acceptance of the terms or the privacy notice in force reached a route other than S-43's
    *  (task 195). The web's api client answers it with S-43 and `?return=`, as it answers an ended session with
    *  sign-in — the sealed session carries no such flag, since a release moves a version while sessions are held. */

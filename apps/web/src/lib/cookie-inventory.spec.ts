@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BROWSER_STORAGE, COOKIE_INVENTORY, COOKIE_SURFACE, STORAGE_KIND } from './cookie-inventory';
+import { BROWSER_STORAGE, COOKIE_INVENTORY, COOKIE_LIFETIME, COOKIE_SURFACE, STORAGE_KIND } from './cookie-inventory';
 
 /**
  * Task 75.2's gate (182/122; FR-206 AC-4, AC-9): the cookie policy states what the build sets, so a cookie or a browser
@@ -57,6 +57,21 @@ describe('the cookie inventory', () => {
     expect(
       COOKIE_INVENTORY.filter((cookie) => cookie.surface === COOKIE_SURFACE.CONSOLE).map((cookie) => cookie.name),
     ).toEqual(['easyesg_admin_session', 'easyesg_admin_challenge']);
+  });
+
+  /**
+   * The one lifetime the policy states that this tier neither sets nor is told as a length (task 308): the api's grant
+   * lives as long as the confirmation link, and the policy says for how many hours. Read from the api's source, so a
+   * link given longer there cannot leave the policy saying the old number.
+   */
+  it('states the registration’s hours as the api keeps them', () => {
+    const source = readFileSync(join(ROOT, 'apps/api/src/modules/identity/account/domain/verification-token.ts'), 'utf8');
+    const hours = /VERIFICATION_TOKEN_TTL_MS = (\d+) \* 60 \* 60 \* 1000;/u.exec(source)?.[1];
+
+    expect(COOKIE_INVENTORY.find((cookie) => cookie.name === 'easyesg_registration_grant')?.lifetime).toEqual({
+      kind: COOKIE_LIFETIME.UNTIL_BROWSER_CLOSES,
+      hours: Number(hours),
+    });
   });
 
   /**

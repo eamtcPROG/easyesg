@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, QueryRunner } from 'typeorm';
-import type {
-  Account,
-  Credential,
+import {
+  PASSWORD_RESET_TOKEN_PURPOSE,
+  type Account,
+  type Credential,
 } from '@api/modules/identity/account/models/account.model';
 import type {
   SessionStore,
@@ -234,5 +235,31 @@ class SessionTransactionAdapter implements SessionTransaction {
         WHERE id = $1 AND revoked_at IS NULL`,
       [sessionId, at, reason],
     );
+  }
+
+  async findRegistrationGrantAccount(grantHash: Buffer, at: Date): Promise<string | null> {
+    // `token_hash` is UNIQUE, so this is one index probe whatever the table holds — and the waiting page asks it often.
+    const rows = returnedRows<{ account_id: string }>(
+      await this.queryRunner.query(
+        `SELECT account_id FROM identity.password_reset_token
+          WHERE token_hash = $1 AND purpose = $2 AND consumed_at IS NULL AND expires_at > $3`,
+        [grantHash, PASSWORD_RESET_TOKEN_PURPOSE.REGISTRATION, at],
+      ),
+    );
+    return rows[0]?.account_id ?? null;
+  }
+
+  async claimRegistrationGrant(grantHash: Buffer, at: Date): Promise<boolean> {
+    // Expiry is in the predicate, unlike the reset token's claim: nothing here needs the row back to judge it.
+    const rows = returnedRows<{ account_id: string }>(
+      await this.queryRunner.query(
+        `UPDATE identity.password_reset_token
+            SET consumed_at = $3
+          WHERE token_hash = $1 AND purpose = $2 AND consumed_at IS NULL AND expires_at > $3
+          RETURNING account_id`,
+        [grantHash, PASSWORD_RESET_TOKEN_PURPOSE.REGISTRATION, at],
+      ),
+    );
+    return rows.length > 0;
   }
 }

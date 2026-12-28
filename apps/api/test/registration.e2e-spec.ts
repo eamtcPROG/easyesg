@@ -91,6 +91,18 @@ interface AccountBody {
   verifiedAt: number | null;
 }
 
+interface RegisteredBody extends AccountBody {
+  registrationGrant: string;
+  registrationGrantExpiresAt: number;
+}
+
+interface SessionBody {
+  kind: string;
+  accessToken: string;
+  refreshTokenExpiresAt: number;
+  account: { id: string; email: string };
+}
+
 const account = (response: { body: unknown }): AccountBody =>
   (response.body as Envelope<AccountBody>).object;
 
@@ -378,6 +390,127 @@ describe('registration and verification (UC-01, UC-03, FR-1, FR-3)', () => {
       expect(unknown.text).toBe(known.text);
       expect(unknown.body).toEqual(known.body);
       expect(unknown.headers['content-type']).toBe(known.headers['content-type']);
+    });
+  });
+
+  /**
+   * Task 308 (§12.5.6's task-308 row): the browser a person registered from is signed in once the address is confirmed.
+   * The states a unit spec models are the use case's; what is proven here is the statements they rest on — the grant
+   * stored with the account, the purpose that keeps it from the two other routes over its table, and the claim.
+   */
+  describe('signing in the browser that registered (task 308)', () => {
+    const HOUR_MS = 60 * 60 * 1000;
+
+    const registered = async (label: string): Promise<RegisteredBody> =>
+      ((await register(addressFor(label)).expect(201)).body as Envelope<RegisteredBody>).object;
+
+    const confirm = async (email: string): Promise<void> => {
+      const [queued] = await queuedVerification(email);
+      await request(app.getHttpServer())
+        .post('/api/v1/auth/verify-email')
+        .send({ token: queued.payload.token })
+        .expect(200);
+    };
+
+    const exchange = (grant: string) =>
+      request(app.getHttpServer()).post('/api/v1/auth/session/registration').send({ grant });
+
+    const refusedAs = async (grant: string, slug: string): Promise<void> => {
+      const response = await exchange(grant).expect(403);
+      expect(problem(response).type).toBe(`https://easyesg.md/problems/${slug}`);
+      expect(problem(response).title).toBeTruthy();
+      expect(problem(response).detail).toBeTruthy();
+      expect(problem(response).detail).not.toContain('identity.');
+    };
+
+    it('waits for the address, then signs the person in — once', async () => {
+      const { id, email, registrationGrant, registrationGrantExpiresAt, createdAt } = await registered('grant');
+      expect(registrationGrantExpiresAt - createdAt).toBeGreaterThan(23 * HOUR_MS);
+
+      // As the waiting page asks: more than once, and asking spends nothing.
+      await refusedAs(registrationGrant, 'email-unverified');
+      await refusedAs(registrationGrant, 'email-unverified');
+      await confirm(email);
+
+      const session = ((await exchange(registrationGrant).expect(201)).body as Envelope<SessionBody>).object;
+      expect(session).toMatchObject({ kind: 'signed_in', account: { id, email } });
+      // Not kept signed in: nobody was asked (OQ-35).
+      expect(session.refreshTokenExpiresAt - Date.now()).toBeLessThanOrEqual(12 * HOUR_MS);
+      // And it is a session, not a shape that looks like one.
+      await request(app.getHttpServer())
+        .get('/api/v1/memberships')
+        .set({ Authorization: `Bearer ${session.accessToken}` })
+        .expect(200);
+
+      await refusedAs(registrationGrant, 'registration-grant-stale');
+    });
+
+    it('stores the grant as its hash alone', async () => {
+      const { id, registrationGrant } = await registered('grant-hash');
+      const rows = await owner.query<{ token_hash: Buffer; purpose: string }[]>(
+        `SELECT token_hash, purpose FROM identity.password_reset_token WHERE account_id = $1`,
+        [id],
+      );
+      expect(rows).toEqual([{ token_hash: hashVerificationToken(registrationGrant), purpose: 'registration' }]);
+    });
+
+    // The two other routes over the table: neither may spend a grant, and it still works after both have been tried.
+    it('is neither a reset link nor a setup grant', async () => {
+      const { email, registrationGrant } = await registered('grant-purpose');
+      await confirm(email);
+
+      await request(app.getHttpServer())
+        .post('/api/v1/auth/password-reset')
+        .send({ token: registrationGrant, password: 'AltaParola123!' })
+        .expect(400);
+      await request(app.getHttpServer())
+        .post('/api/v1/auth/account-setup/password')
+        .send({ grant: registrationGrant, password: 'AltaParola123!' })
+        .expect(403);
+
+      await exchange(registrationGrant).expect(201);
+    });
+
+    it('goes with the other proofs once a reset link is asked for, which itself signs nobody in here', async () => {
+      const { id, email, registrationGrant } = await registered('grant-reset');
+      await confirm(email);
+      await request(app.getHttpServer()).post('/api/v1/auth/password-reset-email').send({ email }).expect(202);
+
+      await refusedAs(registrationGrant, 'registration-grant-stale');
+
+      const [reset] = await worker.query<{ payload: { token: string } }[]>(
+        `SELECT payload FROM audit.outbox_event
+          WHERE event_type = 'identity.password_reset.requested' AND payload->>'email' = $1`,
+        [email],
+      );
+      await refusedAs(reset.payload.token, 'registration-grant-stale');
+      const live = await owner.query<{ purpose: string }[]>(
+        `SELECT purpose FROM identity.password_reset_token WHERE account_id = $1 AND consumed_at IS NULL`,
+        [id],
+      );
+      expect(live).toEqual([{ purpose: 'reset' }]);
+    });
+
+    it('stops working after its day', async () => {
+      const { id, email, registrationGrant } = await registered('grant-lapsed');
+      await confirm(email);
+      await owner.query(
+        `UPDATE identity.password_reset_token SET expires_at = now() - interval '1 second' WHERE account_id = $1`,
+        [id],
+      );
+      await refusedAs(registrationGrant, 'registration-grant-stale');
+    });
+
+    it('lets one of two requests at once through', async () => {
+      const { email, registrationGrant } = await registered('grant-race');
+      await confirm(email);
+
+      const answers = await Promise.all([exchange(registrationGrant), exchange(registrationGrant)]);
+      expect(answers.map((answer) => answer.status).sort()).toEqual([201, 403]);
+    });
+
+    it('refuses a value that could not be a grant before looking for it', async () => {
+      await exchange('short').expect(400);
     });
   });
 });

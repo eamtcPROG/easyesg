@@ -1,6 +1,6 @@
 /**
- * The web tier's own session routes (task 92) — `app/auth/session/`'s three handlers, as the browser
- * addresses them.
+ * The web tier's own session routes (task 92) — `app/auth/session/`'s handlers, as the browser addresses
+ * them.
  *
  * **Not `ROUTES`**: those are screens, rendered under a locale and linked through `@/i18n/navigation`.
  * These are Route Handlers outside `[locale]`, fetched rather than navigated, and a `Link` built from one
@@ -15,4 +15,6 @@ export const SESSION_TIER_PATH = {
   PASSWORD: '/auth/session/password',
   /** `POST` — the dialogue's second-factor code. */
   FACTOR: '/auth/session/factor',
+  /** `POST` — S-02's waiting page: has the address been confirmed? Signs this browser in once it has (task 308). */
+  REGISTRATION: '/auth/session/registration',
 } as const;

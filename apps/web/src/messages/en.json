@@ -210,7 +210,7 @@
     "verify": {
       "title": "Confirm your email address",
       "sentIntro": "We sent a confirmation link to",
-      "instructions": "Open the link on any device. It works once and expires after 24 hours. You can close this page without worry — nothing is lost.",
+      "instructions": "Open the link on any device. It works once and expires after 24 hours. If you leave this page open, it carries on by itself once you confirm the address; if you close it, nothing is lost.",
       "resend": "Resend the link",
       "cooldown": "You can resend in {seconds} s",
       "sentTitle": "Your request was recorded",
@@ -228,6 +228,7 @@
       "successTitle": "Your address is confirmed",
       "successBody": "Your account is active. From here you can sign in and create your organisation.",
       "successAction": "Go to sign-in",
+      "continuing": "You are signed in. We are opening your next step.",
       "otherAccountBody": "The address {confirmed} is confirmed, but this browser is signed in as {current}. To use the confirmed account, sign out of the current one first.",
       "otherAccountAction": "Sign out and sign in as {confirmed}",
       "problemTitle": "The link could not be used",
@@ -3717,6 +3718,7 @@
         "factorChallenge": "Holds your place between your password and the code from your authenticator app.",
         "pendingLink": "Keeps the link to a Google account until you confirm it with your password.",
         "setupGrant": "Keeps open the step that sets your password from the link you received by email.",
+        "registrationGrant": "Remembers that you registered in this browser, so that you are signed in here as soon as your email address is confirmed.",
         "cookieChoice": "Remembers that you have read the notice about cookies, so that it is not shown again until this policy changes.",
         "adminSession": "Keeps a member of the EasyESG team signed in to the console.",
         "adminChallenge": "Holds a member of the EasyESG team between password and code when signing in to the console."
@@ -3726,6 +3728,7 @@
         "minutes": "{minutes, plural, one {# minute} other {# minutes}}",
         "sessionThenYear": "Until you close your browser; {years, plural, one {one year} other {# years}} once you sign in, with your profile’s language.",
         "untilStepEnds": "As long as the step lasts — a few minutes.",
+        "untilBrowserCloses": "Until you close your browser or sign in — {hours, plural, one {# hour} other {# hours}} after you register at most.",
         "months": "{months, plural, one {# month} other {# months}}"
       },
       "storageKind": {
@@ -3741,7 +3744,7 @@
         "consoleSidebar": "On the EasyESG team console: whether you folded the side navigation, so that you find it as you left it.",
         "supportDraft": "A request to support you are writing, so that it is not lost if you leave before sending it. It is deleted once sent."
       },
-      "summary": "<ul><li>The site keeps only what it needs to work in your browser: your sign-in, the language you chose and the steps of a sign-in in progress.</li><li>We use no statistics, advertising or third-party cookies.</li><li>There is nothing optional to turn on or off; we keep a record that we told you, for 12 months. If you delete them, you are signed out.</li></ul>"
+      "summary": "<ul><li>The site keeps only what it needs to work in your browser: your sign-in, the language you chose and the steps of a registration or a sign-in in progress.</li><li>We use no statistics, advertising or third-party cookies.</li><li>There is nothing optional to turn on or off; we keep a record that we told you, for 12 months. If you delete them, you are signed out.</li></ul>"
     },
     "standing": {
       "version": "Version {version}",
@@ -3821,7 +3824,7 @@
     "cookieChoice": {
       "banner": {
         "title": "Cookies on this site",
-        "body": "This site sets only the cookies it needs. <detail>They keep you signed in, remember your language and hold the steps of a sign-in in progress. There is nothing optional to turn on or off.</detail> <policy>Read the cookie policy</policy>",
+        "body": "This site sets only the cookies it needs. <detail>They keep you signed in, remember your language and hold the steps of a registration or a sign-in in progress. There is nothing optional to turn on or off.</detail> <policy>Read the cookie policy</policy>",
         "understood": "I understand",
         "settings": "Cookie settings"
       },
@@ -3833,7 +3836,7 @@
         "save": "Save",
         "necessary": {
           "title": "Necessary",
-          "body": "They keep you signed in, remember your language and hold the steps of a sign-in in progress. The site cannot work without them.",
+          "body": "They keep you signed in, remember your language and hold the steps of a registration or a sign-in in progress. The site cannot work without them.",
           "names": "The necessary cookies",
           "always": "Always on"
         },

@@ -9,12 +9,22 @@ import { API_OUTCOME } from '@/lib/api-outcome';
  *
  * **And, since task 160, who else this browser is signed in as** — asked of the api after the confirmation,
  * never read off the cookie, and reported only when it is a different address from the one confirmed.
+ *
+ * **And, since task 308, the sign-in of the browser that registered** — only for the address its grant is held for, and
+ * never over another account's session.
  */
 const post = vi.hoisted(() => vi.fn());
 const holdSetupGrant = vi.hoisted(() => vi.fn());
 const accountStillSignedIn = vi.hoisted(() => vi.fn());
+const peekRegistrationGrant = vi.hoisted(() => vi.fn());
+const signInFromRegistration = vi.hoisted(() => vi.fn());
+const redirect = vi.hoisted(() => vi.fn());
 
 vi.mock('server-only', () => ({}));
+vi.mock('next-intl/server', () => ({ getLocale: () => Promise.resolve('ro') }));
+vi.mock('@/i18n/navigation', () => ({ redirect }));
+vi.mock('@/server/sealed/registration-grant', () => ({ peekRegistrationGrant }));
+vi.mock('@/server/session/registration-sign-in', () => ({ signInFromRegistration }));
 vi.mock('@/server/api/api-client', () => ({ api: { post } }));
 vi.mock('@/server/sealed/setup-grant', () => ({ holdSetupGrant }));
 vi.mock('@/server/session/held-account', () => ({ accountStillSignedIn }));
@@ -33,6 +43,7 @@ const verified = (overrides: Record<string, unknown>) => ({
 beforeEach(() => {
   vi.clearAllMocks();
   accountStillSignedIn.mockResolvedValue(null);
+  peekRegistrationGrant.mockResolvedValue(null);
 });
 
 describe('verifyEmailAction (task 155)', () => {
@@ -92,5 +103,74 @@ describe('verifyEmailAction — the account this browser still holds (task 160)'
 
     expect(await verifyEmailAction({ token: TOKEN })).toEqual(refusal);
     expect(accountStillSignedIn).not.toHaveBeenCalled();
+  });
+});
+
+describe('verifyEmailAction — the browser that registered (task 308)', () => {
+  const HELD_GRANT = {
+    grant: 'r'.repeat(43),
+    email: EMAIL,
+    expiresAt: 1_798_538_400_000,
+    returnTo: '/invitation/token-1',
+  };
+
+  /** `redirect` throws in Next, which is what ends the action. */
+  class Redirected extends Error {}
+
+  beforeEach(() => {
+    post.mockResolvedValue(verified({ status: 'active', setupGrant: null, setupGrantExpiresAt: null }));
+    peekRegistrationGrant.mockResolvedValue(HELD_GRANT);
+    signInFromRegistration.mockResolvedValue({ status: 'signed-in', href: '/create-organization', locale: 'ro' });
+    redirect.mockImplementation(() => {
+      throw new Redirected();
+    });
+  });
+
+  it('signs it in and goes straight on, whatever the case the address was typed in', async () => {
+    peekRegistrationGrant.mockResolvedValue({ ...HELD_GRANT, email: EMAIL.toUpperCase() });
+
+    await expect(verifyEmailAction({ token: TOKEN })).rejects.toBeInstanceOf(Redirected);
+
+    expect(signInFromRegistration).toHaveBeenCalledWith(expect.objectContaining({ grant: HELD_GRANT.grant, returnTo: '/invitation/token-1' }));
+    expect(redirect).toHaveBeenCalledWith({ href: '/create-organization', locale: 'ro' });
+  });
+
+  it.each([
+    ['holds no grant', null],
+    ['holds one for another address', { ...HELD_GRANT, email: 'ana.popa@example.md' }],
+  ])('confirms and offers the sign-in in a browser that %s', async (_label, grant) => {
+    peekRegistrationGrant.mockResolvedValue(grant);
+
+    expect(await verifyEmailAction({ token: TOKEN })).toMatchObject({ value: { email: EMAIL, heldAccount: null } });
+    expect(signInFromRegistration).not.toHaveBeenCalled();
+  });
+
+  it('never replaces another account’s session', async () => {
+    const other = { email: 'ana.popa@example.md', home: '/home' };
+    accountStillSignedIn.mockResolvedValue(other);
+
+    expect(await verifyEmailAction({ token: TOKEN })).toMatchObject({ value: { heldAccount: other } });
+    expect(signInFromRegistration).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['the grant is gone', { status: 'none' }],
+    ['the api did not answer', { status: API_OUTCOME.Unreachable }],
+  ])('still says the address is confirmed where %s', async (_label, answer) => {
+    signInFromRegistration.mockResolvedValue(answer);
+
+    expect(await verifyEmailAction({ token: TOKEN })).toMatchObject({
+      status: API_OUTCOME.Ok,
+      value: { email: EMAIL, status: 'active', heldAccount: null },
+    });
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('leaves an account confirmed into setup to its password step', async () => {
+    post.mockResolvedValue(verified({ setupGrant: 'g'.repeat(43), setupGrantExpiresAt: 1_790_380_800_000 }));
+
+    await verifyEmailAction({ token: TOKEN });
+
+    expect(signInFromRegistration).not.toHaveBeenCalled();
   });
 });

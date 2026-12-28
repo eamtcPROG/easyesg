@@ -7,7 +7,7 @@ import {
   revokeInvitations,
   verificationTokenFor,
 } from './support/db';
-import { REGISTERED_DISPLAY_NAME } from './support/session';
+import { REGISTERED_DISPLAY_NAME, confirmFromAnotherDevice } from './support/session';
 
 /**
  * S-03 in a real browser (UC-15, FR-11; task 26.3) — the deliverable stated as a journey: **a user
@@ -49,9 +49,7 @@ async function registerAndVerify(page: Page, email: string): Promise<void> {
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
-  await expect(page.getByText('Adresa este confirmată')).toBeVisible();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 }
 
 async function signIn(page: Page, email: string): Promise<void> {
@@ -126,13 +124,13 @@ test('an invited user with an account joins from the browser (UC-15)', async ({ 
 
 /**
  * The signed-out entry, and the whole hand-off: S-03 → S-01's registration carrying the invitation
- * → back to S-03 → accepted.
+ * → back to S-03, signed in (task 308) → accepted.
  *
  * **The assertion that matters is the one that does not happen: no verification screen.** The
  * account is created already verified because the registration carried the invitation (FR-3,
  * §12.5.6's task-26.2 row), so this journey never visits `/verify` and no second email is waited
  * for — which is the entire point of that amendment, and is invisible to any test that only checks
- * the end state.
+ * the end state. Nor does it visit the sign-in: the invitation confirmed the address and the form took the password.
  */
 test('a signed-out invitee registers and joins with one email (FR-3, UC-15)', async ({ page }) => {
   const organization = await anOrganization('handoff');
@@ -160,11 +158,7 @@ test('a signed-out invitee registers and joins with one email (FR-3, UC-15)', as
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
 
-  // Straight to sign-in — NOT to the S-02 challenge, because there is no challenge to answer.
-  await page.waitForURL('**/sign-in**');
-  await signIn(page, email);
-
-  // `?return=` brought them back to the invitation rather than to a generic home.
+  // Straight back to the invitation, signed in — NOT to the S-02 challenge, because there is no challenge to answer.
   await page.waitForURL(`**/invitation/${token}`);
   await page.getByRole('button', { name: 'Acceptați invitația' }).click();
   await page.waitForURL('**/home?joined=created');

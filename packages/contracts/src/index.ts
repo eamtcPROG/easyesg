@@ -45,7 +45,9 @@ export type RegisterAccountRequest = components['schemas']['RegisterAccountReque
 export type VerifyEmailRequest = components['schemas']['VerifyEmailRequestDto'];
 export type ResendVerificationEmailRequest =
   components['schemas']['ResendVerificationEmailRequestDto'];
-export type AccountResponse = components['schemas']['AccountResponseDto'];
+/** What registering answers: the account, and the single-use grant that signs this browser in once it is confirmed. */
+export type RegisteredAccountResponse = components['schemas']['RegisteredAccountResponseDto'];
+export type SignInFromRegistrationRequest = components['schemas']['SignInFromRegistrationRequestDto'];
 /** The confirmation's answer since task 155 — the account, and the setup grant for one holding no password. */
 export type EmailVerifiedResponse = components['schemas']['EmailVerifiedResponseDto'];
 

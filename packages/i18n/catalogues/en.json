@@ -34,6 +34,9 @@
     "account-setup-proof-stale": {
       "title": "Confirm it is you again"
     },
+    "registration-grant-stale": {
+      "title": "Sign in with your password"
+    },
     "legal-acceptance-required": {
       "title": "Accept the terms to continue"
     },
@@ -287,7 +290,8 @@
     "session": {
       "invalid": "The session is no longer valid, so the request was not processed. Sign in again to continue.",
       "expired": "The session expired after a period of inactivity, but your work in progress has been kept. Sign in again to continue exactly where you left off.",
-      "factor_invalid": "The code is not valid, or the step has expired, so sign-in did not complete. Enter the code your app is showing now, or use one of your recovery codes."
+      "factor_invalid": "The code is not valid, or the step has expired, so sign-in did not complete. Enter the code your app is showing now, or use one of your recovery codes.",
+      "registration_grant_stale": "This browser can no longer be signed in on its own, so no session was started. Your address and password still work — sign in with them to continue."
     },
     "password_reset": {
       "token_invalid": "This reset link is no longer valid, so the password has not been changed. Links last 60 minutes and work only once — request a new one from the sign-in page."

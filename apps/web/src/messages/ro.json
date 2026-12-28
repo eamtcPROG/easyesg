@@ -210,7 +210,7 @@
     "verify": {
       "title": "Confirmați-vă adresa de e-mail",
       "sentIntro": "Am trimis un link de confirmare la",
-      "instructions": "Deschideți linkul pe orice dispozitiv. Funcționează o singură dată și expiră după 24 de ore. Puteți închide pagina fără grijă — nimic nu se pierde.",
+      "instructions": "Deschideți linkul pe orice dispozitiv. Funcționează o singură dată și expiră după 24 de ore. Dacă lăsați această pagină deschisă, ea continuă singură după ce confirmați adresa; dacă o închideți, nimic nu se pierde.",
       "resend": "Retrimiteți linkul",
       "cooldown": "Puteți retrimite peste {seconds} s",
       "sentTitle": "Cererea a fost înregistrată",
@@ -228,6 +228,7 @@
       "successTitle": "Adresa este confirmată",
       "successBody": "Contul dumneavoastră este activ. De aici vă puteți autentifica și vă puteți crea organizația.",
       "successAction": "Mergeți la autentificare",
+      "continuing": "Sunteți autentificat. Vă deschidem pasul următor.",
       "otherAccountBody": "Adresa {confirmed} este confirmată, dar în acest browser sunteți autentificat ca {current}. Ca să folosiți contul confirmat, ieșiți mai întâi din cel curent.",
       "otherAccountAction": "Ieșiți și autentificați-vă ca {confirmed}",
       "problemTitle": "Linkul nu a putut fi folosit",
@@ -3717,6 +3718,7 @@
         "factorChallenge": "Vă ține între parolă și codul din aplicația de autentificare.",
         "pendingLink": "Păstrează legarea unui cont Google până o confirmați cu parola.",
         "setupGrant": "Păstrează deschis pasul de setare a parolei din linkul primit pe e-mail.",
+        "registrationGrant": "Reține că v-ați înregistrat din acest browser, ca să fiți autentificat aici imediat ce adresa de e-mail este confirmată.",
         "cookieChoice": "Reține că ați citit anunțul despre cookie-uri, ca să nu vi-l mai afișăm până când această politică se schimbă.",
         "adminSession": "Păstrează autentificat în consolă un membru al echipei EasyESG.",
         "adminChallenge": "Ține un membru al echipei EasyESG între parolă și cod, la autentificarea în consolă."
@@ -3726,6 +3728,7 @@
         "minutes": "{minutes, plural, one {# minut} few {# minute} other {# de minute}}",
         "sessionThenYear": "Până închideți browserul; {years, plural, one {un an} few {# ani} other {# de ani}} după ce vă autentificați, cu limba din profil.",
         "untilStepEnds": "Cât durează pasul — câteva minute.",
+        "untilBrowserCloses": "Până închideți browserul sau vă autentificați — cel mult {hours, plural, one {# oră} few {# ore} other {# de ore}} de la înregistrare.",
         "months": "{months, plural, one {# lună} few {# luni} other {# de luni}}"
       },
       "storageKind": {
@@ -3741,7 +3744,7 @@
         "consoleSidebar": "Pe consola echipei EasyESG: dacă ați restrâns navigarea laterală, ca să o regăsiți cum ați lăsat-o.",
         "supportDraft": "O cerere către echipa de asistență pe care o scrieți, ca să nu se piardă dacă plecați înainte de a o trimite. Se șterge după trimitere."
       },
-      "summary": "<ul><li>Site-ul păstrează în browserul dumneavoastră doar ce îi trebuie ca să funcționeze: conectarea, limba aleasă și pașii unei autentificări în curs.</li><li>Nu folosim cookie-uri de statistică, de publicitate sau ale unor terți.</li><li>Nu există nimic opțional de activat sau de dezactivat; păstrăm timp de 12 luni evidența faptului că v-am informat. Dacă le ștergeți, veți fi deconectat.</li></ul>"
+      "summary": "<ul><li>Site-ul păstrează în browserul dumneavoastră doar ce îi trebuie ca să funcționeze: conectarea, limba aleasă și pașii unei înregistrări sau ai unei autentificări în curs.</li><li>Nu folosim cookie-uri de statistică, de publicitate sau ale unor terți.</li><li>Nu există nimic opțional de activat sau de dezactivat; păstrăm timp de 12 luni evidența faptului că v-am informat. Dacă le ștergeți, veți fi deconectat.</li></ul>"
     },
     "standing": {
       "version": "Versiunea {version}",
@@ -3821,7 +3824,7 @@
     "cookieChoice": {
       "banner": {
         "title": "Cookie-uri pe acest site",
-        "body": "Acest site setează doar cookie-urile necesare. <detail>Ele vă mențin conectat, vă rețin limba aleasă și păstrează pașii unei autentificări în curs. Nu există nimic opțional de activat sau de dezactivat.</detail> <policy>Citiți politica de cookie-uri</policy>",
+        "body": "Acest site setează doar cookie-urile necesare. <detail>Ele vă mențin conectat, vă rețin limba aleasă și păstrează pașii unei înregistrări sau ai unei autentificări în curs. Nu există nimic opțional de activat sau de dezactivat.</detail> <policy>Citiți politica de cookie-uri</policy>",
         "understood": "Am înțeles",
         "settings": "Setări cookie-uri"
       },
@@ -3833,7 +3836,7 @@
         "save": "Salvați",
         "necessary": {
           "title": "Necesare",
-          "body": "Vă mențin conectat, rețin limba aleasă și păstrează pașii unei autentificări în curs. Site-ul nu poate funcționa fără ele.",
+          "body": "Vă mențin conectat, rețin limba aleasă și păstrează pașii unei înregistrări sau ai unei autentificări în curs. Site-ul nu poate funcționa fără ele.",
           "names": "Cookie-urile necesare",
           "always": "Mereu active"
         },

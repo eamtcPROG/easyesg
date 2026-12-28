@@ -219,6 +219,9 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'POST /auth/session': PERMISSION.PUBLIC,
   'POST /auth/session/factor': PERMISSION.PUBLIC,
   'POST /auth/session/refresh': PERMISSION.PUBLIC,
+  // Task 308: how the browser a person registered from gets its first session — the single-use grant the registration
+  // answered stands in for one, and only once the address is confirmed.
+  'POST /auth/session/registration': PERMISSION.PUBLIC,
   // Authenticates by the refresh token itself, so it still works once the access token has expired
   // (AD-12) — which is exactly when someone wants it.
   'DELETE /auth/session': PERMISSION.PUBLIC,

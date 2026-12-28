@@ -34,6 +34,9 @@
     "account-setup-proof-stale": {
       "title": "Confirmați din nou că sunteți dumneavoastră"
     },
+    "registration-grant-stale": {
+      "title": "Autentificați-vă cu parola"
+    },
     "legal-acceptance-required": {
       "title": "Acceptați termenii pentru a continua"
     },
@@ -287,7 +290,8 @@
     "session": {
       "invalid": "Sesiunea nu mai este valabilă, așa că cererea nu a fost procesată. Autentificați-vă din nou pentru a continua.",
       "expired": "Sesiunea a expirat după o perioadă de inactivitate, dar lucrul în curs a fost păstrat. Autentificați-vă din nou pentru a continua exact de unde ați rămas.",
-      "factor_invalid": "Codul nu este valabil sau pasul a expirat, așa că autentificarea nu s-a finalizat. Introduceți codul afișat acum de aplicație sau folosiți un cod de recuperare."
+      "factor_invalid": "Codul nu este valabil sau pasul a expirat, așa că autentificarea nu s-a finalizat. Introduceți codul afișat acum de aplicație sau folosiți un cod de recuperare.",
+      "registration_grant_stale": "Acest browser nu mai poate fi autentificat automat, așa că nu a fost pornită nicio sesiune. Adresa și parola dvs. rămân valabile — autentificați-vă cu ele pentru a continua."
     },
     "password_reset": {
       "token_invalid": "Linkul de resetare nu mai este valabil, așa că parola nu a fost schimbată. Linkurile expiră după 60 de minute și pot fi folosite o singură dată — cereți unul nou de pe pagina de autentificare."

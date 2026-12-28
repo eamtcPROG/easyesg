@@ -2,9 +2,9 @@ import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Public } from '@api/app/decorators/public.decorator';
 import { ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
-import { AccountResponseDto } from '../dto/account.response.dto';
 import { EmailVerifiedResponseDto } from '../dto/email-verified.response.dto';
 import { RegisterAccountRequestDto } from '../dto/register-account.request.dto';
+import { RegisteredAccountResponseDto } from '../dto/registered-account.response.dto';
 import { RequestPasswordResetRequestDto } from '../dto/request-password-reset.request.dto';
 import { ResendVerificationEmailRequestDto } from '../dto/resend-verification-email.request.dto';
 import { ResetPasswordRequestDto } from '../dto/reset-password.request.dto';
@@ -47,9 +47,11 @@ export class AuthController {
     summary: 'Register an account with an email address and a password',
     description:
       'Creates an unverified account and issues a verification challenge by email. No ' +
-      'application data is reachable until verification completes.',
+      'application data is reachable until verification completes. The response carries a ' +
+      'single-use registration grant for the client that registered: once the address is ' +
+      'confirmed it is exchanged for a session, so the password is not asked for again.',
   })
-  @ApiObjectResponse(AccountResponseDto, {
+  @ApiObjectResponse(RegisteredAccountResponseDto, {
     status: 201,
     description: 'The account was created and a verification email was queued.',
   })
@@ -66,8 +68,8 @@ export class AuthController {
       'nothing was created.',
     content: { 'application/problem+json': {} },
   })
-  async register(@Body() body: RegisterAccountRequestDto): Promise<AccountResponseDto> {
-    return new AccountResponseDto(await this.accountService.register(body));
+  async register(@Body() body: RegisterAccountRequestDto): Promise<RegisteredAccountResponseDto> {
+    return new RegisteredAccountResponseDto(await this.accountService.register(body));
   }
 
   @Post('verify-email')

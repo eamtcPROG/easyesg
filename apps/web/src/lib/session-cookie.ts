@@ -74,6 +74,14 @@ export const PENDING_LINK_TTL_SECONDS = 5 * 60;
 export const SETUP_GRANT_COOKIE = 'easyesg_setup_grant';
 
 /**
+ * The browser that registered, until its address is confirmed (task 308; `architecture.md` §12.5.6's task-308 row): the
+ * API's grant, sealed with the address it belongs to, which signs that browser in once the address is confirmed. **Gone
+ * when the browser closes, and 24 hours after registering at the latest** — the second is the API's instant, sealed in
+ * the value and checked at every read, so nothing here restates it.
+ */
+export const REGISTRATION_GRANT_COOKIE = 'easyesg_registration_grant';
+
+/**
  * The answer to the cookie banner (task 223; `architecture.md` §12.5.6's task-223 row (2), (8)): the server record's id,
  * the cookie policy version answered and the moment, written by S-31's codec
  * (`features/public/cookie-choice/tools/cookie-choice-cookie.ts`). **The one cookie here that is neither sealed nor

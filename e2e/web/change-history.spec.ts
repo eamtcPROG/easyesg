@@ -11,6 +11,7 @@ import {
   seedReport,
   verificationTokenFor,
 } from './support/db';
+import { confirmFromAnotherDevice } from './support/session';
 import { untilHydrated } from './support/hydration';
 
 /**
@@ -44,8 +45,7 @@ async function registered(page: Page, label: string): Promise<string> {
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
   return email;
 }
 

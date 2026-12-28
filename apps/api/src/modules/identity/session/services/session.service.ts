@@ -1,12 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { requestContext } from '@api/infrastructure/persistence/request-context';
-import type { CompletedFactorChallenge, RefreshAnswer, SignInOutcome } from '../models/session.model';
+import type { CompletedFactorChallenge, IssuedSession, RefreshAnswer, SignInOutcome } from '../models/session.model';
 import { RefreshSession, type RefreshSessionCommand } from '../use-cases/refresh-session.use-case';
 import { SignIn, type SignInCommand } from '../use-cases/sign-in.use-case';
 import {
   CompleteFactorChallenge,
   type CompleteFactorChallengeCommand,
 } from '../use-cases/complete-factor-challenge.use-case';
+import {
+  SignInFromRegistration,
+  type SignInFromRegistrationCommand,
+} from '../use-cases/sign-in-from-registration.use-case';
 import { SignOut, type SignOutCommand } from '../use-cases/sign-out.use-case';
 
 /**
@@ -33,6 +37,7 @@ export class SessionService {
     private readonly completeFactorUseCase: CompleteFactorChallenge,
     private readonly refreshSessionUseCase: RefreshSession,
     private readonly signOutUseCase: SignOut,
+    private readonly signInFromRegistrationUseCase: SignInFromRegistration,
   ) {}
 
   /**
@@ -56,6 +61,11 @@ export class SessionService {
       ...input,
       clientIp: requestContext()?.clientIp,
     });
+  }
+
+  /** Task 308. No client IP: the route is not throttled, and its use case says why. */
+  signInFromRegistration(input: SignInFromRegistrationCommand): Promise<IssuedSession> {
+    return this.signInFromRegistrationUseCase.execute(input);
   }
 
   refresh(input: SessionServiceInput<RefreshSessionCommand>): Promise<RefreshAnswer> {

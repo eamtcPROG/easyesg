@@ -124,6 +124,7 @@ import { ApplicabilityReachCount1797379200000 } from './1797379200000-applicabil
 import { ActivityCodeRevision1797465600000 } from './1797465600000-activity-code-revision';
 import { LockGuardHoldsReport1797552000000 } from './1797552000000-lock-guard-holds-report';
 import { ArchiveHoldsEntity1797638400000 } from './1797638400000-archive-holds-entity';
+import { RegistrationGrant1797724800000 } from './1797724800000-registration-grant';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -268,4 +269,5 @@ export const migrations = [
   ActivityCodeRevision1797465600000,
   LockGuardHoldsReport1797552000000,
   ArchiveHoldsEntity1797638400000,
+  RegistrationGrant1797724800000,
 ];

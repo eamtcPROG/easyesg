@@ -5,7 +5,7 @@ import {
   organizationIdsForAccount,
   verificationTokenFor,
 } from './support/db';
-import { accountTrigger } from './support/session';
+import { accountTrigger, confirmFromAnotherDevice } from './support/session';
 
 /**
  * S-04 in a real browser (UC-49, FR-13, D-1; task 30.2).
@@ -47,9 +47,7 @@ async function arriveAtCreateOrganization(page: Page, label: string): Promise<st
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
-  await expect(page.getByText('Adresa este confirmată')).toBeVisible();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   await page.goto('/sign-in');
   await page.getByLabel('Adresa de e-mail').fill(email);

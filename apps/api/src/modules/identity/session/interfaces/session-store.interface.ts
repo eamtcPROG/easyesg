@@ -62,6 +62,20 @@ export interface SessionTransaction {
   issueRefreshToken(sessionId: string, tokenHash: Buffer, at: Date): Promise<void>;
 
   revokeSession(sessionId: string, reason: SessionRevokedReason, at: Date): Promise<void>;
+
+  /**
+   * The account a live registration grant — a `registration` token, unconsumed and unexpired at `at` — was answered to
+   * (task 308), or null. **Read before anything is spent**, because the account's state decides whether the grant may
+   * be: an address still unconfirmed must leave it to be presented again.
+   */
+  findRegistrationGrantAccount(grantHash: Buffer, at: Date): Promise<string | null>;
+
+  /**
+   * Spends the grant iff it is still live at `at` — `consumeRefreshToken`'s conditional UPDATE, and its reason: the
+   * confirming tab and the waiting tab may both present one. A `registration` token only, so neither an emailed reset
+   * link nor a setup grant, which share the table, reaches the route that spends this.
+   */
+  claimRegistrationGrant(grantHash: Buffer, at: Date): Promise<boolean>;
 }
 
 export interface SessionStore {

@@ -10,6 +10,7 @@ import {
   seedSeatHolders,
   verificationTokenFor,
 } from './support/db';
+import { confirmFromAnotherDevice } from './support/session';
 
 /**
  * S-16 in a real browser (UC-59 … UC-64; task 26.4).
@@ -57,9 +58,7 @@ async function registerAndVerify(page: Page, email: string): Promise<void> {
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
   const token = await verificationTokenFor(email);
-  await page.goto(`/verify?token=${token}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
-  await expect(page.getByText('Adresa este confirmată')).toBeVisible();
+  await confirmFromAnotherDevice(page, token);
 }
 
 /**

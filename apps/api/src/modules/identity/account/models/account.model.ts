@@ -135,10 +135,15 @@ export interface ClaimedVerificationToken {
  * emails, spent by `POST /auth/password-reset`; an `account_setup` grant is what a consumed confirmation
  * link hands an account holding no password, spent by `POST /auth/account-setup/password`, which signs
  * the person in. Without the distinction a reset link would sign its holder in.
+ *
+ * **And a third use since task 308**: a `registration` grant is what registering answers the browser it was done in,
+ * spent by `POST /auth/session/registration` once the address is confirmed. It is here because whatever retires a
+ * reset link — a new request, a consumed one, a changed password — must retire it too.
  */
 export const PASSWORD_RESET_TOKEN_PURPOSE = {
   RESET: 'reset',
   ACCOUNT_SETUP: 'account_setup',
+  REGISTRATION: 'registration',
 } as const;
 
 export type PasswordResetTokenPurpose =

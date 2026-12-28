@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Register an account with an email address and a password
-         * @description Creates an unverified account and issues a verification challenge by email. No application data is reachable until verification completes.
+         * @description Creates an unverified account and issues a verification challenge by email. No application data is reachable until verification completes. The response carries a single-use registration grant for the client that registered: once the address is confirmed it is exchanged for a session, so the password is not asked for again.
          */
         post: operations["AuthController_register"];
         delete?: never;
@@ -354,6 +354,26 @@ export interface paths {
          * @description The second step for an account with a second factor enrolled (UC-194, UC-195). Present the challenge from the first step together with a current code from the authenticator — or one of the account’s recovery codes, in the same field, since the two formats cannot be confused. The challenge lives five minutes and is deliberately **not** single-use: a mistyped code leaves the caller on this step to retype, rather than back at the password.
          */
         post: operations["SessionController_completeFactor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/session/registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in the client that registered, once the address is confirmed
+         * @description Exchanges the single-use grant the registration answered with for a session, so the password just chosen is not asked for again. While the address is unconfirmed the grant is refused and not spent, so a client may present it again. The session is one not kept signed in: it takes the shorter lifetime.
+         */
+        post: operations["SessionController_signInFromRegistration"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4921,7 +4941,7 @@ export interface components {
             object: Record<string, never> | null;
             messages: components["schemas"]["MessageDto"][];
         };
-        AccountResponseDto: {
+        RegisteredAccountResponseDto: {
             /** Format: uuid */
             id: string;
             /**
@@ -4946,6 +4966,13 @@ export interface components {
             verifiedAt?: number | null;
             /** @example Ana Popescu */
             displayName: string;
+            /** @description A single-use grant for the client that registered. Once the address is confirmed, POST /auth/session/registration exchanges it for a session. Never emailed, and refused once the password is reset or changed. */
+            registrationGrant: string;
+            /**
+             * @description When the registration grant stops working. Unix epoch milliseconds, UTC — 24 hours after the registration, as long as the first confirmation link.
+             * @example 1787443200000
+             */
+            registrationGrantExpiresAt: number;
         };
         LegalVersionsDto: {
             /**
@@ -5005,7 +5032,7 @@ export interface components {
             verifiedAt?: number | null;
             /** @example Ana Popescu */
             displayName: string;
-            /** @description For an account that holds no password — registered through a provider that did not confirm the address — a single-use grant that sets its first password within 15 minutes and signs it in. Null for every other account, which is active and signs in as before. */
+            /** @description For an account that holds no password — registered through a provider that did not confirm the address — a single-use grant that sets its first password within 15 minutes and signs it in. Null for every other account, which is active: the client it registered in signs in with its registration grant, and any other signs in with the password. */
             setupGrant: string | null;
             /**
              * @description When the setup grant stops working. Unix epoch milliseconds, UTC — 15 minutes after the confirmation. Null exactly when setupGrant is.
@@ -5302,6 +5329,10 @@ export interface components {
              * @example 123456
              */
             code: string;
+        };
+        SignInFromRegistrationRequestDto: {
+            /** @description The single-use grant the registration answered with. It lasts 24 hours from the registration. */
+            grant: string;
         };
         RenewedElsewhereResponseDto: {
             /**
@@ -10489,7 +10520,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultObjectDto"] & {
-                        object?: components["schemas"]["AccountResponseDto"];
+                        object?: components["schemas"]["RegisteredAccountResponseDto"];
                     };
                 };
             };
@@ -11192,6 +11223,50 @@ export interface operations {
             };
             /** @description Too many attempts for this account in the window. */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    SessionController_signInFromRegistration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInFromRegistrationRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The address is confirmed and the session issued. The grant is spent. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["SessionResponseDto"];
+                    };
+                };
+            };
+            /** @description The grant is malformed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The address is not confirmed yet (problem type email-unverified) — nothing was spent, and the grant may be presented again. Or the grant signs nobody in (problem type registration-grant-stale): unknown, already used, past its 24 hours, or its account expired, locked, protected by a second factor, or given another password since. Sign in with the password. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

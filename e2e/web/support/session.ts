@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
-import { type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { WEB_SESSION_SECRET } from '../../stack';
 
 /** The sealed cookie's name, as `apps/web`'s `REFRESH_COOKIE` spells it. */
@@ -29,6 +29,26 @@ export function withAgedAccessToken(sealed: string): string {
   const aged = JSON.stringify({ ...payload, accessTokenExpiresAt: Date.now() - 1_000 });
   const ciphertext = Buffer.concat([cipher.update(aged, 'utf8'), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), ciphertext]).toString('base64url');
+}
+
+/** What names the browser that registered until its address is confirmed, as `apps/web`'s `REGISTRATION_GRANT_COOKIE`. */
+export const REGISTRATION_GRANT_COOKIE = 'easyesg_registration_grant';
+
+/**
+ * Confirms an address as any device but the one that registered does (task 308): nobody is signed in, and the screen
+ * offers the sign-in.
+ *
+ * **It is setup for the journeys that go on to sign in themselves** — with a membership granted meanwhile, as another
+ * member, on a session they chose to keep. The browser that registered is signed in by its confirmation, which is
+ * `registration.spec.ts`'s to prove, and would meet those journeys' sign-in screen already past it. The grant is the
+ * whole difference the site can see between the two devices, so dropping it here is the other device. It goes once the
+ * link is open: the registration's own page is gone by then, and nothing is left that could write it again.
+ */
+export async function confirmFromAnotherDevice(page: Page, token: string): Promise<void> {
+  await page.goto(`/verify?token=${token}`);
+  await page.context().clearCookies({ name: REGISTRATION_GRANT_COOKIE });
+  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await expect(page.getByText('Adresa este confirmată')).toBeVisible();
 }
 
 /**

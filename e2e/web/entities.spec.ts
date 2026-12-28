@@ -6,6 +6,7 @@ import {
   seedOpenPeriod,
   verificationTokenFor,
 } from './support/db';
+import { confirmFromAnotherDevice } from './support/session';
 
 /**
  * S-13 in a real browser (UC-51 … UC-55; FR-16 … FR-20; tasks 30.4.2, 30.4.3, 175 and 177).
@@ -41,8 +42,7 @@ async function signedIn(page: Page, label: string, role?: 'editor' | 'viewer'): 
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   organizations.push(
     await grantMembership({ email, organizationName: `${RUN_PREFIX}-${label}`, role }),

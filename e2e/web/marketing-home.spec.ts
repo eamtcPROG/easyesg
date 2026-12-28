@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '../support/test';
 import { cleanupAccounts, cleanupOrganizations, grantMembership, verificationTokenFor } from './support/db';
+import { confirmFromAnotherDevice } from './support/session';
 
 /**
  * S-29, the marketing home (tasks 74.3, 305 and 306; FR-204, UC-177), in a real browser — the prerendered page the bundle
@@ -235,8 +236,7 @@ async function signedIn(page: Page, label: string): Promise<void> {
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   organizations.push(await grantMembership({ email, organizationName: `${RUN_PREFIX}-${label}` }));
 

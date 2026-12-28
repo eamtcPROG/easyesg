@@ -42972,3 +42972,43 @@ language, its actions side by side, its full text on a desktop; `docs:check`. Be
 **Not run**: the api's suites, `migrations:check` and the contract checks, since nothing in the api, the wire or the
 schema changed; the admin project, the console showing no banner; `gates:clean` and the review agents, which are the
 Stage's. Not read on a real phone.
+
+## Task 308 — Signed in on confirming the address · 2026-12-28
+
+The project owner, on registering: *"he confirms it but then he is not logged in the system but he has to enter the sign in
+credentials again … After confirmation of email he has to be sign in without reentering the credentials"*. Offered three
+ways, they chose *where they registered*: other devices ask for the password, and the page left waiting goes on by itself.
+`architecture.md` §12.5.6's task-308 row holds the decision and what was declined; FR-3 behaviours 6 … 8, S-01, S-02 and
+UC-03 say what a reader meets.
+
+**The obvious build is the unsafe one.** A link that signs in is a few lines, and it signs the owner of a mailbox into an
+account whose password a stranger chose: anybody may register any address. So the link alone was never enough, and what
+the task built is the second proof, the browser's.
+
+**The proof had a home already.** The setup grant (task 155) is a single-use token in the password-reset store with a
+purpose of its own. A third purpose took its expiry, its erasure with the account and its invalidation by a reset with
+it, and showed one gap: a password *change* had never retired an outstanding reset link. It does now, for all three.
+
+**A refused exchange has to spend nothing**, since the waiting page asks every five seconds and is refused until the
+address is confirmed. The refusals are told apart only there: *not confirmed yet* is worth asking again and everything
+else is one answer, which is the end of the asking.
+
+**Two things the browser taught.** A Server Action that redirects rejects the promise its caller holds, so the confirming
+screen clears the remembered address on a rejection and throws it on; code waiting for a value would never have run. And
+the api's e2e suite has no page, so what nobody had to think about until then — most browser journeys register, confirm
+and go to sign in — stopped being true at once: 67 of them now confirm as another device would, through one helper, and
+each still tests what it tested.
+
+**One race is left, and it mends itself.** With the confirming tab and the waiting tab both in view, whichever asks
+second finds the grant spent and may offer sign-in for a moment; that link leads a signed-in reader to their own page.
+
+**Considered and left out**: the poll as a query, since the identity screens mount no query client and what it holds is a
+question asked until it is answered once; and a throttle on the exchange, which the waiting page would spend by itself.
+
+**What ran**: `pnpm lint`; the api, web, admin, contracts, i18n and ui typechecks; `openapi:check`, `events:check`,
+`boundaries`, `routes:check` and `docs:check`; the unit suites of `@easyesg/api` (4,075 tests), `@easyesg/web` (3,391),
+`@easyesg/admin` (848) and `@easyesg/i18n` (206), the contracts having none; `migrations:check`; `pnpm e2e` (3,594 tests);
+`pnpm e2e:worker` (40); `pnpm e2e:web` over all three projects, 537 of 538 passing. The one left is the console's
+`/support-access?view=log`, two pixels wide at 1024 px, which task 305's entry explains and nothing here reaches; the
+screens its walk visits after that one were not measured. **Not run**: `gates:clean` and the review agents, which are the
+Stage's; `image:check`, which CI runs. The waiting page has not been tried with a real mailbox and a real phone.

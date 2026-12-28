@@ -11,6 +11,7 @@ import { API_OUTCOME, type ApiFailure, type ApiOutcome } from '@/lib/api-outcome
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE_SECONDS, REFRESH_COOKIE } from '@/lib/session-cookie';
 import { env } from '@/lib/env';
 import { detachedApi } from '../api/api-client';
+import { dropRegistrationGrant } from '../sealed/registration-grant';
 import { sealSession, unsealLiveSession, type SessionPayload } from './session-codec';
 
 /**
@@ -177,6 +178,9 @@ export async function readSession(): Promise<SessionPayload | null> {
  * OQ-32's stated mechanism, which is how a signed-in user's language reaches the bare-path
  * redirect without the redirect knowing about sessions. Rotation deliberately does NOT come
  * through here: refreshing must not overwrite a language the user has since navigated to.
+ *
+ * **A session begun here ends a registration still waiting in this browser** (task 308), whoever it is for: left behind,
+ * its grant would sign that account in under a reader who has since signed in as another.
  */
 export async function establishSession(issued: {
   readonly session: SessionResponse;
@@ -187,6 +191,7 @@ export async function establishSession(issued: {
   const { session, remembered } = issued;
   const payload = toPayload(session, remembered);
   await headerJar.write(sessionCookie(payload));
+  await dropRegistrationGrant();
   await rememberLocale(session.account.locale);
   return payload;
 }

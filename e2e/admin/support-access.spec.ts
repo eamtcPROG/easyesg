@@ -11,6 +11,7 @@ import {
   seedReport,
   verificationTokenFor,
 } from '../web/support/db';
+import { confirmFromAnotherDevice } from '../web/support/session';
 import { OPERATOR_ROLE, cleanupOperators, provisionOperator } from './support/provision';
 import { openView } from './support/system-log';
 import { currentTotpCode } from './support/totp';
@@ -82,9 +83,7 @@ async function registerOwner(tenant: Page): Promise<void> {
   await tenant.getByRole('button', { name: 'Creați contul' }).click();
   await tenant.waitForURL('**/verify');
   const token = await verificationTokenFor(OWNER);
-  await tenant.goto(`/verify?token=${token}`);
-  await tenant.getByRole('button', { name: 'Confirmați adresa' }).click();
-  await expect(tenant.getByText('Adresa este confirmată')).toBeVisible();
+  await confirmFromAnotherDevice(tenant, token);
 }
 
 /** Signed in, and waited for §4.3's branch to land on the one organization's home. */

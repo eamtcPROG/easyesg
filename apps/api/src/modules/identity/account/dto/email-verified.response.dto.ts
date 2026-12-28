@@ -19,7 +19,8 @@ export class EmailVerifiedResponseDto extends AccountResponseDto {
     description:
       'For an account that holds no password — registered through a provider that did not confirm the ' +
       'address — a single-use grant that sets its first password within 15 minutes and signs it in. ' +
-      'Null for every other account, which is active and signs in as before.',
+      'Null for every other account, which is active: the client it registered in signs in with its ' +
+      'registration grant, and any other signs in with the password.',
   })
   readonly setupGrant: string | null;
 

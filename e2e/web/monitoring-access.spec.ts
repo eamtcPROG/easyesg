@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from '../support/test';
 import { cleanupAccounts, cleanupOrganizations, grantMembership, organizationIdsForAccount, verificationTokenFor } from './support/db';
+import { confirmFromAnotherDevice } from './support/session';
 
 /**
  * S-16's *Monitoring* view and an organization's page there in a real browser (tasks 246.2, 289; FR-218 … FR-220; UC-221 … UC-223).
@@ -33,9 +34,7 @@ async function registerAndVerify(page: Page, input: { email: string; given: stri
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(input.email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
-  await expect(page.getByText('Adresa este confirmată')).toBeVisible();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(input.email));
 }
 
 async function signIn(page: Page, input: { email: string; landing: string }): Promise<void> {

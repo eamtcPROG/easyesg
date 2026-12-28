@@ -14,6 +14,7 @@ import {
   SessionResponseDto,
 } from '../dto/session.response.dto';
 import { REFRESH_ANSWER, SIGN_IN_OUTCOME } from '../models/session.model';
+import { SignInFromRegistrationRequestDto } from '../dto/sign-in-from-registration.request.dto';
 import { SignInRequestDto } from '../dto/sign-in.request.dto';
 import { SignOutRequestDto } from '../dto/sign-out.request.dto';
 import { SessionService } from '../services/session.service';
@@ -133,6 +134,37 @@ export class SessionController {
   })
   async completeFactor(@Body() body: CompleteFactorRequestDto): Promise<FactorSessionResponseDto> {
     return new FactorSessionResponseDto(await this.sessionService.completeFactor(body));
+  }
+
+  @Post('session/registration')
+  @HttpCode(201)
+  @ApiOperation({
+    summary: 'Sign in the client that registered, once the address is confirmed',
+    description:
+      'Exchanges the single-use grant the registration answered with for a session, so the password just chosen is ' +
+      'not asked for again. While the address is unconfirmed the grant is refused and not spent, so a client may ' +
+      'present it again. The session is one not kept signed in: it takes the shorter lifetime.',
+  })
+  @ApiObjectResponse(SessionResponseDto, {
+    status: 201,
+    description: 'The address is confirmed and the session issued. The grant is spent.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'The grant is malformed.',
+    content: { 'application/problem+json': {} },
+  })
+  @ApiResponse({
+    status: 403,
+    description:
+      'The address is not confirmed yet (problem type email-unverified) — nothing was spent, and the grant may be ' +
+      'presented again. Or the grant signs nobody in (problem type registration-grant-stale): unknown, already used, ' +
+      'past its 24 hours, or its account expired, locked, protected by a second factor, or given another password ' +
+      'since. Sign in with the password.',
+    content: { 'application/problem+json': {} },
+  })
+  async signInFromRegistration(@Body() body: SignInFromRegistrationRequestDto): Promise<SessionResponseDto> {
+    return new SessionResponseDto(await this.sessionService.signInFromRegistration(body));
   }
 
   @Post('session/refresh')

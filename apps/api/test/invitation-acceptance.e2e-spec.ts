@@ -474,19 +474,20 @@ describe('invitation acceptance (UC-15)', () => {
   it('registers an invitee as already verified, with no second email', async () => {
     const { token } = await inviteAndReadToken({ admin: alphaAdmin, email: NEWCOMER });
 
-    await http()
+    const registration = await http()
       .post('/api/v1/auth/register')
       .send({ givenName: 'Ana', familyName: 'Popescu', email: NEWCOMER, password: PASSWORD, invitationToken: token, ...LEGAL_ACCEPTANCE })
       .expect(201);
+    const { registrationGrant } = (registration.body as { object: { registrationGrant: string } }).object;
 
     // The observable half: no verification challenge was queued at all.
     expect(await verificationEmailCount(NEWCOMER)).toBe(0);
 
-    // And the half that matters to the person: they can sign in immediately, which OQ-57's
-    // `email-unverified` refusal would otherwise have prevented — the whole reason for the decision.
+    // And the half that matters to the person: they are signed in immediately, by what registering answered (task
+    // 308) — the invitation has confirmed the address, so there is nothing to wait for and no password to retype.
     const session = await http()
-      .post('/api/v1/auth/session')
-      .send({ email: NEWCOMER, password: PASSWORD })
+      .post('/api/v1/auth/session/registration')
+      .send({ grant: registrationGrant })
       .expect(201);
     const { accessToken } = (session.body as { object: { accessToken: string } }).object;
 

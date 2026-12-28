@@ -6,7 +6,7 @@ import {
   snapshotLocaleRegistration,
   type SlotSnapshot,
 } from './support/provider-config';
-import { accountTrigger } from './support/session';
+import { accountTrigger, confirmFromAnotherDevice } from './support/session';
 
 /**
  * The interface's language choices read the platform's offer (task 252; FR-63 behaviour 6; `architecture.md` §12.5.6's
@@ -40,9 +40,7 @@ async function registerAndSignIn(page: Page, email: string): Promise<void> {
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
-  await expect(page.getByText('Adresa este confirmată')).toBeVisible();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
   organizations.push(await grantMembership({ email, organizationName: `${RUN_PREFIX} Offer` }));
 
   await page.goto('/sign-in');

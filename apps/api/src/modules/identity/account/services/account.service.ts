@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
 import { requestContext, requestLocale } from '@api/infrastructure/persistence/request-context';
-import type { Account } from '../models/account.model';
-import { RegisterAccount, type RegisterAccountCommand } from '../use-cases/register-account.use-case';
+import {
+  RegisterAccount,
+  type RegisterAccountCommand,
+  type RegisteredAccount,
+} from '../use-cases/register-account.use-case';
 import {
   RequestPasswordReset,
   type RequestPasswordResetCommand,
@@ -63,7 +66,7 @@ export class AccountService {
     private readonly resetPasswordUseCase: ResetPassword,
   ) {}
 
-  register(input: AccountServiceInput<RegisterAccountCommand>): Promise<Account> {
+  register(input: AccountServiceInput<RegisterAccountCommand>): Promise<RegisteredAccount> {
     return this.registerAccount.execute({
       ...input,
       // The locale negotiated for this request (OQ-46) — the only evidence of preference that

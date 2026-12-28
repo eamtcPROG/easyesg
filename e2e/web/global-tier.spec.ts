@@ -6,7 +6,7 @@ import {
   seedReport,
   verificationTokenFor,
 } from './support/db';
-import { accountTrigger } from './support/session';
+import { accountTrigger, confirmFromAnotherDevice } from './support/session';
 
 /**
  * §4.2's global tier in a real browser (UX-2, UX-135; task 30.1).
@@ -45,9 +45,7 @@ async function registerAndVerify(page: Page, email: string): Promise<void> {
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
   const token = await verificationTokenFor(email);
-  await page.goto(`/verify?token=${token}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
-  await expect(page.getByText('Adresa este confirmată')).toBeVisible();
+  await confirmFromAnotherDevice(page, token);
 }
 
 async function submitSignIn(page: Page, email: string): Promise<void> {

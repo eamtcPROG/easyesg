@@ -31,6 +31,7 @@ import {
   qualifyActivityCodes,
   unqualifyActivityCodes,
 } from '../src/infrastructure/persistence/migrations/1797465600000-activity-code-revision';
+import { deleteRegistrationGrants } from '../src/infrastructure/persistence/migrations/1797724800000-registration-grant';
 import { connectAs } from './support/database';
 
 /**
@@ -1104,6 +1105,30 @@ describe('the migrations’ data steps, against rows (task 164)', () => {
         `identity.invitation.issued/${suffix}/1790726400000`,
         `validation.report_notice_sweep/${suffix}`,
       ]);
+    });
+  });
+
+  it('task 308’s revert deletes the registration grants its CHECK refuses, and no other token', async () => {
+    await inRolledBack(async (runner) => {
+      const [account] = (await runner.query(
+        `INSERT INTO identity.account (email, locale) VALUES ($1, 'ro') RETURNING id`,
+        [`data-steps-${randomUUID()}@example.test`],
+      )) as { id: string }[];
+      for (const purpose of ['reset', 'account_setup', 'registration']) {
+        await runner.query(
+          `INSERT INTO identity.password_reset_token (account_id, token_hash, expires_at, purpose)
+           VALUES ($1, $2, now() + interval '1 day', $3)`,
+          [account.id, Buffer.from(randomUUID()), purpose],
+        );
+      }
+
+      await deleteRegistrationGrants(runner);
+
+      const left = (await runner.query(
+        `SELECT purpose FROM identity.password_reset_token WHERE account_id = $1 ORDER BY purpose`,
+        [account.id],
+      )) as { purpose: string }[];
+      expect(left.map((row) => row.purpose)).toEqual(['account_setup', 'reset']);
     });
   });
 

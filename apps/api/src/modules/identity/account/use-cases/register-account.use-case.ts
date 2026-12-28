@@ -4,6 +4,7 @@ import { acceptanceOfEvery, presentsVersionsInForce } from '../domain/legal-acce
 import { presentNamePart } from '../domain/display-name';
 import { emailIdentityKey, normaliseEmail } from '../domain/email-address';
 import { passwordMeetsPolicy } from '../domain/password-policy';
+import { issueRegistrationGrant } from '../domain/password-reset-token';
 import {
   EmailAlreadyRegisteredError,
   LegalVersionChangedError,
@@ -12,7 +13,7 @@ import {
 } from '../errors/account.errors';
 import type { AccountStore, AccountTransaction } from '../interfaces/account-store.interface';
 import type { PasswordHasher } from '../interfaces/password-hasher.interface';
-import type { Account } from '../models/account.model';
+import { PASSWORD_RESET_TOKEN_PURPOSE, type Account } from '../models/account.model';
 import { issueVerificationChallenge } from './issue-verification-challenge';
 import { invitationIsAcceptable } from '@api/modules/identity/invitation/domain/invitation-expiry';
 import type { Clock } from '@api/contracts/clock.port';
@@ -48,6 +49,17 @@ export interface RegisterAccountCommand {
   readonly invitationToken?: string | null;
 }
 
+/** What a registration produced (task 308). */
+export interface RegisteredAccount {
+  readonly account: Account;
+  /**
+   * The registration grant: the raw, single-use value the browser that registered presents once the address is
+   * confirmed, to be signed in without typing the password again. Stored as its hash alone.
+   */
+  readonly registrationGrant: string;
+  readonly registrationGrantExpiresAt: Date;
+}
+
 /**
  * UC-01 — register a user account with email and password (FR-1).
  *
@@ -62,6 +74,11 @@ export interface RegisterAccountCommand {
  * AD-6 exists to remove, and its failure is concrete: roll back after the send and someone holds a
  * working verification link for an account that does not exist.
  *
+ * **It answers a registration grant with the account, and still no session** (task 308; §12.5.6's task-308 row): an
+ * unconfirmed address reaches nothing (FR-1), so what the caller gets is the means to be signed in later. It is for
+ * the caller and never emailed — the link proves the mailbox, the grant proves who typed the password, and
+ * `SignInFromRegistration` asks for both.
+ *
  * No entitlement gate (`apps/api/CLAUDE.md`, "before you add a route"): registration precedes every
  * organization, so there is no tenant to hold a plan and nothing for `EntitlementGuard` to read.
  */
@@ -72,7 +89,7 @@ export class RegisterAccount {
     private readonly now: Clock,
   ) {}
 
-  async execute(command: RegisterAccountCommand): Promise<Account> {
+  async execute(command: RegisterAccountCommand): Promise<RegisteredAccount> {
     const email = normaliseEmail(command.email);
 
     // Judged with the password, before the hash and the transaction, so a refusal costs neither and
@@ -127,6 +144,20 @@ export class RegisterAccount {
         at: now,
       });
 
+      // In the account's own transaction (task 308), so neither exists without the other.
+      const grant = issueRegistrationGrant(now);
+      await tx.issuePasswordResetToken({
+        accountId: account.id,
+        tokenHash: grant.hash,
+        expiresAt: grant.expiresAt,
+        purpose: PASSWORD_RESET_TOKEN_PURPOSE.REGISTRATION,
+      });
+      const registeredAs = (registered: Account): RegisteredAccount => ({
+        account: registered,
+        registrationGrant: grant.value,
+        registrationGrantExpiresAt: grant.expiresAt,
+      });
+
       // FR-3's third route to a verified account, added 25 Aug 2026 (§12.5.6's task-26.2 row).
       //
       // The reasoning is task 24's, not a new principle: `signInLinked` marks an account verified
@@ -142,12 +173,12 @@ export class RegisterAccount {
       // `account_verified_at_matches_status` CHECK is satisfied by the same code path in both
       // cases.
       if (await invitationVouchesFor(tx, command.invitationToken, email, now)) {
-        return tx.markAccountVerified(account.id, now);
+        return registeredAs(await tx.markAccountVerified(account.id, now));
       }
 
       await issueVerificationChallenge(tx, account, now);
 
-      return account;
+      return registeredAs(account);
     });
   }
 }

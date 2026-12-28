@@ -9,7 +9,13 @@ import {
   unspentRefreshTokensOf,
   verificationTokenFor,
 } from './support/db';
-import { SESSION_COOKIE, accountTrigger, signOut, withAgedAccessToken } from './support/session';
+import {
+  SESSION_COOKIE,
+  accountTrigger,
+  confirmFromAnotherDevice,
+  signOut,
+  withAgedAccessToken,
+} from './support/session';
 
 /**
  * Task 22's stated deliverable, literally: **browser sign-in/out against the public API** —
@@ -44,9 +50,7 @@ async function registerAndVerify(page: Page, email: string): Promise<void> {
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
   const token = await verificationTokenFor(email);
-  await page.goto(`/verify?token=${token}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
-  await expect(page.getByText('Adresa este confirmată')).toBeVisible();
+  await confirmFromAnotherDevice(page, token);
 }
 
 async function signIn(
@@ -358,9 +362,9 @@ test('a reset finished for another account offers to switch or to stay (task 160
 });
 
 /**
- * **A confirmation reached while signed in is always for another address** — a signed-in account is a
- * verified one. The success names both, and switching signs the holder out and opens sign-in, where the
- * confirmed account signs in.
+ * **The browser that registered is not signed in over somebody else** (task 308): the sign-in here ended the waiting
+ * registration, so the confirmation leaves the session alone. The success names both, and switching signs the holder
+ * out and opens sign-in, where the confirmed account signs in.
  */
 test('a confirmation reached while signed in as another account offers to switch (task 160)', async ({
   page,

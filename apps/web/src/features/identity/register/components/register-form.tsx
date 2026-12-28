@@ -88,6 +88,7 @@ export function RegisterForm({ invitationToken, returnTo, providers }: RegisterF
         password: input.password,
         legalVersions: LEGAL_VERSIONS_IN_FORCE,
         invitationToken,
+        returnTo,
       });
       if (result.status === API_OUTCOME.Ok) {
         // **Branch on what came back, not on whether a token was sent.** A stale or misaddressed
@@ -95,8 +96,9 @@ export function RegisterForm({ invitationToken, returnTo, providers }: RegisterF
         // register DTO says so in terms), so trusting the request would push someone to a sign-in
         // that refuses them — while trusting the response is right in every case.
         if (result.value.status === ACCOUNT_STATUS.ACTIVE) {
-          // Verified by the invitation itself, so there is no challenge to wait for: straight on to
-          // sign in, and `?return=` brings them back to the invitation to accept it.
+          // Verified by the invitation itself, so there is no challenge to wait for — and since task 308 the action
+          // signs such an account in and redirects, so this is reached only where it could not: on to sign in, and
+          // `?return=` brings them back to the invitation to accept it.
           router.push(returnTo ? `${ROUTES.SIGN_IN}?return=${encodeURIComponent(returnTo)}` : '/sign-in');
           return;
         }

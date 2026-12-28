@@ -10,6 +10,7 @@ import {
   seedReport,
   verificationTokenFor,
 } from './support/db';
+import { confirmFromAnotherDevice } from './support/session';
 
 /**
  * AD-15's two drivers, each proven twice — task 150's deliverable (§12.5.6's task-149 row and task 150's batch; NFR-110,
@@ -69,9 +70,7 @@ async function registerAndVerify(page: Page, email: string, firstName = 'Ana'): 
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
-  await expect(page.getByText('Adresa este confirmată')).toBeVisible();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 }
 
 /** Sign in and wait for §4.3's branch to land where it lands, which is the signal the session exists. */

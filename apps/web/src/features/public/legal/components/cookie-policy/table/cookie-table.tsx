@@ -33,6 +33,8 @@ export async function CookieTable() {
         return t('lifetime.sessionThenYear', { years: value.years });
       case COOKIE_LIFETIME.UNTIL_STEP_ENDS:
         return t('lifetime.untilStepEnds');
+      case COOKIE_LIFETIME.UNTIL_BROWSER_CLOSES:
+        return t('lifetime.untilBrowserCloses', { hours: value.hours });
       case COOKIE_LIFETIME.MONTHS:
         return t('lifetime.months', { months: value.months });
     }
