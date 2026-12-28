@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 import { ACCOUNT_STATUS } from '@easyesg/contracts';
 import { ACCEPTED_LEGAL_DOCUMENTS, LEGAL_VERSIONS_IN_FORCE } from '@easyesg/i18n';
 import { namePartIsPresent } from '@easyesg/validation';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { Link, useRouter } from '@/i18n/navigation';
 import { registerAction } from '../actions/actions';
@@ -81,7 +82,7 @@ export function RegisterForm({ invitationToken, returnTo, providers }: RegisterF
   const submit = handleSubmit((input) => {
     setFailure(null);
     startTransition(async () => {
-      const result = await registerAction({
+      const result = await answerOrUnreachable(registerAction({
         givenName: input.givenName,
         familyName: input.familyName,
         email: input.email,
@@ -89,7 +90,7 @@ export function RegisterForm({ invitationToken, returnTo, providers }: RegisterF
         legalVersions: LEGAL_VERSIONS_IN_FORCE,
         invitationToken,
         returnTo,
-      });
+      }));
       if (result.status === API_OUTCOME.Ok) {
         // **Branch on what came back, not on whether a token was sent.** A stale or misaddressed
         // invitation is ignored by the API and yields an ordinary unverified account (task 26.2's

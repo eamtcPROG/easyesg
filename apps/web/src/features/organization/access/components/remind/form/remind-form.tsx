@@ -5,6 +5,7 @@ import { FormSelect, FormSummary, FormTextArea } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useId, useTransition } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice, successNotice } from '@/lib/notice';
 import { sendReminderAction } from '../../../actions/actions';
@@ -68,12 +69,12 @@ export function RemindForm({
   const submit = handleSubmit((fields) => {
     starting();
     startTransition(async () => {
-      const result = await sendReminderAction({
+      const result = await answerOrUnreachable(sendReminderAction({
         reportId: fields.reportId,
         membershipId: fields.membershipId,
         // As written: the api trims it and reads an empty one as none, so this tier keeps no second copy of that rule.
         note: fields.note,
-      });
+      }));
       const name = people.find((person) => person.membershipId === fields.membershipId)?.displayName ?? '';
 
       if (result.status === API_OUTCOME.Ok) {

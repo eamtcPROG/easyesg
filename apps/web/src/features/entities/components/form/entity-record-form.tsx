@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useMemo, useReducer, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { ENTITY_STATUS, type NaceCodeMatch, type ReportingEntity } from '@easyesg/contracts';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
 import { failureNotice, successNotice } from '@/lib/notice';
 import { GuardedLink, LeaveGuardContext, type LeaveGuard } from '@/shared/leave-guard';
@@ -156,8 +157,8 @@ export function EntityRecordForm({
 
     startTransition(async () => {
       const result = entity
-        ? await updateEntityAction({ entityId: entity.id, patch: body })
-        : await createEntityAction(body);
+        ? await answerOrUnreachable(updateEntityAction({ entityId: entity.id, patch: body }))
+        : await answerOrUnreachable(createEntityAction(body));
 
       if (result.status !== API_OUTCOME.Ok) {
         refused(result);
@@ -181,7 +182,7 @@ export function EntityRecordForm({
   const archive = (): void => {
     if (!entity) return;
     startTransition(async () => {
-      const result = await archiveEntityAction({ entityId: entity.id });
+      const result = await answerOrUnreachable(archiveEntityAction({ entityId: entity.id }));
       if (result.status === API_OUTCOME.Ok) {
         router.push(ROUTES.ENTITIES);
         return;

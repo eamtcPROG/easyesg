@@ -38,6 +38,10 @@
         "retained": "Everything already confirmed as saved stays saved.",
         "proceed": "Sign out anyway",
         "cancel": "Stay signed in"
+      },
+      "unreachable": {
+        "title": "You are still signed in",
+        "body": "The request to sign out did not reach the server, so your account is still open on this device. Check your internet connection and sign out again."
       }
     },
     "organizationSwitcher": {

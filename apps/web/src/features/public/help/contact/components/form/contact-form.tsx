@@ -7,6 +7,7 @@ import { FormSelect, FormSummary, FormTextArea, FormTextField } from '@easyesg/u
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { failureNotice, type Notice } from '@/lib/notice';
 import { supportDraftSlot } from '@/client/support-draft/support-draft-store';
 import { sendSupportRequestWithFiles } from '@/client/support-request/send-support-request';
@@ -140,7 +141,7 @@ export function ContactForm({
     startTransition(async () => {
       const answer =
         files.length === 0
-          ? await submitSupportRequestAction(request)
+          ? await answerOrUnreachable(submitSupportRequestAction(request))
           : await sendSupportRequestWithFiles({ request, files, locale });
       if (answer.status === API_OUTCOME.Ok) {
         draft.forget();

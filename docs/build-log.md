@@ -43114,3 +43114,62 @@ both front ends: no other one tells the reader something false. Two things were 
 over `identity` and `expansion`, 472 of 473. The one was this task's own new test, whose locator met the open list as well as
 its box; corrected, it passed with the rest of its file, against the same build. **Not run**: the admin project and the ui
 suite, since neither was touched; the api's suites; `gates:clean` and the review agents, which are the Stage's.
+
+## Task 311 — A save with no connection keeps the page · 2026-12-28
+
+**Where it came from.** Task 310's entry, which found it and left it. The owner put it before the release: *"Fix saves
+first"*.
+
+**What was wrong.** A component calls a Server Action inside a transition. With no connection the call rejects, React takes
+the rejection to the nearest error boundary, and the app has none, so Next's own page took the place of the screen, in
+English, and what had been typed went with it. Task 310 had tried one form and counted 43 components by their shape. Written
+as a test in ten places first, it failed in all ten.
+
+**What changed.** `answerOrUnreachable` stands around every call, and answers what an action already answers when *its* call
+to the api gets none; each screen had the words for that, and shows them. §12.5.6's task-311 row holds the rule. Four
+things came out of applying it:
+
+- **The first version caught too much.** It called every rejection *unreachable*, a fault on the server included, which would
+  have told a reader nothing was sent when it had been, and hidden the fault. What the server raised carries a digest, and
+  goes through.
+- **Keeping the page is not enough if the next line reloads it.** `router.refresh()` with no connection becomes a page load.
+  Three screens refreshed after any failure — the band's organization switch, S-37's list and its *ask again* — and lost the
+  page a moment after keeping it. They refresh after an answer now.
+- **A query waits while the browser is offline**, so S-26's *mark as read*, which waited for its lists to be read again,
+  would have stayed busy and said nothing until the connection returned.
+- **Seven controls had nowhere to say it**, each over an action that answers nothing. Five share one button now that says it
+  beneath itself, the Focus screens' *sign out* link does the same, and the frame's sign-out says it below the band: *you are
+  still signed in*, which on a shared computer is the part that matters.
+
+**The browser found two more, neither of which a unit test had.**
+
+- **S-16 lost its page with nobody pressing anything.** Its poll refreshes the route every 30 seconds, and with no connection
+  that is a page load too: within 40 seconds of the connection going, the browser's own offline page stood where a
+  half-written invitation had been. A tick is skipped now while the browser says it is offline, as one is in a hidden tab.
+- **The account menu never closed on *sign out*.** Its item cancelled the click, and Radix leaves a menu open for a click
+  somebody cancelled. Every sign-out left the page straight after, so nobody could see it; the first one that stayed put its
+  message behind the open menu, and the next press only closed it. The item is an ordinary button now, which cancels nothing.
+
+**What was searched.** Every module under `apps/web/src` that calls an action, by the lint rule itself, turned on before the
+sites were fixed so that it listed them: 59 findings. It starts green now, and `eslint:prove` proves each spelling it refuses
+and that a wrapped call and a Server Component's own call pass. The console was looked at and left: it has no Server Actions,
+and its calls already answer *unreachable*.
+
+**The wording was left alone**, and one case strains it. *Your request never reached the server* is true of a press with no
+connection. A connection lost after the request left and before its answer came reads the same, and there the platform may
+have acted. An api that times out has always carried that doubt; nothing here widens it to a new kind of save.
+
+**What it does not cover: a page older than the release.** After a deploy the server no longer knows the actions an open page
+holds, and a press there still ends on Next's page. Trying again cannot cure it and only a reload can, so the helper passes
+it on rather than saying *check your connection*. It is as it was before this task.
+
+**Two edges are left as they were.** A computer joined to a network that leads nowhere calls itself online, so S-16's poll
+still runs there. And a *try again* under a part of a page that could not be read refreshes the page, so pressed with no
+connection it still ends on the browser's own; four of S-16's parts have one. Neither is a save.
+
+**What ran.** The web unit suite, 3,441 tests in 409 files; the tenant browser suite on the build that ships, 355 and then
+120, none retried, with two new journeys in `entities.spec.ts`: a save and a sign-out pressed with no connection, each kept,
+said and then sent. `pnpm lint`, `pnpm typecheck`, `pnpm eslint:prove` and `pnpm docs:check`. The new messages were looked at
+in a browser at 1280 and 390 pixels. **Not run**: the console's browser project, the api's suites and `packages/ui`'s, none of
+which this change reaches, and `gates:clean` with the three review agents, which are the Stage's.
+

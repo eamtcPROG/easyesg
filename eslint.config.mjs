@@ -159,6 +159,28 @@ const restrictedSyntaxForms = [
   },
 ];
 
+/**
+ * A Server Action's promise, awaited or let go in the browser, says when no answer came (task 311).
+ *
+ * A press with no connection rejects, and a rejection left to a transition replaces the page with the form in it.
+ * `answerOrUnreachable` (`apps/web/src/client/server-answer/`) turns that into the outcome the screen already words.
+ *
+ * **`'use client'` modules alone**, since a Server Component's call to an action crosses no connection the reader can
+ * lose. **What it cannot see** is a thunk — `act(() => revokeAction(…))` — whose hook awaits a parameter: each such hook
+ * wraps the promise itself, and its spec holds that. `apps/web` only; the console calls no Server Action.
+ */
+const restrictedSyntaxServerActions = [
+  {
+    selector:
+      "Program:has(> ExpressionStatement[directive='use client']) " +
+      ':matches(AwaitExpression, UnaryExpression[operator="void"]) > ' +
+      ':matches(CallExpression[callee.name=/Action$/], CallExpression[callee.object.callee.name=/Action$/])',
+    message:
+      'A Server Action called from the browser goes through `answerOrUnreachable(…)`: with no connection its promise ' +
+      'rejects, and in a transition that takes the page down with what the reader typed (task 311).',
+  },
+];
+
 const restrictedSyntaxVocabulary = [
   // Anchored on the two parents that mean "this union IS the vocabulary" — a type alias, and a
   // property's type. Matching `TSUnionType` alone was the first draft and it was wrong: it also
@@ -544,6 +566,7 @@ export default tseslint.config(
         ...restrictedSyntaxVocabulary,
         ...restrictedSyntaxClientBoundary,
         ...restrictedSyntaxForms,
+        ...restrictedSyntaxServerActions,
       ],
 
       /**
@@ -772,6 +795,7 @@ export default tseslint.config(
         ...restrictedSyntaxVocabulary,
         ...restrictedSyntaxClientBoundary,
         ...restrictedSyntaxForms,
+        ...restrictedSyntaxServerActions,
       ],
     },
   },

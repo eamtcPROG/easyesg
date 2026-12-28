@@ -2,6 +2,7 @@
 
 import type { ReportScope } from '@easyesg/contracts';
 import { useCallback, useEffect, useReducer, useTransition } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { useRouter } from '@/i18n/navigation';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { changeScopeAction } from '../../actions/actions';
@@ -60,7 +61,7 @@ export function useScopeChange({
   const send = useCallback(() => {
     dispatch({ type: SCOPE_CHANGE_EVENT.SENT });
     startTransition(async () => {
-      const outcome = await changeScopeAction({ reportId, scope });
+      const outcome = await answerOrUnreachable(changeScopeAction({ reportId, scope }));
       if (outcome.status === API_OUTCOME.Ok) router.push(landing);
       else dispatch({ type: SCOPE_CHANGE_EVENT.FAILED, failure: outcome });
     });

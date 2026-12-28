@@ -13,6 +13,7 @@ import {
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, useSyncExternalStore, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { watchRegistration } from '@/client/session/registration-watch';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -111,7 +112,7 @@ export function VerificationPending() {
   const send = (address: string) => {
     setOutcome(null);
     startTransition(async () => {
-      const result = await resendVerificationAction({ email: address });
+      const result = await answerOrUnreachable(resendVerificationAction({ email: address }));
       if (result.status === API_OUTCOME.Unreachable) {
         setOutcome({ kind: RESEND_OUTCOME.UNREACHABLE });
         return;

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useReducer, useTransition } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { useRouter } from '@/i18n/navigation';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { runValidationAction } from '../../../actions/actions';
@@ -45,7 +46,7 @@ export function useCheckReport(reportId: string): CheckReport {
 
   const run = useCallback(() => {
     startTransition(async () => {
-      const outcome = await runValidationAction({ reportId });
+      const outcome = await answerOrUnreachable(runValidationAction({ reportId }));
       // Marked as a transition again, because it follows an `await` — what keeps the panel busy until the step re-reads.
       if (outcome.status === API_OUTCOME.Ok) startTransition(() => router.refresh());
       dispatch({ type: CHECK_EVENT.RUN_SETTLED, outcome });

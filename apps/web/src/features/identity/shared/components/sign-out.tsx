@@ -1,7 +1,8 @@
 'use client';
 
 import { TextLink } from '@easyesg/ui';
-import { useTransition } from 'react';
+import { useTranslations } from 'next-intl';
+import { usePressedAction } from '@/client/server-answer/use-pressed-action';
 import { signOutAction } from '../actions/actions';
 
 /**
@@ -15,25 +16,25 @@ import { signOutAction } from '../actions/actions';
  * **A button that leaves, never a link to S-01.** S-01 turns a reader who still holds a session away
  * (UX-136) — straight back to this screen, since the account is still in setup or still owes its acceptance —
  * so signing out is the only route to the sign-in a stale proof asks for. **The label is the caller's**: the same act reads
- * *sign out* at rest and *sign out and sign in again* where a fresh sign-in is the point.
+ * *sign out* at rest and *sign out and sign in again* where a fresh sign-in is the point. One that never arrived is said
+ * beneath it (task 311), in the frame's own words for the same thing.
  */
 export function SignOut({ label }: { readonly label: string }) {
-  const [pending, startTransition] = useTransition();
+  const t = useTranslations('chrome.signOut.unreachable');
+  const { pending, unanswered, press } = usePressedAction(signOutAction);
 
   return (
-    <TextLink asChild>
-      <button
-        type="button"
-        aria-busy={pending}
-        disabled={pending}
-        onClick={() =>
-          startTransition(async () => {
-            await signOutAction();
-          })
-        }
-      >
-        {label}
-      </button>
-    </TextLink>
+    <>
+      <TextLink asChild>
+        <button type="button" aria-busy={pending} disabled={pending} onClick={press}>
+          {label}
+        </button>
+      </TextLink>
+      {unanswered ? (
+        <p role="alert" className="t-body-sm">
+          {t('body')}
+        </p>
+      ) : null}
+    </>
   );
 }

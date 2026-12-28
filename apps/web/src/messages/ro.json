@@ -38,6 +38,10 @@
         "retained": "Tot ce a fost deja confirmat ca salvat rămâne salvat.",
         "proceed": "Ieșiți oricum",
         "cancel": "Rămâneți în cont"
+      },
+      "unreachable": {
+        "title": "Nu ați ieșit din cont",
+        "body": "Cererea de ieșire nu a ajuns la server, așa că pe acest dispozitiv contul dumneavoastră este în continuare deschis. Verificați-vă conexiunea la internet și ieșiți din cont din nou."
       }
     },
     "organizationSwitcher": {

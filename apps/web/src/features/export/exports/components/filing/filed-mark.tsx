@@ -4,6 +4,7 @@ import type { ApiFailure, ReportFiling } from '@easyesg/contracts';
 import { BUTTON_VARIANT, Button, CALLOUT_INTENT, Callout } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useCallback, useState, useTransition } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { calendarDay } from '@/lib/legal-date';
 import { failureNotice } from '@/lib/notice';
@@ -26,7 +27,7 @@ export function FiledMark({ reportId, filing }: { readonly reportId: string; rea
     if (withdrawing) return;
     setFailure(null);
     startWithdrawal(async () => {
-      const outcome = await withdrawReportFilingAction({ reportId });
+      const outcome = await answerOrUnreachable(withdrawReportFilingAction({ reportId }));
       if (outcome.status !== API_OUTCOME.Ok) setFailure(outcome);
     });
   }, [reportId, withdrawing]);

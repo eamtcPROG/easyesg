@@ -63,15 +63,15 @@ const DEBOUNCE_MS = 250;
  * The search, with a call that never came back read as one that failed: a browser that lost its connection rejects, and
  * a rejection left to the transition takes the page down with what the reader had not saved. A redirect rejects too —
  * the session has ended — and that one is Next's to act on.
+ *
+ * **Wider than `answerOrUnreachable` on purpose**: a save that broke on the server must not read as one that never
+ * arrived, while a search that broke, however it broke, is only a search to try again.
  */
-async function searchActivities(query: string): Promise<readonly NaceCodeMatch[] | null> {
-  try {
-    return await searchActivityCodesAction(query);
-  } catch (error) {
+const searchActivities = (query: string): Promise<readonly NaceCodeMatch[] | null> =>
+  searchActivityCodesAction(query).catch((error: unknown) => {
     unstable_rethrow(error);
     return null;
-  }
-}
+  });
 
 export function ActivityPicker({ chosen, suggestions, onChange }: ActivityPickerProps) {
   const t = useTranslations(`${ENTITY_RECORD_MESSAGES}.identity`);

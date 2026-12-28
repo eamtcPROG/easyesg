@@ -29,7 +29,10 @@ vi.mock('../../../actions/actions', () => ({
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
 let address = new URLSearchParams();
-vi.mock('next/navigation', () => ({ useSearchParams: () => address }));
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<typeof import('next/navigation')>()),
+  useSearchParams: () => address,
+}));
 
 const at = (query: string) => {
   address = new URLSearchParams(query);
@@ -127,5 +130,15 @@ describe('AdvisorActs — the revocation (task 119.3)', () => {
 
     expect(revokeAdvisorAccessAction).toHaveBeenCalledWith({ relationshipId: 'relationship-1' });
     expect(await screen.findByText(firmWords(words.done.revoked))).toBeInTheDocument();
+  });
+
+  it('keeps the page and says so where the browser has no connection (task 311)', async () => {
+    vi.mocked(revokeAdvisorAccessAction).mockRejectedValue(new TypeError('Failed to fetch'));
+    at('panel=revoke');
+    open(entry({}));
+
+    await userEvent.click(screen.getByRole('button', { name: words.revoke.confirm }));
+
+    expect(await screen.findByText(ro.identity.unreachable.title)).toBeInTheDocument();
   });
 });

@@ -27,7 +27,10 @@ vi.mock('../../actions/actions', () => ({
 }));
 
 let address = new URLSearchParams();
-vi.mock('next/navigation', () => ({ useSearchParams: () => address }));
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<typeof import('next/navigation')>()),
+  useSearchParams: () => address,
+}));
 
 const at = (query: string) => {
   address = new URLSearchParams(query);
@@ -137,5 +140,19 @@ describe('S-46 dialogues', () => {
     expect(withdrawReportRequestAction).toHaveBeenCalledExactlyOnceWith({ requestId: 'request-1' });
     expect(await screen.findByText('Cererea s-a schimbat')).toBeInTheDocument();
     expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it('keeps a change open with what was typed where the browser has no connection (task 311)', async () => {
+    vi.mocked(changeReportRequestAction).mockRejectedValue(new TypeError('Failed to fetch'));
+    at('panel=change&request=request-1');
+    open([request()]);
+
+    const year = screen.getByRole('textbox', { name: /Anul de raportare/u });
+    await userEvent.clear(year);
+    await userEvent.type(year, '2025');
+    await userEvent.click(screen.getByRole('button', { name: 'Salvați modificarea' }));
+
+    expect(await screen.findByText(ro.identity.unreachable.title)).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /Anul de raportare/u })).toHaveValue('2025');
   });
 });

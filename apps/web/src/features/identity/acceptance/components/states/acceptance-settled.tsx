@@ -1,8 +1,8 @@
 'use client';
 
-import { Button, Callout, CALLOUT_INTENT } from '@easyesg/ui';
+import { Callout, CALLOUT_INTENT } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
+import { OneButtonForm } from '@/shared/one-button-form';
 import { continueAfterAcceptanceAction } from '../../actions/actions';
 import { ACCEPTANCE_MESSAGES } from '../shared/acceptance-messages';
 
@@ -15,24 +15,12 @@ import { ACCEPTANCE_MESSAGES } from '../shared/acceptance-messages';
  */
 export function AcceptanceSettled({ returnTo }: { readonly returnTo?: string }) {
   const t = useTranslations(ACCEPTANCE_MESSAGES);
-  const [pending, startTransition] = useTransition();
 
   return (
     <Callout
       intent={CALLOUT_INTENT.SUCCESS}
       title={t('settledTitle')}
-      action={
-        <Button
-          busy={pending}
-          onClick={() =>
-            startTransition(async () => {
-              await continueAfterAcceptanceAction({ returnTo });
-            })
-          }
-        >
-          {t('continue')}
-        </Button>
-      }
+      action={<OneButtonForm action={continueAfterAcceptanceAction.bind(null, { returnTo })}>{t('continue')}</OneButtonForm>}
     >
       {t('settledBody')}
     </Callout>

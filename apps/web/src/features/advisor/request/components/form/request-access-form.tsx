@@ -6,6 +6,7 @@ import { Building2, EyeOff, Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { Link } from '@/i18n/navigation';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
 import { EMAIL_SHAPE } from '@/lib/email-shape';
@@ -80,9 +81,9 @@ export function RequestAccessForm({
   const submit = handleSubmit((fields) => {
     setOutcome(null);
     startTransition(async () => {
-      const result = await requestClientAccessAction(
+      const result = await answerOrUnreachable(requestClientAccessAction(
         way === REQUEST_WAY.CODE ? { code: fields.code.trim() } : { email: fields.email.trim() },
-      );
+      ));
       setOutcome({ result, way });
       if (result.status !== API_OUTCOME.Ok) return;
       reset();

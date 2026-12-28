@@ -6,6 +6,7 @@ import { BUTTON_VARIANT, Button, CHOICE_ICON, Callout, ChoiceCards, Panel, Radio
 import { Download } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useReducer, useTransition } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice } from '@/lib/notice';
 import { requestExportAction } from '../../actions/actions';
@@ -86,14 +87,14 @@ export function ExportDialogue({
     const acknowledged = acknowledgesFindings(phase);
     dispatch({ type: DIALOGUE_EVENT.SUBMITTED });
     startTransition(async () => {
-      const outcome = await requestExportAction({
+      const outcome = await answerOrUnreachable(requestExportAction({
         reportId,
         request: {
           format: state.format,
           locale: state.language,
           ...(acknowledged ? { acknowledgeUnresolvedFindings: true } : {}),
         },
-      });
+      }));
       if (outcome.status === API_OUTCOME.Ok) {
         dispatch({ type: DIALOGUE_EVENT.QUEUED, export: outcome.value });
         return;

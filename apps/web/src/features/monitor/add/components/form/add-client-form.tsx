@@ -7,6 +7,7 @@ import { EyeOff, Mail, Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { Link } from '@/i18n/navigation';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
 import { EMAIL_SHAPE } from '@/lib/email-shape';
@@ -61,7 +62,8 @@ export function AddClientForm({
   const submit = handleSubmit((fields) => {
     setOutcome(null);
     startTransition(async () => {
-      const result = await addMonitorClientAction({ name: fields.name.trim(), email: fields.email.trim() });
+      const sent = addMonitorClientAction({ name: fields.name.trim(), email: fields.email.trim() });
+      const result = await answerOrUnreachable(sent);
       setOutcome(result);
       if (result.status === API_OUTCOME.Ok) reset({ name: '', email: '' });
     });

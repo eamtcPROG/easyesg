@@ -13,12 +13,12 @@ import { accountTrigger, confirmFromAnotherDevice } from './support/session';
  *
  * **What only a browser can prove here is the sign-out path.** The band's two renderings and the
  * menu's structure are component specs in `packages/ui` — cheaper, and they cover the states this
- * suite would have to contrive. What they cannot cover is that a submit button rendered inside a
- * Radix portal actually reaches its Server Action. It did not, on the first build: selecting a menu
+ * suite would have to contrive. What they cannot cover is that a press inside a Radix portal
+ * actually reaches its Server Action. It did not, on the first build: selecting a menu
  * item closes the menu, React unmounts the portal, and the button's own default submission — which
  * runs *after* the handlers — never happened. Nothing errored; the menu closed and the person
- * stayed signed in. This test is what found it and what keeps the explicit `requestSubmit()` in
- * `account-corner.tsx` from being tidied away. `session.spec.ts` drives the same control for the
+ * stayed signed in. This test is what found it and what keeps the menu's item from being tidied back
+ * into a submit button. `session.spec.ts` drives the same control for the
  * member-of-nothing.
  *
  * The organization is seeded, as it is in `post-sign-in.spec.ts` and for the same reason: this

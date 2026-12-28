@@ -3,7 +3,9 @@
 import { Button, BUTTON_VARIANT } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { useRouter } from '@/i18n/navigation';
+import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice, type Notice } from '@/lib/notice';
 import { RecordNotice } from '@/shared/record-notice';
 import { chooseOrganizationAction } from '../actions/actions';
@@ -26,7 +28,7 @@ export function AskAgain({ organizationId, returnTo }: { readonly organizationId
   const ask = () => {
     setRefusal(null);
     startTransition(async () => {
-      const failure = await chooseOrganizationAction({ organizationId, returnTo });
+      const failure = await answerOrUnreachable(chooseOrganizationAction({ organizationId, returnTo }));
       // A success leaves by the action's redirect and never reaches this line (`OrganizationChoices` says why).
       if (failure === undefined) return;
       setRefusal(
@@ -35,7 +37,8 @@ export function AskAgain({ organizationId, returnTo }: { readonly organizationId
           unreachable: { title: t('unreachable.title'), body: t('unreachable.body') },
         }),
       );
-      router.refresh();
+      // Read again after an answer alone: with no connection a refresh is a page load, which would lose this screen.
+      if (failure.status !== API_OUTCOME.Unreachable) router.refresh();
     });
   };
 

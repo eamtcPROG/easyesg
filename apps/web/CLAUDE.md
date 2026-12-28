@@ -1055,6 +1055,19 @@ conditional render, which is how it ends up half-suppressed on one screen.
   rather than as a branch that dispatches two different actions, which puts the outcome-reading in
   the component where the rest of the wire handling lives.
 
+- **A component calls a Server Action through `answerOrUnreachable(…)`** (`client/server-answer/`, task 311;
+  §12.5.6's task-311 row), and a lint rule refuses one that does not. With no connection the call rejects, and a
+  rejection inside a transition goes to the nearest error boundary: this app has none, so Next's English page takes the
+  place of the form and of everything typed in it. The helper answers `unreachable` instead, which every outcome's reader
+  already words. Three things to know:
+  - **Never `router.refresh()` after an `unreachable` answer.** With no connection Next turns it into a page load, which
+    loses the page the helper just kept — and a poll that refreshes asks `browserOnline()` (`client/connection/`) first.
+  - **An action that answers nothing** — a redirect, or a revalidation — goes behind `OneButtonForm` (`src/shared/`), or
+    `usePressedAction` where the control is not a button of its own.
+  - **A test's stand-in for a redirect carries Next's digest** (`NEXT_REDIRECT;push;/…;307;`). A bare
+    `new Error('NEXT_REDIRECT')` reads as a call that never arrived, as it should. And a spec that mocks
+    `next/navigation` spreads the original, since the helper reads it.
+
 - **A context is read with React 19's `use(Context)`, not `useContext`** (2 Sep 2026, task 35.2's
   convention review). The composition skill's §4.1 names the replacement, `react` is pinned at 19. Same semantics; one API.
 
@@ -1106,7 +1119,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **474 files here are Client Components**, so the three
+  **477 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and

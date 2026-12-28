@@ -46,7 +46,10 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 /** No dialogue in the address: the board's own journeys run with the invitation closed. */
-vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<typeof import('next/navigation')>()),
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 /** jsdom implements neither, and Radix Select calls both while opening. */
 beforeAll(() => {
@@ -235,6 +238,17 @@ describe('AccessBoard · per-row pending', () => {
     expect(await screen.findByText(/Am trimis din nou invitația/)).toBeInTheDocument();
     // The success notice carries all three parts NFR-79 requires, the "what now" included.
     expect(screen.getByText('Nu mai aveți nimic de făcut.')).toBeInTheDocument();
+  });
+
+  it('keeps the list and says so where the browser has no connection (task 311)', async () => {
+    const user = userEvent.setup();
+    resend.mockRejectedValue(new TypeError('Failed to fetch'));
+    render(board());
+
+    await user.click(itemIn(await openMenu(user, 'bogdan@example.md'), ACTIONS.resend));
+
+    expect(await screen.findByText(ro.identity.unreachable.title)).toBeInTheDocument();
+    expect(screen.getByText('corina@example.md')).toBeInTheDocument();
   });
 
   it("renders the API's own refusal rather than a sentence of its own", async () => {

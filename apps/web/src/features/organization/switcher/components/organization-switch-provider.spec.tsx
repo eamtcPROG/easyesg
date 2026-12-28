@@ -198,4 +198,17 @@ describe('the organization switch (task 83.2)', () => {
 
     expect(await screen.findByText(copy.unreachable.title)).toBeInTheDocument();
   });
+
+  it('keeps the screen, unread again, where the browser has no connection (task 311)', async () => {
+    vi.mocked(switchOrganizationAction).mockRejectedValue(new TypeError('Failed to fetch'));
+    render(tree(null));
+
+    await act(async () => {
+      await userEvent.click(screen.getByRole('button', { name: 'Choose Beta' }));
+    });
+
+    expect(await screen.findByText(copy.unreachable.title)).toBeInTheDocument();
+    // A refresh with no connection is a page load, which would lose whatever the screen beneath holds.
+    expect(refresh).not.toHaveBeenCalled();
+  });
 });

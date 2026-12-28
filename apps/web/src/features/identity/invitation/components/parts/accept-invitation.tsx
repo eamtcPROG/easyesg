@@ -3,6 +3,7 @@
 import { Button, CALLOUT_INTENT, ExpiringCallout, TextLink, useDismissible } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition, type ReactNode } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { Link } from '@/i18n/navigation';
 import { FocusCard } from '@/shared/focus-card';
@@ -57,7 +58,7 @@ export function AcceptInvitation({
     // dwell (design_spec.md §8.1, 28 Sep 2026) rather than inheriting the time the last one had left.
     setFailure(undefined);
     startTransition(async () => {
-      setFailure(await acceptInvitationAction({ token }));
+      setFailure(await answerOrUnreachable(acceptInvitationAction({ token })));
     });
   };
 

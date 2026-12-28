@@ -4,6 +4,7 @@ import type { UnsubscribeAnswer } from '@easyesg/contracts';
 import { Button, Callout, CALLOUT_INTENT, TextLink } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, useTransition } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { Link } from '@/i18n/navigation';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
 import { failureNotice } from '@/lib/notice';
@@ -78,7 +79,7 @@ export function ConfirmUnsubscribe({
     // dwell (design_spec.md §8.1, 28 Sep 2026) rather than inheriting the time the last one had left.
     setOutcome(undefined);
     startTransition(async () => {
-      setOutcome(await unsubscribeAction({ token }));
+      setOutcome(await answerOrUnreachable(unsubscribeAction({ token })));
     });
   };
 

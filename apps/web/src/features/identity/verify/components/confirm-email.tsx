@@ -5,6 +5,7 @@ import { Button, Callout, CALLOUT_INTENT, ExpiringCallout, TextLink, useDismissi
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useHydrated } from '@/client/hydration/use-hydrated';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { Link, useRouter } from '@/i18n/navigation';
 import { verifyEmailAction } from '../actions/actions';
@@ -67,7 +68,7 @@ export function ConfirmEmail({ token, returnTo }: { token: string; returnTo?: st
     startTransition(async () => {
       // An action that redirects rejects here, so nothing below runs: the address is confirmed and the reader is on
       // their way, and the pending screen's stored address goes with this page, as it does below.
-      const outcome = await verifyEmailAction({ token, returnTo }).catch((redirected: unknown) => {
+      const outcome = await answerOrUnreachable(verifyEmailAction({ token, returnTo })).catch((redirected: unknown) => {
         forgetPendingVerification();
         throw redirected;
       });

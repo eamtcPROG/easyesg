@@ -4,6 +4,7 @@ import type { ApiFailure } from '@easyesg/contracts';
 import { Callout, ConsequenceDialogue, type OverflowMenuItem } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState, useTransition, type ReactNode } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { useRouter } from '@/i18n/navigation';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice } from '@/lib/notice';
@@ -48,7 +49,7 @@ export function useReportDeletion(report: DeletableReport): { readonly item: Ove
 
   const confirm = useCallback(() => {
     startDeleting(async () => {
-      const outcome = await deleteReportAction({ reportId: report.id });
+      const outcome = await answerOrUnreachable(deleteReportAction({ reportId: report.id }));
       if (outcome.status === API_OUTCOME.Ok) {
         router.push(reportsAfterDeletionRoute());
         return;

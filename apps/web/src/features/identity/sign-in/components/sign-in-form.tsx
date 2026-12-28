@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { Link } from '@/i18n/navigation';
 import { signInAction } from '../actions/actions';
@@ -91,7 +92,7 @@ export function SignInForm({
   const submit = handleSubmit((input) => {
     setFailure(undefined);
     startTransition(async () => {
-      const result = await signInAction({ ...input, returnTo });
+      const result = await answerOrUnreachable(signInAction({ ...input, returnTo }));
       // `undefined` means the redirect won and this tree is already unmounting.
       if (!result) return;
       if (

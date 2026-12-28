@@ -5,6 +5,7 @@ import type { Locale } from '@easyesg/i18n';
 import { BUTTON_VARIANT, Button, TextField } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import pageStyles from '../../../shared/help-page.module.css';
 import { reportUnansweredAction } from '../../actions/actions';
 import { HELP_CENTRE_MESSAGES } from '../shared/help-centre-messages';
@@ -38,7 +39,7 @@ export function NothingAnswered({ content, words }: { readonly content: Locale; 
   const send = async () => {
     if (blank || state === SEND_STATE.SENDING) return;
     setState(SEND_STATE.SENDING);
-    const outcome = await reportUnansweredAction({ words: draft, locale: content });
+    const outcome = await answerOrUnreachable(reportUnansweredAction({ words: draft, locale: content }));
     setState(outcome.status === API_OUTCOME.Ok ? SEND_STATE.SENT : SEND_STATE.FAILED);
   };
 

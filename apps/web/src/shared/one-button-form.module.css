@@ -1,0 +1,11 @@
+/* The button, and under it what to do where the press could not be sent. */
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.form > p {
+  margin: 0;
+}

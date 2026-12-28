@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { ORGANIZATION_TYPE, type CreateOrganizationRequest, type OrganizationType } from '@easyesg/contracts';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { useRouter } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
@@ -130,7 +131,7 @@ export function CreateOrganizationForm({ countries, phoneCountries }: CreateOrga
         ...(fields.contactEmail.trim() ? { contactEmail: fields.contactEmail.trim() } : {}),
         ...(fields.contactPhone.trim() ? { contactPhone: fields.contactPhone.trim() } : {}),
       };
-      const result = await createOrganizationAction(request);
+      const result = await answerOrUnreachable(createOrganizationAction(request));
       if (result.status === API_OUTCOME.Ok) {
         // §5's exit. The API made this organization the session's active one in the same
         // transaction (task 29.1), so `/home` resolves it without this screen naming it in a

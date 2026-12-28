@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useReducer } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { recordCookieChoiceAction } from '../../actions/actions';
 import { answersPolicyInForce } from '../../tools/cookie-choice-cookie';
 import { COOKIE_CHOICE_EVENT, INITIAL_COOKIE_CHOICE, cookieChoiceReducer } from '../../tools/cookie-choice-state';
@@ -33,7 +34,7 @@ export function CookieChoice({
 
   const answer = useCallback(async () => {
     dispatch({ type: COOKIE_CHOICE_EVENT.ANSWER_SENT });
-    const failure = await recordCookieChoiceAction();
+    const failure = await answerOrUnreachable(recordCookieChoiceAction());
     if (failure) {
       dispatch({ type: COOKIE_CHOICE_EVENT.ANSWER_FAILED });
       return;

@@ -1,6 +1,7 @@
-import { Button, Callout, CALLOUT_INTENT, TextLink } from '@easyesg/ui';
+import { Callout, CALLOUT_INTENT, TextLink } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { OneButtonForm } from '@/shared/one-button-form';
 import { signOutAction } from '../actions/actions';
 import type { HeldAccount } from '../tools/held-account';
 import styles from '../styles/identity-screens.module.css';
@@ -43,11 +44,7 @@ export function SignedInElsewhere({
       <Callout
         intent={CALLOUT_INTENT.SUCCESS}
         title={title}
-        action={
-          <form action={signOutAction.bind(null, returnTo)}>
-            <Button type="submit">{switchLabel}</Button>
-          </form>
-        }
+        action={<OneButtonForm action={signOutAction.bind(null, returnTo)}>{switchLabel}</OneButtonForm>}
       >
         {body}
       </Callout>

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useReducer, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import type { Organization } from '@easyesg/contracts';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice, successNotice } from '@/lib/notice';
 import { RecordCardControls } from '@/shared/record-card-controls';
@@ -100,7 +101,7 @@ export function OrganizationProfileForm({
     dispatch({ kind: RECORD_EVENT.SUBMITTED });
 
     startTransition(async () => {
-      const outcome = await updateOrganizationProfileAction(toPatch(fields));
+      const outcome = await answerOrUnreachable(updateOrganizationProfileAction(toPatch(fields)));
 
       if (outcome.status === API_OUTCOME.Ok) {
         // Re-seed from what was STORED, not from what was typed — see the docblock.

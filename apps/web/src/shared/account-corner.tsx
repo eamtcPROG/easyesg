@@ -29,23 +29,12 @@ import { useLocaleNames } from './use-locale-names';
  * so that *"the `chrome` catalogue never reaches the bundle"* — a reason task 99's single provider had
  * already ended; `architecture.md` §12.5.6's task-158 row records the rule that replaced it.
  *
- * **Sign-out is a form outside the menu, associated by id** — and since task 93 that form is the
- * `(app)` layout's, in `SignOutProvider`, which the drawer's control shares. Radix portals the menu to
- * `document.body`, so a `<form>` wrapping the item would be a form element inside `role="menu"`, which
- * ARIA does not admit — and a `<form>` between `Content` and `Item` is the shape that reads fine and
- * announces wrongly. HTML's `form` attribute associates a submit button with a form anywhere in the
- * document, which is exactly the case it exists for, and it is what still signs a reader out before
- * hydration.
- *
- * **Once hydrated the press is handed over, and that is what the implicit submission could never
- * do.** A click on a `type="submit"` button submits as the click's *default action*, after the
- * handlers; selecting a Radix menu item closes the menu in one of those handlers, so React unmounts
- * the portal — button included — before the default action runs. Nothing errors: the menu closes
- * and the person stays signed in, which is the worst shape a sign-out defect can take. The handler
- * therefore cancels the default and asks the provider, which is above the menu and so outlives its
- * closing — and being above it is also what lets a sign-out wait for unsent answers (UX-37, task 93).
- * The race was found by `e2e/web/global-tier.spec.ts`, which exists for it; no unit test and no type
- * could have seen it.
+ * **Sign-out is a press handed to `SignOutProvider`, and never a submit button.** A submit is the click's *default
+ * action*, after its handlers, and choosing a Radix menu item closes the menu in one of those: React unmounts the button
+ * before the default runs, the menu closes and the person stays signed in, with nothing said. The provider is above the
+ * menu, so it outlives the closing, and it can wait for unsent answers (UX-37, task 93). Nothing is lost by it: this menu
+ * opens by script, so its item cannot be pressed before hydration. **And the press is not cancelled** (task 311): Radix
+ * leaves the menu open for a click somebody cancelled, which hid a sign-out that could not be sent behind it.
  *
  * **In `shared/` beside `global-tier.tsx`**, whose corner it is.
  */
@@ -64,7 +53,7 @@ const SECTION_ICON: Readonly<Record<(typeof ACCOUNT_SECTIONS)[number]['key'], Ac
 
 export function AccountCorner({ email, displayName, monogram }: AccountCornerProps) {
   const t = useTranslations('chrome');
-  const { formId, requestSignOut } = useSignOut();
+  const { requestSignOut } = useSignOut();
   const { locale, locales } = useLocaleNames();
   const { appearance, choose } = useAppearance();
   const appearances = useAppearanceChoices();
@@ -154,14 +143,7 @@ export function AccountCorner({ email, displayName, monogram }: AccountCornerPro
               icon: ACCOUNT_MENU_ICON.SIGN_OUT,
               label: t('accountMenu.signOut'),
               render: (content) => (
-                <button
-                  type="submit"
-                  form={formId}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    requestSignOut();
-                  }}
-                >
+                <button type="button" onClick={requestSignOut}>
                   {content}
                 </button>
               ),

@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
-import { Button, Callout, CALLOUT_INTENT } from '@easyesg/ui';
+import { Callout, CALLOUT_INTENT } from '@easyesg/ui';
+import { OneButtonForm } from '@/shared/one-button-form';
 import { signOutAction } from '../../../shared/actions/actions';
 import styles from '../../../shared/styles/identity-screens.module.css';
 import { invitationHandOff, type UsableInvitation } from '../../tools/invitation';
@@ -37,9 +38,9 @@ export async function WrongAccount({
         intent={CALLOUT_INTENT.WARNING}
         title={t('wrongAccountTitle')}
         action={
-          <form action={signOutAction.bind(null, links.returnPath)}>
-            <Button type="submit">{t('signInAsInvited', { invited: invitation.invitedEmail })}</Button>
-          </form>
+          <OneButtonForm action={signOutAction.bind(null, links.returnPath)}>
+            {t('signInAsInvited', { invited: invitation.invitedEmail })}
+          </OneButtonForm>
         }
       >
         {t('wrongAccountBody', { invited: invitation.invitedEmail, current: signedInAs })}

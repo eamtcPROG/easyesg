@@ -4,6 +4,7 @@ import { MEMBERSHIP_ROLE } from '@easyesg/contracts';
 import { Button, BUTTON_VARIANT, RadioGroup } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition, type FormEvent } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice, successNotice } from '@/lib/notice';
 import { changeMemberRoleAction } from '../../../actions/actions';
@@ -47,7 +48,7 @@ export function RoleForm({ row }: { readonly row: MemberRow }) {
     }
     starting();
     startTransition(async () => {
-      const result = await changeMemberRoleAction({ membershipId: row.id, role });
+      const result = await answerOrUnreachable(changeMemberRoleAction({ membershipId: row.id, role }));
       if (result.status === API_OUTCOME.Ok) {
         // Reported first, then closed: the dialogue's closing clears only a notice of its own region.
         report({

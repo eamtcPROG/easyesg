@@ -5,7 +5,9 @@ import { TextLink } from '@easyesg/ui';
 import { ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { Link, useRouter } from '@/i18n/navigation';
+import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice, type Notice } from '@/lib/notice';
 import { ROUTES } from '@/lib/routes';
 import { FocusCard } from '@/shared/focus-card';
@@ -50,7 +52,7 @@ export function OrganizationChoices({
   const choose = (organizationId: string) => {
     setRefusal(null);
     startTransition(async () => {
-      const failure = await chooseOrganizationAction({ organizationId, returnTo });
+      const failure = await answerOrUnreachable(chooseOrganizationAction({ organizationId, returnTo }));
       // A success does not reach this line: Next hands a redirecting action's caller a rejected promise for
       // its `RedirectBoundary`, which remounts this screen away. The check is for the type alone — and it is
       // safe here only because S-37 unmounts on the way out, where the switch's provider does not (task 83.2).
@@ -61,7 +63,8 @@ export function OrganizationChoices({
           unreachable: { title: t('unreachable.title'), body: t('unreachable.body') },
         }),
       );
-      router.refresh();
+      // Read again after an answer alone: with no connection a refresh is a page load, which would lose this screen.
+      if (failure.status !== API_OUTCOME.Unreachable) router.refresh();
     });
   };
 

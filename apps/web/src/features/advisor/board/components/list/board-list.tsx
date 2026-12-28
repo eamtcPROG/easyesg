@@ -5,6 +5,7 @@ import { COLUMN_SIZE, StatusChip, toPageSize, type DataTableColumn } from '@easy
 import { useFormatter, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useReducer, useTransition } from 'react';
 import { saveBoard } from '@/client/client-board/save-board';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { useRouter } from '@/i18n/navigation';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { dateRange } from '@/lib/date-range';
@@ -90,7 +91,7 @@ export function BoardList({ clients, view }: { readonly clients: readonly BoardC
   const retryClient = useCallback((clientOrganizationId: string) => {
     dispatch({ type: BOARD_RETRY_EVENT.STARTED, clientOrganizationId });
     startRetry(async () => {
-      const outcome = await retryBoardClientAction({ clientOrganizationId });
+      const outcome = await answerOrUnreachable(retryBoardClientAction({ clientOrganizationId }));
       dispatch({
         type: BOARD_RETRY_EVENT.SETTLED,
         clientOrganizationId,

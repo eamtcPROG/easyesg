@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useReducer, useTransition } from 'react';
 import { useRouter } from '@/i18n/navigation';
+import { browserOnline } from '../connection/browser-online';
 import { nextPollDelay } from './poll-schedule';
 import { tabIsVisible } from './tab-visibility';
 import { INITIAL_REFRESH_POLL, REFRESH_POLL_EVENT, refreshPollReducer } from './refresh-poll-state';
@@ -13,7 +14,8 @@ import { INITIAL_REFRESH_POLL, REFRESH_POLL_EVENT, refreshPollReducer } from './
  *
  * **Its schedule is the query polls'**: the interval after a refresh that settled, OQ-36's full-jitter backoff while
  * the render says its read failed — `failed` is that verdict, passed by the surface from what it just read — and
- * nothing while the tab is hidden, a due tick simply rescheduled. **Settled is when the transition carrying the
+ * nothing while the tab is hidden or the browser has no connection, a due tick simply rescheduled — with none, a refresh
+ * becomes a page load, and half an invitation went with the page (task 311). **Settled is when the transition carrying the
  * refresh commits**, which is also when the new `failed` arrives, so the two are read together.
  *
  * **It answers the refresh**, for the surface's frame to call (`useFrame`): a frame's refresh settles like the poll's
@@ -38,8 +40,8 @@ export function useRefreshPoll(input: { readonly interval: number; readonly fail
     if (state.inFlight) return;
     const timer = setTimeout(
       () => {
-        if (tabIsVisible()) refresh();
-        else dispatch({ type: REFRESH_POLL_EVENT.SKIPPED_HIDDEN });
+        if (tabIsVisible() && browserOnline()) refresh();
+        else dispatch({ type: REFRESH_POLL_EVENT.SKIPPED });
       },
       nextPollDelay({ interval, failures: state.failures }),
     );

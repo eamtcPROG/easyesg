@@ -5,6 +5,7 @@ import { FormCheckbox } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useId, useTransition } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice, successNotice } from '@/lib/notice';
 import { setOfficerClientsAction } from '../../../actions/actions';
@@ -67,13 +68,13 @@ export function OfficerClientsForm({
   const submit = handleSubmit((fields) => {
     starting();
     startTransition(async () => {
-      const result = await setOfficerClientsAction({
+      const result = await answerOrUnreachable(setOfficerClientsAction({
         accountId,
         // `null` lifts the limit; otherwise the monitor's order of its clients, which is the order the column names them.
         clientOrganizationIds: fields.everyClient
           ? null
           : clients.filter((client) => fields.chosen[client.id]).map((client) => client.id),
-      });
+      }));
       if (result.status === API_OUTCOME.Ok) {
         // Reported first, then closed: the dialogue's closing clears only a notice of its own region.
         report({

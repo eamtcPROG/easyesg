@@ -209,7 +209,8 @@ describe('S-02 · confirm surface, in the browser that registered (task 308)', (
     // React reports what a boundary catches; the redirect is the expected one here.
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     sessionStorage.setItem(PENDING_EMAIL_STORAGE_KEY, EMAIL);
-    verify.mockRejectedValue(new Error('NEXT_REDIRECT'));
+    // With the digest Next puts on every redirect, which is how one is told from a call that never arrived (task 311).
+    verify.mockRejectedValue(Object.assign(new Error('NEXT_REDIRECT'), { digest: 'NEXT_REDIRECT;push;/;307;' }));
     render(withIntl(<RedirectBoundary><ConfirmEmail token={TOKEN} /></RedirectBoundary>));
 
     await user.click(screen.getByRole('button', { name: 'Confirmați adresa' }));
@@ -217,6 +218,19 @@ describe('S-02 · confirm surface, in the browser that registered (task 308)', (
     expect(await screen.findByText('gone on')).toBeInTheDocument();
     expect(sessionStorage.getItem(PENDING_EMAIL_STORAGE_KEY)).toBeNull();
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it('keeps the address, and the way to press again, where the browser has no connection (task 311)', async () => {
+    const user = userEvent.setup();
+    sessionStorage.setItem(PENDING_EMAIL_STORAGE_KEY, EMAIL);
+    verify.mockRejectedValue(new TypeError('Failed to fetch'));
+    render(withIntl(<ConfirmEmail token={TOKEN} />));
+
+    await user.click(screen.getByRole('button', { name: 'Confirmați adresa' }));
+
+    expect(await screen.findByText('Serverul nu poate fi contactat')).toBeInTheDocument();
+    expect(sessionStorage.getItem(PENDING_EMAIL_STORAGE_KEY)).toBe(EMAIL);
+    expect(screen.getByRole('button', { name: 'Confirmați adresa' })).toBeEnabled();
   });
 });
 

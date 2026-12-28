@@ -4,6 +4,7 @@ import type { AccessCode } from '@easyesg/contracts';
 import { BUTTON_VARIANT, Button } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice } from '@/lib/notice';
 import { generateAccessCodeAction } from '../../../actions/actions';
@@ -33,7 +34,7 @@ export function CodeDialog() {
   const generate = () => {
     starting();
     startTransition(async () => {
-      const result = await generateAccessCodeAction();
+      const result = await answerOrUnreachable(generateAccessCodeAction());
       if (result.status === API_OUTCOME.Ok) {
         setCode(result.value);
         return;
