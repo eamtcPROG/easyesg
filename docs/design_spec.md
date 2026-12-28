@@ -378,7 +378,7 @@ Ten templates. Every screen is an instance of one; a screen that fits none is an
 |---|---|---|---|
 | **Focus** | One task, no navigation | Single column, centred, one primary action | Auth, invitation, organization creation, payment return |
 | **Index** | Find one among many | Filter, sort, empty state, row action, pagination or progressive load | Never the primary tenant surface; always has an empty state that teaches |
-| **Record** | View and edit one object's attributes | Identity header, grouped fields, save/cancel affordance, change attribution | Explicit save, unlike the wizard. **Two forms since 29 Sep 2026**: a measure-bounded column of boxed groups, and the **card** — the groups in one surface with the save in its foot bar and a side column beside it — which S-13 uses and the other Record screens keep until chosen for them |
+| **Record** | View and edit one object's attributes | Identity header, grouped fields, save/cancel affordance, change attribution | Explicit save, unlike the wizard. **Two forms since 29 Sep 2026**: a column of boxed groups, as wide as the workspace since 28 Dec 2026 (§11.1), and the **card** — the groups in one surface with the save in its foot bar and a side column beside it — which S-13 uses and the other Record screens keep until chosen for them |
 | **Wizard** | Ordered progression with completion state | Step list, step content, progress, autosave indicator, exit | The report, the calculator, the order |
 | **Panel** | Auxiliary context beside a primary task | Dismissible, non-modal, retains position | Validation, history, export |
 | **Document** | Faithful preview of a rendered artefact | Page-shaped, paginated, print-accurate — the pages being the ones the document forces, each a sheet (amended 9 Oct 2026, task 43) | Report preview |
@@ -405,10 +405,10 @@ Ten templates. Every screen is an instance of one; a screen that fits none is an
 - **Dates and counts are body text.** The 19 px `numeric` role and larger are for a figure the reader came for, never for a date, a reference or a row's count. *(`S-06-reports`, `S-14-periods`)*
 - **The way back and the breadcrumb share one bar** under the band, which stays in view as the page scrolls. *(`S-39-report-new`, `S-41-client-request`)*
 
-**The one-card layout, 21 Dec 2026 (task 287, project owner)** — the Focus screens a person meets before their workspace: S-01, S-02, S-03, S-35, S-36, S-37, S-38, S-43, and S-04 at its wider measure. **The title and at most a sentence, then one white card holding everything the step needs, its details at the top and one primary button across its width at the foot;** whatever leads elsewhere — *Sign in*, *Sign out*, *Create another organisation* — stands centred beneath the card. The boards draw it for S-03, S-04, S-35, S-36, S-37, S-38 and S-43 and still drew the earlier card for S-01 and S-02; **the owner took S-01, S-02 and S-03's *Create an account* into it too**, so an invited reader crosses four screens in one look. Three things follow wherever they apply, S-01 and S-02 included:
+**The one-card layout, 21 Dec 2026 (task 287, project owner)** — the Focus screens a person meets before their workspace: S-01, S-02, S-03, S-35, S-36, S-37, S-38, S-43, and S-04. **One measure for all of them, 560 px, since 28 Dec 2026** (task 309, project owner), where every screen but S-04 stood at 440. **The title and at most a sentence, then one white card holding everything the step needs, its details at the top and one primary button across its width at the foot;** whatever leads elsewhere — *Sign in*, *Sign out*, *Create another organisation* — stands centred beneath the card. The boards draw it for S-03, S-04, S-35, S-36, S-37, S-38 and S-43 and still drew the earlier card for S-01 and S-02; **the owner took S-01, S-02 and S-03's *Create an account* into it too**, so an invited reader crosses four screens in one look. Three things follow wherever they apply, S-01 and S-02 included:
 
 - **The given name and the family name stand side by side** where the card holds both, and one above the other where it does not.
-- **The password's rules stand in a shaded box** beneath the field (§11.5's requirement checklist, drawn once for every screen that sets a password).
+- **The password's rules stand in a shaded box** beneath the field (§11.5's requirement checklist, drawn once for every screen that sets a password), in two columns where the card holds two.
 - **A provider's button is inside the card**, below a rule, on registration as on sign-in.
 
 **The mascot is decoration, and it is named nowhere.** It stands on the card's top edge beside the title — with a team badge on an invitation, and worried, holding a clipboard, where something cannot be done — and beside the message on *not found*. It is hidden from assistive technology, carries no meaning the words do not, and never appears on a screen that works with a report's figures. *(`S-03-invitation`, `S-03-invitation-withdrawn`, `S-35-organization-unavailable`, `not-found`)*
@@ -761,7 +761,7 @@ phone screen: the form is replaced by what happened, what it means and the way b
 - **Layout and regions:**
   - Workspace tier suppressed and replaced by the **module list** (UX-5), persistent and always visible, carrying a per-module state indicator.
   - **Step header** showing, without scrolling, the module name in plain language alongside its standard reference (`B8 — Workforce characteristics`), completion and validation state, and how many fields remain outstanding (UX-11).
-  - **Step content** composed of disclosure fields (§7.1), constrained to the reading measure of UX-74.
+  - **Step content** composed of disclosure fields (§7.1). Its *text* keeps the reading measure of UX-74 at every width; its cards keep it up to the 1440 frame and grow beyond it (§11.1, amended 28 Dec 2026).
   - **Save-state indicator** in one fixed location (UX-35).
   - **Exit control**, single, always visible, explicitly labelled, stating that work is saved (UX-5).
   - **Validation panel** (S-08) beside the step content, simultaneously visible at `wide` (§3.3).
@@ -2639,7 +2639,23 @@ This exceeds the WCAG 2.1 baseline of the Moldovan Unified Design Model (§11.7)
 **The workspace column is fluid.** No `max-inline-size` is applied to it: the artboards draw the
 content edge to edge at every frame, so `--content-max` remains a ceiling available to surfaces that
 want one — the public tier uses it — and is not a default this group imposes. Regions inside still
-bound themselves; `RecordShell` holds 78ch and prose holds `--measure-text`.
+bound themselves, and prose holds `--measure-text`.
+
+**A window wider than the drawings is used, 28 Dec 2026 (task 309, project owner).** The frames stop at 1440, and beyond it
+several screens kept a measure meant for text around things that are not text: at 1880 px a question's card stopped 441 px
+short of S-08 beside it. The owner asked for the width to be used on every page. **What is read keeps its measure; what is
+answered, listed or pressed takes the room.** S-07 is as it was at 1440 px and below.
+
+- **S-07's cards run up to S-08**, which stands beside them, and stop at `--content-max`, with the panel still at their edge.
+- **A question is answered beside its words once its card is 768 px wide**: the name, its state and its help at the start,
+  the answer and all that follows it at the end, five parts to seven — so a card is shorter, a line of help is 40 to 70
+  characters, and a narrative answer keeps UX-74's measure. The reading and keyboard order is the document's, unchanged. The
+  card's own width decides, not the window's, so this settles nothing of OQ-13.
+- **A group's columns take the card's width** and so stand more to a row: an address's four short parts on one line.
+- **S-01's family is one card of 560 px** (§4.6). A form that asks for two or three things does not grow with the window.
+- **S-28 fills the workspace** as S-27 does, where it held 78 characters; the form a row opens keeps a measure.
+- **S-30 stands in the middle at the help centre's measure**, `--public-max`, its text still at 70 characters: longer lines
+  would read worse, and the text no longer sits at the window's start with half of it empty.
 
 **The middle step reuses an existing boundary rather than inventing one.** `medium` has no specified
 pixel width — that is **OQ-13**, still open — so the 640px boundary already in

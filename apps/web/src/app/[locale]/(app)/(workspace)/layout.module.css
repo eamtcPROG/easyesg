@@ -14,8 +14,7 @@
  *
  * **No `max-inline-size`.** The column is fluid, per the 10 Sep 2026 decision — the artboards draw
  * it edge to edge at every frame, and `--content-max` remains §11's ceiling for surfaces that want
- * one rather than a default this group applies. Regions inside still bound themselves: `RecordShell`
- * holds 78ch and UX-74's reading measure is `--measure-text`.
+ * one rather than a default this group applies. What is read inside keeps UX-74's measure, `--measure-text`.
  */
 
 .main {

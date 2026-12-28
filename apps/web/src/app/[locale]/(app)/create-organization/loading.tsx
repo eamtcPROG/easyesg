@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { FOCUS_MEASURE, FocusColumn, Spinner } from '@easyesg/ui';
+import { FocusColumn, Spinner } from '@easyesg/ui';
 import { CREATE_ORGANIZATION_MESSAGES } from '@/features/organization/creation/components/create-organization-messages';
 import { FocusHeading } from '@/shared/focus-heading';
 
@@ -13,7 +13,7 @@ export default async function CreateOrganizationLoading() {
   const t = await getTranslations(CREATE_ORGANIZATION_MESSAGES);
 
   return (
-    <FocusColumn measure={FOCUS_MEASURE.WIDE}>
+    <FocusColumn>
       <FocusHeading title={t('title')} lede={t('subtitle')} />
       <p className="t-body" role="status">
         <Spinner /> {t('loading')}

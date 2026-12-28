@@ -22,15 +22,16 @@ import { MAIN_CONTENT_ID } from '../navigation/skip-link-vocabulary';
  * `Callout` and `EmptyState` inside the column.
  */
 export const FOCUS_MEASURE = {
-  /** 440px — the identity screens' column (S-01, S-02, S-03), two or three fields wide. */
-  NARROW: 'narrow',
+  /**
+   * 560px — every screen a person meets before their workspace, S-04 among them since task 309 (`design_spec.md` §4.6),
+   * where the others stood at 440: two short fields side by side, and a password's rules in two columns beneath it.
+   */
+  FORM: 'form',
   /**
    * 480px — the console's sign-in and invitation, from the design review's `A-01` and `A-20` boards (task 294): the form
    * stands in a card, whose inset takes 64 of it.
    */
   CARD: 'card',
-  /** 560px — S-04's, from the Workspace prototype: four fields, help text under each. */
-  WIDE: 'wide',
   /**
    * 844px — *not found*'s picture beside its words, from the design review's `not-found` board (task 287): centred on the
    * page both ways and on the page's own white, since what it holds is no card and needs no ground behind it.
@@ -43,20 +44,19 @@ export type FocusMeasure = (typeof FOCUS_MEASURE)[keyof typeof FOCUS_MEASURE];
 export interface FocusColumnProps {
   /**
    * Which of the measures the drawings actually hold. Each is an extracted value (OQ-10), not a scale — another is a
-   * question for design, which is how the third arrived.
+   * question for design.
    */
   measure?: FocusMeasure;
   children: ReactNode;
 }
 
 const MEASURE_CLASS = {
-  [FOCUS_MEASURE.NARROW]: styles.narrow,
+  [FOCUS_MEASURE.FORM]: styles.form,
   [FOCUS_MEASURE.CARD]: styles.card,
-  [FOCUS_MEASURE.WIDE]: styles.wide,
   [FOCUS_MEASURE.BESIDE]: styles.beside,
 } as const satisfies Record<FocusMeasure, string | undefined>;
 
-export function FocusColumn({ measure = FOCUS_MEASURE.NARROW, children }: FocusColumnProps) {
+export function FocusColumn({ measure = FOCUS_MEASURE.FORM, children }: FocusColumnProps) {
   return (
     // The skip link's target (task 203.3): `tabIndex={-1}` is what lets it take focus.
     <main id={MAIN_CONTENT_ID} tabIndex={-1} className={styles.main}>

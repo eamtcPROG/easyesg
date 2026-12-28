@@ -55,6 +55,10 @@ import styles from './disclosure-field.module.css';
  * card** — a site's five questions inside the site's card — and that is the stylesheet's to say, from the `fieldset`
  * around it, because a prop for it would be a boolean every group's caller had to remember. `FieldColumns` is read the
  * same way (task 290): a figure's parts side by side, each this same anatomy with its head stacked over its control.
+ *
+ * **Beside its words once it is wide** (task 309): from 48rem of the column it stands in, the answer and what follows it
+ * take a side of their own. The stylesheet's again, by the width of the container around the card, so a caller neither
+ * asks for it nor can forget to.
  */
 
 /**
@@ -206,45 +210,49 @@ export function DisclosureField({
         </p>
       ) : null}
 
-      {/* UX-14's unit sits beside the value and is never a free-text box — the caller passes a fixed
-          `UnitLabel` or a constrained control, and §11.5's Number-with-unit gives it its place (task 221). */}
-      <div className={styles.control}>
-        {unit ? <NumberWithUnit unit={unit}>{children}</NumberWithUnit> : children}
-      </div>
+      {/* Everything on the answer's side of the question: beside its words where the card is wide, beneath them where it
+          is not (task 309). The document's order is the reading order in both. */}
+      <div className={styles.answer}>
+        {/* UX-14's unit sits beside the value and is never a free-text box — the caller passes a fixed
+            `UnitLabel` or a constrained control, and §11.5's Number-with-unit gives it its place (task 221). */}
+        <div className={styles.control}>
+          {unit ? <NumberWithUnit unit={unit}>{children}</NumberWithUnit> : children}
+        </div>
 
-      {/* One box for what follows the control, so `FieldColumns` can set each part's control on one line; it has no
-          layout of its own anywhere else. */}
-      <div className={styles.after}>
-        {message ? (
-          // `role="status"` rather than `alert`: a field-level verdict is not an interruption, and
-          // forty alerts on one step would make the step unusable with a screen reader.
-          <div className={styles.message} id={messageElementId} data-tone={messageTone} role="status">
-            {/* The tone's mark, beside the words rather than instead of them — no state by colour alone (UX-101). */}
-            {ALERTING_TONES.has(messageTone) ? (
-              <CircleAlert className={styles.messageMark} size={16} aria-hidden="true" />
-            ) : (
-              <Info className={styles.messageMark} size={16} aria-hidden="true" />
-            )}
-            <div className={styles.messageWords}>{message}</div>
-          </div>
-        ) : null}
-        {act ? <div className={styles.act}>{act}</div> : null}
+        {/* One box for what follows the control, so `FieldColumns` can set each part's control on one line; it has no
+            layout of its own anywhere else. */}
+        <div className={styles.after}>
+          {message ? (
+            // `role="status"` rather than `alert`: a field-level verdict is not an interruption, and
+            // forty alerts on one step would make the step unusable with a screen reader.
+            <div className={styles.message} id={messageElementId} data-tone={messageTone} role="status">
+              {/* The tone's mark, beside the words rather than instead of them — no state by colour alone (UX-101). */}
+              {ALERTING_TONES.has(messageTone) ? (
+                <CircleAlert className={styles.messageMark} size={16} aria-hidden="true" />
+              ) : (
+                <Info className={styles.messageMark} size={16} aria-hidden="true" />
+              )}
+              <div className={styles.messageWords}>{message}</div>
+            </div>
+          ) : null}
+          {act ? <div className={styles.act}>{act}</div> : null}
 
-        {more ? (
-          <details className={styles.more}>
-            <summary className={styles.moreSummary}>{moreLabel}</summary>
-            <div className={styles.moreBody}>{more}</div>
-          </details>
-        ) : null}
+          {more ? (
+            <details className={styles.more}>
+              <summary className={styles.moreSummary}>{moreLabel}</summary>
+              <div className={styles.moreBody}>{more}</div>
+            </details>
+          ) : null}
 
-        {priorPeriod || history || declare ? (
-          <div className={styles.foot} data-field-foot>
-            {priorPeriod ? <span className={styles.prior}>{priorPeriod}</span> : null}
-            {priorPeriod && carry ? <span className={styles.carry}>{carry}</span> : null}
-            {history ? <span className={styles.history}>{history}</span> : null}
-            {declare ? <div className={styles.declare}>{declare}</div> : null}
-          </div>
-        ) : null}
+          {priorPeriod || history || declare ? (
+            <div className={styles.foot} data-field-foot>
+              {priorPeriod ? <span className={styles.prior}>{priorPeriod}</span> : null}
+              {priorPeriod && carry ? <span className={styles.carry}>{carry}</span> : null}
+              {history ? <span className={styles.history}>{history}</span> : null}
+              {declare ? <div className={styles.declare}>{declare}</div> : null}
+            </div>
+          ) : null}
+        </div>
       </div>
     </section>
   );

@@ -165,8 +165,15 @@
    step and its foot together, and the second row takes what a taller panel leaves over, so the foot stays under the
    last card. */
 @media (min-width: 90rem) {
+  /* The questions take the width the window has, up to the shell's ceiling (task 309): what is read inside them keeps
+     its own measure. */
+  .body {
+    --step-measure: var(--content-max);
+  }
+
+  /* The panel stays at the step's edge, so what a window has beyond the ceiling lies past the panel, never between. */
   .body:has(.panel) {
-    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    grid-template-columns: minmax(0, var(--content-max)) minmax(16rem, 22rem);
     grid-template-rows: auto 1fr;
   }
 
@@ -181,6 +188,9 @@
 }
 
 .step {
+  /* What the questions inside are laid out by: a card answers beside its words once this is wide
+     (`disclosure-field.module.css`). The width of the step rather than the window's, which holds the list and S-08 too. */
+  container: wizard-step / inline-size;
   min-width: 0;
   max-width: var(--step-measure, var(--measure-text));
 }

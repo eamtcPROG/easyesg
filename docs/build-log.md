@@ -43012,3 +43012,46 @@ question asked until it is answered once; and a throttle on the exchange, which 
 `/support-access?view=log`, two pixels wide at 1024 px, which task 305's entry explains and nothing here reaches; the
 screens its walk visits after that one were not measured. **Not run**: `gates:clean` and the review agents, which are the
 Stage's; `image:check`, which CI runs. The waiting page has not been tried with a real mailbox and a real phone.
+
+## Task 309 — A window wider than the drawings is used · 2026-12-28
+
+The project owner sent three pictures of staging in a window 1,880 px wide: *"I observed some problems with spacing I want
+the width to used better. I think the system also will fill better if it will be wider"*. They approved a drawing of the
+report page and the sign-in card, and widened the request: *"build as drawn but check also other pages for such problems.
+Use UX conventions"*. `design_spec.md` §11.1 holds what a reader sees and `architecture.md` §12.5.6's task-309 row how the
+code decides it.
+
+**The cause was one measure used for two things.** 68 characters is right for a line of text, and it was the width of the
+whole step, so past 1440 px the cards stood still while S-08 moved away from them. Widening everything would have traded a
+gap for lines too long to read. What is read kept its measure and what is answered took the room.
+
+**Every page was photographed, 76 of them, before anything was changed.** Most were right already: the lists, Home, the
+records, the calculator. The pictures found three families beside the two the owner had seen — S-28, S-30 and the other
+one-card screens — and kept the rest from being touched.
+
+**Four defects came with the width, and only looking found them.** An address's four parts to a row left the longest name
+hanging out of its card, the rule that kept it on one line having never met a column that narrow. At 1,560 px a long
+question stood in a column of single words beside its state, and *Консолидированная* broke in the middle of the word in an
+answer too narrow for it. And S-28's password boxes ran the width of the window. Each is fixed. The pages were then read by
+a script for a word broken without a hyphen or a name past its card, in three languages, the script first shown a page
+broken on purpose.
+
+**The suite had never opened a window past 1440.** `wide-window.spec.ts` does, and asks each thing at 1440 as well, so an
+arrangement switched on everywhere would fail it. **Run against the layout undone, four of its five tests failed and the
+legal page's passed**: it asked whether the two margins were equal, and a page that fills the window has equal margins. It
+asks the width as well now, and all five fail.
+
+**Left as it was, and worth a decision**: between about 1,100 and 1,440 px, where S-08 is still a bar at the step's foot, the
+cards keep the text's measure and leave some 270 px empty beside them at 1,366 px. The owner had been told a laptop's
+report would not change, so it did not.
+
+**What ran**: `pnpm lint`; the ui, web and admin typechecks; `routes:check` and `docs:check`; the unit suites of
+`@easyesg/ui` (702 tests), `@easyesg/web` (3,391) and `@easyesg/admin` (848), before the last stylesheet line, which keeps
+an answer's longest word whole; `pnpm e2e:web` over all three projects on the finished code, 541 of 543 passing. One of
+the two was this task's own new test, which read two places while the page above them was still arriving; it asks until
+they hold now, and passed forty times of forty, three at a time. The other is the console's `/support-access?view=log`,
+two pixels wide at 1024 px, which task 305's entry explains; the screens its walk visits after that one were not measured.
+Beside them, pictures of the changed pages from 390 to 2,560 px, in Romanian, with English and Russian at 1,560 to 1,880.
+**Not run**: the api's suites, `migrations:check` and the contract checks, since nothing in the api, the wire or the schema
+changed; `gates:clean` and the review agents, which are the Stage's. The dark scheme was not photographed: no colour
+changed.

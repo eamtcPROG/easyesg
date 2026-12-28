@@ -122,6 +122,7 @@
      values are exact steps, which is what made 56 read as an eyeball rather
      than a considered exception. Project owner, 10 Sep 2026. */
   --content-max: 1200px;        /* shell maximum; regions inside may be narrower */
+  --public-max: 83rem;          /* the help centre's and the legal set's, centred — 1328px in the 1440 artboards */
   --grid-columns: 12;
   --grid-gutter: var(--space-6);        /* 24px — the COLUMN gutter, at >= 1024 */
   --grid-gutter-narrow: var(--space-5); /* 16px — the column gutter below 1024 */
