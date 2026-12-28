@@ -11,8 +11,16 @@ import { SESSION_TIER_PATH } from './session-paths';
 const JSON_MEDIA_TYPE = 'application/json';
 
 /**
+ * How long one question may stay open. **Longer than the web tier can take to answer it**: that is three calls to the
+ * api one after another, each given up at ten seconds, and the answer that signs this browser in carries its cookies — a
+ * limit inside that time would drop them with the grant already spent.
+ */
+const ANSWER_LIMIT_MS = 40_000;
+
+/**
  * S-02's waiting page asking the web tier where its registration stands (task 308). `null` is no answer — a refusal, a
- * body this does not know, a request that never arrived — and all of them are the same to a page that will ask again.
+ * body this does not know, a request that never arrived or was never answered — and all of them are the same to a page
+ * that will ask again.
  *
  * The address travels in the body, never in the request's own address (NFR-30).
  */
@@ -28,6 +36,7 @@ export async function askRegistrationStanding(input: {
       body: JSON.stringify({ email: input.email }),
       credentials: 'same-origin',
       cache: 'no-store',
+      signal: AbortSignal.timeout(ANSWER_LIMIT_MS),
     });
     return response.ok ? readRegistrationStanding(await response.json()) : null;
   } catch {
@@ -41,7 +50,7 @@ export async function askRegistrationStanding(input: {
  *
  * **Nothing is asked while the tab is hidden, and it asks at once when the reader comes back** — the ordinary way here:
  * they went to their mailbox in another tab and returned. One question is open at a time, so coming and going while one
- * is on its way adds none.
+ * is on its way adds none, and one nothing answers is given up, or it would be the last.
  *
  * **Not a query**: the identity screens mount no query client, and what this holds is a question asked until it is
  * answered once, not server state a screen reads.
