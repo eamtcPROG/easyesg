@@ -11,16 +11,18 @@ import { untilHydrated } from './support/hydration';
 import { confirmFromAnotherDevice } from './support/session';
 
 /**
- * What a window wider than the drawings is used for (task 309; `design_spec.md` §11.1) — the artboards stop at 1440, so
- * nothing else in the suite opens a page past it, and every promise here is a place on the screen, which no unit spec
- * can measure.
+ * What a window the drawings do not show is used for (task 309; `design_spec.md` §11.1) — the artboards are 1440, 834
+ * and 390, so nothing else in the suite measures a page past the first or between it and the second, and every promise
+ * here is a place on the screen, which no unit spec can measure.
  *
- * **Each is asked at 1440 as well**, where the drawings hold and nothing may have moved: an arrangement that had simply
+ * **Each is asked where the drawings hold as well**, and there nothing may have moved: an arrangement that had simply
  * been turned on everywhere would pass every wide assertion.
  */
 const RUN_PREFIX = `e2e-web-wide-${process.pid}-${Date.now()}`;
 const PASSWORD = 'Parola123!';
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+const TABLET = { width: 834, height: 1112 } as const;
+const LAPTOP = { width: 1366, height: 768 } as const;
 const DRAWN = { width: 1440, height: 900 } as const;
 const WIDE = { width: 1880, height: 1000 } as const;
 const VAST = { width: 2560, height: 1300 } as const;
@@ -105,6 +107,22 @@ test('a question is answered beside its words, and the questions run up to the r
     expect((await edgesOf(answer)).left).toBeGreaterThan((await edgesOf(words)).right);
     expect((await edgesOf(answer)).top).toBeLessThan((await edgesOf(words)).top);
     expect((await edgesOf(check)).left - (await edgesOf(question)).right).toBeCloseTo(GUTTER, 0);
+  });
+
+  // A laptop keeps the check in a bar at the foot, so the questions run to the page's own edge, and the bar with them.
+  const main = page.getByRole('main');
+  const bar = main.getByRole('button', { name: 'Raportul nu a fost încă verificat' });
+  await page.setViewportSize(LAPTOP);
+  const inset = await main.evaluate((element) => parseFloat(getComputedStyle(element).paddingInlineEnd));
+  await settled(async () => {
+    expect((await edgesOf(answer)).left).toBeGreaterThan((await edgesOf(words)).right);
+    expect((await edgesOf(main)).right - (await edgesOf(question)).right).toBeCloseTo(inset, 0);
+    expect((await edgesOf(bar)).right).toBeCloseTo((await edgesOf(question)).right, 0);
+  });
+
+  await page.setViewportSize(TABLET);
+  await settled(async () => {
+    expect((await edgesOf(answer)).top).toBeGreaterThan((await edgesOf(words)).bottom);
   });
 
   // Past the ceiling the questions stop growing and the check stays at their edge.

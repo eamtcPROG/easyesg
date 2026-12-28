@@ -2644,9 +2644,11 @@ bound themselves, and prose holds `--measure-text`.
 **A window wider than the drawings is used, 28 Dec 2026 (task 309, project owner).** The frames stop at 1440, and beyond it
 several screens kept a measure meant for text around things that are not text: at 1880 px a question's card stopped 441 px
 short of S-08 beside it. The owner asked for the width to be used on every page. **What is read keeps its measure; what is
-answered, listed or pressed takes the room.** S-07 is as it was at 1440 px and below.
+answered, listed or pressed takes the room.** S-07 is as drawn at 1440 px, and at 834 and 390.
 
 - **S-07's cards run up to S-08**, which stands beside them, and stop at `--content-max`, with the panel still at their edge.
+  **On a laptop, from `wide` to 1440 px, they run to the page's own edge** (owner, the same day): S-08 is a bar at the foot
+  there and left some 270 px empty beside them at 1366. The bar ends where they do.
 - **A question is answered beside its words once its card is 768 px wide**: the name, its state and its help at the start,
   the answer and all that follows it at the end, five parts to seven — so a card is shorter, a line of help is 40 to 70
   characters, and a narrative answer keeps UX-74's measure. The reading and keyboard order is the document's, unchanged. The

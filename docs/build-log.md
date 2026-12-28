@@ -43043,7 +43043,7 @@ asks the width as well now, and all five fail.
 
 **Left as it was, and worth a decision**: between about 1,100 and 1,440 px, where S-08 is still a bar at the step's foot, the
 cards keep the text's measure and leave some 270 px empty beside them at 1,366 px. The owner had been told a laptop's
-report would not change, so it did not.
+report would not change, so it did not. *Decided the same day: see the end of this entry.*
 
 **What ran**: `pnpm lint`; the ui, web and admin typechecks; `routes:check` and `docs:check`; the unit suites of
 `@easyesg/ui` (702 tests), `@easyesg/web` (3,391) and `@easyesg/admin` (848), before the last stylesheet line, which keeps
@@ -43055,3 +43055,18 @@ Beside them, pictures of the changed pages from 390 to 2,560 px, in Romanian, wi
 **Not run**: the api's suites, `migrations:check` and the contract checks, since nothing in the api, the wire or the schema
 changed; `gates:clean` and the review agents, which are the Stage's. The dark scheme was not photographed: no colour
 changed.
+
+**The laptop, the same day.** Shown the 270 px, the owner chose *"Widen laptops too"*. The measure is lifted from `wide`,
+1024 px, where §3.3 says a laptop begins, and S-08's bar follows it, which held a measure of its own and would have
+stopped 280 px short of the cards. **Lifting it everywhere was tried against the test and declined**: at 834 a card is
+770 px, two past the width at which it takes two sides, and the drawing there is one narrow column. What stays odd is
+1440 itself: one pixel wider than a laptop, S-08 comes to stand beside the questions and each card goes back to one
+column of 656 px. Nothing is empty there, and it is the drawing.
+
+**What ran for it**: lint, the three typechecks, `routes:check` and `docs:check`; the ui, web and admin unit suites, 4,941
+tests; `pnpm e2e:web` over all three projects, 543 of 543, the console's `/support-access?view=log` among them this time,
+so its two pixels come and go. `wide-window.spec.ts` measures 1,366 and 834 px now, and failed on each of three builds
+altered to break it: the measure lifted at 1440 as before, lifted everywhere, and the bar kept to its old one. Every
+module was photographed at 1,180, 1,280 and 1,366 px in Romanian and Russian, four of them full length from 1,024 to
+1,439 in Romanian and English, and read by the script for a broken word, a name past its card and any room left at the
+right. **Not run**: what the entry above names.
