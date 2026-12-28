@@ -1,0 +1,58 @@
+/* The colours the home's worded pictures are drawn in, by what each stands for. */
+.scene {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+  font-family: var(--font-text);
+}
+
+.serif {
+  font-family: var(--marketing-paper-font);
+}
+
+.paper {
+  fill: var(--surface-default);
+}
+
+.receipt {
+  fill: var(--surface-sunken);
+}
+
+.shade {
+  fill: var(--marketing-deep);
+}
+
+.ink {
+  fill: var(--text-default);
+}
+
+.quiet {
+  fill: var(--text-muted);
+}
+
+.accent {
+  fill: var(--accent);
+}
+
+.bill {
+  fill: var(--marketing-bill);
+}
+
+.highlight {
+  fill: var(--marketing-sun);
+}
+
+.edge {
+  stroke: var(--border-default);
+}
+
+.line {
+  fill: none;
+  stroke: var(--border-default);
+}
+
+.rule {
+  fill: none;
+  stroke: var(--text-default);
+}

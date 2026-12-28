@@ -19,13 +19,13 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 - The blocks below say *any authenticated user* or *OA alone* rather than restating these.
 - The role vocabulary is editor, view-only and Organization Administrator, stored as `editor`, `viewer` and `organization_administrator`, one per membership per organization (`architecture.md` §6.5).
 
-**Tokens.** The verification, password-reset and invitation links share one mechanism (`architecture.md` §12.5.6's token and lifetimes rows): at least 256 bits from a CSPRNG, stored as a SHA-256 digest, compared in constant time and single-use. Lifetimes: email verification 24 h · password reset 60 min · invitation 7 days · account-setup grant 15 min. The verification and reset tokens are posted in a request body rather than followed as a link, so a mail scanner that opens the URL cannot consume them. Each is delivered by email through the outbox, in a transactional category the recipient cannot switch off (`architecture.md` OQ-54; FR-163).
+**Tokens.** The verification, password-reset and invitation links share one mechanism (`architecture.md` §12.5.6's token and lifetimes rows): at least 256 bits from a CSPRNG, stored as a SHA-256 digest, compared in constant time and single-use. Lifetimes: email verification 24 h · password reset 60 min · invitation 7 days · account-setup grant 15 min · registration grant 24 h, which is never emailed. The verification and reset tokens are posted in a request body rather than followed as a link, so a mail scanner that opens the URL cannot consume them. Each is delivered by email through the outbox, in a transactional category the recipient cannot switch off (`architecture.md` OQ-54; FR-163).
 
 ## 1. Identity and authentication (index §3.1)
 
 ### FR-1 — Registration with email and password
 
-**Status.** Partial — delivered 19, 20, 21, 26.2, 112, 139, 153, 185 · remaining 71.1 (the edge's budget, AC-8)
+**Status.** Partial — delivered 19, 20, 21, 26.2, 112, 139, 153, 185, 308 · remaining 71.1 (the edge's budget, AC-8)
 
 **Obligation.** The system shall allow an account to be registered from an email address and a password, creating an unverified account record and issuing a verification challenge, and shall make no application data reachable until verification completes. A registration presenting a live organization invitation for that same address creates an already-verified account and issues no challenge.
 
@@ -40,12 +40,12 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 **Inputs.** An email address (case is preserved as supplied; uniqueness is case-insensitive). A password. A given name and a family name, both required (FR-9, UX-137, task 139). Each part is trimmed, and a part with no visible character counts as missing, as at setup and on S-27 (§12.5.6 task-182 identity and organization row, 182/6). Optionally a live invitation token for that same address (task 26.2).
 
 **Behaviour.**
-1. The account is created `unverified` and a verification email is queued in the same transaction. Sending inside the request is the dual write the outbox exists to remove (OQ-54; `architecture.md` AD-6). Registration issues no session.
+1. The account is created `unverified` and a verification email is queued in the same transaction. Sending inside the request is the dual write the outbox exists to remove (OQ-54; `architecture.md` AD-6). Registration issues no session. **Its answer carries the registration grant**, which signs in the browser that registered once the address is confirmed (FR-3 behaviour 6; §12.5.6's task-308 row).
 2. The password is stored as an Argon2id hash with a per-user salt and a pepper from the secret manager (`architecture.md` §9.1).
 3. The password policy is at least 8 and at most 128 characters, with a lowercase letter, an uppercase letter, a digit and one further character. The ceiling is a cost bound on a deliberately expensive hash, not a rule about secrets. There is no breached-password corpus check at MVP (OQ-51).
 4. An address that already holds an account is refused with a truthful 409 and not a uniform answer: NFR-64's uniform-response clause is scoped by its own citations to FR-4, FR-6 and FR-11 (OQ-53).
 5. No application data is reachable while unverified because sign-in refuses the account. A correct password on an unverified account answers 403 `email-unverified`; a wrong password stays inside the uniform 401 and still counts toward the lockout (OQ-57; FR-4).
-6. With an invitation token, the token is validated exactly as acceptance validates it. A live one for the same address creates the account already verified, with no email. A spent, revoked, lapsed or differently-addressed token verifies nothing, and registration proceeds as an ordinary unverified one (task-26.2 row).
+6. With an invitation token, the token is validated exactly as acceptance validates it. A live one for the same address creates the account already verified, with no email, **and the browser that registered is signed in at once and returned to the invitation** (task 308). A spent, revoked, lapsed or differently-addressed token verifies nothing, and registration proceeds as an ordinary unverified one (task-26.2 row).
 7. The founder of a new organization becomes its Organization Administrator when the account proceeds to organization creation (D-1, UC-49; FR-13).
 
 **Refusals.**
@@ -59,11 +59,11 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 **Boundaries.** Verifying the address is FR-3. Registration through a provider is FR-2. Signing in is FR-4. The edge's 60 requests per minute per IP is the only bound on this route's enumeration oracle, which OQ-53 accepted at that cost; it is task 71.1's and does not exist yet.
 
 **Acceptance criteria.**
-- **AC-1** Given an unregistered address, a policy-conforming password and both name parts, when the account is registered, then the answer is 201, the account is unverified, one verification email is queued and no session is issued. *(source: FR text; UC-01; OQ-54)*
+- **AC-1** Given an unregistered address, a policy-conforming password and both name parts, when the account is registered, then the answer is 201 with a registration grant, the account is unverified, one verification email is queued and no session is issued. *(source: FR text; UC-01; OQ-54; §12.5.6 task-308 row (3))*
 - **AC-2** Given an unverified account, when its owner signs in with the correct password, then the answer is 403 `email-unverified` and no application data is reachable. A wrong password answers the uniform 401. *(source: FR text; OQ-57)*
 - **AC-3** Given a password of seven characters, or one with no digit, no uppercase letter, no lowercase letter or no further character, then registration is refused with 400 and no account is created. *(source: OQ-51)*
 - **AC-4** Given an address already registered, in any letter case, then registration is refused with 409. *(source: OQ-53)*
-- **AC-5** Given a live invitation token for the registering address, then the account is created already verified and no verification email is queued. *(source: §12.5.6 task-26.2 row)*
+- **AC-5** Given a live invitation token for the registering address, then the account is created already verified, no verification email is queued, and the browser that registered is back at the invitation signed in, unless another account is signed in there. *(source: §12.5.6 task-26.2 row; task-308 row (6), (7))*
 - **AC-6** Given a spent, revoked, lapsed or other-address invitation token, then registration proceeds as an ordinary unverified one. *(source: §12.5.6 task-26.2 row)*
 - **AC-7** Given a missing given name or family name, then registration is refused with 400. *(source: FR-9; UX-137; §12.5.6 task-139 row)*
 - **AC-8** Given more than 60 requests in a minute from one IP, then the edge answers 429. *(source: §12.5.6 limits table; OQ-53)* Unmet until 71.1.
@@ -74,6 +74,7 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 - 25 Aug 2026 · project owner · a registration holding a live invitation for that address is already verified · §12.5.6 task-26.2 row; FR-3
 - 12 Sep 2026 · project owner · registration collects the given and family name · §12.5.6 task-139 row; UX-137; FR-9
 - 5 Oct 2026 · project owner · registration trims each name part and refuses one with no visible character, as setup and S-27 do · §12.5.6 task-182 identity and organization row (182/6)
+- 28 Dec 2026 · project owner · the registering browser is signed in once the address is confirmed, and at once from an invitation · §12.5.6 task-308 row
 
 ### FR-2 — Registration through a social identity provider
 
@@ -143,15 +144,15 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 
 ### FR-3 — Verify the email address
 
-**Status.** Built — delivered 19, 20, 26.2, 155, 200
+**Status.** Built — delivered 19, 20, 26.2, 155, 200, 308
 
-**Obligation.** The system shall verify control of a registered email address through a time-limited link, transitioning the account to active; shall expire unverified accounts after a defined window; and shall treat verification as satisfied where a provider asserts an already-verified address, or where the account is registered from a live organization invitation issued to that same address. For an account registered through a provider, a verified address satisfies verification but does not make the account active: it enters the setup state until its password and names are set (FR-2), and confirming by link opens its password step for 15 minutes.
+**Obligation.** The system shall verify control of a registered email address through a time-limited link, transitioning the account to active; shall expire unverified accounts after a defined window; and shall treat verification as satisfied where a provider asserts an already-verified address, or where the account is registered from a live organization invitation issued to that same address. For an account registered through a provider, a verified address satisfies verification but does not make the account active: it enters the setup state until its password and names are set (FR-2), and confirming by link opens its password step for 15 minutes. **Once the address is confirmed, the browser that registered is signed in without its credentials being asked for again; no other browser is.**
 
 | | |
 |---|---|
 | **Actors** | CA. SYS reclaims the expired rows. |
 | **Traces** | UC-03 · BR-ID-1 · `architecture.md` OQ-52, OQ-54, OQ-55, OQ-57 · NFR-64 · FR-1, FR-2 · entity *Account* |
-| **Surfaces** | S-02 (confirm the address; request a new link) · `POST /auth/verify-email` (200 · 400) · `POST /auth/verification-email` (202 · 400) · S-36 |
+| **Surfaces** | S-02 (confirm the address; request a new link) · `POST /auth/verify-email` (200 · 400) · `POST /auth/verification-email` (202 · 400) · `POST /auth/session/registration` (201 · 400 · 403) · S-36 |
 
 **Preconditions.** An unverified account exists (FR-1), or a provider has asserted the address (FR-2).
 
@@ -161,16 +162,21 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 3. The account's own window is **7 days from registration**, a different object from the link's 24 hours. After it the record is deleted and the address is registrable again. It is enforced at the point of use: an account past the window can neither be verified nor block a new registration (OQ-52).
 4. A user whose link has lapsed asks for another through `POST /auth/verification-email`. The answer is identical whether the address is unknown, already verified or unverified and reissued, and a new link invalidates any outstanding one, so exactly one challenge is live (OQ-55).
 5. Where a provider asserts the address verified, or a live invitation for that address is presented at registration, no verification email is sent (FR-1; FR-2).
+6. **The browser that registered is signed in once the address is confirmed**, whichever device confirmed it (§12.5.6's task-308 row). Registration issues a **registration grant** — single-use, 24 hours — which that browser holds and nobody else is given; `POST /auth/session/registration` spends it for a session that ends with the browser, 12 hours at most. Two proofs are asked for and neither is enough alone: the grant says this browser typed the account's password, the link says its owner reads the mailbox. **A link opened anywhere else confirms the address and offers sign-in**, because anyone may register an address that is not theirs.
+7. **S-02's waiting page asks every 5 seconds while it is on screen**, and at once when the reader comes back to it, and goes on by itself when the address is confirmed (OQ-36).
+8. The grant is retired by whatever retires a reset link — a reset asked for or completed, a password changed (FR-6, FR-7) — and an account that has turned on a second factor is not signed in by it (FR-208). The browser drops it when any session begins or ends there, and a reader signed in as somebody else keeps that session (task-160 row).
 
 **Refusals.**
 - A link never issued, already used, lapsed, or belonging to an account that has itself expired → 400 `verification-token-invalid` (`identity.verification.token_invalid`). The four are deliberately indistinguishable.
+- A registration grant presented before the address is confirmed → 403 `email-unverified`. Nothing is spent, so the page asks again.
+- A registration grant unknown, spent, lapsed or retired, or its account locked, lapsed or holding a second factor → 403 `registration-grant-stale`, one answer for all of them. No screen shows it: the reader is offered sign-in.
 - A malformed address on the resend → 400 `validation-failed`. It states nothing about whether an account exists.
 
-**Effects.** The account's status changes to `active`, or to `awaiting_setup` with its grant. A reissue replaces the outstanding token.
+**Effects.** The account's status changes to `active`, or to `awaiting_setup` with its grant. A reissue replaces the outstanding token. An exchange spends the grant and creates a session.
 
-**Configuration-held values.** The email's category is `identity.email_verification` (`notification-category.identity.email_verification.json`: channel email, transactional). The 24 hours and 7 days are §12.5.6 values.
+**Configuration-held values.** The email's category is `identity.email_verification` (`notification-category.identity.email_verification.json`: channel email, transactional). The 24 hours, the 7 days and the grant's 24 hours are §12.5.6 values.
 
-**Boundaries.** Registering is FR-1; the setup state is FR-2. The resend route is an auth path for rate limiting, and the edge's share of that is task 71.1 (OQ-55). Reclaiming expired rows is data hygiene that OQ-52 placed with the scheduler; task 200 built it, the worker's nightly sweep through a database function that holds the predicate (§12.5.6 task-182 tracking row, 182/158; task-200 row).
+**Boundaries.** Registering is FR-1; the setup state is FR-2; signing in with a password is FR-4, and the lifetimes of the session behaviour 6 creates are FR-4's not-remembered pair. The resend route is an auth path for rate limiting, and the edge's share of that is task 71.1 (OQ-55). Reclaiming expired rows is data hygiene that OQ-52 placed with the scheduler; task 200 built it, the worker's nightly sweep through a database function that holds the predicate (§12.5.6 task-182 tracking row, 182/158; task-200 row).
 
 **Acceptance criteria.**
 - **AC-1** Given a valid unexpired link, when it is followed, then the account is active. For a passwordless provider account it is in setup, with a 15-minute grant in the answer. *(source: FR text; UC-03; §12.5.6 task-155 row (4))*
@@ -180,6 +186,11 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 - **AC-5** Given a provider that asserts the address verified, then no verification email is sent. *(source: FR text; UC-02 step 4)*
 - **AC-6** Given a registration from a live invitation for the same address, then no verification email is sent. *(source: FR text; §12.5.6 task-26.2 row)*
 - **AC-7** Given the rows of accounts past the window, then a scheduled sweep deletes them. *(source: OQ-52)* Met by task 200: nightly at 04:30, an account unverified 168 hours or more, or in setup past its deadline, is deleted with what cascades from it, and one inside its window is kept (§12.5.6's task-200 row).
+- **AC-8** Given the browser that registered, when the link is confirmed there, then the reader is signed in and at their first organization's creation, or back at the invitation they registered from, with no sign-in screen on the way. *(source: §12.5.6 task-308 row (1), (5))*
+- **AC-9** Given the link confirmed on another device, then that device is offered sign-in and holds no session, and the waiting page goes on by itself. *(source: §12.5.6 task-308 row (1), (2))*
+- **AC-10** Given a registration grant presented before the address is confirmed, then 403 `email-unverified` is answered and the same grant signs in once it is. *(source: §12.5.6 task-308 row (3))*
+- **AC-11** Given a grant already spent, older than 24 hours, or issued before a password change, a reset or a second factor, then 403 `registration-grant-stale` is answered and no session is issued. *(source: §12.5.6 task-308 row (3))*
+- **AC-12** Given another account signed in in the browser that registered, when the link is confirmed there, then that session is kept and the reader is asked to switch or stay. *(source: §12.5.6 task-308 row (6); task-160 row)*
 
 **History.**
 - 20 Aug 2026 · platform owner · the defined window is 7 days and the record is deleted; a second link is obtainable without a new account · `architecture.md` OQ-52, OQ-55
@@ -187,6 +198,7 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 - 14 Sep 2026 · project owner · for a passwordless provider account, verification enters setup and the confirming link opens a 15-minute password step · §12.5.6 task-155 row; UC-03 amended
 - 5 Oct 2026 · project owner · the scheduled sweep that deletes the rows of accounts past the window is its own task in the operations stage · §12.5.6 task-182 tracking row (182/158)
 - 21 Nov 2026 · project owner · the sweep is a database function holding the predicate, which the worker may execute and nothing else may; it and the point-of-use rule are held equal by one corpus · §12.5.6 task-200 row
+- 28 Dec 2026 · project owner · confirming the address signs in the browser that registered, and no other; its waiting page goes on by itself · §12.5.6 task-308 row
 
 ### FR-4 — Authenticate, with a lockout
 
@@ -352,7 +364,7 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 
 ### FR-7 — Change own password
 
-**Status.** Built — delivered 27.5, 27.7, 137, 169
+**Status.** Built — delivered 27.5, 27.7, 137, 169, 308
 
 **Obligation.** The system shall allow an authenticated user to change their password by supplying the current one, with optional termination of their other active sessions.
 
@@ -368,7 +380,7 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 
 **Behaviour.**
 1. The new password must meet the policy (FR-1). The current password is asked inside the row the reader opened (`design_spec.md` S-28).
-2. Termination is opt-in and spares the session making the change, so the user is not signed out of the device they used (task-27.5 rows). The sessions it ends carry the reason `password_changed`, distinct from `password_reset`.
+2. Termination is opt-in and spares the session making the change, so the user is not signed out of the device they used (task-27.5 rows). The sessions it ends carry the reason `password_changed`, distinct from `password_reset`. **A change retires the account's outstanding reset links and its registration grant** whatever was chosen: each was earned under the password just replaced (§12.5.6's task-308 row (3)).
 3. Every route that asks for the current password behind a session shares one throttle: 5 attempts per 15 minutes per (IP, account), under its own key. It is deliberately not wired to the lockout, because a mistyped password on a settings screen must not sign the user out of every device (task-27.5 row).
 4. `GET /account/password` answers whether a password is held and when it last changed (task 169).
 
@@ -390,6 +402,7 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 - 21 Aug 2026 · project owner · FR-7 assigned to the security-settings slice, task 27 · `architecture.md` OQ-56
 - 27 Aug 2026 · project owner · one throttle key for the routes that ask for the password, not wired to the lockout; a fourth revocation reason · §12.5.6 task-27.5 rows
 - 24 Sep 2026 · project owner · the password row shows the date it last changed · task 169 row
+- 28 Dec 2026 · project owner · a change retires the account's outstanding reset links and registration grant · §12.5.6 task-308 row (3)
 
 ### FR-8 — Link and unlink provider identities
 
@@ -665,7 +678,7 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 
 **Behaviour.**
 1. The preview reads the invitation without using it, signed in or not, and answers the inviting organization, the role and a `standing`: acceptable, expired, consumed, revoked or unknown. A bearer-read policy on the invitation row serves it (task-26.2 row). The preview carries no application throttle; the edge bounds it, as it does registration and verification (task-26.2 row).
-2. The invitation rides the URL across S-03, S-01 and back, as `?return=` plus an invitation parameter on the registration route (task-26.3 row). A sign-in answered with a recovery code goes back by way of S-28, whose arrival notice offers the invitation as its way on (§12.5.6 task-190 row (1)). Acceptance is an explicit POST.
+2. The invitation rides the URL across S-03, S-01 and back, as `?return=` plus an invitation parameter on the registration route (task-26.3 row). A sign-in answered with a recovery code goes back by way of S-28, whose arrival notice offers the invitation as its way on (§12.5.6 task-190 row (1)). **An invitee who registers from it by password comes back signed in** (§12.5.6 task-308 row (7)). Acceptance is an explicit POST.
 3. Acceptance needs a session. The signed-in account's address must be the invited one; a social sign-in as any other address, and an existing session for any other address, are the same refusal (`design_spec.md` S-03; UC-15).
 4. On acceptance the membership is created at the invited role, scoped to that organization, and the session's `active_organization_id` is written to it (task-26.2 row).
 5. An address that is already an **active** member consumes the invitation, leaves the member's role untouched, and succeeds. A **removed** member's row is reactivated at the invited role (task-26.2 row; §6.5, task 25.1).
@@ -981,7 +994,7 @@ Moved from the index's §5.1 on 5 Oct 2026 (task 182). These rows list the attri
 | Account | Credential(s) held (a password, provider identities), status (`unverified`, `awaiting_setup`, `active`), verification link (single-use, 24 h), expiry of an unverified or abandoned-in-setup account (7 days from registration; none for one moved into setup from active), lockout state (10 consecutive failures), given and family name (the display name derived, not stored), when the prompt to enrol a second factor was dismissed (task 190) | FR-1, FR-2, FR-3, FR-4, FR-6, FR-9, FR-208 |
 | Provider identity | Provider, subject identifier, asserted email, asserted-verified flag; at most one account per (provider, subject) | FR-2, FR-4, FR-8 |
 | Session | Scope over organization memberships and roles (role and organization read per request, never carried in the token), active organization, remembered or not (idle and absolute lifetimes), rotating single-use refresh token, server-side termination with a recorded reason | FR-4, FR-5, FR-6, FR-7, FR-12 |
-| Password reset token | Single-use, time-limited (60 min); for an account's first password, a grant of the same kind with a 15-minute life, claimed only by its own route | FR-6, FR-2, FR-3 |
+| Password reset token | Single-use, time-limited (60 min); for an account's first password, a grant of the same kind with a 15-minute life, and for a registration waiting to be confirmed one with a 24-hour life, each claimed only by its own route | FR-6, FR-1, FR-2, FR-3, FR-7 |
 | User profile | Given and family name (the display name derived, not stored), contact email (the sign-in address), optional job title and phone number, notification preferences, interface language, email language, export-default language | FR-9, FR-10, FR-52, FR-163, FR-169 |
 | Membership | User, organization, role (edit / view-only / Organization Administrator), status (active, removed), last activity, when the role was granted and access withdrawn; one row per (account, organization), retained on removal | FR-11, FR-12, FR-56, FR-58, FR-59, FR-60 |
 | Invitation | Invited email, assigned role (edit or view-only), single-use, expiry (7 days, restarted by a resend), revocation state, the language its email was written in; at most one pending per (organization, address) | FR-11, FR-57 |

@@ -391,15 +391,19 @@ export function StepFields({
         excluding them. `DerivationInputControl` reuses `DisclosureField` rather than adding to the
         inventory, the anatomy being identical (UX-89).
       */}
-      {askedInputs.map((input) => (
-        <DerivationInputControl
-          key={input.key}
-          input={input}
-          readOnly={readOnly}
-          label={inputWords[input.key]?.label ?? tField('unnamed')}
-          help={inputWords[input.key]?.help ?? ''}
-        />
-      ))}
+      {askedInputs.length === 0 ? null : (
+        <div className={styles.inputs}>
+          {askedInputs.map((input) => (
+            <DerivationInputControl
+              key={input.key}
+              input={input}
+              readOnly={readOnly}
+              label={inputWords[input.key]?.label ?? tField('unnamed')}
+              help={inputWords[input.key]?.help ?? ''}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 

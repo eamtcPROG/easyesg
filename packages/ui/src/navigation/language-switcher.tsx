@@ -33,9 +33,15 @@ export interface LanguageSwitcherProps<Code extends string = string> {
   locales: readonly SwitcherLocale<Code>[];
   /** Returns the app's locale-aware anchor for one locale; wrapped in a menu item. */
   renderItem: (locale: SwitcherLocale<Code>) => ReactNode;
-  /** `header` renders on the dark Focus header; `default` on light surfaces. */
+  /** `header` renders on the dark Focus header; `default` on light surfaces; `code` on a light band of bare links. */
   tone?: SwitcherTone;
 }
+
+const TONE_CLASS: Readonly<Record<SwitcherTone, string | undefined>> = {
+  [SWITCHER_TONE.DEFAULT]: undefined,
+  [SWITCHER_TONE.HEADER]: styles.header,
+  [SWITCHER_TONE.CODE]: styles.code,
+};
 
 export function LanguageSwitcher<Code extends string = string>({
   label,
@@ -44,13 +50,17 @@ export function LanguageSwitcher<Code extends string = string>({
   renderItem,
   tone = SWITCHER_TONE.DEFAULT,
 }: LanguageSwitcherProps<Code>) {
+  const drawsCode = tone === SWITCHER_TONE.CODE;
+  const code = current.code.toUpperCase();
+
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        className={[styles.trigger, tone === SWITCHER_TONE.HEADER ? styles.header : ''].join(' ')}
-        aria-label={`${label}: ${current.label}`}
+        className={[styles.trigger, TONE_CLASS[tone]].filter(Boolean).join(' ')}
+        // The code is said beside the name, so what is drawn is always within what is announced (WCAG 2.5.3).
+        aria-label={drawsCode ? `${label}: ${current.label} (${code})` : `${label}: ${current.label}`}
       >
-        {current.label}
+        {drawsCode ? code : current.label}
         <ChevronDown aria-hidden="true" className={styles.chevron} />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>

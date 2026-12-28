@@ -121,6 +121,18 @@ describe('the organization choices (S-37, task 83.3)', () => {
     expect(screen.getByText(WORDS.unreachable.body)).toBeInTheDocument();
   });
 
+  it('keeps the list, unread again, where the browser has no connection (task 311)', async () => {
+    vi.mocked(chooseOrganizationAction).mockRejectedValue(new TypeError('Failed to fetch'));
+    renderChoices();
+
+    await userEvent.click(rowFor('Alfa SRL'));
+
+    expect(await screen.findByText(WORDS.unreachable.title)).toBeInTheDocument();
+    expect(rowFor('Beta SRL')).toBeInTheDocument();
+    // A refresh with no connection is a browser navigation, which would lose the page the answer just kept.
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
   it('holds every row while a choice is on its way', async () => {
     vi.mocked(chooseOrganizationAction).mockReturnValue(new Promise(() => undefined));
     renderChoices();

@@ -1,0 +1,157 @@
+/* The four drawings are one width, the leaf in the middle of it and room at the right for what it holds; drawn a sixth of
+   its height to the left, the leaf stands over the first letter of the step's name. */
+.step {
+  --leaf-block-size: 236px;
+}
+
+.leaf {
+  block-size: var(--leaf-block-size);
+  inline-size: auto;
+  max-inline-size: none;
+  margin-inline-start: calc(var(--leaf-block-size) * -0.164);
+}
+
+/* Across the gap to the next step, and a pixel over it, so the line has no seam. */
+.ground {
+  block-size: 4px;
+  margin-inline-end: -41px;
+  background: var(--marketing-deep);
+}
+
+.step:last-child .ground {
+  margin-inline-end: 0;
+}
+
+.name {
+  margin-block-start: 18px;
+  font: 600 clamp(18px, 1.7vw, 24px) / 1.2 var(--font-text);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@media (max-width: 56.25rem) {
+  .step {
+    --leaf-block-size: 178px;
+  }
+
+  .ground {
+    margin-inline-end: -21px;
+  }
+
+  .step:nth-child(2n) .ground {
+    margin-inline-end: 0;
+  }
+}
+
+@keyframes hop {
+  0% {
+    translate: 0 0;
+    scale: 1;
+  }
+
+  18% {
+    scale: 1.1 0.86;
+  }
+
+  45% {
+    translate: 0 -34px;
+    scale: 0.94 1.08;
+  }
+
+  72% {
+    translate: 0 0;
+    scale: 1.08 0.9;
+  }
+
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes grow {
+  from {
+    scale: 0 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .step:hover .leaf {
+    transform-origin: 50% 100%;
+    animation: hop 0.55s var(--motion-ease);
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @media (min-width: 45.0625rem) {
+      .ground {
+        transform-origin: 0 50%;
+        animation: grow linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 26%;
+      }
+    }
+  }
+}
+
+/* As a slide (`marketing-carousel.module.css`): the step on screen at full strength, its neighbours' leaves faint and
+   their names quieter — a colour and not an opacity, so a name half in view can still be read. */
+@media (max-width: 45rem) {
+  .step {
+    --leaf-block-size: 250px;
+
+    flex: 0 0 auto;
+    inline-size: calc(100vw - 160px);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    scroll-margin-inline: 80px;
+  }
+
+  .leaf {
+    margin-inline: auto;
+    opacity: 0.38;
+    transition: opacity 0.35s;
+  }
+
+  .name {
+    font-size: 23px;
+    text-align: center;
+    color: var(--text-body);
+    transition: color 0.35s;
+  }
+
+  .step .ground {
+    margin-inline-end: -13px;
+  }
+
+  .step:first-child .ground {
+    margin-inline-start: -80px;
+  }
+
+  .step:last-child .ground {
+    margin-inline-end: -80px;
+  }
+
+  [data-at='0'] .step:nth-child(1) .leaf,
+  [data-at='1'] .step:nth-child(2) .leaf,
+  [data-at='2'] .step:nth-child(3) .leaf,
+  [data-at='3'] .step:nth-child(4) .leaf {
+    opacity: 1;
+  }
+
+  [data-at='0'] .step:nth-child(1) .name,
+  [data-at='1'] .step:nth-child(2) .name,
+  [data-at='2'] .step:nth-child(3) .name,
+  [data-at='3'] .step:nth-child(4) .name {
+    color: var(--text-default);
+  }
+}
+
+@media (max-width: 45rem) and (prefers-reduced-motion: no-preference) {
+  [data-at='0'] .step:nth-child(1) .leaf,
+  [data-at='1'] .step:nth-child(2) .leaf,
+  [data-at='2'] .step:nth-child(3) .leaf,
+  [data-at='3'] .step:nth-child(4) .leaf {
+    transform-origin: 50% 100%;
+    animation: hop 0.55s 0.25s var(--motion-ease);
+  }
+}

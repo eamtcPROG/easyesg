@@ -8,6 +8,7 @@ import {
   seedOpenPeriod,
   verificationTokenFor,
 } from './support/db';
+import { confirmFromAnotherDevice } from './support/session';
 import {
   publishActivityRevision,
   restoreSlot,
@@ -50,8 +51,7 @@ async function signedIn(page: Page): Promise<string> {
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(EMAIL)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(EMAIL));
   const organizationId = await grantMembership({ email: EMAIL, organizationName: RUN_PREFIX });
   organizations.push(organizationId);
   await page.goto('/sign-in');

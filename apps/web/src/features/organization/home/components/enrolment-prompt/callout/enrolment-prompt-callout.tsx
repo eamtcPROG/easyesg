@@ -3,6 +3,7 @@
 import { CALLOUT_INTENT, Callout, ExpiringCallout, TextLink, useDismissible } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { Link } from '@/i18n/navigation';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { failureNotice } from '@/lib/notice';
@@ -32,7 +33,7 @@ export function EnrolmentPromptCallout() {
   const notNow = () => {
     setFailure(null);
     startTransition(async () => {
-      const outcome = await dismissEnrolmentPromptAction();
+      const outcome = await answerOrUnreachable(dismissEnrolmentPromptAction());
       if (outcome.status !== API_OUTCOME.Ok) setFailure(outcome);
     });
   };

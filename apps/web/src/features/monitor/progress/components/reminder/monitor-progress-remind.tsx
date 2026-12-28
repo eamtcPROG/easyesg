@@ -6,6 +6,7 @@ import { FormCheckbox, FormSummary, FormTextArea } from '@easyesg/ui/forms';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { calendarDay } from '@/lib/legal-date';
 import { failureNotice, successNotice, type Notice } from '@/lib/notice';
@@ -50,7 +51,7 @@ export function MonitorProgressRemind({
     }
     setFailure(null);
     startTransition(async () => {
-      const outcome = await remindLateClientsAction({ reminder });
+      const outcome = await answerOrUnreachable(remindLateClientsAction({ reminder }));
       if (outcome.status === API_OUTCOME.Ok) {
         onDoneAction(
           successNotice({ copy: { title: t('done', { count: reminder.requestIds.length }), body: t('doneBody') } }),

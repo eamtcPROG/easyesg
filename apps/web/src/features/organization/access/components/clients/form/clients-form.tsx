@@ -5,6 +5,7 @@ import { FormCheckbox } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useId, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice, successNotice } from '@/lib/notice';
 import { setStaffClientsAction } from '../../../actions/actions';
@@ -57,11 +58,11 @@ export function ClientsForm({
   const submit = handleSubmit((fields) => {
     starting();
     startTransition(async () => {
-      const result = await setStaffClientsAction({
+      const result = await answerOrUnreachable(setStaffClientsAction({
         accountId,
         // In the firm's order of its clients, which is the order the column names them in.
         clientOrganizationIds: clients.filter((client) => fields.chosen[client.id]).map((client) => client.id),
-      });
+      }));
       if (result.status === API_OUTCOME.Ok) {
         // Reported first, then closed: the dialogue's closing clears only a notice of its own region.
         report({

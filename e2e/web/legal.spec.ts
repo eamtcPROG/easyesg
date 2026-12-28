@@ -3,6 +3,7 @@ import { expect, test, type Page } from '../support/test';
 import { STACK_API_BASE } from '../stack';
 import { settleAnimations } from './support/animations';
 import { cleanupAccounts, cleanupOrganizations, grantMembership, verificationTokenFor } from './support/db';
+import { confirmFromAnotherDevice } from './support/session';
 import { cookieBanner } from './support/cookie-banner';
 
 /**
@@ -21,7 +22,7 @@ const RUN_PREFIX = `e2e-web-legal-${process.pid}-${Date.now()}`;
 const PASSWORD = 'Parola123!';
 const organizations: string[] = [];
 
-/** The nine cookies OQ-23, 182/122 and task 223 enumerate, as wire values — a rename must break here. */
+/** The ten cookies OQ-23, 182/122 and tasks 223 and 308 enumerate, as wire values — a rename must break here. */
 const COOKIES = [
   'easyesg_session',
   'NEXT_LOCALE',
@@ -29,6 +30,7 @@ const COOKIES = [
   'easyesg_factor_challenge',
   'easyesg_pending_link',
   'easyesg_setup_grant',
+  'easyesg_registration_grant',
   'easyesg_cookie_choice',
   'easyesg_admin_session',
   'easyesg_admin_challenge',
@@ -72,8 +74,7 @@ test('every cookie a signed-in browser holds is on the policy', async ({ page, c
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
   organizations.push(await grantMembership({ email, organizationName: `${RUN_PREFIX}-held` }));
   await page.goto('/sign-in');
   await page.getByLabel('Adresa de e-mail').fill(email);

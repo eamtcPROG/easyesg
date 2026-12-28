@@ -1,0 +1,109 @@
+.slot {
+  display: grid;
+  grid-template: var(--slot-block-size) minmax(0, 1fr) / minmax(0, 1fr);
+  min-inline-size: 0;
+}
+
+/* Standing on the floor, not at its edge: 14px down onto it. */
+.thing {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-block-end: -14px;
+}
+
+/* The floor under one slot runs a pixel into the next, so no seam shows between two at a fraction of a pixel. */
+.caption {
+  min-block-size: 114px;
+  padding: 28px 2px 22px;
+  background: var(--shelf-floor);
+  box-shadow:
+    1px 0 0 var(--shelf-floor),
+    0 1px 0 var(--shelf-floor);
+  text-align: center;
+  text-wrap: balance;
+}
+
+@keyframes hop {
+  0% {
+    translate: 0 0;
+    scale: 1;
+  }
+
+  18% {
+    scale: 1.1 0.86;
+  }
+
+  45% {
+    translate: 0 -34px;
+    scale: 0.94 1.08;
+  }
+
+  72% {
+    translate: 0 0;
+    scale: 1.08 0.9;
+  }
+
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes plant {
+  0% {
+    scale: 0.86 0;
+  }
+
+  72% {
+    scale: 0.97 1.07;
+  }
+
+  100% {
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slot:hover .thing > * {
+    transform-origin: 50% 100%;
+    animation: hop 0.55s var(--motion-ease);
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @media (min-width: 45.0625rem) {
+      .slot {
+        view-timeline: --slot;
+      }
+
+      .thing {
+        transform-origin: 50% 100%;
+        animation: plant linear both;
+        animation-timeline: --slot;
+        animation-range: entry calc(26% + var(--order) * 8%) entry calc(64% + var(--order) * 8%);
+      }
+    }
+  }
+}
+
+@media (max-width: 45rem) {
+  .caption {
+    min-block-size: 84px;
+    padding: 25px 2px 16px;
+  }
+}
+
+@media (max-width: 45rem) and (prefers-reduced-motion: no-preference) {
+  :is(
+      [data-at='0'] > * > :nth-child(1),
+      [data-at='1'] > * > :nth-child(2),
+      [data-at='2'] > * > :nth-child(3),
+      [data-at='3'] > * > :nth-child(4)
+    )
+    .thing
+    > * {
+    transform-origin: 50% 100%;
+    animation: hop 0.55s calc(0.2s + var(--order) * 0.07s) var(--motion-ease);
+  }
+}

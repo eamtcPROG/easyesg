@@ -231,6 +231,8 @@ All specimens live in `EasyESG Components.dc.html`, in this order. Each is rende
 Each row is a file in `design-files/`. Screens are labelled inside the file with the same names; codes (`S-07`, `A-10`, `UX-42`, `UC-32`) are the project's own screen, requirement and use-case identifiers and appear in the prototypes for cross-referencing.
 
 ### `EasyESG Public Home.dc.html`
+**Superseded for S-29 on 24 Dec 2026 (task 305)**: the project owner redrew the home on a private canvas outside the repository, and `design_spec.md` S-29 says what it draws. The file stays as the record of what task 74.3 built.
+
 Marketing home at three widths (desktop 1440, tablet 834, mobile 390). Centred hero on a deep pine band, real interface fragments in place of grey blocks. Sections: four steps · eleven sections · one question at a time · pricing per company per reporting year · before you sign up · where your answers sit and who can see them · closing CTA.
 
 ### `EasyESG Public Legal.dc.html`

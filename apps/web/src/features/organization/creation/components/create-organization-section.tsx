@@ -1,5 +1,5 @@
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
-import { FOCUS_MEASURE, FocusColumn, phoneCountries } from '@easyesg/ui';
+import { FocusColumn, phoneCountries } from '@easyesg/ui';
 import type { CountryLegalForms } from '@easyesg/contracts';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { api } from '@/server/api/api-client';
@@ -51,7 +51,7 @@ export async function CreateOrganizationSection() {
       : [];
 
   return (
-    <FocusColumn measure={FOCUS_MEASURE.WIDE}>
+    <FocusColumn>
       <FocusHeading title={t('title')} lede={t('subtitle')} />
       {/* The calling codes are named here, once: `phoneCountries` says why the browser must not name them again. */}
       <CreateOrganizationForm countries={countries} phoneCountries={phoneCountries(locale)} />

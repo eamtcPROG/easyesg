@@ -5,6 +5,7 @@ import {
   grantMembership,
   verificationTokenFor,
 } from './support/db';
+import { confirmFromAnotherDevice } from './support/session';
 
 /**
  * S-15 in a real browser (UC-50; FR-15; task 30.3) — **the account**, since task 177: its name, country and how
@@ -42,8 +43,7 @@ async function signedIn(page: Page, label: string, role?: 'editor' | 'viewer'): 
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   organizations.push(
     await grantMembership({ email, organizationName: `${RUN_PREFIX}-${label}`, role }),

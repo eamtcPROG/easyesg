@@ -1,14 +1,14 @@
 /*
- * The Record archetype's frame. Every value is a token (UX-127), and the measure is bounded so a
- * settings screen does not stretch a form to 1440 px — §4.6's Record is one object, not a table.
+ * The Record archetype's frame. Every value is a token (UX-127), and the frame bounds no width of its own (task 309;
+ * `design_spec.md` §11.1): the workspace does, as it does the card form's below, so the two forms of one archetype end at
+ * one edge. What a section holds keeps its own measure.
  */
 .record {
+  --page-summary-measure: var(--measure-text);
+
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  /* `ch` rather than px: the +40% expansion harness grows the font, and a measure in characters
-     grows with it, where a pixel width would clip. */
-  max-width: 78ch;
 }
 
 .sections {

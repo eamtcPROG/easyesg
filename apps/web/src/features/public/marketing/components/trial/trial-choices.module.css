@@ -1,0 +1,31 @@
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.choice {
+  min-block-size: 52px;
+  padding-inline: 24px;
+  border: 1px solid var(--marketing-deep);
+  border-radius: var(--radius-pill);
+  background: var(--surface-default);
+  color: var(--marketing-deep);
+  font: 600 17px/1.2 var(--font-text);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-quick) var(--motion-ease),
+    color var(--motion-quick) var(--motion-ease);
+}
+
+.choice[aria-pressed='true'] {
+  background: var(--marketing-deep);
+  color: var(--marketing-on-deep);
+}
+
+@media (max-width: 31.25rem) {
+  .choice {
+    padding-inline: 16px;
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,115 @@
+.card {
+  --floor-block-size: 114px;
+
+  display: grid;
+  flex: 1 1 22%;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(
+    to top,
+    var(--marketing-sun-floor) var(--floor-block-size),
+    var(--marketing-sun) var(--floor-block-size)
+  );
+}
+
+.words {
+  padding: 30px 0 0 26px;
+}
+
+.title {
+  font: 600 clamp(22px, 1.9vw, 27px) / 1.1 var(--font-text);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.body {
+  margin-block-start: 10px;
+  font: 400 17px/1.5 var(--font-text);
+}
+
+.leaf {
+  align-self: end;
+  justify-self: center;
+  block-size: 217px;
+  inline-size: auto;
+  max-inline-size: none;
+  margin-block-end: 57px;
+}
+
+@media (max-width: 68.75rem) {
+  .card {
+    flex-basis: 45%;
+    order: 1;
+  }
+
+  .leaf {
+    block-size: 182px;
+  }
+}
+
+@media (max-width: 45rem) {
+  .card.card {
+    --floor-block-size: 84px;
+
+    position: relative;
+    display: block;
+    flex: 0 0 auto;
+    order: 0;
+    inline-size: calc(100vw - 74px);
+    min-block-size: 420px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    scroll-margin-inline: var(--page-gutter);
+  }
+
+  .words {
+    padding: 28px 24px 0;
+  }
+
+  .title {
+    font-size: 27px;
+  }
+
+  .leaf {
+    position: absolute;
+    inset-block-end: 39px;
+    inset-inline: 0;
+    block-size: 254px;
+    margin: 0 auto;
+  }
+}
+
+@keyframes hop {
+  0% {
+    translate: 0 0;
+    scale: 1;
+  }
+
+  18% {
+    scale: 1.1 0.86;
+  }
+
+  45% {
+    translate: 0 -34px;
+    scale: 0.94 1.08;
+  }
+
+  72% {
+    translate: 0 0;
+    scale: 1.08 0.9;
+  }
+
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover .leaf,
+  [data-at='4'] .leaf {
+    transform-origin: 50% 97%;
+    animation: hop 0.55s var(--motion-ease);
+  }
+}

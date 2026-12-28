@@ -4,6 +4,7 @@ import type { MigrationReview as MigrationReviewRead, Report } from '@easyesg/co
 import { ConsequenceDialogue, Panel } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useCallback, useReducer } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { keepMigratedReportAction, putReportBackAction } from '../../actions/actions';
 import {
   DECISION,
@@ -49,8 +50,8 @@ export function MigrationReview({ report, review }: MigrationReviewProps) {
       dispatch({ type: DECISION_EVENT.SUBMITTED, decision });
       const outcome =
         decision === DECISION.KEEP
-          ? await keepMigratedReportAction({ reportId })
-          : await putReportBackAction({ reportId });
+          ? await answerOrUnreachable(keepMigratedReportAction({ reportId }))
+          : await answerOrUnreachable(putReportBackAction({ reportId }));
       dispatch({ type: DECISION_EVENT.ANSWERED, outcome: decisionOutcomeOf({ decision, outcome }) });
     },
     [reportId],

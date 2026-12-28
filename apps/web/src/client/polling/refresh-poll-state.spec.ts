@@ -30,9 +30,9 @@ describe('refreshPollReducer', () => {
     expect(started(inFlight)).toBe(inFlight);
   });
 
-  it('starts a new round when a tick is skipped because the tab was hidden, keeping the failures', () => {
+  it('starts a new round when a tick is skipped, keeping the failures', () => {
     const failing = settled(started(INITIAL_REFRESH_POLL), true);
-    expect(refreshPollReducer(failing, { type: REFRESH_POLL_EVENT.SKIPPED_HIDDEN })).toEqual({
+    expect(refreshPollReducer(failing, { type: REFRESH_POLL_EVENT.SKIPPED })).toEqual({
       inFlight: false,
       failures: 1,
       round: 2,

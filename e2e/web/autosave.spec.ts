@@ -7,7 +7,7 @@ import {
   seedReport,
   verificationTokenFor,
 } from './support/db';
-import { accountTrigger } from './support/session';
+import { accountTrigger, confirmFromAnotherDevice } from './support/session';
 
 /**
  * S-07's draft-integrity pattern (task 35.2; UC-35, FR-37, FR-38, UX-34 … UX-37) — the claims the
@@ -55,8 +55,7 @@ async function signedInWithReport(
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   const organizationId = await grantMembership({
     email,

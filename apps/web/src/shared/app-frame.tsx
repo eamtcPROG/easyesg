@@ -9,6 +9,7 @@ import { AppearanceNotice } from '@/features/appearance/components/appearance-no
 import { AppearanceProvider } from '@/features/appearance/components/appearance-provider';
 import { OrganizationSwitchNotice } from '@/features/organization/switcher/components/organization-switch-notice';
 import { OrganizationSwitchProvider } from '@/features/organization/switcher/components/organization-switch-provider';
+import { SignOutNotice } from '@/features/identity/shared/components/sign-out-notice';
 import { SignOutProvider } from '@/features/identity/shared/components/sign-out-provider';
 import { SupportAccessBanners } from '@/features/support-access/components/section/support-access-banners';
 import { GlobalTier } from './global-tier';
@@ -41,7 +42,7 @@ export async function AppFrame({ children }: { readonly children: ReactNode }) {
   // refusal notice sits directly below the band, where a switch made from a closed menu can still be answered.
   // **And task 93's sign-out beneath the registry too**, for the switch's reason: both controls that offer
   // it — the band's menu and the compact drawer — close on the press, so the wait, the question and the
-  // submission live above them.
+  // submission live above them, and one that never arrived is said below the band too (task 311).
   //
   // **TanStack Query's client outermost since task 50.2.1**: the unread count in the band and the wizard's
   // autosave in `children` are its two consumers, and they share one client.
@@ -69,6 +70,7 @@ export async function AppFrame({ children }: { readonly children: ReactNode }) {
               <div className={styles.app}>
                 <GlobalTier />
                 <OrganizationSwitchNotice />
+                <SignOutNotice />
                 <AppearanceNotice />
                 <Suspense fallback={null}>
                   <SupportAccessBanners />

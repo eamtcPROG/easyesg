@@ -2,7 +2,8 @@ import 'server-only';
 import type { NextRequest, NextResponse } from 'next/server';
 import { endHeldSession } from '@/server/session/end-held-session';
 import { isCrossSiteWrite } from '@/server/session/same-origin';
-import { refused, signedOut } from './answers';
+import { refused } from '../../shared/handlers/problem-answers';
+import { signedOut } from './answers';
 
 /**
  * `DELETE /auth/session` — the dialogue's *sign out and finish later* (task 92).

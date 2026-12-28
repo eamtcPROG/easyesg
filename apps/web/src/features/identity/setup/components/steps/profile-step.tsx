@@ -8,6 +8,7 @@ import { FormSelect, FormSummary, FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { saveSetupProfileAction } from '../../actions/actions';
 import { SETUP_STEP } from '../../tools/setup-step';
@@ -82,7 +83,7 @@ export function ProfileStep({
   const submit = handleSubmit((input) => {
     setFailure(null);
     startTransition(async () => {
-      setFailure((await saveSetupProfileAction({ ...input, returnTo })) ?? null);
+      setFailure((await answerOrUnreachable(saveSetupProfileAction({ ...input, returnTo }))) ?? null);
     });
   });
 

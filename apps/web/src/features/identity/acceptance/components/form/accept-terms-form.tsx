@@ -7,6 +7,7 @@ import { FormSummary } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { acceptLegalDocumentsAction } from '../../actions/actions';
 import { LegalAcceptanceCheckbox } from '../../../shared/components/legal-acceptance-checkbox';
@@ -57,7 +58,8 @@ export function AcceptTermsForm({
   const submit = handleSubmit(() => {
     setFailure(null);
     startTransition(async () => {
-      setFailure((await acceptLegalDocumentsAction({ legalVersions: LEGAL_VERSIONS_IN_FORCE, returnTo })) ?? null);
+      const sent = acceptLegalDocumentsAction({ legalVersions: LEGAL_VERSIONS_IN_FORCE, returnTo });
+      setFailure((await answerOrUnreachable(sent)) ?? null);
     });
   });
 

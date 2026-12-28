@@ -1,5 +1,6 @@
-import { BUTTON_VARIANT, Button } from '@easyesg/ui';
+import { BUTTON_VARIANT } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
+import { OneButtonForm } from '@/shared/one-button-form';
 import pageStyles from '../../../shared/help-page.module.css';
 import { saveArticleAction, unsaveArticleAction } from '../../actions/actions';
 import { HELP_ARTICLE_MESSAGES } from '../shared/help-article-messages';
@@ -15,19 +16,17 @@ export async function SaveToggle({ articleKey, saved }: { readonly articleKey: s
 
   if (saved) {
     return (
-      <form action={unsaveArticleAction.bind(null, { articleKey })} className={styles.saved}>
+      <div className={styles.saved}>
         <p className={`t-caption ${pageStyles.muted}`}>{t('save.done')}</p>
-        <Button type="submit" variant={BUTTON_VARIANT.SECONDARY}>
+        <OneButtonForm action={unsaveArticleAction.bind(null, { articleKey })} variant={BUTTON_VARIANT.SECONDARY}>
           {t('save.remove')}
-        </Button>
-      </form>
+        </OneButtonForm>
+      </div>
     );
   }
   return (
-    <form action={saveArticleAction.bind(null, { articleKey })}>
-      <Button type="submit" variant={BUTTON_VARIANT.SECONDARY}>
-        {t('save.action')}
-      </Button>
-    </form>
+    <OneButtonForm action={saveArticleAction.bind(null, { articleKey })} variant={BUTTON_VARIANT.SECONDARY}>
+      {t('save.action')}
+    </OneButtonForm>
   );
 }

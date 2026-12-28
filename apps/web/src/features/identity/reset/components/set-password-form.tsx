@@ -5,6 +5,7 @@ import { FormSummary } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { Link } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
@@ -66,7 +67,7 @@ export function SetPasswordForm({ token, kind }: { token: string; kind: SetPassw
     // dwell (design_spec.md §8.1, 28 Sep 2026) rather than inheriting the time the last one had left.
     setResult(null);
     startTransition(async () => {
-      setResult(await resetPasswordAction({ token, password: input.password }));
+      setResult(await answerOrUnreachable(resetPasswordAction({ token, password: input.password })));
     });
   });
 

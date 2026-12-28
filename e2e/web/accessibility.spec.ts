@@ -15,7 +15,7 @@ import {
 } from './support/db';
 import { settleAnimations } from './support/animations';
 import { enrolFactor, offerEnrolment, presentPassword } from './support/second-factor';
-import { accountTrigger } from './support/session';
+import { accountTrigger, confirmFromAnotherDevice } from './support/session';
 
 /**
  * The automated half of NFR-75's verification (architecture.md §12.1 pins @axe-core/playwright
@@ -159,8 +159,7 @@ test('axe finds no violations on the users and access screen', async ({ page }) 
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   organizations.push(
     await grantMembership({ email, organizationName: `${RUN_PREFIX}-org` }),
@@ -217,8 +216,7 @@ test('axe finds no violations on both steps of the complete-your-account screen'
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   await page.goto('/sign-in');
   await page.getByLabel('Adresa de e-mail').fill(email);
@@ -253,8 +251,7 @@ test('axe finds no violations on the accept-the-terms screen', async ({ page }) 
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   await page.goto('/sign-in');
   await page.getByLabel('Adresa de e-mail').fill(email);
@@ -315,8 +312,7 @@ test('axe finds no violations on the choose-organization screen', async ({ page 
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   organizations.push(
     await grantMembership({ email, organizationName: `${RUN_PREFIX}-alpha`, role: 'editor' }),
@@ -360,8 +356,7 @@ test('axe finds no violations on the help centre a member reads', async ({ page 
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
   organizations.push(await grantMembership({ email, organizationName: `${RUN_PREFIX}-help` }));
 
   await page.goto('/sign-in');
@@ -398,8 +393,7 @@ test('axe finds no violations on the create-organization screen', async ({ page 
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   // No membership seeded, deliberately: §4.3's *none* arm is this screen's only entry point, and
   // granting one would land the sign-in on `/home` instead.
@@ -432,8 +426,7 @@ test('axe finds no violations on the organization profile screen', async ({ page
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   organizations.push(
     await grantMembership({ email, organizationName: `${RUN_PREFIX}-profile-org` }),
@@ -470,8 +463,7 @@ test('axe finds no violations on the entity record', async ({ page }) => {
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   organizations.push(
     await grantMembership({ email, organizationName: `${RUN_PREFIX}-entity-org` }),
@@ -514,8 +506,7 @@ test('axe finds no violations on the notification centre', async ({ page }) => {
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   const organizationId = await grantMembership({ email, organizationName: `${RUN_PREFIX}-notices-org` });
   organizations.push(organizationId);
@@ -572,8 +563,7 @@ test('axe finds no violations on the home screen', async ({ page }) => {
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   const organizationId = await grantMembership({
     email,
@@ -617,8 +607,7 @@ test('axe finds no violations on the credentials screen', async ({ page }) => {
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   organizations.push(
     await grantMembership({ email, organizationName: `${RUN_PREFIX}-cred-org` }),
@@ -664,8 +653,7 @@ test('axe finds no violations on the second-factor step', async ({ page }) => {
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   organizations.push(
     await grantMembership({ email, organizationName: `${RUN_PREFIX}-factor-org` }),

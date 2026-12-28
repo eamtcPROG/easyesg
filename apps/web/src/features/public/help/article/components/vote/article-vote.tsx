@@ -4,6 +4,7 @@ import { API_OUTCOME, HELP_VOTE_ANSWER, type HelpArticleVotes, type HelpVoteAnsw
 import { BUTTON_VARIANT, Button } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { Link } from '@/i18n/navigation';
 import { helpOriginQuery } from '@/lib/help-origin';
 import { ROUTES } from '@/lib/routes';
@@ -50,7 +51,7 @@ export function ArticleVote({
   const press = async (answer: HelpVoteAnswer) => {
     if (locked) return;
     setState({ kind: VOTE_STATE.SENDING, answer });
-    const outcome = await voteAction({ articleKey, answer });
+    const outcome = await answerOrUnreachable(voteAction({ articleKey, answer }));
     setState(
       outcome.status === API_OUTCOME.Ok
         ? { kind: VOTE_STATE.COUNTED, answer, votes: outcome.value }

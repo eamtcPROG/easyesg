@@ -45,11 +45,20 @@ export interface FakeRefreshToken {
   consumedAt: Date | null;
 }
 
+/** A `registration` row of `identity.password_reset_token`, as the session store sees it (task 308). */
+export interface FakeRegistrationGrant {
+  accountId: string;
+  tokenHash: Buffer;
+  expiresAt: Date;
+  consumedAt: Date | null;
+}
+
 interface Snapshot {
   accounts: Account[];
   credentials: [string, Credential][];
   sessions: FakeStoredSession[];
   refreshTokens: FakeRefreshToken[];
+  registrationGrants: FakeRegistrationGrant[];
   attempts: { key: string; at: Date }[];
 }
 
@@ -58,6 +67,7 @@ export class FakeSessionStore implements SessionStore {
   credentials = new Map<string, Credential>();
   sessions: FakeStoredSession[] = [];
   refreshTokens: FakeRefreshToken[] = [];
+  registrationGrants: FakeRegistrationGrant[] = [];
   attempts: { key: string; at: Date }[] = [];
 
   rollbacks = 0;
@@ -75,9 +85,19 @@ export class FakeSessionStore implements SessionStore {
 
   /**
    * What another transaction commits between this one's read and its consume — the conditional consume's race (task
-   * 281). Runs once, at the next consume; null for every case that does not stage one.
+   * 281), a refresh token's or a registration grant's (task 308). Runs once, at the next consume; null for every case
+   * that does not stage one.
    */
   concurrently: (() => void) | null = null;
+
+  /** Thrown by the next `createSession`, once — a connection lost after the grant was claimed (task 308). */
+  failNextSession: Error | null = null;
+
+  private runConcurrently(): void {
+    const concurrently = this.concurrently;
+    this.concurrently = null;
+    concurrently?.();
+  }
 
   async run<T>(work: (tx: SessionTransaction) => Promise<T>): Promise<T> {
     const snapshot = this.snapshot();
@@ -90,6 +110,13 @@ export class FakeSessionStore implements SessionStore {
     }
   }
 
+  /** The adapter's WHERE clause, modelled once for its read and its claim. */
+  private liveRegistrationGrant(grantHash: Buffer, at: Date): FakeRegistrationGrant | undefined {
+    return this.registrationGrants.find(
+      (grant) => grant.tokenHash.equals(grantHash) && !grant.consumedAt && grant.expiresAt.getTime() > at.getTime(),
+    );
+  }
+
   private snapshot(): Snapshot {
     return {
       accounts: [...this.accounts],
@@ -98,6 +125,7 @@ export class FakeSessionStore implements SessionStore {
       ),
       sessions: this.sessions.map((session) => ({ ...session })),
       refreshTokens: this.refreshTokens.map((token) => ({ ...token })),
+      registrationGrants: this.registrationGrants.map((grant) => ({ ...grant })),
       attempts: this.attempts.map((attempt) => ({ ...attempt })),
     };
   }
@@ -107,6 +135,7 @@ export class FakeSessionStore implements SessionStore {
     this.credentials = new Map(snapshot.credentials);
     this.sessions = snapshot.sessions;
     this.refreshTokens = snapshot.refreshTokens;
+    this.registrationGrants = snapshot.registrationGrants;
     this.attempts = snapshot.attempts;
   }
 
@@ -164,6 +193,9 @@ export class FakeSessionStore implements SessionStore {
       },
 
       createSession(input: NewSession): Promise<Session> {
+        const failure = store.failNextSession;
+        store.failNextSession = null;
+        if (failure) return Promise.reject(failure);
         const session: FakeStoredSession = {
           id: `session-${store.nextId++}`,
           accountId: input.accountId,
@@ -207,9 +239,7 @@ export class FakeSessionStore implements SessionStore {
       },
 
       consumeRefreshToken(tokenId: string, at: Date): Promise<boolean> {
-        const concurrently = store.concurrently;
-        store.concurrently = null;
-        concurrently?.();
+        store.runConcurrently();
         const token = store.refreshTokens.find((t) => t.id === tokenId);
         if (!token || token.consumedAt) return Promise.resolve(false);
         token.consumedAt = at;
@@ -234,6 +264,18 @@ export class FakeSessionStore implements SessionStore {
           session.revokedReason = reason;
         }
         return Promise.resolve();
+      },
+
+      findRegistrationGrantAccount(grantHash: Buffer, at: Date): Promise<string | null> {
+        return Promise.resolve(store.liveRegistrationGrant(grantHash, at)?.accountId ?? null);
+      },
+
+      claimRegistrationGrant(grantHash: Buffer, at: Date): Promise<boolean> {
+        store.runConcurrently();
+        const grant = store.liveRegistrationGrant(grantHash, at);
+        if (!grant) return Promise.resolve(false);
+        grant.consumedAt = at;
+        return Promise.resolve(true);
       },
     };
   }

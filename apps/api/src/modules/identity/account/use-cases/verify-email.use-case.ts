@@ -37,7 +37,8 @@ export interface EmailVerified {
   readonly account: Account;
   /**
    * For an account holding no password, the grant that sets its first password and signs it in
-   * (task 155). Null for every other account, which is active and signs in as before.
+   * (task 155). Null for every other account, which is active: the browser it registered in is signed in by its
+   * registration grant (task 308), and anywhere else signs in as before.
    */
   readonly setupGrant: string | null;
   /** When that grant stops working — null exactly when there is none. */

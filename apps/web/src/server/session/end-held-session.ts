@@ -1,6 +1,7 @@
 import 'server-only';
 import type { SignOutRequest } from '@easyesg/contracts';
 import { api } from '../api/api-client';
+import { dropRegistrationGrant } from '../sealed/registration-grant';
 import { destroySession, readSession } from './session';
 
 /**
@@ -14,6 +15,10 @@ import { destroySession, readSession } from './session';
  * termination the api never heard leaves a row its idle and absolute lifetimes still bound (OQ-35).
  *
  * A session already gone — the dialogue's ordinary case — skips the call and clears what is left.
+ *
+ * **What is left includes a registration waiting in this browser** (task 308): somebody leaving a machine leaves nothing
+ * on it that signs an account in. It goes here and not in `destroySession`, which S-02's waiting page also reaches, to
+ * clear a session the api has ended — on its way to using that very grant.
  */
 export async function endHeldSession(): Promise<void> {
   const session = await readSession();
@@ -21,4 +26,5 @@ export async function endHeldSession(): Promise<void> {
     await api.delete<SignOutRequest>('/auth/session', { refreshToken: session.refreshToken });
   }
   await destroySession();
+  await dropRegistrationGrant();
 }

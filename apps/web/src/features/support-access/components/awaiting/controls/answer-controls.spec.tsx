@@ -88,4 +88,14 @@ describe('the answer controls (task 67.9)', () => {
     await userEvent.click(screen.getByRole('button', { name: WORDS.awaiting.grant }));
     await waitFor(() => expect(screen.queryByText(WORDS.unreachable.title)).toBeNull());
   });
+
+  it('keeps the card and says the same where the browser has no connection (task 311)', async () => {
+    vi.mocked(grantSupportAccessAction).mockRejectedValue(new TypeError('Failed to fetch'));
+    renderControls();
+
+    await userEvent.click(screen.getByRole('button', { name: WORDS.awaiting.grant }));
+
+    expect(await screen.findByText(WORDS.unreachable.title)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: WORDS.awaiting.grant })).toBeInTheDocument();
+  });
 });

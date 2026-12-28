@@ -179,6 +179,23 @@ describe('S-01 · register form', () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  it('keeps what was typed where the browser has no connection (task 311)', async () => {
+    const user = userEvent.setup();
+    action.mockRejectedValue(new TypeError('Failed to fetch'));
+    renderForm();
+
+    await user.type(screen.getByLabelText('Prenume'), 'Ana');
+    await user.type(screen.getByLabelText('Nume de familie'), 'Popescu');
+    await user.type(screen.getByLabelText('E-mail de serviciu'), VALID_EMAIL);
+    await user.type(screen.getByLabelText('Parolă'), VALID_PASSWORD);
+    await user.click(screen.getByRole('checkbox', { name: ACCEPTANCE }));
+    await user.click(screen.getByRole('button', { name: 'Creați contul' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Serverul nu poate fi contactat');
+    expect(screen.getByLabelText('Prenume')).toHaveValue('Ana');
+    expect(screen.getByLabelText('E-mail de serviciu')).toHaveValue(VALID_EMAIL);
+  });
+
   it('explains an unreachable API from the bundled catalogue (OQ-43)', async () => {
     const user = userEvent.setup();
     action.mockResolvedValue({ status: 'unreachable' });

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { createContext, use, useCallback, useMemo, useTransition } from 'react';
 import type { ReactNode } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { useRouter } from '@/i18n/navigation';
 import { noticeFromOutcome } from '@/lib/notice';
 import { ROUTES, withQuery } from '@/lib/routes';
@@ -99,7 +100,7 @@ export function PeopleProvider({
     ({ row, action, success }) => {
       starting(accessRowKey(row));
       startAction(async () => {
-        const outcome = await action();
+        const outcome = await answerOrUnreachable(action());
         report({
           // The outcome-to-notice rule is `@/lib/notice`'s, not this screen's — S-28 had grown a
           // second copy of it, and the two had already drifted. What stays here is what only this

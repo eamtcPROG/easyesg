@@ -65,6 +65,18 @@ describe('S-36 · the password step a confirmation link opens', () => {
     await waitFor(() => expect(submit).toHaveBeenCalledWith({ password: PASSWORD, remember: false }));
   });
 
+  it('keeps the password typed where the browser has no connection (task 311)', async () => {
+    const user = userEvent.setup();
+    submit.mockRejectedValue(new TypeError('Failed to fetch'));
+    render(withIntl(<GrantPasswordStep />));
+
+    await user.type(screen.getByLabelText('Parola', { selector: 'input' }), PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Salvați parola' }));
+
+    expect(await screen.findByText(ro.identity.unreachable.title)).toBeInTheDocument();
+    expect(screen.getByLabelText('Parola', { selector: 'input' })).toHaveValue(PASSWORD);
+  });
+
   it('replaces the form with the lapsed notice once the grant has run out', async () => {
     const user = userEvent.setup();
     submit.mockResolvedValue({ status: SETUP_GRANT_LAPSED });

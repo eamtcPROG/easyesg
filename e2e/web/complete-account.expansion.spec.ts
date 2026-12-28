@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '../support/test';
 import { cleanupAccounts, dropCredential, moveIntoSetup, verificationTokenFor } from './support/db';
+import { confirmFromAnotherDevice } from './support/session';
 import { exactlyPadded } from './support/expansion';
 import { PASSWORD } from './support/second-factor';
 
@@ -44,8 +45,7 @@ async function signedIn(page: Page, label: string): Promise<string> {
   const email = `${RUN_PREFIX}-${label}@example.md`;
 
   await registered(page, email);
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   await page.goto('/sign-in');
   await page.getByLabel('Adresa de e-mail').fill(email);

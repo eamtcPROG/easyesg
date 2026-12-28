@@ -42866,3 +42866,329 @@ stack after a revert and 97 on the dev stack; `pnpm e2e`, 2,285 and 1,294, with 
 e2e:worker`, 40; `docs:check`. **Not run**: `e2e:web` and the front ends' suites, since nothing on the wire changed;
 `openapi:check`, `facade:check`, `events:check`, `routes:check`, `boundaries`, `image:check`, the two `*:prove` gates,
 `test:coverage` and a cold `gates:clean`, which the Stage's end runs with the three review agents.
+
+## Task 305 — The marketing home redrawn · 2026-12-24
+
+The project owner asked for the home to be redesigned, approved the design on a canvas over several rounds — less text,
+the leaf, trees, three languages, two carousels on a phone — and then asked for it to be built. `design_spec.md` S-29
+says what the page draws and what it departs from; `architecture.md` §12.5.6's task-305 row holds what the drawing left
+open, each settled in the build and named there as what to change.
+
+**Four of those are choices the owner may want otherwise**, and were told so at the close: the new bar on the home
+alone, a page light for everyone, a menu where the phone's drawing had *EN*, and emission factors fixed in the page.
+
+**A drawing at one width is not a page.** The canvas held at 1440 and 390 and in three languages, and four things broke
+between and beneath those: the readers' rows wrapped from 901 to 1001 px, the Romanian caption *Echipa dumneavoastră* was
+cut at a tablet's width, Russian names ran out of the trial report at 320, and the sideways overflow a page usually shows
+was hidden in every one of them, since a shelf clips what leaves it. A script measuring cut text at sixteen widths in
+three languages found three; its first form missed the caption, whose column had grown under its neighbour instead of
+overflowing, and a screenshot found that. The expansion spec measures the shelves apart from the page for that reason.
+
+**The faint neighbours failed contrast.** The canvas drew the steps on either side of the current one at 38% opacity,
+2.34:1 on its ground. The leaf keeps the fade and the name does not.
+
+**What the checks caught that looking did not**: the skip link's shadow, which reached a light band's corner from off
+the screen on every page and had only ever stood over a dark one; `stylesheet-order.spec.ts`, two rules of the bar's
+button tied with the shared button's; and the contrast record, stale until the new pairings were written into it.
+
+**Said once, wrong elsewhere.** `architecture.md` §10.7 counted nine route groups where there were ten; it says twelve
+now, the two new ones with the one it had missed.
+
+**Not applied, with the reason.** The Number-with-unit and the Segmented control in *Try a question* (the row's (8)).
+`rendering-content-visibility`, since a page of eight bands is no long list and the scroll-driven pictures need their
+places measured. A second artboard in `design/screens/`: the design is on the owner's canvas, as the design review's was,
+and `HANDOFF.md` marks the old one superseded.
+
+**What the browser suite caught**, seventeen of its tests over two passes and three causes. The help link carried
+`from=/`, since the page had taken the bands' `HelpCentreLink`, whose origin tells the help what work the reader left; a
+visitor on the home left none, so it is a plain link again. `settleAnimations` waited for every finite animation to
+finish, and one the scroll drives finishes only when the reader scrolls: it waits now for those on the document's clock
+alone, and the home's axe scans run with less motion, where each picture is drawn in place. And the carousel tests
+pressed a dot under the cookie banner, which Playwright answers by scrolling the page and the slide out of view: the
+banner is answered first. A dot that says a slide is current does not say the track went there, so each step now asserts
+both.
+
+**Found and left: A-07's log is two pixels too wide for some support references.** `page-frame.spec.ts` failed on
+`/support-access?view=log` at 1024 px, twice. The *Ticket* column keeps to one line and its digits are not of one width:
+with every reference `SR-000040` the table asks for 736 px of 734, with `SR-000111`, `SR-000001` or `SR-000258` it fits,
+and the date makes no difference. No change here reaches that table. The test stack's log had grown for a day, so a fresh
+one may pass; the owner was told, and it is not fixed in this task.
+
+**What ran**: `pnpm lint`; the web, admin and ui typechecks; the unit suites of `@easyesg/web` (3,333 tests),
+`@easyesg/admin` (848) and `@easyesg/ui` (702); `pnpm boundaries`; `pnpm routes:check`; `docs:check`; `pnpm e2e:web`
+over all three projects, 533 tests, then the 154 in the files its failures and their fixes reach, on a fresh build: 153
+passed, the one left being A-07's above. Beside them, on a dev server: cut text at sixteen widths, a touch
+swipe of each carousel, and axe at three widths, each in three languages. **Not run**: `gates:clean` and the review
+agents, which are the Stage's; `pnpm e2e`, `pnpm e2e:worker`, `migrations:check` and the contract checks, since nothing
+in the api, the wire or the schema changed; `image:check`, which CI runs. The page has not been read on a real phone.
+
+## Task 306 — The marketing home's opening, drawn for a phone · 2026-12-24
+
+The project owner, on seeing task 305's home: *"On phone we should improve hero section, on desktop it looks great"*.
+`design_spec.md` S-29 says what the phone's opening draws; `architecture.md` §12.5.6's task-305 row (9) says why it is a
+second drawing.
+
+**What was wrong was a scale, not a style.** The wide picture at a phone's width is itself at half size: three bills and
+the leaf in each other's way, the report's figures at 13 px, no tree in sight and an empty strip above. No spacing mends
+that, so the picture was composed again at one unit to the pixel.
+
+**Three drawings were discarded on sight.** Trees as tall as the wide page's read as spikes behind a phone's text; larger
+ones tangled behind the button; and small ones on a hill, whole, are what stayed. The leaf stood first over the report's
+*G*: its hand now meets the page's edge, and it was the arrival, filmed frame by frame, that showed the arm crossing the
+letter on its way up.
+
+**The canvas was brought to match**, in its three languages, so the approved drawing and the page agree.
+
+**What ran**: `pnpm lint`; the web typecheck; `@easyesg/web`'s unit suite (3,333 tests); `pnpm e2e:web` over `identity` and
+`expansion`, 343 and 120 tests, all passing, one of them new — one picture at 640 px and the other at 639, each with its
+own trees; `docs:check`. Beside them, on a dev server: the opening in the three languages from 320 to 639 px, cut text at
+sixteen widths, axe at a phone's width, and the desktop's opening at 1440 px compared with task 305's pixel by pixel, the
+same but for the leaf's eyes, which move. **Not run**: `pnpm e2e`, `pnpm e2e:worker`, `migrations:check` and the contract
+checks, since nothing in the api, the wire or the schema changed; the admin project, `gates:clean` and the review agents,
+which are the Stage's. The page has not been read on a real phone.
+
+## Task 307 — The cookie banner on a phone · 2026-12-24
+
+Task 306's opening went to staging, and the first look at it there, in a browser that had answered nothing, showed the
+banner over most of the picture. The owner was told and asked for the banner to be made small on phones. `architecture.md`
+§12.5.6's task-223 row (10) holds the decision; S-31 and FR-206 say what the reader sees.
+
+**It took 35% of the screen, and every check of the opening had been made with it hidden.** The scripts that photograph
+the page remove the banner, so that a picture shows the page; the browser suite answers it first, so that a press lands.
+Both are right, and between them nobody saw what a visitor sees first. What a page opens on is looked at with nothing
+answered from here on.
+
+**One message, not two.** What the cookies do is marked `detail` inside the sentence each language already had, and the
+stylesheet hides it: a second, shorter message would be a claim about the build kept in two places. The first sentence
+had to end earlier for that, so the full text reads a little differently on a desktop too, and says the same.
+
+**The two actions share a width unless a word needs more**, and stand one above the other only where the two do not fit.
+At 320 px in Russian they fit by nothing to spare, which is why their gap stays 4 px.
+
+**What ran**: `pnpm lint`; the web typecheck; `@easyesg/web`'s unit suite (3,333 tests); `pnpm e2e:web` over `identity` and
+`expansion`, 346 and 120 tests, all passing, three of them new — the banner under 15% of a phone's screen in each
+language, its actions side by side, its full text on a desktop; `docs:check`. Beside them, on a dev server: ten sizes from
+320 to 1440 px and a phone held sideways, in three languages, for height, cut text and control size, with axe at 390 px.
+**Not run**: the api's suites, `migrations:check` and the contract checks, since nothing in the api, the wire or the
+schema changed; the admin project, the console showing no banner; `gates:clean` and the review agents, which are the
+Stage's. Not read on a real phone.
+
+## Task 308 — Signed in on confirming the address · 2026-12-28
+
+The project owner, on registering: *"he confirms it but then he is not logged in the system but he has to enter the sign in
+credentials again … After confirmation of email he has to be sign in without reentering the credentials"*. Offered three
+ways, they chose *where they registered*: other devices ask for the password, and the page left waiting goes on by itself.
+`architecture.md` §12.5.6's task-308 row holds the decision and what was declined; FR-3 behaviours 6 … 8, S-01, S-02 and
+UC-03 say what a reader meets.
+
+**The obvious build is the unsafe one.** A link that signs in is a few lines, and it signs the owner of a mailbox into an
+account whose password a stranger chose: anybody may register any address. So the link alone was never enough, and what
+the task built is the second proof, the browser's.
+
+**The proof had a home already.** The setup grant (task 155) is a single-use token in the password-reset store with a
+purpose of its own. A third purpose took its expiry, its erasure with the account and its invalidation by a reset with
+it, and showed one gap: a password *change* had never retired an outstanding reset link. It does now, for all three.
+
+**A refused exchange has to spend nothing**, since the waiting page asks every five seconds and is refused until the
+address is confirmed. The refusals are told apart only there: *not confirmed yet* is worth asking again and everything
+else is one answer, which is the end of the asking.
+
+**Two things the browser taught.** A Server Action that redirects rejects the promise its caller holds, so the confirming
+screen clears the remembered address on a rejection and throws it on; code waiting for a value would never have run. And
+the api's e2e suite has no page, so what nobody had to think about until then — most browser journeys register, confirm
+and go to sign in — stopped being true at once: 67 of them now confirm as another device would, through one helper, and
+each still tests what it tested.
+
+**One race is left, and it mends itself.** With the confirming tab and the waiting tab both in view, whichever asks
+second finds the grant spent and may offer sign-in for a moment; that link leads a signed-in reader to their own page.
+
+**Considered and left out**: the poll as a query, since the identity screens mount no query client and what it holds is a
+question asked until it is answered once; and a throttle on the exchange, which the waiting page would spend by itself.
+
+**What ran**: `pnpm lint`; the api, web, admin, contracts, i18n and ui typechecks; `openapi:check`, `events:check`,
+`boundaries`, `routes:check` and `docs:check`; the unit suites of `@easyesg/api` (4,075 tests), `@easyesg/web` (3,391),
+`@easyesg/admin` (848) and `@easyesg/i18n` (206), the contracts having none; `migrations:check`; `pnpm e2e` (3,594 tests);
+`pnpm e2e:worker` (40); `pnpm e2e:web` over all three projects, 537 of 538 passing. The one left is the console's
+`/support-access?view=log`, two pixels wide at 1024 px, which task 305's entry explains and nothing here reaches; the
+screens its walk visits after that one were not measured. **Not run**: `gates:clean` and the review agents, which are the
+Stage's; `image:check`, which CI runs. The waiting page has not been tried with a real mailbox and a real phone.
+
+**From the release's review, the same day.** The waiting page keeps one question open at a time, and nothing limited how
+long one could stay open: a request the network left hanging was the last it asked, and coming back to the tab asked
+nothing. It is given up after 40 s now and the page asks again. **Not the five seconds the review proposed**: the answer
+that signs the browser in carries its cookies, and the web tier may take three api calls of ten seconds each to give it,
+so a shorter limit could drop them with the grant already spent. The other reads the browser makes set no limit either,
+none of them new here; they were left. Three more findings were checked and declined: two exports no file imports, and a
+carousel whose slides would share a stop, which at 320, 390 and 720 px they do not. **What ran for it**: eslint over the
+two files, the web typecheck, `docs:check` and the web unit suite; the browser suite and the rest are the pull request's
+own run, which the merge waits for.
+
+## Task 309 — A window wider than the drawings is used · 2026-12-28
+
+The project owner sent three pictures of staging in a window 1,880 px wide: *"I observed some problems with spacing I want
+the width to used better. I think the system also will fill better if it will be wider"*. They approved a drawing of the
+report page and the sign-in card, and widened the request: *"build as drawn but check also other pages for such problems.
+Use UX conventions"*. `design_spec.md` §11.1 holds what a reader sees and `architecture.md` §12.5.6's task-309 row how the
+code decides it.
+
+**The cause was one measure used for two things.** 68 characters is right for a line of text, and it was the width of the
+whole step, so past 1440 px the cards stood still while S-08 moved away from them. Widening everything would have traded a
+gap for lines too long to read. What is read kept its measure and what is answered took the room.
+
+**Every page was photographed, 76 of them, before anything was changed.** Most were right already: the lists, Home, the
+records, the calculator. The pictures found three families beside the two the owner had seen — S-28, S-30 and the other
+one-card screens — and kept the rest from being touched.
+
+**Four defects came with the width, and only looking found them.** An address's four parts to a row left the longest name
+hanging out of its card, the rule that kept it on one line having never met a column that narrow. At 1,560 px a long
+question stood in a column of single words beside its state, and *Консолидированная* broke in the middle of the word in an
+answer too narrow for it. And S-28's password boxes ran the width of the window. Each is fixed. The pages were then read by
+a script for a word broken without a hyphen or a name past its card, in three languages, the script first shown a page
+broken on purpose.
+
+**The suite had never opened a window past 1440.** `wide-window.spec.ts` does, and asks each thing at 1440 as well, so an
+arrangement switched on everywhere would fail it. **Run against the layout undone, four of its five tests failed and the
+legal page's passed**: it asked whether the two margins were equal, and a page that fills the window has equal margins. It
+asks the width as well now, and all five fail.
+
+**Left as it was, and worth a decision**: between about 1,100 and 1,440 px, where S-08 is still a bar at the step's foot, the
+cards keep the text's measure and leave some 270 px empty beside them at 1,366 px. The owner had been told a laptop's
+report would not change, so it did not. *Decided the same day: see the end of this entry.*
+
+**What ran**: `pnpm lint`; the ui, web and admin typechecks; `routes:check` and `docs:check`; the unit suites of
+`@easyesg/ui` (702 tests), `@easyesg/web` (3,391) and `@easyesg/admin` (848), before the last stylesheet line, which keeps
+an answer's longest word whole; `pnpm e2e:web` over all three projects on the finished code, 541 of 543 passing. One of
+the two was this task's own new test, which read two places while the page above them was still arriving; it asks until
+they hold now, and passed forty times of forty, three at a time. The other is the console's `/support-access?view=log`,
+two pixels wide at 1024 px, which task 305's entry explains; the screens its walk visits after that one were not measured.
+Beside them, pictures of the changed pages from 390 to 2,560 px, in Romanian, with English and Russian at 1,560 to 1,880.
+**Not run**: the api's suites, `migrations:check` and the contract checks, since nothing in the api, the wire or the schema
+changed; `gates:clean` and the review agents, which are the Stage's. The dark scheme was not photographed: no colour
+changed.
+
+**The laptop, the same day.** Shown the 270 px, the owner chose *"Widen laptops too"*. The measure is lifted from `wide`,
+1024 px, where §3.3 says a laptop begins, and S-08's bar follows it, which held a measure of its own and would have
+stopped 280 px short of the cards. **Lifting it everywhere was tried against the test and declined**: at 834 a card is
+770 px, two past the width at which it takes two sides, and the drawing there is one narrow column. What stays odd is
+1440 itself: one pixel wider than a laptop, S-08 comes to stand beside the questions and each card goes back to one
+column of 656 px. Nothing is empty there, and it is the drawing.
+
+**What ran for it**: lint, the three typechecks, `routes:check` and `docs:check`; the ui, web and admin unit suites, 4,941
+tests; `pnpm e2e:web` over all three projects, 543 of 543, the console's `/support-access?view=log` among them this time,
+so its two pixels come and go. `wide-window.spec.ts` measures 1,366 and 834 px now, and failed on each of three builds
+altered to break it: the measure lifted at 1440 as before, lifted everywhere, and the bar kept to its old one. Every
+module was photographed at 1,180, 1,280 and 1,366 px in Romanian and Russian, four of them full length from 1,024 to
+1,439 in Romanian and English, and read by the script for a broken word, a name past its card and any room left at the
+right. **Not run**: what the entry above names.
+
+## Task 310 — A failed activity search says it failed · 2026-12-28
+
+**Where it came from.** CI's first run on task 308's commit failed one browser test: S-13's activity list stood open with no
+activity in it after *brutarie* was typed. The re-run of the same commit passed. The search answered an empty list both when
+nothing matched and when it failed, and logged nothing, so neither the screen nor the log could say which had happened.
+**The cause is still not known.** 127 tries on this Mac, some with the processor slowed eight times, never showed it. What this
+task changes is that the next one explains itself: a refusal is in the server's log, and the screen tells a failure from an
+empty answer.
+
+**What changed.** `searchActivityCodesAction` answers `null` for a failure and logs a refusal's type, status and reference:
+the api logs only what it did not expect, so a refusal was written nowhere. The picker keeps a failure apart from an empty
+answer, as the address search does since task 292, and shows it as searching from the first letter; it used to say *no
+activity matches* for the quarter of a second before a search left. No §12.5.6 row: nothing here was chosen between, beyond
+the words.
+
+**Writing the tests found a worse one.** A connection lost during the search made the call reject, and React takes a
+rejection inside a transition to the nearest error boundary. The app has none, so the whole form went, with what had been
+typed. The picker reads that as a failed search now, and still lets a redirect through, which is how an ended session reaches
+sign-in.
+
+**What was searched, and what it left.** Every read in `apps/web` that turns a failure into nothing, and every combobox in
+both front ends: no other one tells the reader something false. Two things were found and **not** fixed here:
+
+- **A save pressed with no connection loses the page.** Tried in a browser on S-13's create form: *Adăugați entitatea*
+  replaced it with *"This page couldn't load"*, Next's own page, in English, and the form was gone. By a search for the
+  shape, 43 other components call a Server Action the same way and catch nothing; that one was tried, the rest were not.
+- **A list with nothing in it is not announced.** `Combobox` says aloud that it is searching, and never what came back when
+  that is nothing, a failure included. It is the shared component's, so it is so for every search in both applications.
+
+**What ran**: `pnpm lint`, `pnpm typecheck` over the workspace, `docs:check`; the web unit suite, 3,407 tests; `pnpm e2e:web`
+over `identity` and `expansion`, 472 of 473. The one was this task's own new test, whose locator met the open list as well as
+its box; corrected, it passed with the rest of its file, against the same build. **Not run**: the admin project and the ui
+suite, since neither was touched; the api's suites; `gates:clean` and the review agents, which are the Stage's.
+
+## Task 311 — A save with no connection keeps the page · 2026-12-28
+
+**Where it came from.** Task 310's entry, which found it and left it. The owner put it before the release: *"Fix saves
+first"*.
+
+**What was wrong.** A component calls a Server Action inside a transition. With no connection the call rejects, React takes
+the rejection to the nearest error boundary, and the app has none, so Next's own page took the place of the screen, in
+English, and what had been typed went with it. Task 310 had tried one form and counted 43 components by their shape. Written
+as a test in ten places first, it failed in all ten.
+
+**What changed.** `answerOrUnreachable` stands around every call, and answers what an action already answers when *its* call
+to the api gets none; each screen had the words for that, and shows them. §12.5.6's task-311 row holds the rule. Four
+things came out of applying it:
+
+- **The first version caught too much.** It called every rejection *unreachable*, a fault on the server included, which would
+  have told a reader nothing was sent when it had been, and hidden the fault. What the server raised carries a digest, and
+  goes through.
+- **Keeping the page is not enough if the next line reloads it.** `router.refresh()` with no connection becomes a page load.
+  Three screens refreshed after any failure — the band's organization switch, S-37's list and its *ask again* — and lost the
+  page a moment after keeping it. They refresh after an answer now.
+- **A query waits while the browser is offline**, so S-26's *mark as read*, which waited for its lists to be read again,
+  would have stayed busy and said nothing until the connection returned.
+- **Seven controls had nowhere to say it**, each over an action that answers nothing. Five share one button now that says it
+  beneath itself, the Focus screens' *sign out* link does the same, and the frame's sign-out says it below the band: *you are
+  still signed in*, which on a shared computer is the part that matters.
+
+**The browser found two more, neither of which a unit test had.**
+
+- **S-16 lost its page with nobody pressing anything.** Its poll refreshes the route every 30 seconds, and with no connection
+  that is a page load too: within 40 seconds of the connection going, the browser's own offline page stood where a
+  half-written invitation had been. A tick is skipped now while the browser says it is offline, as one is in a hidden tab.
+- **The account menu never closed on *sign out*.** Its item cancelled the click, and Radix leaves a menu open for a click
+  somebody cancelled. Every sign-out left the page straight after, so nobody could see it; the first one that stayed put its
+  message behind the open menu, and the next press only closed it. The item is an ordinary button now, which cancels nothing.
+
+**What was searched.** Every module under `apps/web/src` that calls an action, by the lint rule itself, turned on before the
+sites were fixed so that it listed them: 59 findings. It starts green now, and `eslint:prove` proves each spelling it refuses
+and that a wrapped call and a Server Component's own call pass. The console was looked at and left: it has no Server Actions,
+and its calls already answer *unreachable*.
+
+**The wording was left alone**, and one case strains it. *Your request never reached the server* is true of a press with no
+connection. A connection lost after the request left and before its answer came reads the same, and there the platform may
+have acted. An api that times out has always carried that doubt; nothing here widens it to a new kind of save.
+
+**What it does not cover: a page older than the release.** After a deploy the server no longer knows the actions an open page
+holds, and a press there still ends on Next's page. Trying again cannot cure it and only a reload can, so the helper passes
+it on rather than saying *check your connection*. It is as it was before this task.
+
+**Two edges are left as they were.** A computer joined to a network that leads nowhere calls itself online, so S-16's poll
+still runs there. And a *try again* under a part of a page that could not be read refreshes the page, so pressed with no
+connection it still ends on the browser's own; four of S-16's parts have one. Neither is a save.
+
+**What ran.** The web unit suite, 3,441 tests in 409 files; the tenant browser suite on the build that ships, 355 and then
+120, none retried, with two new journeys in `entities.spec.ts`: a save and a sign-out pressed with no connection, each kept,
+said and then sent. `pnpm lint`, `pnpm typecheck`, `pnpm eslint:prove` and `pnpm docs:check`. The new messages were looked at
+in a browser at 1280 and 390 pixels. **Not run**: the console's browser project, the api's suites and `packages/ui`'s, none of
+which this change reaches, and `gates:clean` with the three review agents, which are the Stage's.
+
+**The release's checks found what this task had broken, the same day.** Three browser tests failed over two runs of one
+commit, a different set in each: a firm's access revoked, a monitor's request declined, a report asked for. Each showed the
+success message over the page from before the save.
+
+- **The cause was two microtasks.** The helper is an async function around the call, so its caller went on two steps later
+  than it used to, and what these callers do next is close their dialogue with `history.pushState`. Next 16.3.0 drops an
+  action's page when the address moves before it is applied, and owes a refresh for it. Where the action settles while the
+  move is itself being applied, the refresh is started first and the old page is set after it, so the refresh is lost.
+- **Measured on the build that ships**, saving one firm's access over and over with Next's queue logged in the browser: 3 of
+  17 saves kept the old page for good, each with that order and none without it. With the helper taken out of the same build,
+  none of 131. With the helper waiting until the router has finished, none of 133, 53 of them on a slowed processor.
+- **Why it was not seen here.** The order changes from one save to the next, so the suite can pass, and it had. And a role
+  changed on S-16 met the same order 36 times and came right each time, because that view refreshed itself once more.
+- **What was searched.** Every `history.pushState` under `apps/web/src`: three, S-16's, S-46's and S-47's, all behind this
+  helper. A move by the router itself does not have the fault, by its code: there
+  the state is set before the refresh.
+- **What ran.** The tenant browser suite on the build that ships, 355 and then 120, none retried, and the three that had failed
+  five times more each. The web unit suite, 3,439 of 3,442: the three were in `use-scope-change.spec.tsx`, whose helper let
+  one microtask pass where the answer takes a turn now; corrected, that file passes, and the suite was not run whole again.

@@ -5,6 +5,7 @@ import { Callout, Panel } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice } from '@/lib/notice';
 import { markReportFiledAction } from '../../actions/actions';
@@ -51,7 +52,7 @@ export function FilingPanel({
     if (marking) return;
     setForm({ open: true, failure: null });
     startMarking(async () => {
-      const outcome = await markReportFiledAction({ reportId, request: { filedOn } });
+      const outcome = await answerOrUnreachable(markReportFiledAction({ reportId, request: { filedOn } }));
       if (outcome.status !== API_OUTCOME.Ok) setForm({ open: true, failure: outcome });
     });
   });

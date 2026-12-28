@@ -12,14 +12,14 @@ every screen. Cite them; do not re-derive them.
 
 Identity, organization, periods, reports, entities, the wizard with its validation, the calculator, the notification centre and
 the profile are live, and preview and export since tasks 43 and 47, and S-12's change history since task 84, and S-29 the marketing home since task 74, and the help centre since task 77; checkout and billing are the
-nine addresses `AddressNotice` answers for — every one of them signed in, so the state's signed-out way back is drawn for no address today. What exists: 62 page routes across ten route groups,
-11 layouts, a not-found boundary, 10 route handlers, the next-intl wiring, 21 feature folders (18 built),
+nine addresses `AddressNotice` answers for — every one of them signed in, so the state's signed-out way back is drawn for no address today. What exists: 62 page routes across twelve route groups,
+12 layouts, a not-found boundary, 11 route handlers, the next-intl wiring, 21 feature folders (18 built),
 5 boundary rules with fixtures, `features/identity/` on `@easyesg/ui`'s FocusShell with self-hosted
 fonts in `globals.css`, and `e2e/web/` at the repo root driving every journey in a real
 browser (`pnpm e2e:web`).
 
 **Live screens** (tasks 20 … 36; 97 … 131 for the chrome and the refactors): S-01 register and sign-in with its factor
-step and provider buttons, S-02 verify, reset and set-password, S-03 the invitation landing, S-04 create organization — since task 116.5 asking the type, a company or an advisory firm, the firm founded with no reporting entity, and since task 245.3 a monitoring organization third, landing on S-44 —,
+step and provider buttons, S-02 verify, reset and set-password — confirming signs in the browser that registered, whose waiting page goes on by itself, since task 308 —, S-03 the invitation landing, S-04 create organization — since task 116.5 asking the type, a company or an advisory firm, the firm founded with no reporting entity, and since task 245.3 a monitoring organization third, landing on S-44 —,
 S-05 home — drawn as `EasyESG Workspace.dc.html`'s artboards since task 255: the board and its rail, the attention card with an administrator's invitations, the resume card's module strip, the table —, S-06 reports — a filed row naming the day it was filed, counting its files and downloading the latest since task 216 —, S-07 the wizard shell with autosave and the B1–B11 disclosure forms — a carried value confirmed unchanged since task 191, a computed figure rounded to the places its field is served and a share shown as a percentage since task 211, a text counted against the 32,767 characters one EFRAG template cell holds and refused at the field past it since task 259, a report on an archived entity read-only with the archive named as its cause since task 214, and since task 95 a conditional field's note naming the B1 answer that brought it and a hidden answer's notice where it stood, and since task 78 the report's scope changed on the report itself — *Add C1 – C9* beneath a Basic report's list, *Remove the Comprehensive Module* in the bar's ⋯ behind its consequence dialogue — with B1's basis for preparation shown as the scope rather than asked —, and since task 79.1 C1, the first Comprehensive form, opening with the day the module was added until it holds an answer, and C2 since 79.2, and since 79.3 C3 — each emission asked at its base and target year beside B3's figure, shown read-only, with the change sought and the change so far worked out from the answers the wizard holds — and since 79.4 … 79.9 C4 … C9, the Comprehensive Module complete: C5's and C9's ratios worked out from counts beneath the fields, and C8's benchmark exclusion from four yes/no questions drawn as the boolean cards are (`YesNoInputControl`), every step in the standard's presentation order since task 79.6, and since task 80.1 a follow-on asked after its yes appearing beneath it as the answer is stored — the step read again when an answer that governs another field on it changes (`use-follow-on-reread.ts`) — with its note naming the module its answer is in, and C3's transition plan by sector — S-39 the creation flow, asking the scope since task 78, S-13 entities — an activity of the classifier's earlier revision shown with what it became and replaced there, the list marking a company that holds one, since task 297 —, S-14
 periods, S-15 organization profile, S-16 users and access, since task 289 four views under one row of tabs — *People*, *Advisors*, *Monitoring*, *Support access*, each an address, a firm or a monitor seeing the first and the last alone — and a page per running grant, a firm's and a monitoring organization's, beneath its tab (`organization/access/`: `frame/` draws the tabs, an old `?panel=…` address leads on through `tools/moved-panel.ts`, and the poll is one on every view); *People* with, since task 50.3, its reminder panel — and since task 116.6, for an advisory firm, a *Clients* column and a row action choosing each colleague's clients (`?panel=clients&person=<account>`), its reminder withdrawn and since task 119, for a company, the *Advisors* view — each firm waiting, active or declined, its review starting from no entity ticked and the single-use access code, generated on a press inside its dialogue and shown once (`organization/access/components/advisor/`, `?panel=review|code`), and a firm's page with an active grant's entities, last day and the firm's people able to enter, its change and its revocation (`?panel=change|revoke`) —, S-41 the advisory firm's request for a client since task 116.7 — by the administrator's address or, since task 119.5, the client's access code — reached since task 118.1 from S-40, its Back bar and *cancel* leading back there, and since task 293 one white card, S-45's too (`shared/request-page.tsx`, `request-card.tsx`, `sending-steps.tsx`), the client counter beside *send request* —, S-40 the client roster since task 118.1 — the firm's *Clients* entry and Home, every client in its six states with the entities a grant opens, its expiry and an active entry's plan, one control on each row since task 293: *enter* through the switcher, its joined menu ending the engagement; the withdrawal of a request; or *ask again*, back to S-41, on a closed entry whose client has no live one (`askableAgain`) (`features/advisor/`, split per screen into `roster/`, `board/` and `request/`; a firm's workspace sections are `FIRM_SECTIONS`, and S-05's overview is not drawn for it) —, S-42 the client board since task 118.3 — each open period of each granted entity, the soonest deadline first, a client whose read failed named with its own retry and a client with nothing opened named with no rows, and since 118.4 *Export to Excel*, fetched through the pass-through so a refusal is said rather than saved (`client/client-board/`), its completion since task 293 a thin bar beside the percentage, S-47's own (`shared/completion-percent.tsx`) —, S-44 the monitor's client roster since task 245.3 — the monitor's *Clients* entry and Home (`MONITOR_SECTIONS`), S-40's Index skeleton over `lib/relationship-roster.ts`, which both rosters read, a waiting request saying it is not registered and where it was invited, the ⋯'s end, withdrawal or — since task 293, by S-40's rule — *ask again*, to S-45 with the name filled in (`?again=<entry>`), and *add a client* for the Administrator alone, an officer's roster cut to their clients by the api (`features/monitor/roster/`) —, S-46 the monitor's report requests since task 247.2 — the monitor's *Requests* section, S-44's Index skeleton over every open request with its client, year, scope, due date and whether a report was named, never which; *ask for a report* over the granted clients, and each row's change and withdrawal, in dialogues the address names (`?panel=ask|change|withdraw&request=<id>`, `features/monitor/requests/`) —, S-47 the portfolio progress board since task 250.1 — the monitor's *Progress* section, each open request's client, year, scope and due date, its state as one of five words and beside it the completion its named report shares *from a draft* or *from a filed report*, the counts of each state above the list, tiles in their states' colours since task 293, the state facet and the search applied in the browser over the api's whole board, *Open the report* through the switcher, disabled with its reason where no report is named (`features/monitor/progress/`), and since task 251.2 *Send a reminder*, every member's — the api cutting an officer's board to their clients — — a dialogue the address names (`?panel=remind`) ticking among the rows the api marks `remindable`, with an optional note of 500 characters, each reminded row saying when beneath its state —, S-48 the combined figures since task 250.2 — the monitor's *Figures* section, a row per named request of the year the filter holds, a sortable column per figure in its unit, the columns chosen in a dialogue and held in the address with the year, the source, the search and the order (`?columns=`, `?sort=`/`?dir=`), the totals per column and unit a view of their own since task 293, *Totals* (`?view=totals`), and every figure rounded once to the places the api serves (`tools/figure-text.ts`) (`features/monitor/figures/`) — and since task 250.3 *Export to Excel* on both, fetched through the pass-through by `client/workbook-download/`'s `saveWorkbook`, one press for these two and S-42 (`shared/use-workbook-export.ts`, its button in the toolbar and its notice above the list) —, S-07's notice naming each organization following the report since task 247.2, read on its own boundary with no fallback —, S-45 adding a client since 245.3 — the company's easyESG name and an administrator's address, the answer saying whether the request reached the company or the company was invited (`features/monitor/add/`) —, S-16's *Clients* column for a monitor's officers since 245.3 — *all clients* until limited, the dialogue's first choice (`officer-clients-form.tsx`, `monitorRegion` in `tools/firm-staff.ts`) —, S-16's *Monitoring* view for a company since task 246.2 — each monitor waiting, active or declined, and an active one's page with its open report requests — each with its year, scope and due date, *awaiting your answer* or the report named, named, renamed or no longer shared from the request's own control (`?panel=monitor-name|monitor-unname&request=<id>`, task 247.2), the choices the api's reports of that year at the scope or wider —, last day and officers able to open it, its review granting read-only with an optional last day or declining with a reason, its revocation, and the record of openings paged by `?openings=`, that organization's on its page and the whole at the view's foot (`organization/access/components/monitor/`, `?panel=monitor-review` over the view, `monitor-revoke` over the page) —, and since task 118.2 the switcher listing a client entered through a firm with *Through* the firm in place of a role, S-09 since task 39.1 —
 invoice lines by source and site, each a card since task 291 under *What goes back to B3*, the monthly form, every line through the wizard's queue — and since 39.2 what they
@@ -38,7 +38,7 @@ and S-15's attribution line for an editor or the administrator (`features/histor
 languages and notification preferences, the categories a grid of channels since task 289, S-28 credentials, two-step verification set up in three steps since then — both since 24 Sep 2026 under the account
 layout's rail, as their artboards draw them, rather than the workspace band, and on a phone under a menu of the two (`shared/account-compact-menu.tsx`) — S-35 organization unavailable, S-36
 complete your account, S-37 choose organization — since task 267 saying why a firm's person was taken out of a client, and since task 248.2 why a monitor's officer was —, S-38 unsubscribe from an email, S-49 the review of a migrated report since task 67.20 — the move, the fields it touches by label, and the Organization Administrator's two decisions, the put-back behind its consequence dialogue, opened from a breaking run's notice and from S-06's status cell —, S-43 accept the terms since task 195 —
-the documents owed with their standing and the acceptance S-01's register step carries too, a required checkbox; S-29 the marketing home since task 74.3 — eight bands over the `--content-max` measure, the hero's and the answering band's pictures drawn by the wizard's own inventory components, read-only and `inert`, the eleven Basic sections named as the exported report names them (`reportModules`), and no pricing section until task 222 — **the one page the build prerenders**, per locale, revalidated hourly (task 74.4), its canonical beside its alternates in the `Link` header (task 74.5); S-30 the legal set since task 75 — the cookie policy, and the terms and the
+the documents owed with their standing and the acceptance S-01's register step carries too, a required checkbox; S-29 the marketing home since task 74.3, redrawn by task 305 — eight bands, edge to edge, under a bar of its own (`features/public/marketing/components/frame/`, the public band staying over the legal set and a visitor's help centre): drawn scenes with the leaf and trees, the opening's drawn apart for a phone (task 306), *Try a question* answered on the spot, the eleven topics by plain names of the page's own, the steps and the topics each a carousel on a phone of which only the steps play (`shared/marketing-carousel.tsx`), light in both schemes, never saying *VSME*, and no pricing section until task 222 — **the one page the build prerenders**, per locale, revalidated hourly (task 74.4), its canonical beside its alternates in the `Link` header (task 74.5); S-30 the legal set since task 75 — the cookie policy, and the terms and the
 privacy notice naming the platform operator A-21 keeps, each with its standing — approved by counsel, and no longer marked provisional, since task 226 — its contents docked beside the text at `wide` and kept in view; S-32, S-33 and S-34 the help
 centre since task 77 — the library by topic, narrowed on the server by a GET form's topic and words, an article in the reader's language
 with each part of one that fell back to Romanian marked in its own, its body read from the store's Markdown subset by
@@ -196,6 +196,22 @@ a reader and never which step they see; and **on S-02's path the password step i
 challenge's shape), because that account has no session until the password is set — **inside
 `(session-issuing)`**, because completing it issues one, so UX-136's layout turns away a reader who
 already holds a session. (Under a segment outside the group a signed-in reader could replace their session.) `route-access.spec.ts` compares that group's first segments with `SESSION_ISSUING_SEGMENTS`, which is why the step lives under `register` rather than a new segment.
+
+**A registration waiting to be confirmed** (task 308; §12.5.6's task-308 row). The api answers a registration with a
+grant that `server/sealed/registration-grant.ts` seals beside the address and the way back to an invitation, and
+`signInFromRegistration` (`server/session/registration-sign-in.ts`) spends for a session. Two places ask for it: S-02's
+confirm action, once the address is confirmed, and `POST /auth/session/registration`, which the waiting page polls
+through `client/session/registration-watch.ts`. Three things to know before touching it:
+
+- **The page is never told why.** It is told to wait, to stop, or where to go — so neither the address nor the grant
+  leaves the server, and a refusal leaves the reader on the sentence they already had.
+- **Every session that begins or ends here drops the grant** (`server/session/session.ts`, `end-held-session.ts`). A
+  new way to begin or end one has to, or a page left open signs the previous person in at a shared computer.
+- **The confirm action's success is a redirect, and Next rejects the action's promise with it.** `confirm-email.tsx`
+  clears the waiting address on that path and rethrows; a `catch` that swallowed it would leave the reader where they are.
+
+**In a browser journey, confirming in the page that registered signs in.** A setup that wants the sign-in form uses
+`confirmFromAnotherDevice` (`e2e/web/support/session.ts`), which confirms as any other device would.
 
 **A firm's person taken out of a client** (task 267; §12.5.6's task-267 row). The api client's third redirect, beside
 the ended session and the acceptance owed: a request carrying the bearer that is refused `advisor-access-refused` sends
@@ -412,8 +428,8 @@ these are the answer when none applies, so neither is in §4.4's screen count or
 - **An unread S-33 draws the notice's anatomy too** (15 Dec 2026, UX-99), and S-35 and S-03's unusable invitation draw
   `identity/shared`'s `DeadEnd` (task 287): a screen with no name but what happened has it as its `<h1>`. A screen that
   has a name keeps it above the `Callout`, whose title is a paragraph.
-- **Neither renders a landmark.** `(workspace)`'s layout already emits `<main>`; `(public)`'s
-  emits none, so a public caller wraps the notice in `FocusColumn`. Getting this wrong
+- **Neither renders a landmark.** `(workspace)`'s layout already emits `<main>`; `(public)`'s two
+  emit none, so a public caller wraps the notice in `FocusColumn`. Getting this wrong
   duplicates the landmark in one group and drops it in the other, and nothing but an axe scan
   would say so.
 - **`[locale]/not-found.tsx` needs the `[...rest]` catch-all to fire at all.** A nested
@@ -542,14 +558,16 @@ src/
 └─ lib/            env, pagination, session-cookie, routes, route-access, notice, api-outcome, legal-date, date-range (task 288 — **every range of dates is written by `dateRange`, never by `format.dateTimeRange`**: Node and Chromium put different spaces round the dash, and React discards a page whose two renders differ), locale-path, revalidate-paths, requested-path, unit-words (moved from the wizard in task 250, S-48 its second reader), membership (what a membership lets the app draw, moved from `server/data/memberships.ts` in task 269 so a Client Component handed the membership asks it too)
 ```
 
-Route groups carry no URL segment, which is the whole reason there are ten. **The table is the
+Route groups carry no URL segment, which is the whole reason there are twelve. **The table is the
 enumeration, and `docs:check` compares its count to the directories on disk** — a group missing a row
 here is a group a new screen is not added to, which for `(session-issuing)` means a screen that
 issues a session and is never gated:
 
 | Group | Layout it establishes | Screens |
 | --- | --- | --- |
-| `(public)` | The public band and, since task 74.1's other half, the footer, in a column the height of the window — no `<main>`, which a page or `ContentShell` brings. **The only zone the framework may cache** (§14.2, amended 23 Oct 2026) — by static rendering, never `"use cache"`, which stays banned here too; the layout forces nothing and the marketing home is its one prerendered page | Marketing, legal |
+| `(public)` | None of its own since task 305, when its two halves took a chrome each. **The only zone the framework may cache** (§14.2, amended 23 Oct 2026) — by static rendering, never `"use cache"`, which stays banned here too; neither layout forces anything | The two groups below |
+| `(public)/(home)` | The marketing home's bar and the footer, light in both schemes (task 305) — no `<main>`, which the page brings. Its page is the one the build prerenders | S-29 |
+| `(public)/(documents)` | The public band and the footer, in a column the height of the window (`shared/public-frame.tsx`) — no `<main>`, which `ContentShell` brings | S-30 |
 | `(identity)` | Focus archetype — one task, no navigation | S-01, S-02, S-03, S-36, S-38, S-43 |
 | `(identity)/(session-issuing)` | None of its own. **UX-136's gate, once for the group** (task 112) — membership of the directory *is* what makes a screen refuse a caller who already holds a session | S-01 sign in and its factor step, S-01 register |
 | `(help)` | **The chrome the session calls for** (task 77; `architecture.md` §12.5.6's task-77 row (10)): `shared/app-frame.tsx`'s global tier for a signed-in reader, `shared/public-frame.tsx`'s band and footer for a visitor — S-32's one screen with a session-dependent shell. The layout reads the session only to choose; `features/public/help` reads none. Rendered per request, outside the static zone | S-33, S-34 |
@@ -584,10 +602,10 @@ conditional render, which is how it ends up half-suppressed on one screen.
 
 - **A layout must pin the locale itself, or nothing beneath it is static** (task 74.4). Next renders a layout beside its
   page, not before it, so the root layout's `setRequestLocale` does not reach a group's layout, and a `getTranslations`
-  there falls back to reading the request's headers — dynamic again, silently. `(public)/layout.tsx` calls
+  there falls back to reading the request's headers — dynamic again, silently. Both layouts in `(public)` call
   `activateRequestLocale(params)` for exactly this; a new layout in the public zone owes the same line. And a Client
   Component reading `useSearchParams()` on a prerendered page must sit under `<Suspense>`, or the build refuses the page —
-  `PublicHeader` wraps `LocaleChoice` and `PublicDrawer` with their query-less menus as the fallbacks.
+  `MarketingHeader` and `PublicHeader` wrap `LocaleChoice` and `PublicDrawer` with their query-less menus as the fallbacks.
 
 - **A `Link` to a static page prefetches it in segments, and Next 16.3's router can leave requests open** (task 74.4).
   Every brand link prefetched the static landing (some 200 KB, its layout segment carrying the catalogue), and on S-36 the router fetched each segment twice and never read the second body, so the page never went network-idle and two axe scans timed out. Both brand links say `prefetch={false}`. A link in chrome to a
@@ -1037,6 +1055,22 @@ conditional render, which is how it ends up half-suppressed on one screen.
   rather than as a branch that dispatches two different actions, which puts the outcome-reading in
   the component where the rest of the wire handling lives.
 
+- **A component calls a Server Action through `answerOrUnreachable(…)`** (`client/server-answer/`, task 311;
+  §12.5.6's task-311 row), and a lint rule refuses one that does not. With no connection the call rejects, and a
+  rejection inside a transition goes to the nearest error boundary: this app has none, so Next's English page takes the
+  place of the form and of everything typed in it. The helper answers `unreachable` instead, which every outcome's reader
+  already words. Four things to know:
+  - **Never `router.refresh()` after an `unreachable` answer.** With no connection Next turns it into a page load, which
+    loses the page the helper just kept — and a poll that refreshes asks `browserOnline()` (`client/connection/`) first.
+  - **It answers once Next's router has finished with the action**, a turn after the action itself, so a dialogue may be
+    closed by its address on the next line. An address moved while the router is still applying the action's page can lose
+    that page (Next 16.3.0): the save stands, the notice says so, and the screen shows what was there before it.
+  - **An action that answers nothing** — a redirect, or a revalidation — goes behind `OneButtonForm` (`src/shared/`), or
+    `usePressedAction` where the control is not a button of its own.
+  - **A test's stand-in for a redirect carries Next's digest** (`NEXT_REDIRECT;push;/…;307;`). A bare
+    `new Error('NEXT_REDIRECT')` reads as a call that never arrived, as it should. And a spec that mocks
+    `next/navigation` spreads the original, since the helper reads it.
+
 - **A context is read with React 19's `use(Context)`, not `useContext`** (2 Sep 2026, task 35.2's
   convention review). The composition skill's §4.1 names the replacement, `react` is pinned at 19. Same semantics; one API.
 
@@ -1088,7 +1122,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **472 files here are Client Components**, so the three
+  **477 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and

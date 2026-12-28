@@ -1,6 +1,6 @@
 'use client';
 
-import { LanguageSwitcher, SWITCHER_TONE } from '@easyesg/ui';
+import { LanguageSwitcher, SWITCHER_TONE, type SwitcherTone } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { useLocaleNames } from './use-locale-names';
@@ -14,7 +14,7 @@ import { useLocaleNames } from './use-locale-names';
  * current address is knowable only in the browser. The query string rides along because a
  * verification token must survive the switch (UX-4: the address restores the state).
  *
- * **Its words are its own, and it takes no props** (task 158). From task 74.1 it took every string
+ * **Its words are its own, and no string is passed to it** (task 158). From task 74.1 it took every string
  * as a prop, because `useTranslations('chrome')` then worked only where a layout had put `chrome`
  * into a scoped client provider — the `(identity)` layout did and the `(public)` one did not. Task
  * 99's single provider at the root ended that, so both chromes render `<LocaleChoice />` and the
@@ -28,7 +28,14 @@ import { useLocaleNames } from './use-locale-names';
  * tier renders the choice as a Radix *submenu* of the account menu, whose second `DropdownMenu.Root`
  * would break the keyboard contract the first is carrying.
  */
-export function LocaleChoiceMenu({ query }: { readonly query: string }) {
+export function LocaleChoiceMenu({
+  query,
+  tone = SWITCHER_TONE.HEADER,
+}: {
+  readonly query: string;
+  /** The surface it stands on; the dark bands' unless the chrome says otherwise (task 305). */
+  readonly tone?: SwitcherTone;
+}) {
   const t = useTranslations('chrome');
   const { locale, locales } = useLocaleNames();
   const pathname = usePathname();
@@ -37,7 +44,7 @@ export function LocaleChoiceMenu({ query }: { readonly query: string }) {
 
   return (
     <LanguageSwitcher
-      tone={SWITCHER_TONE.HEADER}
+      tone={tone}
       label={t('language')}
       current={current}
       locales={locales}

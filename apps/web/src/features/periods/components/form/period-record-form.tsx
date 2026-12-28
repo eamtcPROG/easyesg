@@ -13,6 +13,7 @@ import {
 import type { PeriodReopening, ReportingEntity, ReportingPeriod } from '@easyesg/contracts';
 import { useTranslations } from 'next-intl';
 import { useMemo, useReducer, useState, useTransition } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { useRouter } from '@/i18n/navigation';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { noticeFromOutcome } from '@/lib/notice';
@@ -206,16 +207,10 @@ export function PeriodRecordForm({
         periodEnd: legalDate(value.end)!,
         dueDate: legalDate(value.due),
       };
+      const fiscalYear = Number(value.fiscalYear);
       const outcome = period
-        ? await updatePeriodAction({
-            periodId: period.id,
-            patch: { fiscalYear: Number(value.fiscalYear), ...dates },
-          })
-        : await openPeriodAction({
-            reportingEntityId: entityId,
-            fiscalYear: Number(value.fiscalYear),
-            ...dates,
-          });
+        ? await answerOrUnreachable(updatePeriodAction({ periodId: period.id, patch: { fiscalYear, ...dates } }))
+        : await answerOrUnreachable(openPeriodAction({ reportingEntityId: entityId, fiscalYear, ...dates }));
       const ok = settle(outcome);
       // A created period gets its own address, so the reader can return to it (UX-4).
       if (ok && !period && outcome.status === API_OUTCOME.Ok) {
@@ -228,13 +223,13 @@ export function PeriodRecordForm({
   const lock = () => {
     if (!period) return;
     dispatch({ type: PERIOD_RECORD_EVENT.SUBMITTED });
-    void (async () => settle(await lockPeriodAction({ periodId: period.id })))();
+    void (async () => settle(await answerOrUnreachable(lockPeriodAction({ periodId: period.id }))))();
   };
 
   const reopen = (reason: string) => {
     if (!period) return;
     dispatch({ type: PERIOD_RECORD_EVENT.SUBMITTED });
-    void (async () => settle(await reopenPeriodAction({ periodId: period.id, reason })))();
+    void (async () => settle(await answerOrUnreachable(reopenPeriodAction({ periodId: period.id, reason }))))();
   };
 
   const ask = (dialogue: PeriodDialogue) => dispatch({ type: PERIOD_RECORD_EVENT.DIALOGUE_REQUESTED, dialogue });

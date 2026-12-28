@@ -11,6 +11,7 @@ import {
   verificationTokenFor,
   type ReportPins,
 } from '../web/support/db';
+import { confirmFromAnotherDevice } from '../web/support/session';
 import { untilHydrated } from '../web/support/hydration';
 import { afterReturningTo } from './support/access-log';
 import { restoreSchedule, snapshotSchedule, type ScheduleSnapshot } from './support/configuration-schedule';
@@ -265,8 +266,7 @@ test('a breaking pair holds each report for its administrator, who keeps one and
   await member.getByRole('checkbox', { name: /Am citit și accept/u }).check();
   await member.getByRole('button', { name: 'Creați contul' }).click();
   await member.waitForURL('**/verify');
-  await member.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await member.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(member, await verificationTokenFor(email));
   const name = `${RUN_PREFIX}-Decizie`;
   const organizationId = await grantMembership({ email, organizationName: name });
   organizations.push(organizationId);

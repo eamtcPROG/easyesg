@@ -6,6 +6,7 @@ import {
   seedOpenPeriod,
   verificationTokenFor,
 } from './support/db';
+import { accountTrigger, confirmFromAnotherDevice, signOut } from './support/session';
 
 /**
  * S-13 in a real browser (UC-51 … UC-55; FR-16 … FR-20; tasks 30.4.2, 30.4.3, 175 and 177).
@@ -41,8 +42,7 @@ async function signedIn(page: Page, label: string, role?: 'editor' | 'viewer'): 
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   organizations.push(
     await grantMembership({ email, organizationName: `${RUN_PREFIX}-${label}`, role }),
@@ -98,6 +98,85 @@ test('the first-use empty state teaches, and creating from it lands on the recor
   await page.getByRole('link', { name: `Deschideți entitatea ${RUN_PREFIX} Brutăria`, exact: true }).click();
   await page.waitForURL(/\/entities\/[0-9a-f-]{36}$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText(`${RUN_PREFIX} Brutăria`);
+});
+
+/**
+ * The connection lost under a search, which only a browser can lose: the call to the server rejects there, and a
+ * rejection nobody catches takes the whole form off the screen with what was typed into it.
+ */
+test('a search that cannot be made says so, keeps the form, and works again with the connection', async ({
+  page,
+  context,
+}) => {
+  await signedIn(page, 'search-lost');
+  await page.goto('/entities/new');
+  const name = page.getByLabel('Denumirea entității');
+  const activity = page.getByRole('combobox', { name: /Activitățile entității/ });
+  await name.fill(`${RUN_PREFIX} Moara`);
+
+  await context.setOffline(true);
+  await activity.fill('brutarie');
+
+  const list = page.getByRole('listbox');
+  await expect(list).toContainText('Activitățile nu pot fi căutate acum');
+  await expect(list).not.toContainText('Nicio activitate nu corespunde');
+  await expect(name).toHaveValue(`${RUN_PREFIX} Moara`);
+
+  await context.setOffline(false);
+  await activity.fill('brutari');
+  await expect(page.getByRole('option').first()).toBeVisible();
+});
+
+/**
+ * A save pressed with no connection, on the form with most to lose (task 311). Every screen's save goes through the one
+ * helper, and a lint rule refuses one that does not; what only a browser shows is that the page is still there.
+ */
+test('a save that cannot be sent keeps the form and what was typed, says so, and is sent with the connection', async ({
+  page,
+  context,
+}) => {
+  await signedIn(page, 'save-lost');
+  await page.goto('/entities/new');
+  const name = page.getByLabel('Denumirea entității');
+  const save = page.getByRole('button', { name: 'Adăugați entitatea' });
+  await name.fill(`${RUN_PREFIX} Fabrica`);
+  await page.getByLabel(/Activitățile entității/).fill('brutarie');
+  await page.getByRole('option').first().press('Enter');
+
+  await context.setOffline(true);
+  await save.click();
+
+  await expect(page.getByText('Serverul nu poate fi contactat')).toBeVisible();
+  await expect(name).toHaveValue(`${RUN_PREFIX} Fabrica`);
+  await expect(page.getByText('10.7', { exact: false })).toBeVisible();
+
+  await context.setOffline(false);
+  await save.click();
+  await page.waitForURL(/\/entities\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(`${RUN_PREFIX} Fabrica`);
+});
+
+/** The frame's sign-out, whose control is gone by the time it fails: said below the band, over a page that stays. */
+test('a sign-out that cannot be sent keeps the page, says the reader is still signed in, and is sent with the connection', async ({
+  page,
+  context,
+}) => {
+  await signedIn(page, 'sign-out-lost');
+  await page.goto('/entities/new');
+  const name = page.getByLabel('Denumirea entității');
+  await name.fill(`${RUN_PREFIX} Depozitul`);
+
+  await context.setOffline(true);
+  await accountTrigger(page, { email: addressFor('sign-out-lost') }).click();
+  await page.getByRole('menuitem', { name: 'Ieșiți din cont' }).click();
+
+  await expect(page.getByText('Nu ați ieșit din cont')).toBeVisible();
+  // The menu goes with the press, or it would cover what was just said.
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(name).toHaveValue(`${RUN_PREFIX} Depozitul`);
+
+  await context.setOffline(false);
+  await signOut(page, addressFor('sign-out-lost'));
 });
 
 test('each entity leads to its reporting periods, from the list and from its record', async ({ page }) => {

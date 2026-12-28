@@ -1,0 +1,38 @@
+.grove {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 2,800 units across, 740 of them the scene's: the trees keep the scene's scale and run off both sides. */
+.grove img {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: 0;
+  inline-size: calc(var(--marketing-scene) * 3.784);
+  max-inline-size: none;
+  block-size: auto;
+  translate: -50% 0;
+}
+
+@keyframes rise {
+  from {
+    scale: 1 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .grove[data-rises] {
+      view-timeline: --grove;
+    }
+
+    .grove[data-rises] img {
+      transform-origin: 50% 100%;
+      animation: rise linear both;
+      animation-timeline: --grove;
+      animation-range: entry 30% entry 95%;
+    }
+  }
+}

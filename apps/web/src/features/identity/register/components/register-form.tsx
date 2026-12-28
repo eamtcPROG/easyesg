@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 import { ACCOUNT_STATUS } from '@easyesg/contracts';
 import { ACCEPTED_LEGAL_DOCUMENTS, LEGAL_VERSIONS_IN_FORCE } from '@easyesg/i18n';
 import { namePartIsPresent } from '@easyesg/validation';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { Link, useRouter } from '@/i18n/navigation';
 import { registerAction } from '../actions/actions';
@@ -81,22 +82,24 @@ export function RegisterForm({ invitationToken, returnTo, providers }: RegisterF
   const submit = handleSubmit((input) => {
     setFailure(null);
     startTransition(async () => {
-      const result = await registerAction({
+      const result = await answerOrUnreachable(registerAction({
         givenName: input.givenName,
         familyName: input.familyName,
         email: input.email,
         password: input.password,
         legalVersions: LEGAL_VERSIONS_IN_FORCE,
         invitationToken,
-      });
+        returnTo,
+      }));
       if (result.status === API_OUTCOME.Ok) {
         // **Branch on what came back, not on whether a token was sent.** A stale or misaddressed
         // invitation is ignored by the API and yields an ordinary unverified account (task 26.2's
         // register DTO says so in terms), so trusting the request would push someone to a sign-in
         // that refuses them — while trusting the response is right in every case.
         if (result.value.status === ACCOUNT_STATUS.ACTIVE) {
-          // Verified by the invitation itself, so there is no challenge to wait for: straight on to
-          // sign in, and `?return=` brings them back to the invitation to accept it.
+          // Verified by the invitation itself, so there is no challenge to wait for — and since task 308 the action
+          // signs such an account in and redirects, so this is reached only where it could not: on to sign in, and
+          // `?return=` brings them back to the invitation to accept it.
           router.push(returnTo ? `${ROUTES.SIGN_IN}?return=${encodeURIComponent(returnTo)}` : '/sign-in');
           return;
         }

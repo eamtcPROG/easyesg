@@ -57,6 +57,9 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   social sign-in (`POST /auth/social/{provider}/{challenge,session}`, `GET /auth/social/providers`), and the
   setup a provider registration completes (`GET /account/setup`, `POST /account/setup/{password,profile}`,
   `POST /auth/account-setup/password`) (155);
+  the browser that registered signed in once the address is confirmed (`POST /auth/session/registration`), on a 24-hour
+  grant the registration answers — a third `purpose` of `identity.password_reset_token`, so what retires a reset link
+  retires it, a password change included (308);
   the factor step's answer saying which kind of code earned the session, and S-05's *not now* on the prompt to enrol
   (`POST /account/totp/prompt-dismissal`, `identity.account.enrolment_prompt_dismissed_at`, cleared by turning the
   factor off) (190);

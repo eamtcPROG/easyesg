@@ -1,7 +1,8 @@
 import { expect, test } from '../support/test';
 
 /**
- * The `(public)` chrome band in a real browser (task 74.1's header half).
+ * The `(public)` chrome band in a real browser (task 74.1's header half), on a legal document: since task 305 the
+ * marketing home wears a header of its own, which `marketing-home.spec.ts` holds.
  *
  * **What only a browser can prove here is that the band is PAINTED as a band.** Its structure —
  * brand, actions, three locales — is cheap to assert anywhere; what nothing else could see is
@@ -38,7 +39,7 @@ async function paintedColour(
 }
 
 test('the band names itself, and its links resolve', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/legal/terms');
 
   const banner = page.getByRole('banner', { name: 'Antetul site-ului' });
   await expect(banner).toBeVisible();
@@ -54,7 +55,7 @@ test('the band names itself, and its links resolve', async ({ page }) => {
 });
 
 test('the call to action is painted against the band, not with the accent', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/legal/terms');
 
   const cta = page.getByRole('banner').getByRole('link', { name: 'Creați un cont' });
   const painted = await cta.evaluate((node) => getComputedStyle(node).backgroundColor);
@@ -66,9 +67,9 @@ test('the call to action is painted against the band, not with the accent', asyn
 
 test.describe('three locales', () => {
   const FRAMES = [
-    { path: '/', banner: 'Antetul site-ului', signIn: 'Autentificare', href: '/sign-in' },
-    { path: '/en', banner: 'Site header', signIn: 'Sign in', href: '/en/sign-in' },
-    { path: '/ru', banner: 'Шапка сайта', signIn: 'Вход', href: '/ru/sign-in' },
+    { path: '/legal/terms', banner: 'Antetul site-ului', signIn: 'Autentificare', href: '/sign-in' },
+    { path: '/en/legal/terms', banner: 'Site header', signIn: 'Sign in', href: '/en/sign-in' },
+    { path: '/ru/legal/terms', banner: 'Шапка сайта', signIn: 'Вход', href: '/ru/sign-in' },
   ];
 
   for (const frame of FRAMES) {
@@ -95,7 +96,7 @@ test.describe('three locales', () => {
  */
 test('the band does not overflow the 390 frame', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/legal/terms');
 
   await expect(page.getByRole('banner')).toBeVisible();
   const { scrollWidth, clientWidth } = await page.evaluate(() => ({

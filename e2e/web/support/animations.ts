@@ -11,13 +11,15 @@ import type { Page } from '@playwright/test';
  * opacity as visible, so A-17's three assertions on its record had passed 33 ms into the 240 ms fade, at opacity 0.18.
  *
  * An infinite animation, a skeleton's shimmer, would never settle and is left running; one cancelled meanwhile
- * resolves rather than failing the check.
+ * resolves rather than failing the check. **So would one the scroll drives** (task 305, the marketing home's pictures),
+ * whose clock is where the reader is on the page: it is as settled as it will be, and is left where it stands.
  */
 export const settleAnimations = (page: Page) =>
   page.evaluate(() =>
     Promise.all(
       document
         .getAnimations()
+        .filter((animation) => animation.timeline === document.timeline)
         .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
         .map((animation) => animation.finished.catch(() => undefined)),
     ),

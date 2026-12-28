@@ -1,5 +1,7 @@
 /* The ring is drawn with currentColor so the one component serves the dark header and any
-   light surface. The conic "gauge" fraction is the logo's fixed geometry, not a data value. */
+   light surface. The conic "gauge" fraction is the logo's fixed geometry, not a data value.
+   A band that draws it larger, or in two colours, sets the `--brand-*` properties (task 305: the marketing home's);
+   the well and the dot keep the ring's proportions. */
 
 .brand {
   display: inline-flex;
@@ -12,9 +14,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 28px;
-  block-size: 28px;
+  inline-size: var(--brand-ring-size, 28px);
+  block-size: var(--brand-ring-size, 28px);
   border-radius: var(--radius-pill);
+  color: var(--brand-ring, currentColor);
   background: conic-gradient(currentColor 0deg 266deg, transparent 266deg 360deg);
   flex-shrink: 0;
 }
@@ -23,24 +26,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 16px;
-  block-size: 16px;
+  inline-size: calc(var(--brand-ring-size, 28px) * 4 / 7);
+  block-size: calc(var(--brand-ring-size, 28px) * 4 / 7);
   border-radius: var(--radius-pill);
   background: var(--brand-ring-well, var(--focus-header-surface));
 }
 
 .ringDot {
-  inline-size: 6px;
-  block-size: 6px;
+  inline-size: calc(var(--brand-ring-size, 28px) * 3 / 14);
+  block-size: calc(var(--brand-ring-size, 28px) * 3 / 14);
   border-radius: var(--radius-pill);
   background: currentColor;
 }
 
 .wordmark {
-  font: 600 17px/1 var(--font-text);
+  font: 600 var(--brand-word-size, 17px)/1 var(--font-text);
   letter-spacing: -0.03em;
 }
 
 .suffix {
-  opacity: 0.62;
+  color: var(--brand-suffix, inherit);
+  opacity: var(--brand-suffix-opacity, 0.62);
 }

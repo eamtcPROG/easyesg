@@ -1,0 +1,150 @@
+.bar {
+  --brand-ring: var(--accent);
+  --brand-ring-size: 34px;
+  --brand-ring-well: var(--marketing-soft);
+  --brand-word-size: 23px;
+  --brand-suffix: var(--accent);
+  --brand-suffix-opacity: 1;
+  --drawer-trigger-color: var(--text-default);
+
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-block-size: var(--marketing-bar-block-size);
+  padding-inline: var(--page-gutter);
+  background: var(--marketing-soft);
+  color: var(--text-default);
+  font: 500 16px/1 var(--font-text);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-inline-end: clamp(4px, 2.4vw, 32px);
+  border-radius: var(--radius-1);
+  color: inherit;
+  text-decoration: none;
+}
+
+.link,
+.language button {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 14px;
+  border-radius: var(--radius-1);
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--motion-quick) var(--motion-ease);
+}
+
+.link:hover,
+.language button:hover {
+  background: color-mix(in srgb, var(--marketing-deep) 9%, transparent);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+/* The last link's own padding, so its word ends where the page's content does. */
+.sections,
+.actions .register.register {
+  display: none;
+}
+
+/* Three classes, so it outranks the button's own in any load order (`stylesheet-order.spec.ts`). */
+.actions .register.register {
+  min-block-size: 44px;
+  margin-inline-start: 10px;
+  padding-inline: 20px;
+  border: 1.5px solid var(--marketing-deep);
+  background: transparent;
+  color: var(--marketing-deep);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.actions .register.register:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  animation: none;
+}
+
+/* The drawer's own boundary (`chrome-drawer.module.css`): below it the language and help are the drawer's. */
+@media (max-width: 39.9375rem) {
+  .help,
+  .language {
+    display: none;
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 62.5rem) {
+  .actions {
+    margin-inline-end: -14px;
+  }
+}
+
+@media (min-width: 62.5625rem) {
+  .sections {
+    display: flex;
+    gap: 4px;
+  }
+
+  .actions .register.register {
+    display: inline-flex;
+  }
+}
+
+@keyframes settle {
+  to {
+    background: var(--surface-default);
+    box-shadow: 0 1px 0 var(--border-default);
+  }
+}
+
+@keyframes fill {
+  to {
+    background: var(--marketing-deep);
+    color: var(--marketing-on-deep);
+  }
+}
+
+/* The well of the mark is cut to the band's ground, so the two turn white together. */
+@keyframes well {
+  to {
+    background: var(--surface-default);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll()) and (animation-range: entry)) {
+    .bar {
+      animation: settle linear both;
+      animation-timeline: scroll();
+      animation-range: 40px 160px;
+    }
+
+    .brand [aria-hidden] > span {
+      animation: well linear both;
+      animation-timeline: scroll();
+      animation-range: 40px 160px;
+    }
+
+    .actions .register.register {
+      animation: fill linear both;
+      animation-timeline: scroll();
+      animation-range: 400px 520px;
+    }
+  }
+}

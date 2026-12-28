@@ -1,6 +1,7 @@
 import { LEGAL_VERSIONS_IN_FORCE } from '@easyesg/i18n';
 import { EMAIL_VERIFICATION_REQUESTED, type EmailVerificationRequested } from '../constants/account.constants';
 import { UNVERIFIED_ACCOUNT_TTL_MS } from '../domain/account-expiry';
+import { hashPasswordResetToken } from '../domain/password-reset-token';
 import { hashVerificationToken } from '../domain/verification-token';
 import {
   EmailAlreadyRegisteredError,
@@ -28,13 +29,14 @@ describe('RegisterAccount (UC-01, FR-1)', () => {
     registerAccount = new RegisterAccount(store, hasher, () => NOW);
   });
 
-  const register = (
+  const registration = (
     overrides: Partial<{
       email: string;
       password: string;
       givenName: string;
       familyName: string;
       legalVersions: { terms: string; privacy: string };
+      invitationToken: string;
     }> = {},
   ) =>
     registerAccount.execute({
@@ -46,6 +48,9 @@ describe('RegisterAccount (UC-01, FR-1)', () => {
       legalVersions: LEGAL_VERSIONS_IN_FORCE,
       ...overrides,
     });
+
+  const register = async (overrides: Parameters<typeof registration>[0] = {}) =>
+    (await registration(overrides)).account;
 
   describe('the main success scenario', () => {
     it('creates an unverified account and issues a challenge', async () => {
@@ -65,7 +70,7 @@ describe('RegisterAccount (UC-01, FR-1)', () => {
     });
 
     it('persists the negotiated locale, which is what FR-169 later resolves email language from', async () => {
-      const account = await registerAccount.execute({
+      const { account } = await registerAccount.execute({
         email: 'ivan@example.md',
         password: 'Parola123!',
         givenName: 'Ana',
@@ -145,7 +150,7 @@ describe('RegisterAccount (UC-01, FR-1)', () => {
       store = new FakeAccountStore(() => past);
       registerAccount = new RegisterAccount(store, hasher, () => NOW);
       const stale = new RegisterAccount(store, hasher, () => past);
-      const abandoned = await stale.execute({
+      const { account: abandoned } = await stale.execute({
         email: 'ana.popescu@example.md',
         password: 'Parola123!',
         givenName: 'Ana',
@@ -200,6 +205,51 @@ describe('RegisterAccount (UC-01, FR-1)', () => {
       expect(store.rollbacks).toBe(0);
       expect(store.accounts).toEqual([]);
       expect(store.effects).toEqual([]);
+    });
+  });
+
+  /**
+   * Task 308: what the browser the person registered from presents once the address is confirmed, so the password it
+   * has just been given is not asked for again.
+   */
+  describe('the registration grant (task 308, FR-1)', () => {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    it('answers one with the account, stored only as its hash and for registration alone', async () => {
+      const registered = await registration();
+
+      expect(store.resetTokens).toEqual([
+        {
+          accountId: registered.account.id,
+          tokenHash: hashPasswordResetToken(registered.registrationGrant),
+          expiresAt: registered.registrationGrantExpiresAt,
+          purpose: 'registration',
+          consumedAt: null,
+        },
+      ]);
+    });
+
+    it('works for as long as the confirmation link does — 24 hours', async () => {
+      const { registrationGrantExpiresAt } = await registration();
+      expect(registrationGrantExpiresAt.getTime()).toBe(NOW.getTime() + DAY_MS);
+      expect(registrationGrantExpiresAt).toEqual(store.tokens[0].expiresAt);
+    });
+
+    it('is answered to an invitee too, whose address the invitation has already confirmed', async () => {
+      store.invitations['invitation-token'] = {
+        invitedEmail: 'ana.popescu@example.md',
+        status: 'pending',
+        expiresAt: new Date(NOW.getTime() + DAY_MS),
+      };
+      const registered = await registration({ invitationToken: 'invitation-token' });
+      expect(registered.account.status).toBe('active');
+      expect(store.resetTokens).toHaveLength(1);
+    });
+
+    it('is not left behind by a registration that is refused', async () => {
+      await registration();
+      await expect(registration()).rejects.toBeInstanceOf(EmailAlreadyRegisteredError);
+      expect(store.resetTokens).toHaveLength(1);
     });
   });
 

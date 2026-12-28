@@ -68,6 +68,39 @@ describe('ChangePassword (UC-10, FR-7)', () => {
 
   const liveSessions = () => store.sessions.filter((session) => session.revokedAt === null);
 
+  /**
+   * Task 308. A registration grant stands for the password it was registered with, so it must not outlive it — and
+   * since the grant shares the reset table, a reset link asked for before the change goes with it.
+   */
+  it('retires every proof that stood for the old password, and nobody else’s', async () => {
+    const token = (accountId: string, purpose: 'registration' | 'reset') => ({
+      accountId,
+      tokenHash: Buffer.from(`${accountId}/${purpose}`),
+      expiresAt: new Date(now.getTime() + 60_000),
+      purpose,
+      consumedAt: null,
+    });
+    store.resetTokens.push(token('account-1', 'registration'), token('account-1', 'reset'), token('account-2', 'registration'));
+
+    await change.execute(command());
+
+    expect(store.resetTokens.map((held) => held.consumedAt)).toEqual([now, now, null]);
+  });
+
+  it('retires nothing when the current password is wrong', async () => {
+    store.resetTokens.push({
+      accountId: 'account-1',
+      tokenHash: Buffer.from('grant'),
+      expiresAt: new Date(now.getTime() + 60_000),
+      purpose: 'registration',
+      consumedAt: null,
+    });
+    await expect(change.execute(command({ currentPassword: 'Gresita1!' }))).rejects.toBeInstanceOf(
+      ReauthenticationFailedError,
+    );
+    expect(store.resetTokens[0].consumedAt).toBeNull();
+  });
+
   it('replaces the password when the current one is right', async () => {
     await change.execute(command());
 

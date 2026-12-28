@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { ACCOUNT_SETUP_PROOF_WINDOW_MS } from './account-setup';
+import { VERIFICATION_TOKEN_TTL_MS } from './verification-token';
 
 /**
  * Password reset token issue and hash (FR-6, NFR-64; §12.5.6 — reset lifetime 60 min).
@@ -43,6 +44,15 @@ export function issuePasswordResetToken(now: Date): IssuedPasswordResetToken {
  */
 export function issueAccountSetupGrant(now: Date): IssuedPasswordResetToken {
   return mint(now, ACCOUNT_SETUP_PROOF_WINDOW_MS);
+}
+
+/**
+ * What registering answers the browser it was done in (task 308; §12.5.6's task-308 row (3)): presented once the
+ * address is confirmed, it signs in the person who has just typed the password. **It lives as long as the confirmation
+ * link**, since it is of no use without one, and shares this table so that whatever retires a reset link retires it.
+ */
+export function issueRegistrationGrant(now: Date): IssuedPasswordResetToken {
+  return mint(now, VERIFICATION_TOKEN_TTL_MS);
 }
 
 export function hashPasswordResetToken(value: string): Buffer {

@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice, type Notice } from '@/lib/notice';
 import type { SupportAccessActionResult } from '../../actions/action-results';
@@ -24,7 +25,7 @@ export function useSupportAccessAction() {
   const run = (send: () => Promise<SupportAccessActionResult>) => {
     setRefusal(null);
     startTransition(async () => {
-      const outcome = await send();
+      const outcome = await answerOrUnreachable(send());
       if (outcome.status !== API_OUTCOME.Ok) {
         setRefusal(
           failureNotice({

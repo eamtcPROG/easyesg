@@ -1,0 +1,29 @@
+@keyframes from-behind {
+  from {
+    translate: -150px 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rocket {
+    transition: translate 0.7s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+
+  section:has(a:hover) .rocket,
+  section:has(a:focus-visible) .rocket {
+    translate: 133px -256px;
+  }
+
+  /* The timeline is the picture's, which has a box to be in view; a group inside it has none. */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .scene {
+      view-timeline: --closing;
+    }
+
+    .bill {
+      animation: from-behind linear both;
+      animation-timeline: --closing;
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}

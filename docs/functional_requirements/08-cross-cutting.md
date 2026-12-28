@@ -245,7 +245,7 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 
 ### FR-204 — The marketing home
 
-**Status.** Partial — delivered 74.1 (the public band and footer), 74.2 (the Content archetype), 74.3 (the home), 74.4 (its static rendering), 74.5 (its canonical and alternates), 74.6 (the home shipped without its pricing section), 76 (the content read path the pricing section reads) · remaining 222 (the pricing section, which waits for 53.3)
+**Status.** Partial — delivered 74.1 (the public band and footer), 74.2 (the Content archetype), 74.3 (the home), 74.4 (its static rendering), 74.5 (its canonical and alternates), 74.6 (the home shipped without its pricing section), 76 (the content read path the pricing section reads), 305 (the home redrawn) · remaining 222 (the pricing section, which waits for 53.3)
 
 **Obligation.** The system shall let a visitor with no account and no session read, in the language they choose, what the platform produces and for whom, what it costs and what is asked of them before they sign up, and then proceed to registration or sign-in, while storing nothing against the visitor.
 
@@ -259,9 +259,9 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 
 **Behaviour.**
 1. The home holds the locale root, as `architecture.md` OQ-31 records for the time being: if a host split is confirmed, `/home` becomes `/` behind a redirect.
-2. It shows what the platform produces and for whom, the eleven Basic sections named, how the work is sequenced, what it costs per company per reporting year, what is asked before signing up, and where the answers sit and who can see them (`design_spec.md` S-29).
+2. It shows what the platform produces and for whom, the eleven Basic sections named — by short plain names of the page's own since 24 Dec 2026 — how the work is sequenced, what it costs per company per reporting year, what is asked before signing up, and where the answers sit and who can see them (`design_spec.md` S-29).
 3. The pricing section presents the plan presentation copy held under FR-61. It reads them through the content read path (task 76) once that and the plan copy (task 53.3) exist. **Until both exist the home ships without the section** and writes no price into the page, because a price written here would be a second source of truth for what task 53.1 versions on purpose (task-74.6 row; §12.5.6 task-182 public tier row, 182/118).
-4. Its controls are register, sign in, language choice, and routes to the help centre and the legal set.
+4. Its controls are register, sign in, language choice, and routes to the help centre and the legal set. Since 24 Dec 2026 a visitor may also answer one of the report's questions on the page and see what it becomes; the answer is worked out in the browser, sent nowhere and kept nowhere (§12.5.6's task-305 row).
 5. If the content read path is unavailable, the page degrades to itself without its pricing section and does not become an error page (S-29, error — system).
 6. Nothing is stored against the visitor, and personal data stays out of any analytics that records the visit (UC-177; NFR-30).
 7. It is the one screen the framework may cache, and the caching is static rendering: the home is prerendered in each locale and revalidated, no page outside the public zone is prerendered, and a gate proves both from the built application. `"use cache"` is prohibited everywhere, the public zone included, because it needs the application-wide Cache Components flag (`architecture.md` §14.2, amended 23 Oct 2026; §12.5.6's task-74 row (3)).
@@ -290,6 +290,7 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 - 5 Oct 2026 · project owner · a canonical per locale, `hreflang` for all three with Romanian as `x-default`, written into §10.8 · §12.5.6 task-182 public tier row (182/119)
 - 5 Oct 2026 · project owner · the home is the same page for a signed-in member · §12.5.6 task-182 public tier row (182/120)
 - 23 Oct 2026 · project owner · the home is cached by static rendering, not by `"use cache"`, which needs Cache Components · §12.5.6's task-74 row (3)
+- 24 Dec 2026 · project owner · the home redrawn: less text, *ESG reporting* in place of *VSME*, the eleven sections by plain names, a question to try, two carousels on a phone · §12.5.6's task-305 row
 
 ### FR-205 — The legal documents
 
@@ -348,7 +349,7 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 
 ### FR-206 — The cookie choice
 
-**Status.** Built — delivered 75.1, 75.2 (the inventory and its gate), 75.5 (the disclosure in the cookie policy), 223 (the banner, the settings and the record)
+**Status.** Built — delivered 75.1, 75.2 (the inventory and its gate), 75.5 (the disclosure in the cookie policy), 223 (the banner, the settings and the record), 307 (the banner on a phone)
 
 **Obligation.** The system shall tell a reader every cookie the site sets by purpose, what it does not set, and any browser storage that is not a cookie; shall show a banner offering cookie settings on the first visit to the tenant site and after the cookie policy changes; and shall record each answer. It sets no non-essential storage, so the banner and the settings inform and offer no decline. Adding any non-essential storage re-opens this requirement, and a real choice ships in the same change.
 
@@ -360,10 +361,10 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 
 **Behaviour.**
 1. The reader is shown what the site sets and what it does not. There are no non-essential categories: the settings show one, *Necessary*, always on (UC-179 steps; OQ-23; OQ-27).
-2. **A banner is shown on the first visit to any screen of the tenant site, and on the first visit after the cookie policy changes**, until it is answered — though every cookie is strictly necessary, by the owner's reading of the law (OQ-27). It blocks nothing: it sits at the foot of the viewport and the page reserves its height.
+2. **A banner is shown on the first visit to any screen of the tenant site, and on the first visit after the cookie policy changes**, until it is answered — though every cookie is strictly necessary, by the owner's reading of the law (OQ-27). It blocks nothing: it sits at the foot of the viewport and the page reserves its height. On a phone it is one sentence, the policy's link and the two actions (§12.5.6's task-223 row (10)).
 3. **The banner and the settings inform; they offer no decline.** *I understand*, and *Save* in the settings, record the same answer, since a decline would set exactly what an acceptance sets (OQ-27).
 4. **Each answer is recorded** in a cookie of its own — strictly necessary, and on the policy — and in a server row holding the cookie policy version the reader was shown and the moment, naming the account when the reader is signed in and holding no address or browser string. A row is deleted after 12 months, as long as the cookie it proves (§12.5.6's task-223 row (2) … (4)). An answer naming a version no longer in force is refused and recorded nowhere.
-5. The disclosure is **a factual claim about the shipped build**, so it is verified against the code and not authored as copy (UC-179 rule; `design_spec.md` S-31). Task 75.2 produces the enumerated, verified inventory; **it is the single source**, and a test fails when a cookie is added that it does not list. the site sets nine cookies, the two latest being `easyesg_setup_grant` (task 155) and `easyesg_cookie_choice` (task 223); the application also keeps three session-storage stores and the autosave queue in IndexedDB, which are not cookies. There is no analytics, advertising or third-party code, and the fonts are self-hosted. Every one of the nine is treated as strictly necessary: that is the owner's assumption and not a verified fact (§12.5.6 task-182 public tier row, 182/122).
+5. The disclosure is **a factual claim about the shipped build**, so it is verified against the code and not authored as copy (UC-179 rule; `design_spec.md` S-31). Task 75.2 produces the enumerated, verified inventory; **it is the single source**, and a test fails when a cookie is added that it does not list. The platform sets ten cookies, the three latest being `easyesg_setup_grant` (task 155), `easyesg_cookie_choice` (task 223) and `easyesg_registration_grant` (task 308); the application also keeps three session-storage stores and the autosave queue in IndexedDB, which are not cookies. There is no analytics, advertising or third-party code, and the fonts are self-hosted. Every one of the ten is treated as strictly necessary: that is the owner's assumption and not a verified fact (§12.5.6 task-182 public tier row, 182/122).
 6. *Cookie settings* is in every footer of the tenant site, and the cookie policy states the current answer with its date and opens the same settings (OQ-27).
 7. **This re-opens the moment any non-essential storage is added** (analytics, an advertising pixel, an embedded third-party player, a font service). It re-opens as a new question, and a real choice ships in the same change, because the policy may not be false for even one release (OQ-23; UC-179 rule).
 
@@ -388,6 +389,8 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 - 5 Oct 2026 · project owner · written to close G-9 for UC-179, from UC-179 and S-31 as OQ-23 settled them · index §9.4 G-9
 - 5 Oct 2026 · project owner · S-31 folds into the cookie policy, with no first-arrival overlay · §12.5.6 task-182 public tier row (182/117)
 - 23 Oct 2026 · project owner · a banner and cookie settings on the tenant site, each answer recorded, though nothing optional is set; 182/117 reversed · `design_spec.md` OQ-27; §12.5.6's task-223 row
+- 24 Dec 2026 · project owner (task 307) · on a phone the banner is one sentence, the policy's link and its two actions · §12.5.6's task-223 row (10)
+- 28 Dec 2026 · project owner (task 308) · a tenth cookie, which signs in the browser that registered once its address is confirmed; the cookie policy is 1.2, provisional, and the banner is shown once more · §12.5.6's task-308 row (10)
 
 ### FR-212 — Write to support
 

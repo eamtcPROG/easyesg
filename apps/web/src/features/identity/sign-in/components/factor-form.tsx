@@ -11,6 +11,7 @@ import {
   useCallback,
 } from "react";
 import { useForm } from "react-hook-form";
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from "@/lib/api-outcome";
 import { Link } from "@/i18n/navigation";
 import { ROUTES } from "@/lib/routes";
@@ -118,7 +119,7 @@ export function FactorForm({ expiresAt }: { expiresAt: number }) {
   const submit = handleSubmit((input) => {
     dispatch({ type: FACTOR_EVENT.SUBMITTED });
     startTransition(async () => {
-      const result = await completeFactorAction({ code: input.code.trim() });
+      const result = await answerOrUnreachable(completeFactorAction({ code: input.code.trim() }));
       // One event carrying the outcome — the reducer owns what each outcome means, including the
       // `undefined` that says the redirect won and this tree is unmounting.
       dispatch({ type: FACTOR_EVENT.SETTLED, result });

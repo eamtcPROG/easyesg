@@ -35,6 +35,9 @@ export const ProblemType = {
   /** Task 155: the proof a first password needs — a provider sign-in, or a confirmation link, no older than fifteen
    *  minutes — has lapsed. Disclosed only to a caller holding that account's session or its grant. */
   AccountSetupProofStale: 'account-setup-proof-stale',
+  /** Task 308: the grant a registration answered no longer signs its browser in. Its own slug because the caller acts
+   *  on it — it stops asking and offers sign-in — where `email-unverified` on the same route means ask again. */
+  RegistrationGrantStale: 'registration-grant-stale',
   /** Task 195: an account owing an acceptance of the terms or the privacy notice in force reached a route other than
    *  S-43's. Its own slug for `account-setup-required`'s reason: the way out is a different screen. */
   LegalAcceptanceRequired: 'legal-acceptance-required',

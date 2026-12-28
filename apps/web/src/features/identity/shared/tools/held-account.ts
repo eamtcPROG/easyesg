@@ -1,3 +1,5 @@
+import { isSameAddress } from '@/lib/same-address';
+
 /**
  * **In `shared/tools/` on one test — read by more than one journey: `verify/` and `reset/`.**
  *
@@ -17,14 +19,12 @@ export interface HeldAccount {
 }
 
 /**
- * The held account when it is not the one S-02 just confirmed. **Compared case-insensitively**, as the api
- * compares addresses (`emailIdentityKey`) and as S-03's branch does. A signed-in account is always a
- * verified one, so a confirmation reached while signed in is for another address in every case the product
- * can produce today; the comparison states that rather than relying on it.
+ * The held account when it is not the one S-02 just confirmed. Since task 308 it can be that one: S-02's waiting page
+ * signs in as the address confirmed a moment ago in another tab.
  */
 export const heldAccountOtherThan = (input: {
   readonly held: HeldAccount | null;
   /** The address the action completed for. */
   readonly email: string;
 }): HeldAccount | null =>
-  input.held !== null && input.held.email.toLowerCase() !== input.email.toLowerCase() ? input.held : null;
+  input.held !== null && !isSameAddress(input.held.email, input.email) ? input.held : null;

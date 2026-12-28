@@ -197,6 +197,12 @@ const TEXT: Pairing[] = [
   { what: 'console nav destination', fg: '--consolenav-text', bg: '--consolenav-surface', floor: 4.5 },
   { what: 'console nav destination, hovered', fg: '--consolenav-text-strong', bg: '--consolenav-hover', floor: 4.5 },
   { what: 'console nav current destination', fg: '--consolenav-current-text', bg: '--consolenav-current-surface', floor: 4.5 },
+  // The marketing home (task 305): its text on its darkest ground, which both schemes draw alike. Its ink on the pale
+  // grounds is tier 2's, read only while the page holds the light scheme; the browser suite's axe scan measures those.
+  { what: 'marketing text on the deep ground', fg: '--marketing-on-deep', bg: '--marketing-deep', floor: 4.5 },
+  { what: 'marketing muted text on the deep ground', fg: '--marketing-on-deep-muted', bg: '--marketing-deep', floor: 4.5 },
+  { what: 'marketing highlighted text on the deep ground', fg: '--marketing-sun', bg: '--marketing-deep', floor: 4.5 },
+  { what: 'marketing caption on the deep floor', fg: '--marketing-on-deep', bg: '--marketing-deep-floor', floor: 4.5 },
 ];
 
 const STATES = ['ok', 'attention', 'warning', 'error', 'reasoned', 'pending', 'neutral'] as const;
@@ -379,7 +385,7 @@ describe('tokens.css — UX-80 and UX-101', () => {
    */
   it('re-points every colour-bearing token, or names why not', () => {
     const isColour = (v: string) => /^(#|rgb|hsl|oklch)/.test(v);
-    const isTier1 = (n: string) => /^--(pine|slate|amber|rust|crimson|iris|azure)-/.test(n);
+    const isTier1 = (n: string) => /^--(pine|slate|amber|rust|crimson|iris|azure|sun)-/.test(n);
 
     /** Scheme-independent on purpose, and each family for its own reason. Adding to this list is a
      *  decision; it needs a reason in the same commit.
@@ -392,7 +398,9 @@ describe('tokens.css — UX-80 and UX-101', () => {
      *  - **The Enrolment code's plate** (task 143) is dark modules on a light ground in both schemes
      *    because a camera reads it, and decoding a reversed QR symbol is optional in ISO/IEC 18004 —
      *    a symbol that inverted with the scheme would be unreadable to any scanner omitting it.
-     *  - **The console band's rule** (task 294) is the global bar's, on the console's own green band. */
+     *  - **The console band's rule** (task 294) is the global bar's, on the console's own green band.
+     *  - **The marketing home's grounds** (task 305): the page is drawn in the light scheme for every reader
+     *    (`design_spec.md` S-29), its pictures and the grounds they stand on being one drawing. */
     const SCHEME_INDEPENDENT = new Set([
       '--globalbar-divider',
       '--globalbar-plate-border',
@@ -402,6 +410,19 @@ describe('tokens.css — UX-80 and UX-101', () => {
       '--enrolment-code-module',
       '--enrolment-code-ground',
       '--consolebar-divider',
+      '--marketing-pale',
+      '--marketing-soft',
+      '--marketing-soft-floor',
+      '--marketing-mid',
+      '--marketing-mid-floor',
+      '--marketing-deep',
+      '--marketing-deep-floor',
+      '--marketing-deep-rule',
+      '--marketing-on-deep',
+      '--marketing-on-deep-muted',
+      '--marketing-sun',
+      '--marketing-sun-floor',
+      '--marketing-bill',
     ]);
 
     const unmoved = [...LIGHT.keys()]

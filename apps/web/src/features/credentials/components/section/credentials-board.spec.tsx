@@ -187,6 +187,21 @@ describe('CredentialsBoard', () => {
     expect(screen.getByLabelText(/Parola nouă/u)).toBeVisible();
   });
 
+  it('keeps the row open and says so where the browser has no connection (task 311)', async () => {
+    const user = userEvent.setup();
+    changePassword.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    draw();
+    await user.click(screen.getByRole('button', { name: copy.password.change }));
+    await user.type(screen.getByLabelText(/Parola actuală/u), 'Parola-Veche-1');
+    await user.type(screen.getByLabelText(/Parola nouă/u), 'Parola-Noua-1');
+    await user.click(screen.getByRole('button', { name: copy.password.submit }));
+
+    const alert = await within(region(copy.password.heading)).findByRole('alert');
+    expect(alert).toHaveTextContent(copy.unreachableBody);
+    expect(screen.getByLabelText(/Parola nouă/u)).toBeVisible();
+  });
+
   it('names what happened when the recovery codes run out, and offers the fix once', () => {
     draw({ ...READY, factor: { status: SECTION_READ.READY, value: { enrolled: true, recoveryCodesRemaining: 0, enrolmentPromptDismissed: false } } });
 

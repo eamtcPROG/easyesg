@@ -61,7 +61,7 @@ test.describe('framework caching, in the public zone and nowhere else (task 74.4
     for (const locale of ['/ro', '/en', '/ru']) {
       const entry = prerender.routes[locale];
       expect(entry, `${locale} is not prerendered`).toBeDefined();
-      expect(pagesOf.get(entry.srcRoute ?? '')).toEqual(['/[locale]/(public)/page']);
+      expect(pagesOf.get(entry.srcRoute ?? '')).toEqual(['/[locale]/(public)/(home)/page']);
       expect(entry.initialRevalidateSeconds, `${locale} is cached for good`).toBeGreaterThan(0);
     }
   });

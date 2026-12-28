@@ -3,6 +3,20 @@
   gap: var(--space-5);
 }
 
+/* What a figure is worked out from: numbers, and a yes or a no. One beneath another, and two to a row where the step is
+   as wide as a card answering beside its words (task 309) — a box for a number has no use for the whole of it. */
+.inputs {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@container (min-width: 48rem) {
+  .inputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
 /*
  * A repeating group, a breakdown or a classification row as the artboard's card (task 179.2): the card's surface and
  * inset in place of `Fieldset`'s sunken ground, its questions inside as rows (`DisclosureField` drops its own card

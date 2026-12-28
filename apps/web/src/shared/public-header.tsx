@@ -11,7 +11,8 @@ import { HelpCentreLink } from './help-centre-link';
 import styles from './public-header.module.css';
 
 /**
- * The `(public)` chrome — task 74.1's header half, on every screen in §5.1b's public tier.
+ * The public band — task 74.1's header half, over the legal set and a visitor's help centre. The marketing home drew
+ * it too until task 305 gave that page a light bar of its own.
  *
  * **`GlobalBar` rather than a second band, and that is a UX-89 reading rather than a shortcut.**
  * §11.5's Navigation row enumerates *Global bar* and no other band, and the component's own
@@ -22,10 +23,9 @@ import styles from './public-header.module.css';
  * happened — the section nav the prototype draws was considered with the sections it points at
  * (task 74.3) and not built, since S-29's controls name none (`public-drawer-menu.tsx` says why).
  *
- * **The two Client Components that read the query string sit under `<Suspense>`** (task 74.4). The
- * marketing home beneath this band is prerendered, and a static page refuses `useSearchParams`
- * outside a boundary; the fallback is each menu with no query, which is the address the page was
- * built for, so the prerendered markup carries the switcher and the drawer rather than a gap.
+ * **The two Client Components that read the query string sit under `<Suspense>`** (task 74.4), since a
+ * static page refuses `useSearchParams` outside a boundary and this band may sit over one; the fallback
+ * is each menu with no query, so the markup carries the switcher and the drawer rather than a gap.
  *
  * **A Server Component, and unlike `GlobalTier` it reads nothing.** §5.1b: these screens carry no
  * session, and *"nothing on them may read or imply an active organization"* — which is what keeps
@@ -34,8 +34,8 @@ import styles from './public-header.module.css';
  * here, it is the only state.
  *
  * **What it carries is what renders.** The prototype's header draws four more entries — *How it
- * works*, *The questions*, *Plans*, *Help centre* — of which the first three are S-29 sections
- * that do not exist and the fourth is a screen returning `null` until task 77.2. `GlobalTier`
+ * works*, *The questions*, *Plans*, *Help centre* — of which the first three are S-29's own sections,
+ * which only that page's bar can link to, and the fourth came with task 77.2. `GlobalTier`
  * closed this exact question for the authenticated band: a chrome entry leading to a blank page
  * teaches the reader that the product is broken rather than unfinished. OQ-10 is the other half of
  * the answer — a prototype is authoritative over *values*, never over scope.

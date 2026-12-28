@@ -27,7 +27,7 @@ export interface FocusShellProps {
   actions?: ReactNode;
   /** Footer content: legal note and document links. */
   footer?: ReactNode;
-  /** Passed through to `FocusColumn`; the identity screens are all `narrow`. */
+  /** Passed through to `FocusColumn`; the identity screens take its default. */
   measure?: FocusMeasure;
   children: ReactNode;
 }
@@ -36,7 +36,7 @@ export function FocusShell({
   brand,
   actions,
   footer,
-  measure = FOCUS_MEASURE.NARROW,
+  measure = FOCUS_MEASURE.FORM,
   children,
 }: FocusShellProps) {
   return (

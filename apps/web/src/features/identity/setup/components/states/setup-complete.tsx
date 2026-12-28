@@ -1,8 +1,8 @@
 'use client';
 
-import { Button, Callout, CALLOUT_INTENT } from '@easyesg/ui';
+import { Callout, CALLOUT_INTENT } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
+import { OneButtonForm } from '@/shared/one-button-form';
 import { continueAfterSetupAction } from '../../actions/actions';
 import { SETUP_MESSAGES } from '../shared/setup-messages';
 
@@ -17,24 +17,12 @@ import { SETUP_MESSAGES } from '../shared/setup-messages';
  */
 export function SetupComplete({ returnTo }: { readonly returnTo?: string }) {
   const t = useTranslations(SETUP_MESSAGES);
-  const [pending, startTransition] = useTransition();
 
   return (
     <Callout
       intent={CALLOUT_INTENT.SUCCESS}
       title={t('completeTitle')}
-      action={
-        <Button
-          busy={pending}
-          onClick={() =>
-            startTransition(async () => {
-              await continueAfterSetupAction({ returnTo });
-            })
-          }
-        >
-          {t('continue')}
-        </Button>
-      }
+      action={<OneButtonForm action={continueAfterSetupAction.bind(null, { returnTo })}>{t('continue')}</OneButtonForm>}
     >
       {t('completeBody')}
     </Callout>

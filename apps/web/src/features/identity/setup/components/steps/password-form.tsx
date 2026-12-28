@@ -6,6 +6,7 @@ import { FormSummary } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { PolicyPasswordField } from '../../../shared/components/policy-password-field';
 import type { PasswordStepFailure } from '../../actions/action-results';
@@ -71,7 +72,7 @@ export function PasswordForm({ submit, staleAction, lapsed, beneath, children }:
     setFailure(null);
     startTransition(async () => {
       // `undefined` is the redirect winning: this tree is unmounting and there is nothing to show.
-      setFailure((await submit(input.password)) ?? null);
+      setFailure((await answerOrUnreachable(submit(input.password))) ?? null);
     });
   });
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { useRouter } from '@/i18n/navigation';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { reportStepRoute } from '@/lib/routes';
@@ -24,7 +25,7 @@ export function useRecordRun(reportId: string) {
   const record = () => {
     setFailure(null);
     startTransition(async () => {
-      const outcome = await recordRunAction({ reportId });
+      const outcome = await answerOrUnreachable(recordRunAction({ reportId }));
       if (outcome.status === API_OUTCOME.Ok) {
         router.push(reportStepRoute({ reportId, module: CALCULATOR_MODULE }));
         return;

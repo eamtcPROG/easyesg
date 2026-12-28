@@ -8,6 +8,7 @@ import {
   PENDING_LINK_COOKIE,
   PENDING_LINK_TTL_SECONDS,
   REFRESH_COOKIE,
+  REGISTRATION_GRANT_COOKIE,
   SETUP_GRANT_COOKIE,
   SOCIAL_TRANSACTION_COOKIE,
   SOCIAL_TRANSACTION_TTL_MS,
@@ -19,7 +20,7 @@ import {
  * lists is read from here and nowhere else, and `cookie-inventory.spec.ts` fails when the repository declares a cookie,
  * or a module keeps browser storage, this does not list.
  *
- * **The site's seven cookies are imported from where the application declares them** (`lib/session-cookie.ts`), names
+ * **The site's own cookies are imported from where the application declares them** (`lib/session-cookie.ts`), names
  * and the lifetimes this tier decides, so the policy cannot drift from them. **The operator console's two are set by
  * `apps/api`**, on the console's own origin, which `apps/web` may not import; their names are restated here and the spec
  * holds them to the api's source.
@@ -45,6 +46,8 @@ export const COOKIE_PURPOSE = {
   FACTOR_CHALLENGE: 'factorChallenge',
   PENDING_LINK: 'pendingLink',
   SETUP_GRANT: 'setupGrant',
+  /** Task 308: the browser that registered, until its address is confirmed. */
+  REGISTRATION_GRANT: 'registrationGrant',
   /** Task 223: the answer to the cookie banner. */
   COOKIE_CHOICE: 'cookieChoice',
   ADMIN_SESSION: 'adminSession',
@@ -63,6 +66,8 @@ export const COOKIE_LIFETIME = {
   SESSION_THEN_YEAR: 'sessionThenYear',
   /** As long as the step it belongs to — an expiry the api sets, a few minutes. */
   UNTIL_STEP_ENDS: 'untilStepEnds',
+  /** Until the browser closes, and a number of hours at the most, which the api sets (task 308). */
+  UNTIL_BROWSER_CLOSES: 'untilBrowserCloses',
   /** A fixed number of calendar months from when it was set — the cookie banner's answer (task 223). */
   MONTHS: 'months',
 } as const;
@@ -72,6 +77,7 @@ export type CookieLifetime =
   | { readonly kind: typeof COOKIE_LIFETIME.MINUTES; readonly minutes: number }
   | { readonly kind: typeof COOKIE_LIFETIME.SESSION_THEN_YEAR; readonly years: number }
   | { readonly kind: typeof COOKIE_LIFETIME.UNTIL_STEP_ENDS }
+  | { readonly kind: typeof COOKIE_LIFETIME.UNTIL_BROWSER_CLOSES; readonly hours: number }
   | { readonly kind: typeof COOKIE_LIFETIME.MONTHS; readonly months: number };
 
 export interface InventoriedCookie {
@@ -82,6 +88,9 @@ export interface InventoriedCookie {
 }
 
 const SECONDS_PER_YEAR = 60 * 60 * 24 * 365;
+
+/** The api's own bound on a registration waiting to be confirmed — restated to be read, and held to its source by the spec. */
+const REGISTRATION_GRANT_HOURS = 24;
 
 const minutes = (seconds: number): CookieLifetime => ({ kind: COOKIE_LIFETIME.MINUTES, minutes: seconds / 60 });
 
@@ -121,6 +130,12 @@ export const COOKIE_INVENTORY: readonly InventoriedCookie[] = [
     surface: COOKIE_SURFACE.SITE,
     purpose: COOKIE_PURPOSE.SETUP_GRANT,
     lifetime: { kind: COOKIE_LIFETIME.UNTIL_STEP_ENDS },
+  },
+  {
+    name: REGISTRATION_GRANT_COOKIE,
+    surface: COOKIE_SURFACE.SITE,
+    purpose: COOKIE_PURPOSE.REGISTRATION_GRANT,
+    lifetime: { kind: COOKIE_LIFETIME.UNTIL_BROWSER_CLOSES, hours: REGISTRATION_GRANT_HOURS },
   },
   {
     name: COOKIE_CHOICE_COOKIE,

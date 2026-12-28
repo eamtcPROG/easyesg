@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useState, useTransition } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
 import { failureNotice, successNotice, type Notice, type NoticeCopy } from '@/lib/notice';
 import { useRequestPanel } from '../shared/use-request-panel';
@@ -25,7 +26,7 @@ export function useRequestAct(onDone: (notice: Notice) => void): {
     ({ action, done }: { readonly action: () => Promise<ApiOutcome<null>>; readonly done: NoticeCopy }) => {
       setFailure(null);
       startTransition(async () => {
-        const outcome = await action();
+        const outcome = await answerOrUnreachable(action());
         if (outcome.status === API_OUTCOME.Ok) {
           onDone(successNotice({ copy: done }));
           closePanel();

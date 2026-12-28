@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { useRouter } from '@/i18n/navigation';
 import { API_OUTCOME, type ApiFailure, type ApiOutcome } from '@/lib/api-outcome';
 
@@ -17,7 +18,7 @@ export function useFigureAction() {
   const run = (request: () => Promise<ApiOutcome<null>>, onDone?: () => void) => {
     setFailure(null);
     startTransition(async () => {
-      const outcome = await request();
+      const outcome = await answerOrUnreachable(request());
       if (outcome.status !== API_OUTCOME.Ok) {
         setFailure(outcome);
         return;

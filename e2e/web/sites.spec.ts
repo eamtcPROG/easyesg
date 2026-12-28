@@ -9,6 +9,7 @@ import {
   seedReport,
   verificationTokenFor,
 } from './support/db';
+import { confirmFromAnotherDevice } from './support/session';
 import { untilHydrated } from './support/hydration';
 
 /**
@@ -52,8 +53,7 @@ async function openedOnSite(page: Page, label: string): Promise<Opened> {
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   const organizationId = await grantMembership({ email, organizationName: `${RUN_PREFIX}-${label}` });
   organizations.push(organizationId);

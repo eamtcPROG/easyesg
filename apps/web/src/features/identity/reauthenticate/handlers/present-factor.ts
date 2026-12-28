@@ -10,11 +10,12 @@ import { api } from '@/server/api/api-client';
 import { readFactorState } from '@/server/data/credentials';
 import { consumeFactorChallenge, holdFactorChallenge } from '@/server/sealed/factor-challenge';
 import { isCrossSiteWrite } from '@/server/session/same-origin';
+import { refused, relayed } from '../../shared/handlers/problem-answers';
 import { FACTOR_LAPSED } from '../../shared/tools/factor';
 import { REAUTHENTICATION } from '../tools/reauthentication-answer';
 import { readFactorCommand } from '../tools/reauthentication-command';
 import { holdsAnotherAccount } from './another-account';
-import { answered, recovered, refused, relayed } from './answers';
+import { answered, recovered } from './answers';
 import { resumeSession } from './resume-session';
 
 /**

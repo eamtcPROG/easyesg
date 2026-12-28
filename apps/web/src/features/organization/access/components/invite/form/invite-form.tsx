@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useId, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import type { InvitedRole } from '@easyesg/contracts';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice, successNotice } from '@/lib/notice';
 import { inviteMemberAction } from '../../../actions/actions';
@@ -76,7 +77,7 @@ export function InviteForm() {
     // at a time, whichever region produced it.
     starting();
     startTransition(async () => {
-      const result = await inviteMemberAction(fields);
+      const result = await answerOrUnreachable(inviteMemberAction(fields));
 
       if (result.status === API_OUTCOME.Ok) {
         // Reported first, then closed: the dialogue's closing clears only a notice of its own region,

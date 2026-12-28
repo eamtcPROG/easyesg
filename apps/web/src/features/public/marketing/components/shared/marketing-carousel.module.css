@@ -1,0 +1,116 @@
+.controls {
+  display: none;
+}
+
+@keyframes dwell {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1;
+  }
+}
+
+@media (max-width: 45rem) {
+  /* The track runs to both edges of the screen; its list keeps the page's gutter, and each slide says where it stops. */
+  .track {
+    margin-inline: calc(var(--page-gutter) * -1);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y pinch-zoom;
+  }
+
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    block-size: 44px;
+    margin: 20px 0 0 -8px;
+  }
+
+  .dot {
+    display: grid;
+    place-items: center;
+    block-size: 44px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 22px;
+    background: none;
+    cursor: pointer;
+  }
+
+  .bar {
+    display: block;
+    inline-size: 9px;
+    block-size: 9px;
+    border-radius: 9px;
+    overflow: hidden;
+    background: var(--marketing-deep-rule);
+    transition: inline-size 0.3s var(--motion-ease);
+  }
+
+  .dot[aria-current] .bar {
+    inline-size: 38px;
+  }
+
+  .fill {
+    display: block;
+    block-size: 100%;
+    border-radius: 9px;
+    background: var(--marketing-deep);
+    transform-origin: 0 50%;
+    scale: 0 1;
+  }
+
+  .dot[aria-current] .fill {
+    scale: 1;
+  }
+
+  .toggle {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    margin-inline-start: auto;
+    padding: 0;
+    border: 1px solid var(--marketing-deep);
+    border-radius: 50%;
+    background: none;
+    color: var(--marketing-deep);
+    cursor: pointer;
+  }
+
+  .toggle svg {
+    inline-size: 18px;
+    block-size: 18px;
+    fill: currentColor;
+  }
+}
+
+@media (max-width: 45rem) and (prefers-reduced-motion: no-preference) {
+  .track {
+    scroll-behavior: smooth;
+  }
+
+  .controls[data-playing] .dot[aria-current] .fill {
+    animation: dwell 3.6s linear both;
+  }
+
+  /* A finger resting on the track holds the slide. */
+  .track:active + .controls .fill {
+    animation-play-state: paused !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle {
+    display: none;
+  }
+}

@@ -40,6 +40,7 @@ import {
   FACTOR_CHALLENGE_SEALER,
   type FactorChallengeSealer,
 } from './interfaces/factor-challenge.interface';
+import { SignInFromRegistration } from './use-cases/sign-in-from-registration.use-case';
 import { SignOut } from './use-cases/sign-out.use-case';
 
 /**
@@ -143,6 +144,12 @@ const httpProviders: Provider[] = [
       signIn: SignIn,
       now: Clock,
     ) => new CompleteFactorChallenge(store, challenges, secondFactor, signIn, now),
+  },
+  {
+    provide: SignInFromRegistration,
+    inject: [SESSION_STORE, SECOND_FACTOR, ACCESS_TOKEN_SIGNER, CLOCK],
+    useFactory: (store: SessionStore, secondFactor: SecondFactor, signer: AccessTokenSigner, now: Clock) =>
+      new SignInFromRegistration(store, secondFactor, signer, now),
   },
   {
     provide: RefreshSession,

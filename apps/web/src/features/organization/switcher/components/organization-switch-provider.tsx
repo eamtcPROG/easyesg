@@ -12,6 +12,7 @@ import {
   useTransition,
   type ReactNode,
 } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { useUnsentWork } from '@/client/unsent-work/unsent-work';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
@@ -70,11 +71,12 @@ export function OrganizationSwitchProvider({ children }: { readonly children: Re
     (organizationId: string) => {
       dispatch({ type: SWITCH_EVENT.SEND_STARTED, organizationId });
       startTransition(async () => {
-        const outcome = await switchOrganizationAction({ organizationId, from: pathname });
+        const outcome = await answerOrUnreachable(switchOrganizationAction({ organizationId, from: pathname }));
         if (outcome.status !== API_OUTCOME.Ok) {
           dispatch({ type: SWITCH_EVENT.REFUSED, failure: outcome, pathname });
-          // The memberships the band offers are read again, so an organization that refused is not offered twice.
-          router.refresh();
+          // The memberships the band offers are read again, so an organization that refused is not offered twice — after
+          // an answer alone: with no connection a refresh is a page load, which would lose the screen beneath.
+          if (outcome.status !== API_OUTCOME.Unreachable) router.refresh();
           return;
         }
         // **Marked as a transition again, because it follows an `await`**: React no longer knows an update

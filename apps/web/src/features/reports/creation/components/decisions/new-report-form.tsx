@@ -5,6 +5,7 @@ import { Button, BUTTON_VARIANT, ExpiringCallout, useDismissible } from '@easyes
 import { useTranslations } from 'next-intl';
 import { useOptimistic, useState, useTransition } from 'react';
 import { useHydrated } from '@/client/hydration/use-hydrated';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
 import { failureNotice } from '@/lib/notice';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -97,7 +98,7 @@ export function NewReportForm({
     if (reportingPeriodId === undefined) return;
     setReply(null);
     startCreating(async () => {
-      const outcome = await createReportAction({ reportingPeriodId, scope });
+      const outcome = await answerOrUnreachable(createReportAction({ reportingPeriodId, scope }));
       if (outcome.status !== API_OUTCOME.Ok) {
         setReply({ kind: REPLY.REFUSED, outcome });
         return;

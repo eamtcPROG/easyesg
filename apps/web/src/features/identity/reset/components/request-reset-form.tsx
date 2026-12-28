@@ -5,6 +5,7 @@ import { FormSummary, FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { Link } from '@/i18n/navigation';
 import { requestPasswordResetAction } from '../actions/actions';
@@ -62,7 +63,7 @@ export function RequestResetForm() {
     // dwell (design_spec.md §8.1, 28 Sep 2026) rather than inheriting the time the last one had left.
     setResult(null);
     startTransition(async () => {
-      setResult(await requestPasswordResetAction(input));
+      setResult(await answerOrUnreachable(requestPasswordResetAction(input)));
     });
   });
 

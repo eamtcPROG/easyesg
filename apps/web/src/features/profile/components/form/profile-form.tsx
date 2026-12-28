@@ -5,6 +5,7 @@ import { FormSummary } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useReducer, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { failureNotice, successNotice } from '@/lib/notice';
 import { RECORD_EVENT, initialRecordState, recordReducer, visibleNotice } from '@/lib/record-state';
@@ -89,14 +90,14 @@ export function ProfileForm({
       let stored = state.record;
 
       if (parts.preferences) {
-        const outcome = await savePreferencesAction(toPreferencesSave(fields));
+        const outcome = await answerOrUnreachable(savePreferencesAction(toPreferencesSave(fields)));
         if (outcome.status !== API_OUTCOME.Ok) return refused(outcome);
         if (outcome.value === null) return refused(NO_BODY);
         stored = { ...stored, preferences: outcome.value };
       }
 
       if (parts.profile) {
-        const outcome = await saveProfileAction(toProfileSave(fields));
+        const outcome = await answerOrUnreachable(saveProfileAction(toProfileSave(fields)));
         if (outcome.status !== API_OUTCOME.Ok || outcome.value === null) {
           // Preferences written before the profile was refused stay written: the form measures against them —
           // `keepValues`, so the reader's profile edits stay on screen as the only fields still unsaved — and the

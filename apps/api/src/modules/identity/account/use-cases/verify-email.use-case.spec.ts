@@ -21,6 +21,8 @@ describe('VerifyEmail (UC-03, FR-3)', () => {
 
   const verifyAt = (now: Date) => new VerifyEmail(store, () => now);
 
+  const tokensFor = (purpose: string) => store.resetTokens.filter((held) => held.purpose === purpose);
+
   beforeEach(async () => {
     store = new FakeAccountStore(() => REGISTERED_AT);
     await new RegisterAccount(store, new FakePasswordHasher(), () => REGISTERED_AT).execute({
@@ -41,7 +43,17 @@ describe('VerifyEmail (UC-03, FR-3)', () => {
     expect(verified.account.status).toBe('active');
     expect(verified.account.verifiedAt).toEqual(at);
     expect(verified.setupGrant).toBeNull();
-    expect(store.resetTokens).toHaveLength(0);
+    expect(tokensFor('account_setup')).toHaveLength(0);
+  });
+
+  /**
+   * Task 308 (§12.5.6's task-308 row): the browser that registered spends its grant once the address is confirmed, so
+   * the confirmation must leave it live — wherever the link itself was opened.
+   */
+  it('leaves the registering browser’s grant to be spent', async () => {
+    await verifyAt(new Date(REGISTERED_AT.getTime() + 60_000)).execute({ token: token });
+
+    expect(tokensFor('registration')).toEqual([expect.objectContaining({ consumedAt: null })]);
   });
 
   it('refuses a token that was never issued', async () => {
@@ -122,14 +134,12 @@ describe('VerifyEmail (UC-03, FR-3)', () => {
       );
 
       expect(verified.setupGrant).not.toBeNull();
-      expect(store.resetTokens).toHaveLength(1);
-      expect(store.resetTokens[0].tokenHash.equals(hashPasswordResetToken(verified.setupGrant ?? ''))).toBe(
-        true,
-      );
-      expect(store.resetTokens[0].expiresAt).toEqual(new Date(at.getTime() + ACCOUNT_SETUP_PROOF_WINDOW_MS));
-      expect(verified.setupGrantExpiresAt).toEqual(store.resetTokens[0].expiresAt);
       // A grant, not a reset link: the route that signs its holder in claims nothing else.
-      expect(store.resetTokens[0].purpose).toBe('account_setup');
+      const grants = tokensFor('account_setup');
+      expect(grants).toHaveLength(1);
+      expect(grants[0].tokenHash.equals(hashPasswordResetToken(verified.setupGrant ?? ''))).toBe(true);
+      expect(grants[0].expiresAt).toEqual(new Date(at.getTime() + ACCOUNT_SETUP_PROOF_WINDOW_MS));
+      expect(verified.setupGrantExpiresAt).toEqual(grants[0].expiresAt);
     });
 
     it('retires an outstanding reset link, so the grant is the one live challenge', async () => {

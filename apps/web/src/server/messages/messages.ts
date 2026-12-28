@@ -51,8 +51,8 @@ import sharedRu from '@easyesg/i18n/catalogues/ru.json';
  *
  * **And a third, `reportModules`** (task 74.3): the names of the modules a report holds, as the exported report prints
  * them — the shared catalogue's `core.export.document.modules`, under a name of its own because `core` is the api's
- * namespace and most of it is nothing this app reads. S-29 names the eleven Basic sections to a visitor; a second
- * wording here would let the home promise a section the report then calls something else.
+ * namespace and most of it is nothing this app reads. S-33 says which modules an article applies to by them; a
+ * second wording here would let an article name a section the report then calls something else.
  *
  * **And a fourth, `derivationInputNames`** (task 80.3; §12.5.6's task-80.3 row (1)): what each value a figure is worked
  * out from is called — the shared catalogue's `core.export.document.inputs`, since the PDF prints each under its

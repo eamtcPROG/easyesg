@@ -3,6 +3,7 @@
 import {
   Button,
   BUTTON_VARIANT,
+  Callout,
   CALLOUT_INTENT,
   ExpiringCallout,
   TextField,
@@ -10,12 +11,15 @@ import {
   useDismissible,
 } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
-import { useState, useSyncExternalStore, useTransition } from 'react';
+import { useEffect, useState, useSyncExternalStore, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
+import { watchRegistration } from '@/client/session/registration-watch';
 import { API_OUTCOME } from '@/lib/api-outcome';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { resendVerificationAction } from '../actions/actions';
 import {
+  forgetPendingVerification,
   getPendingEmail,
   getResendCooldownRemaining,
   getServerPendingEmail,
@@ -38,6 +42,12 @@ import { FocusCard } from '@/shared/focus-card';
  * sending (pending-async) · sent (uniform confirmation — the response is identical whether or
  * not the address is registered, OQ-55, and the wording here is invariant for the same
  * reason) · error — recoverable (unreachable, from the bundled catalogue).
+ *
+ * **It goes on by itself** (task 308; `architecture.md` §12.5.6's task-308 row): while an address is waited for, the page
+ * asks whether it has been confirmed — here in another tab, or on the reader's phone — and once this browser is signed in
+ * it says so and moves to the reader's next step. Where nothing in this browser can be signed in, the asking stops and
+ * the page is what it always was. Kept in an effect because the thing it follows is outside React: a tab's visibility
+ * and a clock.
  *
  * The resend cooldown is client-side pacing only (constants.ts records the assumption); the
  * countdown subscription notifies once a second, which is exactly as often as the state it
@@ -63,7 +73,9 @@ export function VerificationPending() {
   const t = useTranslations('identity.verify');
   const tCommon = useTranslations('identity');
   const tForms = useTranslations('forms');
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [signedIn, setSignedIn] = useState(false);
 
   const email = useSyncExternalStore(
     subscribePendingVerification,
@@ -75,6 +87,18 @@ export function VerificationPending() {
     getResendCooldownRemaining,
     getServerResendCooldownRemaining,
   );
+
+  useEffect(() => {
+    if (email === null) return undefined;
+    return watchRegistration({
+      email,
+      onSignedIn: ({ href, locale }) => {
+        setSignedIn(true);
+        forgetPendingVerification();
+        router.replace(href, { locale });
+      },
+    });
+  }, [email, router]);
 
   const [outcome, setOutcome] = useState<{ readonly kind: ResendOutcome } | null>(null);
   const [shown, dismiss] = useDismissible(outcome);
@@ -88,7 +112,7 @@ export function VerificationPending() {
   const send = (address: string) => {
     setOutcome(null);
     startTransition(async () => {
-      const result = await resendVerificationAction({ email: address });
+      const result = await answerOrUnreachable(resendVerificationAction({ email: address }));
       if (result.status === API_OUTCOME.Unreachable) {
         setOutcome({ kind: RESEND_OUTCOME.UNREACHABLE });
         return;
@@ -102,6 +126,14 @@ export function VerificationPending() {
   };
 
   const submitNewAddress = handleSubmit(({ email: address }) => send(address));
+
+  if (signedIn) {
+    return (
+      <Callout intent={CALLOUT_INTENT.SUCCESS} title={t('successTitle')} action={null}>
+        {t('continuing')}
+      </Callout>
+    );
+  }
 
   return (
     <div className={styles.stack}>

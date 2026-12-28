@@ -21,7 +21,7 @@ import {
   verificationTokenFor,
 } from './support/db';
 import { publishPlatformStatus, restoreSlot, snapshotPlatformStatus } from './support/provider-config';
-import { REGISTERED_DISPLAY_NAME, accountTrigger } from './support/session';
+import { REGISTERED_DISPLAY_NAME, accountTrigger, confirmFromAnotherDevice } from './support/session';
 
 /**
  * The help centre in a real browser (tasks 77, 227; UC-180 … UC-182; S-32, S-33, S-34), as `EasyESG Help
@@ -127,8 +127,7 @@ async function signedIn(
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 
   const organizationId = await grantMembership({ email, organizationName });
   organizations.push(organizationId);

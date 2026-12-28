@@ -10,10 +10,11 @@ import { API_OUTCOME } from '@/lib/api-outcome';
 import { api } from '@/server/api/api-client';
 import { holdFactorChallenge } from '@/server/sealed/factor-challenge';
 import { isCrossSiteWrite } from '@/server/session/same-origin';
+import { refused, relayed } from '../../shared/handlers/problem-answers';
 import { REAUTHENTICATION } from '../tools/reauthentication-answer';
 import { readPasswordCommand } from '../tools/reauthentication-command';
 import { holdsAnotherAccount } from './another-account';
-import { answered, refused, relayed } from './answers';
+import { answered } from './answers';
 import { resumeSession } from './resume-session';
 
 /**

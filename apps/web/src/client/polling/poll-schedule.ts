@@ -23,6 +23,8 @@ export const POLL_INTERVAL = {
   ACCESS_LIST: 30_000,
   /** S-11's export while its file is produced (FR-49, UX-46; task 47.3) — stopped once it settles. */
   EXPORT_JOB: 5_000,
+  /** S-02's waiting page, until the address registered is confirmed (UC-03; task 308) — stopped once it is answered. */
+  ADDRESS_CONFIRMATION: 5_000,
 } as const;
 
 /**

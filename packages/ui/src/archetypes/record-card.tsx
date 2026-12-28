@@ -9,7 +9,7 @@ import styles from './record-shell.module.css';
  * and a side column beside it where the page has the room.
  *
  * **A second form rather than a flag on `RecordShell`**, because the anatomy differs, which is UX-89's test: a
- * `RecordShell` is a measure-bounded column of boxed sections with its save below them, and this is one wide surface
+ * `RecordShell` is a column of boxed sections with its save below them, and this is one surface
  * holding the sections, a foot bar inside it, and a column beside it. **The heading structure is the same and is
  * shared, not restated**: the sections are `RecordSection`, one `<h2>` each under this file's one `<h1>`, and the
  * stylesheet they share is what takes their boxes off inside the card.

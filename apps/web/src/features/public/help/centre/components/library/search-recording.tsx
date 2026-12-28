@@ -2,6 +2,7 @@
 
 import type { Locale } from '@easyesg/i18n';
 import { useEffect, useRef } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { recordSearchAction } from '../../actions/actions';
 
 /**
@@ -31,7 +32,7 @@ export function SearchRecording({
     const search = `${locale} ${matched} ${words}`;
     if (recorded.current === search) return;
     recorded.current = search;
-    void recordSearchAction({ words, locale, matched });
+    void answerOrUnreachable(recordSearchAction({ words, locale, matched }));
   }, [words, locale, matched]);
 
   return null;

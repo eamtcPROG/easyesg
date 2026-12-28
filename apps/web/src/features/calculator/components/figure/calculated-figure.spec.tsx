@@ -142,6 +142,18 @@ describe('CalculatedFigure', () => {
     expect(await screen.findByRole('button', { name: figure.replace })).toBeInTheDocument();
   });
 
+  it('keeps the replacement and its reason typed where the browser has no connection (task 311)', async () => {
+    actions.overrideFigureAction.mockRejectedValue(new TypeError('Failed to fetch'));
+    draw();
+    await userEvent.click(screen.getByRole('button', { name: figure.replace }));
+    await userEvent.type(await screen.findByLabelText(override.tonnes), '14,2');
+    await userEvent.type(screen.getByLabelText(override.reason), 'Contorul a fost schimbat.');
+    await userEvent.click(screen.getByRole('button', { name: override.use }));
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByLabelText(override.reason)).toHaveValue('Contorul a fost schimbat.');
+  });
+
   it('opens the note on the press, and leaves by its cancel with nothing sent', async () => {
     draw();
     await userEvent.click(screen.getByRole('button', { name: figure.explain }));

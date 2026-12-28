@@ -1,5 +1,5 @@
 /* S-04, from the canvas's `S-04-create-organization` board (task 287). The card, its padding and what stands beneath it are
-   `src/shared/focus-card.tsx`; the column measure is `FocusColumn`'s WIDE. */
+   `src/shared/focus-card.tsx`; the column measure is `FocusColumn`'s own. */
 
 .stack {
   display: flex;

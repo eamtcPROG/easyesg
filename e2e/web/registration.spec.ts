@@ -1,8 +1,15 @@
 import { expect, test } from '../support/test';
 import { cleanupAccounts, verificationTokenFor } from './support/db';
+import {
+  accountTrigger,
+  confirmFromAnotherDevice,
+  REGISTRATION_GRANT_COOKIE,
+  SESSION_COOKIE,
+} from './support/session';
 
 /**
- * Task 20's stated deliverable, literally: **a user registers and verifies from the browser.**
+ * Task 20's stated deliverable, literally: **a user registers and verifies from the browser** — and since task 308 is
+ * signed in by it, the password they chose a moment ago never asked for again.
  *
  * The journey runs in Romanian — the source locale — through the shipped screens against the
  * real api and database: register on S-01, land on S-02's challenge with the address stated,
@@ -19,7 +26,7 @@ test.afterAll(async () => {
   await cleanupAccounts(RUN_PREFIX);
 });
 
-test('a user registers and verifies from the browser (UC-01, UC-03)', async ({ page }) => {
+test('a user registers, confirms the address and is signed in (UC-01, UC-03, task 308)', async ({ page, context }) => {
   const email = addressFor('happy');
 
   await page.goto('/register');
@@ -52,11 +59,51 @@ test('a user registers and verifies from the browser (UC-01, UC-03)', async ({ p
   // Arrival must not consume the token; the explicit action does.
   await page.getByRole('button', { name: 'Confirmați adresa' }).click();
 
-  await expect(page.getByText('Adresa este confirmată')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Mergeți la autentificare' })).toHaveAttribute(
-    'href',
-    /\/sign-in$/,
-  );
+  // The next step of somebody who belongs to no organization yet, as themselves — no sign-in screen on the way.
+  await page.waitForURL('**/create-organization');
+  await expect(accountTrigger(page, { email })).toBeVisible();
+
+  // Nobody was asked whether to stay signed in, so the session goes with the browser; what signed it in is spent.
+  const cookies = await context.cookies();
+  expect(cookies.find((cookie) => cookie.name === SESSION_COOKIE)?.expires).toBe(-1);
+  expect(cookies.map((cookie) => cookie.name)).not.toContain(REGISTRATION_GRANT_COOKIE);
+
+  // And it holds: the account is signed in, not only shown a screen.
+  await page.reload();
+  await expect(accountTrigger(page, { email })).toBeVisible();
+});
+
+/**
+ * The link opened on a phone while the registration waits on the laptop (task 308). Two browsers, because the claim is
+ * about which of them is signed in: the one that opened the link confirmed the address and learned nothing more, and
+ * the one that typed the password goes on without a press.
+ */
+test('confirmed on another device, the page left waiting goes on by itself and the other device signs in', async ({
+  page,
+  browser,
+}) => {
+  const email = addressFor('two-devices');
+  await page.goto('/register');
+  await page.getByLabel('Prenume').fill('Ana');
+  await page.getByLabel('Nume de familie').fill('Popescu');
+  await page.getByLabel('E-mail de serviciu').fill(email);
+  await page.getByLabel('Parolă', { exact: true }).fill(PASSWORD);
+  await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
+  await page.getByRole('button', { name: 'Creați contul' }).click();
+  await page.waitForURL('**/verify');
+  await expect(page.getByText('ea continuă singură', { exact: false })).toBeVisible();
+
+  const phone = await browser.newContext();
+  const link = await phone.newPage();
+  await link.goto(`/verify?token=${await verificationTokenFor(email)}`);
+  await link.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await expect(link.getByText('Adresa este confirmată')).toBeVisible();
+  await expect(link.getByRole('link', { name: 'Mergeți la autentificare' })).toHaveAttribute('href', /\/sign-in$/);
+  expect((await phone.cookies()).map((cookie) => cookie.name)).not.toContain(SESSION_COOKIE);
+  await phone.close();
+
+  await page.waitForURL('**/create-organization');
+  await expect(accountTrigger(page, { email })).toBeVisible();
 });
 
 test('a spent link explains itself and offers the resend route (S-02 error state)', async ({
@@ -74,9 +121,7 @@ test('a spent link explains itself and offers the resend route (S-02 error state
   await page.waitForURL('**/verify');
 
   const token = await verificationTokenFor(email);
-  await page.goto(`/verify?token=${token}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
-  await expect(page.getByText('Adresa este confirmată')).toBeVisible();
+  await confirmFromAnotherDevice(page, token);
 
   // Second use of a single-use link: the api's resolved three-part wording, as received.
   await page.goto(`/verify?token=${token}`);

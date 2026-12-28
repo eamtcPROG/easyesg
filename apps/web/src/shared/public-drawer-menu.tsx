@@ -19,10 +19,9 @@ import styles from './workspace-drawer.module.css';
  * that a menu "would collapse three items into a control that costs a tap to reveal what currently
  * fits", assigning it to task 74.3 with the section nav. The prototype collapses them anyway, so
  * the header half is settled by the artboards. The other half, the **section nav** — the marketing
- * page's own headings — was considered at task 74.3 and not built: S-29's controls and §4.7's row
- * name no section nav, the prototype governs values rather than scope (OQ-10), and on the help and
- * legal screens it would lead off the page. `ChromeDrawer` renders no `nav` without items, so this
- * drawer is the block below the rule.
+ * page's own headings — is the marketing bar's since task 305, above the width this drawer opens
+ * at; on the help and legal screens it would lead off the page. `ChromeDrawer` renders no `nav`
+ * without items, so this drawer is the block below the rule.
  *
  * **The cost the deferral named is real on the help and legal screens**, and worth stating: those
  * render, they are not the marketing home, and they have no hero to carry a sign-in. At `compact`

@@ -3,6 +3,10 @@
  * cascade: the head band on the default surface with a rule beneath, the body on the page ground.
  */
 .content {
+  /* The page stands in the middle of a window wider than its measure (task 309), its head band and its body at one edge
+     while the band's ground still spans the window. Text keeps its own measure inside. */
+  --content-inset: max(var(--page-gutter), calc((100% - var(--public-max)) / 2));
+
   display: flex;
   flex-direction: column;
   flex: 1 0 auto;
@@ -13,7 +17,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  padding: var(--space-7) var(--page-gutter) 0;
+  padding: var(--space-7) var(--content-inset) 0;
   background: var(--surface-default);
   border-block-end: 1px solid var(--border-default);
 }
@@ -79,7 +83,7 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: 'contents' 'text';
   gap: var(--space-6);
-  padding: var(--space-7) var(--page-gutter) var(--space-8);
+  padding: var(--space-7) var(--content-inset) var(--space-8);
 }
 
 .body.bodyAlone {

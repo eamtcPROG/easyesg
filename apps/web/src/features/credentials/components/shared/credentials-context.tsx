@@ -4,6 +4,7 @@ import { createContext, use, useCallback, useMemo, useReducer, useTransition } f
 import type { ReactNode } from 'react';
 import type { SocialProvider } from '@easyesg/contracts';
 import { useTranslations } from 'next-intl';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
 import { failureNotice, successNotice, type NoticeCopy } from '@/lib/notice';
 import { SECTION_READ, type CredentialsRead } from '../../tools/credentials';
@@ -108,7 +109,7 @@ export function CredentialsProvider({
     (input) => {
       dispatch({ type: CREDENTIALS_EVENT.ACTION_STARTED, section: input.section });
       startAction(async () => {
-        const outcome = await input.action();
+        const outcome = await answerOrUnreachable(input.action());
         dispatch(
           outcome.status === API_OUTCOME.Ok
             ? input.onSuccess(outcome.value)

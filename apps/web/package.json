@@ -21,6 +21,7 @@
     "@easyesg/validation": "workspace:*",
     "@fontsource/ibm-plex-mono": "catalog:",
     "@fontsource/onest": "catalog:",
+    "@fontsource/source-serif-4": "catalog:",
     "@tanstack/react-query": "catalog:",
     "lucide-react": "catalog:",
     "maplibre-gl": "catalog:",

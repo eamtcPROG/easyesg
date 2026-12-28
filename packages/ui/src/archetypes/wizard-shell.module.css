@@ -161,12 +161,21 @@
   gap: var(--space-6);
 }
 
+/* From `wide` the questions take the width the window has, up to the shell's ceiling (task 309): what is read inside
+   them keeps its own measure. Narrower, the step is the drawings' one column. */
+@media (min-width: 64rem) {
+  .body {
+    --step-measure: var(--content-max);
+  }
+}
+
 /* S-08 beside the step content, simultaneously visible at `wide` and stacked below it otherwise. It stands beside the
    step and its foot together, and the second row takes what a taller panel leaves over, so the foot stays under the
    last card. */
 @media (min-width: 90rem) {
+  /* The panel stays at the step's edge, so what a window has beyond the ceiling lies past the panel, never between. */
   .body:has(.panel) {
-    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    grid-template-columns: minmax(0, var(--content-max)) minmax(16rem, 22rem);
     grid-template-rows: auto 1fr;
   }
 
@@ -181,12 +190,15 @@
 }
 
 .step {
+  /* What the questions inside are laid out by: a card answers beside its words once this is wide
+     (`disclosure-field.module.css`). The width of the step rather than the window's, which holds the list and S-08 too. */
+  container: wizard-step / inline-size;
   min-width: 0;
   max-width: var(--step-measure, var(--measure-text));
 }
 
 /* A step of cards rather than questions (task 291): the step and its foot take the body's width, through the property
-   both read, so the two cannot end at different edges. */
+   both read with the panel, so none ends at an edge of its own. */
 .wide {
   --step-measure: none;
 }
@@ -200,11 +212,11 @@
   border-block-start: 1px solid var(--border-default);
 }
 
-/* The step's measure too: stacked below `wide`, the panel — S-08's count — lines up with the step above
-   it and the foot below rather than running on to the body's edge. Docked beside the step, its column is narrower. */
+/* The step's measure too: stacked, the panel — S-08's count — lines up with the step above it and the foot below rather
+   than running on to the body's edge. Docked beside the step, its column is narrower. */
 .panel {
   min-width: 0;
-  max-width: var(--measure-text);
+  max-width: var(--step-measure, var(--measure-text));
 }
 
 /* Below the side-by-side width, **a slot holding S-08's count** (`ValidationCountBar`, which marks its seat) is kept in

@@ -19,6 +19,10 @@ const TITLE_ID = 'cookie-banner-title';
  *
  * **No decline**, and that is the decision rather than a gap (OQ-27): every cookie is strictly necessary, so declining
  * would set exactly what understanding sets.
+ *
+ * **On a phone it says one sentence and the way to the rest** (task 307): that the site sets only the cookies it needs,
+ * and the policy's link. What each does for the reader is marked `detail` in the message and shown where there is room;
+ * the title stays the region's name and is not drawn.
  */
 export function CookieBanner({
   saving,
@@ -39,11 +43,12 @@ export function CookieBanner({
     <section ref={ref} className={styles.banner} aria-labelledby={TITLE_ID}>
       <div className={styles.inner}>
         <div className={styles.text}>
-          <h2 id={TITLE_ID} className="t-heading-3">
+          <h2 id={TITLE_ID} className={`t-heading-3 ${styles.title}`}>
             {t('banner.title')}
           </h2>
           <p className={styles.body}>
             {t.rich('banner.body', {
+              detail: (chunks) => <span className={styles.detail}>{chunks}</span>,
               policy: (chunks) => (
                 <TextLink asChild>
                   <Link href={ROUTES.LEGAL_COOKIES}>{chunks}</Link>

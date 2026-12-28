@@ -93,6 +93,11 @@
   flex: none;
 }
 
+/* On an address's row it may still give way: four parts to a row are narrower than the longest name (task 309). */
+:where([data-field-columns='address']) .label {
+  flex: 0 1 auto;
+}
+
 /* One selector per tone rather than an inline style: a colour computed in a component is a colour
    task 82's dark scheme cannot reach. The edge is the tone's own colour, so the pill reads as its words framed. */
 .marker {
@@ -124,6 +129,12 @@
   color: var(--text-body);
   font: 400 14px/22px var(--font-text);
   max-width: var(--measure-text);
+}
+
+/* The control and all that follows it. No box of its own while the card is one column, so a part's rows stay its row's
+   (`FieldColumns`); the card's second side once it is wide, below. */
+.answer {
+  display: contents;
 }
 
 /* The entry: the value's control, and — on a quantitative field — the unit beside it, which is §11.5's
@@ -238,4 +249,37 @@
 /* The declaration being written is a form, not a button at a row's end. */
 .declare:has(input, textarea) {
   flex: 1 1 100%;
+}
+
+/*
+ * Two sides, where the question stands in a column wide enough for them (task 309; `design_spec.md` §11.1): the words at
+ * the start, the answer beside them. By the width of the nearest container, unnamed as `record-fields.module.css`'s is,
+ * so a card that stands in none, or in a narrow one, stays one column whatever the window.
+ *
+ * Five parts to seven: at the narrowest a line of help is 40 characters and an answer 400px, and at the widest a
+ * narrative answer is still UX-74's measure. A part of a figure never splits — it is one of several across already.
+ */
+@container (min-width: 48rem) {
+  .field:not(:where([data-field-columns] *)) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    /* The help's row takes what a taller answer leaves over, so the help stays under its question. */
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-7);
+  }
+
+  /* The marker goes beneath the name sooner than it would squeeze it: a long question reads in lines, not in words. */
+  .field:not(:where([data-field-columns] *)) .label {
+    flex-basis: 14rem;
+  }
+
+  .field:not(:where([data-field-columns] *)) > .answer {
+    /* Two answers stand side by side only where each holds its longest word whole: *Консолидированная* needs this. */
+    --radio-group-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+
+    display: grid;
+    grid-area: 1 / 2 / span 2;
+    align-content: start;
+    gap: var(--space-3);
+    min-inline-size: 0;
+  }
 }

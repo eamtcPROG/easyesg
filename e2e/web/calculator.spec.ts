@@ -12,6 +12,7 @@ import {
   seedReport,
   verificationTokenFor,
 } from './support/db';
+import { confirmFromAnotherDevice } from './support/session';
 
 /**
  * S-09, the carbon calculator (task 39.1; UC-32, FR-33, FR-38, UX-40, UX-41) — the claims its entry half makes, in a
@@ -48,8 +49,7 @@ async function register(page: Page, email: string): Promise<void> {
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(email));
 }
 
 async function signIn(page: Page, email: string): Promise<void> {

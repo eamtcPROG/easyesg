@@ -4,6 +4,7 @@ import type { ApiFailure } from '@easyesg/contracts';
 import { Callout, ConsequenceDialogue } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useTransition } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice } from '@/lib/notice';
 import { endEngagementAction } from '../../actions/actions';
@@ -41,7 +42,7 @@ export function RosterEndDialogue({
 
   const confirm = useCallback(() => {
     startEnding(async () => {
-      const outcome = await endEngagementAction({ relationshipId });
+      const outcome = await answerOrUnreachable(endEngagementAction({ relationshipId }));
       if (outcome.status !== API_OUTCOME.Ok) {
         onStateChangeAction({ open: true, failure: outcome });
         return;

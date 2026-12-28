@@ -5,6 +5,7 @@ import {
   grantMembership,
   verificationTokenFor,
 } from './support/db';
+import { confirmFromAnotherDevice } from './support/session';
 
 /**
  * §4.3's post-sign-in branch in a real browser (FR-12, UC-16; task 25.4).
@@ -40,9 +41,7 @@ async function registerAndVerify(page: Page, email: string): Promise<void> {
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
   const token = await verificationTokenFor(email);
-  await page.goto(`/verify?token=${token}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
-  await expect(page.getByText('Adresa este confirmată')).toBeVisible();
+  await confirmFromAnotherDevice(page, token);
 }
 
 async function signIn(page: Page, email: string, returnTo?: string): Promise<void> {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { countReadingAction } from '../../actions/actions';
 
 /**
@@ -17,7 +18,7 @@ export function ArticleReading({ articleKey }: { readonly articleKey: string }) 
   useEffect(() => {
     if (counted.current === articleKey) return;
     counted.current = articleKey;
-    void countReadingAction({ articleKey });
+    void answerOrUnreachable(countReadingAction({ articleKey }));
   }, [articleKey]);
 
   return null;

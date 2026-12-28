@@ -5,6 +5,7 @@ import { Button, Callout, CALLOUT_INTENT, ExpiringCallout, TextLink, useDismissi
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useHydrated } from '@/client/hydration/use-hydrated';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { Link, useRouter } from '@/i18n/navigation';
 import { verifyEmailAction } from '../actions/actions';
@@ -43,6 +44,10 @@ import { FocusCard } from '@/shared/focus-card';
  * success offers would be turned away by the gate, and so would the grant's password step, which sits
  * behind the same gate — so neither is offered, and signing in again as the confirmed account is the way
  * on for both.
+ *
+ * **The browser that registered does not reach the success state either** (task 308; `architecture.md` §12.5.6's
+ * task-308 row): the action signs it in and redirects, to its first organization or back to its invitation. The success
+ * and its sign-in are what every other browser is shown.
  */
 export function ConfirmEmail({ token, returnTo }: { token: string; returnTo?: string }) {
   const t = useTranslations('identity.verify');
@@ -61,7 +66,12 @@ export function ConfirmEmail({ token, returnTo }: { token: string; returnTo?: st
     // dwell (design_spec.md §8.1, 28 Sep 2026) rather than inheriting the time the last one had left.
     setResult(null);
     startTransition(async () => {
-      const outcome = await verifyEmailAction({ token, returnTo });
+      // An action that redirects rejects here, so nothing below runs: the address is confirmed and the reader is on
+      // their way, and the pending screen's stored address goes with this page, as it does below.
+      const outcome = await answerOrUnreachable(verifyEmailAction({ token, returnTo })).catch((redirected: unknown) => {
+        forgetPendingVerification();
+        throw redirected;
+      });
       if (outcome.status === API_OUTCOME.Ok) {
         // The challenge is answered; the pending screen's stored address has no reader left.
         forgetPendingVerification();

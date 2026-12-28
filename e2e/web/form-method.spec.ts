@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Locator, type Page, type Request } from '../support/test';
 import { cleanupAccounts, verificationTokenFor } from './support/db';
+import { confirmFromAnotherDevice } from './support/session';
 
 /**
  * A credential form **fails explicitly without scripting** — task 153's deliverable (§12.5.6's task-153 row; NFR-81,
@@ -156,9 +157,7 @@ async function signedInCookies(browser: Browser) {
   await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
   await page.getByRole('button', { name: 'Creați contul' }).click();
   await page.waitForURL('**/verify');
-  await page.goto(`/verify?token=${await verificationTokenFor(EMAIL)}`);
-  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
-  await expect(page.getByText('Adresa este confirmată')).toBeVisible();
+  await confirmFromAnotherDevice(page, await verificationTokenFor(EMAIL));
   await page.goto('/sign-in');
   await page.getByLabel('Adresa de e-mail').fill(EMAIL);
   await page.getByLabel('Parolă', { exact: true }).fill(PASSWORD);

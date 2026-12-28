@@ -17,7 +17,7 @@
 //
 //   - **`eslint.config.mjs` is in its own `ignores` list**, so `pnpm lint` never parses the file's
 //     own selectors. Nothing else in the gate set ever fires them against a matching file.
-//   - **All fourteen selectors share one rule id.** `no-restricted-syntax` reports every entry
+//   - **All of them share one rule id.** `no-restricted-syntax` reports every entry
 //     under the same `ruleId`, so a fixture is matched on its selector's own MESSAGE. That is not
 //     a weakness: rewording a message is a deliberate act, and being made to revisit the fixture
 //     while doing it is the point.
@@ -66,6 +66,7 @@ const SELECTORS = {
   'text-alt': `JSXAttribute[name.name='alt'] > Literal[value!='']`,
   'use-cache': `ExpressionStatement > Literal[value="use cache"]`,
   'form-method': `JSXOpeningElement[name.name="form"]:not(:has(JSXAttribute[name.name="method"])):not(:has(JSXAttribute[name.name="action"]))`,
+  'server-action': `Program:has(> ExpressionStatement[directive='use client']) :matches(AwaitExpression, UnaryExpression[operator="void"]) > :matches(CallExpression[callee.name=/Action$/], CallExpression[callee.object.callee.name=/Action$/])`,
 }
 
 const ID_BY_SELECTOR = new Map(Object.entries(SELECTORS).map(([id, sel]) => [sel, id]));
@@ -87,6 +88,7 @@ const ANCHOR = {
   'text-alt': 'alt text is read aloud',
   'use-cache': 'Cache Components are disabled as a security rule',
   'form-method': 'puts every field in the URL',
+  'server-action': 'goes through `answerOrUnreachable(…)`',
 };
 
 // ── The spread: which selectors each config block must carry ─────────────────────────────────
@@ -125,6 +127,9 @@ const CACHE = ['use-cache'];
  */
 const FORMS = ['form-method'];
 
+/** Task 311's selector — `apps/web` alone, the one workspace with Server Actions. Specs call actions as mocks. */
+const SERVER_ACTIONS = ['server-action'];
+
 const EXPECTED_BLOCKS = [
   {
     name: 'every workspace',
@@ -139,7 +144,7 @@ const EXPECTED_BLOCKS = [
   {
     name: 'apps/web (Next only)',
     files: ['apps/web/**/*.{ts,tsx}'],
-    selectors: [...CACHE, ...FORMATTING, ...TEXT, ...VOCABULARY, ...CLIENT_BOUNDARY, ...FORMS],
+    selectors: [...CACHE, ...FORMATTING, ...TEXT, ...VOCABULARY, ...CLIENT_BOUNDARY, ...FORMS, ...SERVER_ACTIONS],
   },
   {
     // Specs keep the formatting bans (a spec asserting a formatted value is still an NFR-26
@@ -179,6 +184,7 @@ const EXPECTED_BLOCKS = [
       ...VOCABULARY,
       ...CLIENT_BOUNDARY,
       ...FORMS,
+      ...SERVER_ACTIONS,
     ],
   },
   {
@@ -341,6 +347,20 @@ const FIXTURES = [
     file: 'apps/web/src/__eslint_fixture_use_cache.ts',
     content: `'use cache';\n\nexport const fixture = 1;\n`,
   },
+  // Task 311's, once per spelling it names: each arm of the selector is a way to write the call, and one that stopped
+  // matching would leave the others proving it.
+  ...[
+    ['awaited', 'await', 'await saveFixtureAction();'],
+    ['let go', 'void', 'void saveFixtureAction();'],
+    ['awaited through its own catch', 'catch', 'await saveFixtureAction().catch(() => undefined);'],
+  ].map(([how, name, call]) => ({
+    id: 'server-action',
+    block: `apps/web (Next only), ${how}`,
+    file: `apps/web/src/__eslint_fixture_server_action_${name}.ts`,
+    content:
+      `'use client';\n\ndeclare function saveFixtureAction(): Promise<void>;\n\n` +
+      `export async function fixture(): Promise<void> {\n  await Promise.resolve();\n  ${call}\n}\n`,
+  })),
   // ── the fourth block: browser-tier specs ───────────────────────────────────────────────────
   //
   // The block that was missed when `restrictedSyntaxClientBoundary` was first spread. It comes
@@ -366,6 +386,21 @@ const FIXTURES = [
 // it trains the inline disable, which is how a rule stops being read. Every entry here is a
 // carve-out documented in `eslint.config.mjs` beside the selector it belongs to.
 const NEGATIVES = [
+  {
+    what: 'a Server Action called from the browser through answerOrUnreachable',
+    file: 'apps/web/src/__eslint_fixture_neg_server_action.ts',
+    content:
+      `'use client';\n\nimport { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';\n\n` +
+      `declare function saveFixtureAction(): Promise<void>;\n\n` +
+      `export async function fixture(): Promise<void> {\n  await answerOrUnreachable(saveFixtureAction());\n}\n`,
+  },
+  {
+    what: 'a Server Component calling an action on the server, where no connection of the reader’s is crossed',
+    file: 'apps/web/src/__eslint_fixture_neg_server_call.ts',
+    content:
+      `declare function readFixtureAction(): Promise<void>;\n\n` +
+      `export async function fixture(): Promise<void> {\n  await readFixtureAction();\n}\n`,
+  },
   {
     what: 'alt="" — the required marking for a decorative image',
     file: 'packages/ui/src/__eslint_fixture_neg_alt.tsx',

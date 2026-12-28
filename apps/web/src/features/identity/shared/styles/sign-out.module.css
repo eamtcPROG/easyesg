@@ -1,0 +1,4 @@
+/* Below the band, in the page's own gutter, as the switch's and the appearance's notices are. */
+.notice {
+  padding: var(--space-4) var(--page-gutter) 0;
+}

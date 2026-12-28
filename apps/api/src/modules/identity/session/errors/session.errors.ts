@@ -44,7 +44,8 @@ export class AccountLockedError extends DomainError {
  * OQ-57 (closed 21 Aug 2026): the account exists, is unverified, and the presented password was
  * CORRECT — thrown on no other branch. The answer names verification as the blocker and the
  * catalogue's "what now" is S-02's resend route (OQ-55). A wrong password on an unverified
- * account stays inside `CredentialInvalidError`.
+ * account stays inside `CredentialInvalidError`. **And, since task 308, a registration grant presented before the
+ * address is confirmed** — the grant stands where the correct password does, so the bar is the same one.
  */
 export class EmailUnverifiedError extends DomainError {
   readonly problemType: ProblemTypeSlug = ProblemType.EmailUnverified;
@@ -52,6 +53,22 @@ export class EmailUnverifiedError extends DomainError {
 
   constructor() {
     super('identity.sign_in.email_unverified');
+  }
+}
+
+/**
+ * A registration grant that signs nobody in (task 308; §12.5.6's task-308 row (3)). **One answer for every reason that
+ * will not change** — unknown, spent, past its 24 hours, an account past its own window, one locked, one that has
+ * turned a second factor on — for `SetupGrantInvalidError`'s reason: the route is public, and the way on is sign-in in
+ * all of them. An address still unconfirmed is not among them: that one changes, so it answers `EmailUnverifiedError`,
+ * which discloses nothing to a caller who registered the address themselves.
+ */
+export class RegistrationGrantStaleError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.RegistrationGrantStale;
+  readonly status = 403;
+
+  constructor() {
+    super('identity.session.registration_grant_stale');
   }
 }
 

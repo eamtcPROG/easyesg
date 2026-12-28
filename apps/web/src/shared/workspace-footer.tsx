@@ -13,7 +13,7 @@ import styles from './workspace-footer.module.css';
  * content, as `FocusShell` does for the identity screens — one `contentinfo` landmark per page.
  *
  * **Its legal links answer *not yet available* until task 75.3 builds S-30**, as they already do from every identity
- * screen; `(public)/layout.tsx`'s reason for holding its footer back — that they return `null` — predates task 103.
+ * screen.
  */
 export function WorkspaceFooter() {
   return (

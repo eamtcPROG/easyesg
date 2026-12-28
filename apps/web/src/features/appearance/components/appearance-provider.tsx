@@ -11,6 +11,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { chooseAppearanceAction } from '../actions/actions';
 
@@ -52,7 +53,7 @@ export function AppearanceProvider({
     (next: Appearance) => {
       startTransition(async () => {
         showAhead(next);
-        const outcome = await chooseAppearanceAction({ appearance: next });
+        const outcome = await answerOrUnreachable(chooseAppearanceAction({ appearance: next }));
         startTransition(() => setFailure(outcome.status === API_OUTCOME.Ok ? null : outcome));
       });
     },

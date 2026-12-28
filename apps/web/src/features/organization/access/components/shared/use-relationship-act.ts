@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useTransition } from 'react';
+import { answerOrUnreachable } from '@/client/server-answer/answer-or-unreachable';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice, successNotice } from '@/lib/notice';
 import type { AccessActionResult } from '../../actions/action-results';
@@ -34,7 +35,7 @@ export function useRelationshipAct(input: { readonly head: NoticeRegion; readonl
     ({ action, done }: { readonly action: () => Promise<AccessActionResult>; readonly done: { readonly title: string; readonly body: string } }) => {
       starting();
       startTransition(async () => {
-        const result = await action();
+        const result = await answerOrUnreachable(action());
         if (result.status === API_OUTCOME.Ok) {
           report({ region: head, ...successNotice({ copy: done }) });
           closePanel();
