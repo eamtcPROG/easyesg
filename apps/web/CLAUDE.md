@@ -1059,9 +1059,12 @@ conditional render, which is how it ends up half-suppressed on one screen.
   §12.5.6's task-311 row), and a lint rule refuses one that does not. With no connection the call rejects, and a
   rejection inside a transition goes to the nearest error boundary: this app has none, so Next's English page takes the
   place of the form and of everything typed in it. The helper answers `unreachable` instead, which every outcome's reader
-  already words. Three things to know:
+  already words. Four things to know:
   - **Never `router.refresh()` after an `unreachable` answer.** With no connection Next turns it into a page load, which
     loses the page the helper just kept — and a poll that refreshes asks `browserOnline()` (`client/connection/`) first.
+  - **It answers once Next's router has finished with the action**, a turn after the action itself, so a dialogue may be
+    closed by its address on the next line. An address moved while the router is still applying the action's page can lose
+    that page (Next 16.3.0): the save stands, the notice says so, and the screen shows what was there before it.
   - **An action that answers nothing** — a redirect, or a revalidation — goes behind `OneButtonForm` (`src/shared/`), or
     `usePressedAction` where the control is not a button of its own.
   - **A test's stand-in for a redirect carries Next's digest** (`NEXT_REDIRECT;push;/…;307;`). A bare

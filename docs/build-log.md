@@ -43173,3 +43173,22 @@ said and then sent. `pnpm lint`, `pnpm typecheck`, `pnpm eslint:prove` and `pnpm
 in a browser at 1280 and 390 pixels. **Not run**: the console's browser project, the api's suites and `packages/ui`'s, none of
 which this change reaches, and `gates:clean` with the three review agents, which are the Stage's.
 
+**The release's checks found what this task had broken, the same day.** Three browser tests failed over two runs of one
+commit, a different set in each: a firm's access revoked, a monitor's request declined, a report asked for. Each showed the
+success message over the page from before the save.
+
+- **The cause was two microtasks.** The helper is an async function around the call, so its caller went on two steps later
+  than it used to, and what these callers do next is close their dialogue with `history.pushState`. Next 16.3.0 drops an
+  action's page when the address moves before it is applied, and owes a refresh for it. Where the action settles while the
+  move is itself being applied, the refresh is started first and the old page is set after it, so the refresh is lost.
+- **Measured on the build that ships**, saving one firm's access over and over with Next's queue logged in the browser: 3 of
+  17 saves kept the old page for good, each with that order and none without it. With the helper taken out of the same build,
+  none of 131. With the helper waiting until the router has finished, none of 133, 53 of them on a slowed processor.
+- **Why it was not seen here.** The order changes from one save to the next, so the suite can pass, and it had. And a role
+  changed on S-16 met the same order 36 times and came right each time, because that view refreshed itself once more.
+- **What was searched.** Every `history.pushState` under `apps/web/src`: three, S-16's, S-46's and S-47's, all behind this
+  helper. A move by the router itself does not have the fault, by its code: there
+  the state is set before the refresh.
+- **What ran.** The tenant browser suite on the build that ships, 355 and then 120, none retried, and the three that had failed
+  five times more each. The web unit suite, 3,439 of 3,442: the three were in `use-scope-change.spec.tsx`, whose helper let
+  one microtask pass where the answer takes a turn now; corrected, that file passes, and the suite was not run whole again.

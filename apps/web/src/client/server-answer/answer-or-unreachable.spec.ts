@@ -23,6 +23,21 @@ describe('the answer of a Server Action, or that none arrived (task 311)', () =>
     await expect(answerOrUnreachable(Promise.resolve(answer))).resolves.toBe(answer);
   });
 
+  it('comes only once the router has finished with it, so an address moved next cannot undo what was saved', async () => {
+    const answer = { status: API_OUTCOME.Ok, value: 'kept', messages: [] } as const;
+    const given = Promise.resolve(answer);
+    let routerFinished = false;
+    // Next applies the page an action sent in microtasks that follow the answer; how many is not a contract.
+    void given.then(async () => {
+      for (let step = 0; step < 50; step += 1) await Promise.resolve();
+      routerFinished = true;
+    });
+
+    await answerOrUnreachable(given);
+
+    expect(routerFinished).toBe(true);
+  });
+
   it('is unreachable where the browser had no connection', async () => {
     const refused = Promise.reject(new TypeError('Failed to fetch'));
 

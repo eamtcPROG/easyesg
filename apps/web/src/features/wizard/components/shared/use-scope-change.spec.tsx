@@ -50,12 +50,17 @@ function StandingFailure({ children }: { readonly children: ReactNode }) {
   return children;
 }
 
-/** Does one thing and lets what it started settle — the action's answer, and the transition around it. */
-const settling = (work: () => void) =>
-  act(async () => {
+/**
+ * Does one thing and lets what it started settle — the action's answer, and the transition around it. A turn of the
+ * clock after the send, since an answer is handed over a turn after it comes (`answerOrUnreachable`).
+ */
+const settling = async (work: () => void) => {
+  await act(async () => {
     work();
     await Promise.resolve();
   });
+  await act(() => new Promise<void>((resolve) => setTimeout(resolve)));
+};
 
 const drawn = vi.fn();
 const adding = (wrapper?: ComponentType<{ readonly children: ReactNode }>) =>
