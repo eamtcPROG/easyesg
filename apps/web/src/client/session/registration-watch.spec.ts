@@ -107,6 +107,35 @@ describe('watchRegistration', () => {
     expect(ask).toHaveBeenCalledTimes(3);
   });
 
+  it('asks again after a request nothing answered, once that request is given up', async () => {
+    const limit = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(limit.signal);
+    const stalled = vi.fn(
+      (_path: string, init: RequestInit) =>
+        new Promise<Response>((_, reject) => {
+          init.signal?.addEventListener('abort', () => reject(new DOMException('timed out', 'TimeoutError')));
+        }),
+    );
+    const send = stalled as unknown as typeof fetch;
+    const stop = watchRegistration({
+      email: EMAIL,
+      onSignedIn: vi.fn(),
+      ask: ({ email }) => askRegistrationStanding({ email, fetch: send }),
+    });
+
+    // Coming back to the tab adds no second question while the first may still be answered.
+    await vi.advanceTimersByTimeAsync(POLL_INTERVAL.ADDRESS_CONFIRMATION * 3);
+    show('hidden');
+    show('visible');
+    expect(stalled).toHaveBeenCalledTimes(1);
+    expect(timeout).toHaveBeenCalledExactlyOnceWith(40_000);
+
+    limit.abort();
+    await vi.advanceTimersByTimeAsync(POLL_INTERVAL.ADDRESS_CONFIRMATION * 2);
+    expect(stalled).toHaveBeenCalledTimes(2);
+    stop();
+  });
+
   it('ends with the page: nothing asked, and an answer on its way moves nobody', async () => {
     let answer: (value: typeof SIGNED_IN) => void = () => undefined;
     const ask = vi.fn(() => new Promise<typeof SIGNED_IN>((resolve) => (answer = resolve)));
@@ -137,6 +166,7 @@ describe('askRegistrationStanding', () => {
       body: JSON.stringify({ email: EMAIL }),
       credentials: 'same-origin',
       cache: 'no-store',
+      signal: expect.any(AbortSignal) as AbortSignal,
     });
   });
 

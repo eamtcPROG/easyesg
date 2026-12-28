@@ -43013,6 +43013,16 @@ question asked until it is answered once; and a throttle on the exchange, which 
 screens its walk visits after that one were not measured. **Not run**: `gates:clean` and the review agents, which are the
 Stage's; `image:check`, which CI runs. The waiting page has not been tried with a real mailbox and a real phone.
 
+**From the release's review, the same day.** The waiting page keeps one question open at a time, and nothing limited how
+long one could stay open: a request the network left hanging was the last it asked, and coming back to the tab asked
+nothing. It is given up after 40 s now and the page asks again. **Not the five seconds the review proposed**: the answer
+that signs the browser in carries its cookies, and the web tier may take three api calls of ten seconds each to give it,
+so a shorter limit could drop them with the grant already spent. The other reads the browser makes set no limit either,
+none of them new here; they were left. Three more findings were checked and declined: two exports no file imports, and a
+carousel whose slides would share a stop, which at 320, 390 and 720 px they do not. **What ran for it**: eslint over the
+two files, the web typecheck, `docs:check` and the web unit suite; the browser suite and the rest are the pull request's
+own run, which the merge waits for.
+
 ## Task 309 — A window wider than the drawings is used · 2026-12-28
 
 The project owner sent three pictures of staging in a window 1,880 px wide: *"I observed some problems with spacing I want
