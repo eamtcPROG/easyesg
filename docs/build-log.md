@@ -43214,7 +43214,7 @@ sentence of its own: no year is open for a new report, and an Organization Admin
 - **The year list holds seven years where the drawing shows six.** The list is S-14's, the owner's range of 30 Sep 2026
   as `fiscalYearChoices` has read it since: the current year, the five before it and the next. The drawing stopped a
   year short, so 2021 stands alone on a second row at 1440 px. Taking it away here would make the two screens that open a
-  year disagree about which exist. **Put to the owner at the close.**
+  year disagree about which exist. Put to the owner at the close, who kept the seven.
 - **S-05's *Filing deadline* card is not beside the first-report card.** Task 255 leaves it out where there is no period
   yet, and the drawing put it there by mistake.
 - **The two-step verification notice is amber**, as it already was. The drawing had it blue.
