@@ -13,6 +13,10 @@ import {
   REPORT_STATUS,
 } from '../src/modules/core/disclosure/models/report.model';
 import { DISCLOSURE_STATE } from '../src/modules/core/disclosure/models/disclosure-value.model';
+import {
+  REPORTING_ENTITY_STORE,
+  type ReportingEntityStore,
+} from '../src/modules/core/entity/interfaces/reporting-entity-store.interface';
 import { DisclosureModule } from '../src/modules/core/disclosure/disclosure.module';
 import { ReportAlreadyExistsError } from '../src/modules/core/disclosure/errors/report.errors';
 import { REPORT_STORE, type ReportStore } from '../src/modules/core/disclosure/interfaces/report-store.interface';
@@ -805,6 +809,143 @@ describe('reports (UC-17, UC-18)', () => {
       const record = objectOf((await http().get(`/api/v1/reports/${id}`).set(editor.authorization).expect(200)).body);
 
       expect(record).not.toHaveProperty('resumeModule');
+    });
+  });
+
+  /**
+   * FR-17 behaviour 11 (task 314; §12.5.6's task-314 row): what the company's record lacks, given with its report. Each
+   * case founds an entity of its own with a name alone, because the shared one lacks nothing.
+   */
+  describe('the entity’s missing details given with its report (FR-17 AC-14 … AC-17)', () => {
+    interface EntityBody {
+      id: string;
+      idno: string | null;
+      legalForm: string | null;
+      naceCodes: string[];
+    }
+
+    // An activity both revisions of the classifier hold, sent without one, so it is admitted on either side of 1 January 2027.
+    const DETAILS = { idno: '1003600158022', legalForm: 'srl', naceCodes: ['10.71'] };
+    const HELD = { ...DETAILS, naceCodes: [expect.stringMatching(/^2(\.1)?:10\.71$/)] };
+
+    const bareEntity = async (): Promise<string> =>
+      (
+        (await http().post('/api/v1/entities').set(admin.authorization).send({ name: 'Brutăria nouă' }).expect(201))
+          .body as { object: EntityBody }
+      ).object.id;
+
+    const entity = async (id: string): Promise<EntityBody> =>
+      ((await http().get(`/api/v1/entities/${id}`).set(admin.authorization).expect(200)).body as { object: EntityBody })
+        .object;
+
+    const periodsOf = async (id: string): Promise<unknown[]> =>
+      (
+        (await http().get('/api/v1/periods').query({ reportingEntityId: id }).set(admin.authorization).expect(200))
+          .body as { objects: unknown[] }
+      ).objects;
+
+    const withDetails = (input: { id: string; account?: SignedInAccount; entityDetails?: unknown; over?: object }) =>
+      http()
+        .post('/api/v1/reports')
+        .set((input.account ?? admin).authorization)
+        .send({
+          periodToOpen: {
+            reportingEntityId: input.id,
+            fiscalYear: 2026,
+            periodStart: { date: '2026-01-01', timezone: CHISINAU },
+            periodEnd: { date: '2026-12-31', timezone: CHISINAU },
+            ...input.over,
+          },
+          entityDetails: input.entityDetails ?? DETAILS,
+        });
+
+    it('AC-14: keeps them on the record, and B1 opens with the legal form and the activities', async () => {
+      const id = await bareEntity();
+
+      const report = objectOf((await withDetails({ id }).expect(201)).body);
+
+      expect(await entity(id)).toMatchObject(HELD);
+      const step = (
+        (await http().get(`/api/v1/reports/${report.id}/modules/B1`).set(editor.authorization).expect(200)).body as {
+          object: { fields: { elementKey: string; defaultValue: { valueText: string | null } | null }[] };
+        }
+      ).object;
+      const given = (elementKey: string) =>
+        step.fields.find((field) => field.elementKey === elementKey)?.defaultValue?.valueText;
+      expect(given('UndertakingsLegalForm')).toBe('vsme:PrivateLimitedLiabilityUndertakingMember');
+      expect(given('NaceSectorClassificationCodes')).toBe('nace:NACE_C1071');
+    });
+
+    it.each([
+      ['a detail', { entityDetails: { ...DETAILS, idno: '1003600158023' } }, 400, 'identifier-check-digits'],
+      ['the year', { over: { periodEnd: { date: '2025-12-31', timezone: CHISINAU } } }, 400, undefined],
+    ])('AC-15: stores nothing where %s is refused', async (_, over, status, type) => {
+      const id = await bareEntity();
+      const before = await entity(id);
+
+      const refused = await withDetails({ id, ...over }).expect(status);
+
+      if (type !== undefined) expect(problemOf(refused.body)).toBe(`${PROBLEM_BASE_URI}/${type}`);
+      expect(await entity(id)).toEqual(before);
+      expect(await periodsOf(id)).toEqual([]);
+    });
+
+    /** The record really is written before the report is refused: the spy reads it on the request's own transaction. */
+    it('AC-15: stores nothing where the report is refused after the record was written', async () => {
+      const id = await bareEntity();
+      const before = await entity(id);
+      const store = app.select(DisclosureModule).get<ReportStore>(REPORT_STORE);
+      const entities = app.select(DisclosureModule).get<ReportingEntityStore>(REPORTING_ENTITY_STORE);
+      let writtenBefore: string | null | undefined;
+      const refusal = jest.spyOn(store, 'create').mockImplementationOnce(async () => {
+        writtenBefore = (await entities.findEntity(id))?.idno;
+        throw new ReportAlreadyExistsError();
+      });
+
+      try {
+        await withDetails({ id }).expect(409);
+      } finally {
+        refusal.mockRestore();
+      }
+
+      expect(writtenBefore).toBe(DETAILS.idno);
+      expect(await entity(id)).toEqual(before);
+      expect(await periodsOf(id)).toEqual([]);
+    });
+
+    it('AC-16: keeps what the record gained meanwhile, and creates the report', async () => {
+      const id = await bareEntity();
+      await http().patch(`/api/v1/entities/${id}`).set(admin.authorization).send({ legalForm: 'sa' }).expect(200);
+
+      await withDetails({ id }).expect(201);
+
+      expect(await entity(id)).toMatchObject({ ...HELD, legalForm: 'sa' });
+    });
+
+    it('AC-17: refuses them to an editor, storing nothing, in a year already open', async () => {
+      const id = await bareEntity();
+      const before = await entity(id);
+      const opened = await http()
+        .post('/api/v1/periods')
+        .set(admin.authorization)
+        .send({
+          reportingEntityId: id,
+          fiscalYear: 2026,
+          periodStart: { date: '2026-01-01', timezone: CHISINAU },
+          periodEnd: { date: '2026-12-31', timezone: CHISINAU },
+        })
+        .expect(201);
+      const reportingPeriodId = (opened.body as { object: { id: string } }).object.id;
+
+      const refused = await http()
+        .post('/api/v1/reports')
+        .set(editor.authorization)
+        .send({ reportingPeriodId, entityDetails: DETAILS })
+        .expect(403);
+
+      expect(problemOf(refused.body)).toBe(`${PROBLEM_BASE_URI}/insufficient-role`);
+      expect(await entity(id)).toEqual(before);
+      expect(await periodsOf(id)).toMatchObject([{ report: null }]);
     });
   });
 });

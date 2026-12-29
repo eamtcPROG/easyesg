@@ -71,3 +71,6 @@ export const REPORT_EXPORT_PATH = '/[locale]/(app)/(wizard)/reports/[reportId]/e
  * S-33's toggle and S-32's *Saved* (task 235).
  */
 export const HELP_LAYOUT_PATH = '/[locale]/(help)';
+
+/** S-13's list and record: an entity's own writes, and a first report that brought what its record lacked (task 314). */
+export const ENTITIES_PATH = '/[locale]/(app)/(workspace)/entities';

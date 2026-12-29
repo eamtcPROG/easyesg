@@ -26,7 +26,15 @@ import {
   type ReportingEntityStore,
 } from '@api/modules/core/entity/interfaces/reporting-entity-store.interface';
 import { ORGANIZATION_STORE, type OrganizationStore } from '@api/modules/core/organization/interfaces/organization-store.interface';
-import { ORGANIZATION_VOCABULARY } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
+import { ManageReportingEntity } from '@api/modules/core/entity/use-cases/manage-reporting-entity.use-case';
+import {
+  ORGANIZATION_VOCABULARY,
+  type OrganizationVocabulary,
+} from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
+import {
+  ENTITY_SNAPSHOT_REFRESH,
+  type EntitySnapshotRefresh,
+} from '@api/modules/core/period/interfaces/entity-snapshot-refresh.interface';
 import { OrganizationModule } from '@api/modules/core/organization/organization.module';
 import { OpenReportingPeriod } from '@api/modules/core/period/use-cases/open-reporting-period.use-case';
 import { LocalizationModule } from '@api/modules/platform/localization/localization.module';
@@ -398,11 +406,30 @@ const httpProviders: Provider[] = [
       organizations: OrganizationStore,
     ) => new OpenReportingPeriod(periods, entities, taxonomy, now, organizations),
   },
+  // Task 314: a report may bring what its entity's record lacks, saved by the use case `PATCH /entities/{id}` runs — built
+  // here as `EntityModule` builds it, which exports nothing.
+  { provide: ENTITY_SNAPSHOT_REFRESH, useClass: ReportingPeriodStoreRepository },
+  {
+    provide: ManageReportingEntity,
+    inject: [REPORTING_ENTITY_STORE, ORGANIZATION_STORE, ORGANIZATION_VOCABULARY, ENTITY_SNAPSHOT_REFRESH, CLOCK],
+    useFactory: (
+      entities: ReportingEntityStore,
+      organizations: OrganizationStore,
+      vocabulary: OrganizationVocabulary,
+      snapshots: EntitySnapshotRefresh,
+      now: Clock,
+    ) => new ManageReportingEntity(entities, organizations, vocabulary, snapshots, now),
+  },
   {
     provide: CreateReport,
-    inject: [REPORT_STORE, REPORTING_PERIOD_STORE, CLOCK, OpenReportingPeriod],
-    useFactory: (reports: ReportStore, periods: ReportingPeriodStore, now: Clock, opening: OpenReportingPeriod) =>
-      new CreateReport(reports, periods, now, opening),
+    inject: [REPORT_STORE, REPORTING_PERIOD_STORE, CLOCK, OpenReportingPeriod, ManageReportingEntity],
+    useFactory: (
+      reports: ReportStore,
+      periods: ReportingPeriodStore,
+      now: Clock,
+      opening: OpenReportingPeriod,
+      entities: ManageReportingEntity,
+    ) => new CreateReport(reports, periods, now, opening, entities),
   },
   // UC-192's scope change (task 78.3), and B1's stored basis with it — on the request's transaction, as every store is.
   {

@@ -1456,6 +1456,10 @@
           "noneAction": "Add an entity",
           "missing": "First choose the company the report is for."
         },
+        "details": {
+          "title": "Company details (optional)",
+          "hint": "We keep them on the company’s record, and the report takes them from there. If you don’t have them to hand, go on without them."
+        },
         "year": {
           "title": "Year",
           "hint": "The year the figures are for, not the year you send the report.",

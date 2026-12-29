@@ -43278,3 +43278,49 @@ two pixels; it is recorded here and left for a change to the console.
 
 **Not run**: `migrations:check`, no schema having changed; `image:check`, `facade:check` and the `*:prove` gates, which CI
 runs on the push; and `gates:clean` with the three review agents, which are the Stage's.
+
+## Task 314 — A company's missing details given with its report · 2026-12-29
+
+The owner's other finding of the same day: what a report needs of the company sent the reader from inside the report to the
+company's page. They asked for it where the report starts, as task 312 did with the year. The rules are `architecture.md`
+§12.5.6's task-314 row, FR-17 behaviour 11 and `design_spec.md` S-39; what follows is what they do not say.
+
+**What was found.**
+
+- **A company is founded with a name alone**, so a first report opened on three gaps by construction: B1's legal form and
+  activities, which can be answered there, and the IDNO, which no step holds and whose finding leads out to S-13.
+- **The order of the two writes is not what fills B1.** The first draft said the details must be written before the year is
+  opened or its snapshot would miss them. With the two swapped, every case over the database still passed: an entity's save
+  takes the snapshot again for any open period whose report holds nothing of the record (task 180.2). The order stands for another
+  reason — an entity is held before its periods everywhere (task 304) — and the comments, the contract's description, the
+  row and FR-21 were corrected to say that one. The unit case that holds the order is named for it.
+- **B1 says neither fact as S-39 does.** The legal form is EFRAG's member, without *(SRL)*, and an activity is named and
+  its code never shown (task 290). Both suites first looked for S-39's words and failed on a step that was right.
+
+**Declined.** Asking for the sites there too: B1 finds them by address and places them on a map. Saving the company by a
+request of its own before the report's: a refused report would leave a changed record. Reading what the details are chosen
+from beside the screen's first reads: most openings of S-39 ask for none of it, so it waits to learn that a company lacks one.
+
+**What was searched.** Every other path that creates a report — there is one, `POST /reports` — and every place the web
+revalidates a company's record, since the report's action now changes it: the pattern moved to `lib/revalidate-paths.ts`,
+two actions sharing it.
+
+**What was proven to bite.** Undone one at a time, each turned its own cases red: the Administrator's role over the details
+(two), a detail the record holds left as it is (three), and the order of the two writes (its unit case alone, as above).
+
+**What ran.** The unit suites whole: `apps/api` 4,139, `apps/web` 3,576, `apps/admin` 848. `pnpm e2e` whole, in its two passes: 3,630
+passed and one failed, the next paragraph's. `pnpm e2e:worker`, 40. The browser suite on every project, on the build that
+ships: 557 passed and one failed, the paragraph after it. `lint`, `typecheck`, `openapi:check`, `events:check`,
+`routes:check`, `boundaries` and `docs:check`.
+
+**The api failure is the test stack's.** `location.e2e-spec.ts`'s first search was answered 503. The address search was
+restarted by itself to see: its first search took 1.7 s on an idle host and the next two 0.3 s, against a deadline of two
+seconds, so on a loaded host the first search after a start can pass it. The stack calls the container healthy before it has
+answered one. The file run again alone passed, 9. Nothing of `core/location` is in this change, and it is left as found.
+
+**The browser failure is the console's again**: A-07's log, 3 px at 1024 px, as task 313's entry says and for its reason. It
+passes on a fresh test stack, run again here with the `support-access` journeys, and nothing of `apps/admin` or
+`packages/ui` is in this change.
+
+**Not run**: `migrations:check`, no schema having changed; `image:check`, `facade:check` and the `*:prove` gates, which CI
+runs on the push; and `gates:clean` with the three review agents, which are the Stage's.

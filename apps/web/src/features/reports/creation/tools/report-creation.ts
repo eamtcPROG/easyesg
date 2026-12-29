@@ -1,4 +1,5 @@
 import { ENTITY_STATUS, type ReportingEntity } from '@easyesg/contracts';
+import { missingDetails, type CompanyDetail } from './company-details';
 
 /**
  * The two choices S-39 keeps in its address (UX-4): the company and the year (task 312), read from it when the screen
@@ -37,10 +38,11 @@ export const creationQuery = ({ entityId, year }: CreationChoice): string => {
   return query.toString();
 };
 
-/** A company the screen offers to start a report for — the two fields its list draws. */
+/** A company the screen offers to start a report for: the two fields its list draws, and what its record lacks (task 314). */
 export interface OfferedEntity {
   readonly id: string;
   readonly name: string;
+  readonly missing: readonly CompanyDetail[];
 }
 
 /**
@@ -51,4 +53,4 @@ export interface OfferedEntity {
 export const offeredEntities = (entities: readonly ReportingEntity[]): readonly OfferedEntity[] =>
   entities
     .filter((entity) => entity.status === ENTITY_STATUS.ACTIVE)
-    .map((entity) => ({ id: entity.id, name: entity.name }));
+    .map((entity) => ({ id: entity.id, name: entity.name, missing: missingDetails(entity) }));

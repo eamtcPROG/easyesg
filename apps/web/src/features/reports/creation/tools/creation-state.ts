@@ -1,6 +1,7 @@
 import type { ReportingPeriodValue } from '@easyesg/ui';
 import type { ApiOutcome } from '@/lib/api-outcome';
 import { FIELD_PROBLEM, refusedFields, withCalendarYearDates } from '@/lib/period-fields';
+import { NO_DETAILS, type CompanyDetails } from './company-details';
 import type { CreationChoice } from './report-creation';
 
 /**
@@ -12,6 +13,8 @@ import type { CreationChoice } from './report-creation';
  */
 export interface CreationState {
   readonly entityId?: string;
+  /** What the company's record lacks, as given so far (task 314): the company's, so a year leaves them and another company empties them. */
+  readonly details: CompanyDetails;
   /** S-14's four values, the year among them, so one set of rules marks both screens' fields. */
   readonly period: ReportingPeriodValue;
   /** The dates are being edited: two fields in the place of the sentence. */
@@ -33,6 +36,7 @@ const calendarYear = (year: number | undefined): ReportingPeriodValue =>
 /** The form as it opens, given what the address asked for and the screen could keep (`honouredChoice`). */
 export const initialCreation = ({ entityId, year }: CreationChoice): CreationState => ({
   entityId,
+  details: NO_DETAILS,
   period: calendarYear(year),
   changingDates: false,
   checked: false,
@@ -47,6 +51,7 @@ export const choiceOf = ({ entityId, period }: CreationState): CreationChoice =>
 
 export const CREATION_EVENT = {
   ENTITY_CHOSEN: 'entity_chosen',
+  DETAILS_EDITED: 'details_edited',
   YEAR_CHOSEN: 'year_chosen',
   DATES_REQUESTED: 'dates_requested',
   PERIOD_EDITED: 'period_edited',
@@ -58,6 +63,7 @@ export const CREATION_EVENT = {
 export type CreationEvent =
   /** The choice is what the new company leaves standing: its year is dropped where that company cannot take it. */
   | { readonly type: typeof CREATION_EVENT.ENTITY_CHOSEN; readonly choice: CreationChoice }
+  | { readonly type: typeof CREATION_EVENT.DETAILS_EDITED; readonly patch: Partial<CompanyDetails> }
   | { readonly type: typeof CREATION_EVENT.YEAR_CHOSEN; readonly year: number }
   | { readonly type: typeof CREATION_EVENT.DATES_REQUESTED }
   | { readonly type: typeof CREATION_EVENT.PERIOD_EDITED; readonly patch: Partial<Omit<ReportingPeriodValue, 'fiscalYear'>> }
@@ -75,10 +81,12 @@ export function creationReducer(state: CreationState, event: CreationEvent): Cre
       const { entityId, year } = event.choice;
       // The same year under another company keeps what was typed for it.
       const kept = year !== undefined && year === choiceOf(state).year;
-      return { ...(kept ? state : initialCreation({ year })), entityId, checked: false, refusal: null };
+      return { ...(kept ? state : initialCreation({ year })), entityId, details: NO_DETAILS, checked: false, refusal: null };
     }
+    case CREATION_EVENT.DETAILS_EDITED:
+      return { ...state, details: { ...state.details, ...event.patch } };
     case CREATION_EVENT.YEAR_CHOSEN:
-      return initialCreation({ entityId: state.entityId, year: event.year });
+      return { ...initialCreation({ entityId: state.entityId, year: event.year }), details: state.details };
     case CREATION_EVENT.DATES_REQUESTED:
       return { ...state, changingDates: true };
     case CREATION_EVENT.PERIOD_EDITED:

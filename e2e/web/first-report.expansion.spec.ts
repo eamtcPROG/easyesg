@@ -64,10 +64,16 @@ test('S-39 tolerates +40% and the longest names at every width', async ({ page }
   const company = page.getByRole('radio', { name: new RegExp(`^${NAME}`, 'u') });
   await untilHydrated(company);
   await company.check();
+  // What the company's record lacks, in the order the page asks it (task 314).
+  const idno = page.getByLabel(exactlyPadded('IDNO'));
+  await idno.fill('1003600158023');
   await page.getByRole('radio', { name: '2026', exact: true }).check();
   await page.getByRole('button', { name: exactlyPadded('Modificați perioada') }).click();
   // An error under the narrowest pair of fields as well.
   await page.getByLabel(exactlyPadded('Ultima zi a perioadei')).fill('2025-01-01');
+  // The press names the mistyped IDNO, the longest of the errors here, under a field half the card wide.
+  await page.getByRole('button', { name: exactlyPadded('Creați raportul') }).click();
+  await expect(idno).toHaveAttribute('aria-invalid', 'true');
 
   for (const frame of FRAMES) {
     await page.setViewportSize(frame);

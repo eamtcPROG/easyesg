@@ -5,13 +5,14 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MEMBERSHIP_ROLE, PROBLEM_TYPE, type AccountMembership } from '@easyesg/contracts';
+import { MEMBERSHIP_ROLE, PROBLEM_TYPE, type AccountMembership, type NaceCodeMatch } from '@easyesg/contracts';
 import { readPeriodVersions } from '@/client/period-versions/read-period-versions';
 import { formats } from '@/i18n/formats';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { reporterTimezone } from '@/lib/legal-date';
 import ro from '@/messages/ro.json';
 import { createReportAction } from '../../actions/actions';
+import { COMPANY_DETAIL, type CompanyDetailOffers } from '../../tools/company-details';
 import type { YearPeriod } from '../../tools/offered-years';
 import { NewReportForm } from './new-report-form';
 
@@ -21,6 +22,8 @@ import { NewReportForm } from './new-report-form';
  */
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('../../actions/actions', () => ({ createReportAction: vi.fn() }));
+// The activity picker's search, a Server Action no case here reaches: the picker opens on what it was handed.
+vi.mock('@/features/entities/actions/actions', () => ({ searchActivityCodesAction: vi.fn() }));
 vi.mock('@/client/period-versions/read-period-versions', () => ({ readPeriodVersions: vi.fn() }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
@@ -33,11 +36,21 @@ vi.mock('@/i18n/navigation', () => ({
 
 const T = ro.organization.reports.create;
 const PERIOD_WORDS = ro.organization.periods.record;
-const LINA = { id: 'e1', name: 'Brutăria Lina SRL' };
+const LINA = { id: 'e1', name: 'Brutăria Lina SRL', missing: [] };
+/** The same company as it is founded: with a name alone (task 314). */
+const BARE = { ...LINA, missing: Object.values(COMPANY_DETAIL) };
+const OFFERS: CompanyDetailOffers = {
+  legalForms: [
+    { value: 'srl', label: 'Societate cu răspundere limitată' },
+    { value: 'sa', label: 'Societate pe acțiuni' },
+  ],
+  suggestions: [{ key: '2:10.71', code: '10.71', label: 'Fabricarea pâinii' } as NaceCodeMatch],
+};
 /** A name as a Moldovan register prints one, longer than its card. */
 const LONG = {
   id: 'e2',
   name: 'Întreprinderea cu Capital Străin „Lina Logistică și Depozitare Nord” Societate cu Răspundere Limitată',
+  missing: [],
 };
 
 const day = (date: string) => ({ date, timezone: reporterTimezone() });
@@ -69,6 +82,7 @@ const form = (props: Partial<Props> = {}) => (
         periods={[]}
         membership={ADMINISTRATOR}
         currentYear={2026}
+        offers={null}
         asked={{}}
         {...props}
       />
@@ -124,6 +138,73 @@ describe('S-39 · the company', () => {
   it('offers the way to add one where there is none', () => {
     render(form({ entities: [] }));
     expect(within(company()).getByRole('link', { name: T.entity.noneAction })).toBeInTheDocument();
+  });
+});
+
+describe('S-39 · the company’s missing details (task 314)', () => {
+  const ENTITY_WORDS = ro.organization.entities.record.identity;
+  const details = () => screen.queryByRole('region', { name: T.details.title });
+  const idno = () => screen.getByLabelText(ENTITY_WORDS.idno);
+  const bare = (props: Partial<Props> = {}) => form({ entities: [BARE], offers: OFFERS, ...props });
+
+  it('are asked of an administrator only where the company lacks one', () => {
+    const { rerender } = render(bare());
+    expect(details()).toBeInTheDocument();
+    expect(idno()).toHaveValue('');
+
+    rerender(bare({ entities: [LINA] }));
+    expect(details()).toBeNull();
+    rerender(bare({ offers: null }));
+    expect(details()).toBeNull();
+  });
+
+  it('are not asked before the company is', () => {
+    render(bare({ entities: [BARE, LONG] }));
+    expect(details()).toBeNull();
+  });
+
+  it('travel with the report, those given alone', async () => {
+    const user = userEvent.setup();
+    vi.mocked(createReportAction).mockResolvedValue({ status: API_OUTCOME.Unreachable });
+    render(bare());
+
+    await user.type(idno(), '1003600158022');
+    await user.click(year('2026'));
+    await user.click(submit());
+
+    await waitFor(() => expect(createReportAction).toHaveBeenCalledTimes(1));
+    const sent = vi.mocked(createReportAction).mock.calls[0]?.[0];
+    expect(sent?.entityDetails).toEqual({ idno: '1003600158022' });
+    expect(sent?.periodToOpen?.fiscalYear).toBe(2026);
+  });
+
+  it('hold nobody up: a report starts with none given', async () => {
+    const user = userEvent.setup();
+    vi.mocked(createReportAction).mockResolvedValue({ status: API_OUTCOME.Unreachable });
+    render(bare());
+
+    await user.click(year('2026'));
+    await user.click(submit());
+
+    await waitFor(() => expect(createReportAction).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(createReportAction).mock.calls[0]?.[0]).not.toHaveProperty('entityDetails');
+  });
+
+  it('send the reader to a mistyped IDNO, said at the field until it holds', async () => {
+    const user = userEvent.setup();
+    render(bare());
+
+    await user.click(year('2026'));
+    await user.type(idno(), '1003600158023');
+    expect(screen.queryByText(ENTITY_WORDS.idnoCheckDigits)).toBeNull();
+    await user.click(submit());
+
+    expect(screen.getByText(ENTITY_WORDS.idnoCheckDigits)).toBeInTheDocument();
+    expect(idno()).toHaveFocus();
+    expect(createReportAction).not.toHaveBeenCalled();
+
+    await user.type(idno(), '{Backspace}2');
+    expect(screen.queryByText(ENTITY_WORDS.idnoCheckDigits)).toBeNull();
   });
 });
 

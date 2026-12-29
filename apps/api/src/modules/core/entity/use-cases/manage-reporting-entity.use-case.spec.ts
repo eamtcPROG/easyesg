@@ -584,4 +584,49 @@ describe('ManageReportingEntity', () => {
       useCase.update({ entityId: '00000000-0000-0000-0000-00000000ffff', patch: {} }),
     ).rejects.toBeInstanceOf(EntityNotFoundError);
   });
+
+  /** FR-17 behaviour 11 (task 314): what a report brings for an entity, saved by the rules an edit meets. */
+  describe('details given with a report', () => {
+    const ENTITY = '00000000-0000-0000-0000-0000000000b1';
+    const bare = () => anEntity({ id: ENTITY, idno: null, legalForm: null, naceCodes: [] });
+
+    it('saves what the record lacks, and carries it into the periods as an edit does', async () => {
+      const { useCase, store, snapshots } = build([bare()]);
+
+      await useCase.fill({ entityId: ENTITY, details: { idno: '1003600158022', legalForm: 'srl', naceCodes: ['10.11'] } });
+
+      expect(store.all[0]).toMatchObject({ idno: '1003600158022', legalForm: 'srl', naceCodes: ['2:10.11'] });
+      expect(snapshots.calls).toEqual([{ reportingEntityId: ENTITY, at }]);
+    });
+
+    it('leaves what the record holds, writing nothing where it holds them all', async () => {
+      const held = anEntity({ id: ENTITY, idno: '1003600158022', legalForm: 'srl', naceCodes: ['2:10.71'] });
+      const { useCase, store, snapshots } = build([held]);
+
+      await useCase.fill({ entityId: ENTITY, details: { idno: '1', legalForm: 'sa', naceCodes: ['11.02'] } });
+
+      expect(store.all[0]).toEqual(held);
+      expect(snapshots.calls).toEqual([]);
+    });
+
+    it('refuses what an edit refuses', async () => {
+      const { useCase, store } = build([bare()]);
+
+      await expect(useCase.fill({ entityId: ENTITY, details: { idno: '1003600158023' } })).rejects.toBeInstanceOf(
+        IdnoCheckDigitsError,
+      );
+      await expect(useCase.fill({ entityId: ENTITY, details: { legalForm: 'gmbh' } })).rejects.toBeInstanceOf(
+        LegalFormUnknownError,
+      );
+      expect(store.all[0]).toEqual(bare());
+    });
+
+    it('refuses an entity that is not there', async () => {
+      const { useCase } = build([]);
+
+      await expect(useCase.fill({ entityId: ENTITY, details: { legalForm: 'srl' } })).rejects.toBeInstanceOf(
+        EntityNotFoundError,
+      );
+    });
+  });
 });

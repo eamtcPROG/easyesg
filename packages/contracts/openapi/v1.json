@@ -3396,7 +3396,7 @@
         ]
       },
       "post": {
-        "description": "Exactly one of a period already open and the year to open. A year is opened by the rules of POST /periods and in the same transaction, so a refusal of either half stores neither. The template and taxonomy versions are copied from the period, which pinned them when it was opened (FR-66, DR-4) — neither is a field on this request, deliberately. A period carries at most one report.",
+        "description": "Exactly one of a period already open and the year to open. A year is opened by the rules of POST /periods and in the same transaction, so a refusal of either half stores neither. What the entity’s record lacks may come with it, saved in that transaction too (FR-17). The template and taxonomy versions are copied from the period, which pinned them when it was opened (FR-66, DR-4) — neither is a field on this request, deliberately. A period carries at most one report.",
         "operationId": "ReportsController_create",
         "parameters": [],
         "requestBody": {
@@ -3432,10 +3432,10 @@
             }
           },
           "400": {
-            "description": "Both a period and a year to open came, or neither (problem type validation-failed), or the year’s dates do not describe a period."
+            "description": "Both a period and a year to open came, or neither (problem type validation-failed), or the year’s dates do not describe a period, or a detail given for the entity is not one its record takes (identifier-malformed, identifier-check-digits, legal-form-unknown, nace-code-unknown)."
           },
           "403": {
-            "description": "A year to open was named by a member who is not an Organization Administrator (problem type insufficient-role). Or the organization’s plan does not include reports (problem type entitlement-not-granted).",
+            "description": "A year to open was named, or the entity’s details given, by a member who is not an Organization Administrator (problem type insufficient-role). Or the organization’s plan does not include reports (problem type entitlement-not-granted).",
             "content": {
               "application/problem+json": {}
             }
@@ -20074,6 +20074,33 @@
           "resumeModule"
         ]
       },
+      "ReportEntityDetailsRequestDto": {
+        "type": "object",
+        "properties": {
+          "legalForm": {
+            "type": "string",
+            "nullable": true,
+            "description": "A key from the country’s legal-form vocabulary."
+          },
+          "idno": {
+            "type": "string",
+            "nullable": true,
+            "example": "1003600158022",
+            "description": "FR-16’s primary identifier — Moldova’s thirteen-digit state identification number, the entity’s own (task 175). Both its shape and its check digit — the first twelve digits weighted 7, 3, 1 repeating, the sum modulo 10 — are verified on entry, and the two refuse with different problem types. Null clears it."
+          },
+          "naceCodes": {
+            "example": [
+              "2.1:10.71",
+              "2.1:49.33"
+            ],
+            "description": "Activity codes, each with the revision of the classifier it is from — the `key` GET /entities/nace-codes answers. A code sent without a revision is read as the one in force. Each is admitted against the revision in force for the organization’s country, or because the entity already holds it: a code of an earlier revision stays until it is replaced. Repeats are kept once. An empty array means the entity is not classified yet, which FR-17 permits.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "CreateReportRequestDto": {
         "type": "object",
         "properties": {
@@ -20087,6 +20114,14 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/OpenReportingPeriodRequestDto"
+              }
+            ]
+          },
+          "entityDetails": {
+            "description": "What the reporting entity’s record lacks, saved to it with the report or not at all (FR-17) — by the rules of PATCH /entities/{id}, so the report’s first step opens with them. A detail the record already holds is kept and the one sent is ignored; null and an empty list give nothing, and clear nothing. An Organization Administrator’s alone.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportEntityDetailsRequestDto"
               }
             ]
           },

@@ -34,4 +34,15 @@ describe('creationRequest', () => {
   it.each(['start', 'end'] as const)('asks for nothing without its %s', (field) => {
     expect(creationRequest({ ...asked, period: { ...period, [field]: '' } })).toBeNull();
   });
+
+  it('carries the company’s details beside either, and no member for none', () => {
+    const entityDetails = { legalForm: 'srl' };
+    expect(creationRequest({ ...asked, entityDetails })).toMatchObject({ periodToOpen: {}, entityDetails });
+    expect(creationRequest({ ...asked, open: { id: 'p1' }, entityDetails })).toEqual({
+      reportingPeriodId: 'p1',
+      scope: 'basic',
+      entityDetails,
+    });
+    expect(creationRequest({ ...asked, open: { id: 'p1' } })).not.toHaveProperty('entityDetails');
+  });
 });

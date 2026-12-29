@@ -98,6 +98,7 @@ export class ReportsController {
     description:
       'Exactly one of a period already open and the year to open. A year is opened by the rules of POST /periods and ' +
       'in the same transaction, so a refusal of either half stores neither. ' +
+      'What the entity’s record lacks may come with it, saved in that transaction too (FR-17). ' +
       'The template and taxonomy versions are copied from the period, which pinned them when it ' +
       'was opened (FR-66, DR-4) — neither is a field on this request, deliberately. A period ' +
       'carries at most one report.',
@@ -107,13 +108,15 @@ export class ReportsController {
     status: 400,
     description:
       'Both a period and a year to open came, or neither (problem type validation-failed), or the year’s dates do ' +
-      'not describe a period.',
+      'not describe a period, or a detail given for the entity is not one its record takes (identifier-malformed, ' +
+      'identifier-check-digits, legal-form-unknown, nace-code-unknown).',
   })
   @ApiResponse({ status: 404, description: 'No such reporting period, or entity, in the active organization.' })
   @ApiResponse({
     status: 403,
     description:
-      'A year to open was named by a member who is not an Organization Administrator (problem type insufficient-role). ' +
+      'A year to open was named, or the entity’s details given, by a member who is not an Organization Administrator ' +
+      '(problem type insufficient-role). ' +
       'Or the organization’s plan does not include reports (problem type entitlement-not-granted).',
     content: { 'application/problem+json': {} },
   })
@@ -129,7 +132,11 @@ export class ReportsController {
   async create(@Body() body: CreateReportRequestDto): Promise<ReportResponseDto> {
     // Passed through as it arrived, absent field included: the default is a statement about the
     // scope vocabulary and is applied where that vocabulary's rules live, not at the transport edge.
-    const report = await this.reports.create({ period: reportPeriodOf(body), scope: body.scope });
+    const report = await this.reports.create({
+      period: reportPeriodOf(body),
+      scope: body.scope,
+      entityDetails: body.entityDetails,
+    });
     return new ReportResponseDto(report, this.reports.adopted());
   }
 

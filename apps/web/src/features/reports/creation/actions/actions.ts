@@ -3,7 +3,7 @@
 import type { CreateReportRequest, Report } from '@easyesg/contracts';
 import { revalidatePath } from 'next/cache';
 import { mapOutcome, type ApiOutcome } from '@/lib/api-outcome';
-import { PERIODS_PATH, REPORTS_PATH } from '@/lib/revalidate-paths';
+import { ENTITIES_PATH, PERIODS_PATH, REPORTS_PATH } from '@/lib/revalidate-paths';
 import { api } from '@/server/api/api-client';
 
 /**
@@ -30,5 +30,7 @@ export async function createReportAction(
   // mechanical would have seen the copy. Both live in `lib/revalidate-paths.ts` for a reason that
   // file states: a `'use server'` module may export only async functions.
   revalidatePath(PERIODS_PATH, 'layout');
+  // The company's record too, where the report brought what it lacked (task 314).
+  if (input.entityDetails !== undefined) revalidatePath(ENTITIES_PATH, 'layout');
   return mapOutcome(outcome, (report) => report);
 }

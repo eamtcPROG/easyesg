@@ -1,10 +1,20 @@
-import { EntityArchivedError } from '@api/modules/core/entity/errors/entity.errors';
+import { EntityArchivedError, IdnoCheckDigitsError } from '@api/modules/core/entity/errors/entity.errors';
 import { ENTITY_STATUS } from '@api/modules/core/entity/models/reporting-entity.model';
 import { anEntity, FakeReportingEntityStore } from '@api/modules/core/entity/testing/entity.fakes';
-import { anOrganization, FakeOrganizationStore } from '@api/modules/core/organization/testing/organization.fakes';
+import { ManageReportingEntity } from '@api/modules/core/entity/use-cases/manage-reporting-entity.use-case';
+import {
+  anOrganization,
+  FakeOrganizationStore,
+  FakeOrganizationVocabulary,
+} from '@api/modules/core/organization/testing/organization.fakes';
 import { PeriodFiscalYearTakenError, PeriodNotFoundError } from '@api/modules/core/period/errors/period.errors';
 import type { NewReportingPeriod } from '@api/modules/core/period/models/reporting-period.model';
-import { aPeriod, FakeReportingPeriodStore, FakeTaxonomyRegistry } from '@api/modules/core/period/testing/period.fakes';
+import {
+  aPeriod,
+  FakeEntitySnapshotRefresh,
+  FakeReportingPeriodStore,
+  FakeTaxonomyRegistry,
+} from '@api/modules/core/period/testing/period.fakes';
 import { OpenReportingPeriod } from '@api/modules/core/period/use-cases/open-reporting-period.use-case';
 import { InsufficientRoleError } from '@api/modules/identity/membership/errors/membership.errors';
 import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
@@ -33,22 +43,39 @@ const SUPERSEDED = '2025-11-30';
 
 const PERIOD_ID = '00000000-0000-0000-0000-0000000000c1';
 
-const build = (options: { periods?: ReturnType<typeof aPeriod>[]; reports?: ReturnType<typeof aReport>[] } = {}) => {
+const build = (
+  options: {
+    periods?: ReturnType<typeof aPeriod>[];
+    reports?: ReturnType<typeof aReport>[];
+    entity?: ReturnType<typeof anEntity>;
+  } = {},
+) => {
   const periodStore = new FakeReportingPeriodStore(options.periods ?? [aPeriod({ id: PERIOD_ID })]);
   // The store's own rows, read when the report is written — so a period opened by this very request is one it can pin from.
   const reportStore = new FakeReportStore(() => periodStore.all, options.reports ?? []);
   // The real opening over fakes: what the report's creation owes it is that it is asked, never that its rules are copied.
+  const entityStore = new FakeReportingEntityStore([options.entity ?? anEntity()]);
+  const organizations = new FakeOrganizationStore(anOrganization({ type: 'direct_sme' }));
   const opening = new OpenReportingPeriod(
     periodStore,
-    new FakeReportingEntityStore([anEntity()]),
+    entityStore,
     new FakeTaxonomyRegistry(),
     now,
-    new FakeOrganizationStore(anOrganization({ type: 'direct_sme' })),
+    organizations,
   );
-  const useCase = new CreateReport(reportStore, periodStore, now, opening);
+  // The entity's own save, for the same reason.
+  const entities = new ManageReportingEntity(
+    entityStore,
+    organizations,
+    new FakeOrganizationVocabulary(),
+    new FakeEntitySnapshotRefresh(),
+    now,
+  );
+  const useCase = new CreateReport(reportStore, periodStore, now, opening, entities);
   return {
     reportStore,
     periodStore,
+    entityStore,
     useCase,
     /** A report against a period already open, asked by an editor — who may, as the Administrator may. */
     against: (reportingPeriodId: string, scope?: CreateReportCommand['scope']) =>
@@ -193,6 +220,84 @@ describe('CreateReport', () => {
         PeriodFiscalYearTakenError,
       );
       expect(reportStore.all).toEqual([]);
+    });
+  });
+
+  /** Task 314: what the entity's record lacks, given with the report. The rules are the entity's own save's. */
+  describe('the entity’s missing details, given with it (FR-17 AC-14 … AC-17)', () => {
+    const DETAILS = { idno: '1003600158022', legalForm: 'srl', naceCodes: ['10.11'] };
+    const bare = () => anEntity({ idno: null, legalForm: null, naceCodes: [] });
+    const asAdministrator = { role: MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR };
+
+    it.each([
+      ['a period already open', { reportingPeriodId: PERIOD_ID }],
+      ['a year opened with it', { toOpen: aYear() }],
+    ])('saves them for the entity of %s', async (_, period) => {
+      const { useCase, entityStore, reportStore } = build({ entity: bare() });
+
+      await useCase.create({ period, entityDetails: DETAILS, ...asAdministrator });
+
+      expect(entityStore.all[0]).toMatchObject({ idno: DETAILS.idno, legalForm: 'srl', naceCodes: ['2:10.11'] });
+      expect(reportStore.all).toHaveLength(1);
+    });
+
+    it('writes the entity before the year is opened, in the order every writer of both takes them', async () => {
+      const { useCase, entityStore, periodStore } = build({ entity: bare() });
+      let heldAtOpening: string | null | undefined;
+      const open = periodStore.open.bind(periodStore);
+      jest.spyOn(periodStore, 'open').mockImplementationOnce((input) => {
+        heldAtOpening = entityStore.all[0].legalForm;
+        return open(input);
+      });
+
+      await useCase.create({ period: { toOpen: aYear() }, entityDetails: DETAILS, ...asAdministrator });
+
+      expect(heldAtOpening).toBe('srl');
+    });
+
+    it('keeps what the record already holds, and creates the report', async () => {
+      const { useCase, entityStore, reportStore } = build({ entity: anEntity({ idno: '1003600012346' }) });
+
+      await useCase.create({
+        period: { reportingPeriodId: PERIOD_ID },
+        entityDetails: { idno: DETAILS.idno },
+        ...asAdministrator,
+      });
+
+      expect(entityStore.all[0].idno).toBe('1003600012346');
+      expect(reportStore.all).toHaveLength(1);
+    });
+
+    it.each([MEMBERSHIP_ROLE.EDITOR, null])('refuses them to %s, writing nothing', async (role) => {
+      const { useCase, entityStore, reportStore } = build({ entity: bare() });
+
+      await expect(
+        useCase.create({ period: { reportingPeriodId: PERIOD_ID }, entityDetails: DETAILS, role }),
+      ).rejects.toBeInstanceOf(InsufficientRoleError);
+
+      expect(entityStore.all).toEqual([bare()]);
+      expect(reportStore.all).toEqual([]);
+    });
+
+    it('refuses what the entity’s own save refuses, and creates nothing', async () => {
+      const { useCase, reportStore } = build({ entity: bare() });
+
+      await expect(
+        useCase.create({
+          period: { reportingPeriodId: PERIOD_ID },
+          entityDetails: { idno: '1003600158023' },
+          ...asAdministrator,
+        }),
+      ).rejects.toBeInstanceOf(IdnoCheckDigitsError);
+      expect(reportStore.all).toEqual([]);
+    });
+
+    it('answers a period that is not there as it does without them', async () => {
+      const { useCase } = build({ periods: [] });
+
+      await expect(
+        useCase.create({ period: { reportingPeriodId: PERIOD_ID }, entityDetails: DETAILS, ...asAdministrator }),
+      ).rejects.toBeInstanceOf(PeriodNotFoundError);
     });
   });
 });

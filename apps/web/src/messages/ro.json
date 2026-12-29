@@ -1456,6 +1456,10 @@
           "noneAction": "Adăugați o entitate",
           "missing": "Alegeți întâi compania pentru care se face raportul."
         },
+        "details": {
+          "title": "Datele companiei (opțional)",
+          "hint": "Le păstrăm în fișa companiei, iar raportul le ia de acolo. Dacă nu le aveți la îndemână, continuați fără ele."
+        },
         "year": {
           "title": "Anul",
           "hint": "Anul la care se referă datele, nu anul în care trimiteți raportul.",

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { honouredChoice } from './honoured-choice';
 import { YEAR_STANDING, type OfferedYear } from './offered-years';
 
-const ALFA = { id: 'e1', name: 'Alfa SRL' };
-const BETA = { id: 'e2', name: 'Beta SRL' };
+const ALFA = { id: 'e1', name: 'Alfa SRL', missing: [] };
+const BETA = { id: 'e2', name: 'Beta SRL', missing: [] };
 const YEARS: Readonly<Record<string, readonly OfferedYear[]>> = {
   e1: [
     { year: 2026, standing: YEAR_STANDING.TO_OPEN },

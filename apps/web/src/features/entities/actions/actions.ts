@@ -8,6 +8,7 @@ import type {
 } from '@easyesg/contracts';
 import { revalidatePath } from 'next/cache';
 import { API_OUTCOME, mapOutcome, type ApiOutcome } from '@/lib/api-outcome';
+import { ENTITIES_PATH } from '@/lib/revalidate-paths';
 import { api } from '@/server/api/api-client';
 
 /**
@@ -20,8 +21,6 @@ import { api } from '@/server/api/api-client';
  * not, so the smaller invalidation is the correct one — and the list and the record are the same
  * path family, so one call covers both.
  */
-const ENTITIES_PATH = '/[locale]/(app)/(workspace)/entities';
-
 const revalidateEntities = (): void => {
   revalidatePath(ENTITIES_PATH, 'layout');
 };

@@ -13,6 +13,7 @@ import { fieldProblems } from '@/lib/period-fields';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ROUTES, reportRoute } from '@/lib/routes';
 import { createReportAction } from '../../actions/actions';
+import { askedDetails, givenDetails, idnoProblem, type CompanyDetailOffers } from '../../tools/company-details';
 import { creationMarks } from '../../tools/creation-marks';
 import { creationRequest } from '../../tools/creation-request';
 import { choiceOf, CREATION_EVENT, creationReducer, initialCreation } from '../../tools/creation-state';
@@ -23,10 +24,11 @@ import { unansweredQuestion } from '../../tools/unanswered-question';
 import { NewReportCard } from '../frame/new-report-card';
 import { REPORT_CREATION_MESSAGES } from '../shared/report-creation-messages';
 import styles from '../shared/report-creation.module.css';
+import { CompanyDetailsSection } from './company-details-section';
 import { EntityQuestion } from './entity-question';
 import { NewReportAside } from './new-report-aside';
 import { OpenYear } from './open-year';
-import { DATE_ID, QUESTION_ID } from './question-ids';
+import { COMPANY_IDNO_ID, DATE_ID, QUESTION_ID } from './question-ids';
 import { ScopeQuestion } from './scope-question';
 import { YearQuestion } from './year-question';
 import { YearToOpen } from './year-to-open';
@@ -52,6 +54,9 @@ const keepInAddress = (choice: CreationChoice) => {
  * request opens the year and creates the report or does neither. So a person who has just founded an organization never
  * has to learn what a period is before they can start.
  *
+ * **What the company's record lacks is asked here too** (task 314), of a reader who may write to it, and goes to the
+ * record with the report. None of it is required; a mistyped IDNO is the one thing among it that holds the confirm.
+ *
  * **The company and the year stay in the address** (UX-4), so a half-made choice survives a reload and can be shared;
  * what is typed under the year does not, and leaving asks nothing. **No request follows a choice**: every period the
  * organization has came with the page, so the years a company can take are worked out at the press.
@@ -67,6 +72,7 @@ export function NewReportForm({
   membership,
   currentYear,
   asked,
+  offers,
 }: {
   readonly entities: readonly OfferedEntity[];
   /** Every period of the organization's, whichever company's. */
@@ -76,6 +82,8 @@ export function NewReportForm({
   readonly currentYear: number;
   /** The choices the address names, as it names them; what of them holds is decided here. */
   readonly asked: CreationChoice;
+  /** What a company's missing details are chosen from — `null` where this reader is asked for none. */
+  readonly offers: CompanyDetailOffers | null;
 }) {
   const t = useTranslations(REPORT_CREATION_MESSAGES);
   const tForms = useTranslations('forms');
@@ -97,6 +105,11 @@ export function NewReportForm({
   // The year as it can be reported on now: one that has gained its report since is no longer an answer.
   const year = chosen !== undefined && isChoosable(chosen) ? chosen.year : undefined;
   const marks = creationMarks({ state, chosen });
+
+  const missing = entities.find(({ id }) => id === choice.entityId)?.missing ?? [];
+  const { details } = state;
+  const askedOf = { details, asked: askedDetails({ missing, offers }) };
+  const mistyped = idnoProblem(askedOf);
 
   // A refusal leaves after a while, or when closed (design_spec.md §8.1, 28 Sep 2026); the fields it named stay marked.
   const [refusal, dismissRefusal] = useDismissible(state.refusal);
@@ -127,6 +140,11 @@ export function NewReportForm({
 
   const create = () => {
     const question = unansweredQuestion({ entityId: choice.entityId, year });
+    // The page's order: the details come before the year, and none is asked of a company not chosen yet.
+    if (mistyped !== null) {
+      sendTo(document.getElementById(COMPANY_IDNO_ID));
+      return;
+    }
     if (question !== null || choice.entityId === undefined) {
       const place = question === null ? null : document.getElementById(QUESTION_ID[question]);
       sendTo(place?.querySelector<HTMLElement>(ANSWERABLE));
@@ -135,7 +153,13 @@ export function NewReportForm({
     const open = chosen?.period;
     const problem =
       open === undefined ? fieldProblems({ value: state.period, checked: true, refused: [] }).at(0) : undefined;
-    const input = creationRequest({ entityId: choice.entityId, open, period: state.period, scope });
+    const input = creationRequest({
+      entityId: choice.entityId,
+      open,
+      period: state.period,
+      scope,
+      entityDetails: givenDetails(askedOf),
+    });
     if (problem !== undefined || input === null) {
       sendTo(problem === undefined ? null : document.getElementById(DATE_ID[problem.field]));
       return;
@@ -187,6 +211,15 @@ export function NewReportForm({
         missing={marks.entityMissing}
         onChooseAction={chooseEntity}
       />
+      {offers === null || askedOf.asked.length === 0 ? null : (
+        <CompanyDetailsSection
+          asked={askedOf.asked}
+          details={details}
+          offers={offers}
+          problem={state.checked ? mistyped : null}
+          onEditAction={(patch) => dispatch({ type: CREATION_EVENT.DETAILS_EDITED, patch })}
+        />
+      )}
       <YearQuestion years={years} year={year} mayOpen={mayOpen} problem={marks.year} onChooseAction={chooseYear}>
         {chosen?.standing === YEAR_STANDING.TO_OPEN ? (
           <YearToOpen

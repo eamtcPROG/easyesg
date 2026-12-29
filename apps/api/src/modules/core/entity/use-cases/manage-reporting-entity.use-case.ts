@@ -15,6 +15,7 @@ import {
   type ReportingEntity,
   type ReportingEntityPatch,
 } from '../models/reporting-entity.model';
+import { missingDetails, type EntityDetails } from '../domain/missing-details';
 import type { EntitySnapshotRefresh } from '@api/modules/core/period/interfaces/entity-snapshot-refresh.interface';
 import type { ReportingEntityStore } from '../interfaces/reporting-entity-store.interface';
 import {
@@ -39,6 +40,10 @@ export interface CreateEntityCommand {
 export interface UpdateEntityCommand {
   readonly entityId: string;
   readonly patch: ReportingEntityPatch;
+}
+export interface FillEntityCommand {
+  readonly entityId: string;
+  readonly details: EntityDetails;
 }
 export interface ArchiveEntityCommand {
   readonly entityId: string;
@@ -125,6 +130,18 @@ export class ManageReportingEntity {
     if (!updated) throw await this.unwritten(command.entityId);
     await this.snapshots.followRecord({ reportingEntityId: command.entityId, at });
     return updated;
+  }
+
+  /**
+   * UC-53's save, for the details a report brings with it (task 314; §12.5.6's task-314 row): **only what the record
+   * lacks is written**, by the rules above and with the same following of its open periods. A record that lacks nothing
+   * given is left alone, so its change trail gains no entry that changed nothing.
+   */
+  async fill({ entityId, details }: FillEntityCommand): Promise<void> {
+    const entity = await this.store.findEntity(entityId);
+    if (!entity) throw new EntityNotFoundError();
+    const patch = missingDetails({ entity, details });
+    if (Object.keys(patch).length > 0) await this.update({ entityId, patch });
   }
 
   async archive(command: ArchiveEntityCommand): Promise<void> {

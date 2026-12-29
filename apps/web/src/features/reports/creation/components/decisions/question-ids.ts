@@ -10,6 +10,9 @@ export const QUESTION_ID: Readonly<Record<CreationQuestion, string>> = {
   [CREATION_QUESTION.YEAR]: 'report-year',
 };
 
+/** The IDNO's field among the company's details (task 314): the one a mistyped number takes the reader to. */
+export const COMPANY_IDNO_ID = 'report-company-idno';
+
 /** The id `RecordSection` gives a section's heading, which names the question's answers. */
 export const headingOf = (sectionId: string): string => `${sectionId}-heading`;
 

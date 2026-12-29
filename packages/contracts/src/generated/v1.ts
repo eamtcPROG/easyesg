@@ -1197,7 +1197,7 @@ export interface paths {
         put?: never;
         /**
          * Create the report for a reporting period, or for a year opened with it (UC-18, UC-56)
-         * @description Exactly one of a period already open and the year to open. A year is opened by the rules of POST /periods and in the same transaction, so a refusal of either half stores neither. The template and taxonomy versions are copied from the period, which pinned them when it was opened (FR-66, DR-4) — neither is a field on this request, deliberately. A period carries at most one report.
+         * @description Exactly one of a period already open and the year to open. A year is opened by the rules of POST /periods and in the same transaction, so a refusal of either half stores neither. What the entity’s record lacks may come with it, saved in that transaction too (FR-17). The template and taxonomy versions are copied from the period, which pinned them when it was opened (FR-66, DR-4) — neither is a field on this request, deliberately. A period carries at most one report.
          */
         post: operations["ReportsController_create"];
         delete?: never;
@@ -6899,6 +6899,23 @@ export interface components {
              */
             resumeModule: string | null;
         };
+        ReportEntityDetailsRequestDto: {
+            /** @description A key from the country’s legal-form vocabulary. */
+            legalForm?: string | null;
+            /**
+             * @description FR-16’s primary identifier — Moldova’s thirteen-digit state identification number, the entity’s own (task 175). Both its shape and its check digit — the first twelve digits weighted 7, 3, 1 repeating, the sum modulo 10 — are verified on entry, and the two refuse with different problem types. Null clears it.
+             * @example 1003600158022
+             */
+            idno?: string | null;
+            /**
+             * @description Activity codes, each with the revision of the classifier it is from — the `key` GET /entities/nace-codes answers. A code sent without a revision is read as the one in force. Each is admitted against the revision in force for the organization’s country, or because the entity already holds it: a code of an earlier revision stays until it is replaced. Repeats are kept once. An empty array means the entity is not classified yet, which FR-17 permits.
+             * @example [
+             *       "2.1:10.71",
+             *       "2.1:49.33"
+             *     ]
+             */
+            naceCodes?: string[];
+        };
         CreateReportRequestDto: {
             /**
              * Format: uuid
@@ -6907,6 +6924,8 @@ export interface components {
             reportingPeriodId?: string;
             /** @description The year to open for this report, where the entity holds none for it yet (FR-21) — opened by the same rules as POST /periods and stored with the report or not at all. An Organization Administrator’s alone; refused beside a period. */
             periodToOpen?: components["schemas"]["OpenReportingPeriodRequestDto"];
+            /** @description What the reporting entity’s record lacks, saved to it with the report or not at all (FR-17) — by the rules of PATCH /entities/{id}, so the report’s first step opens with them. A detail the record already holds is kept and the one sent is ignored; null and an empty list give nothing, and clear nothing. An Organization Administrator’s alone. */
+            entityDetails?: components["schemas"]["ReportEntityDetailsRequestDto"];
             /**
              * @description Which VSME modules this report covers. Comprehensive is additive over Basic and may also be added later (FR-177). Defaults to Basic.
              * @enum {string}
@@ -13174,14 +13193,14 @@ export interface operations {
                     };
                 };
             };
-            /** @description Both a period and a year to open came, or neither (problem type validation-failed), or the year’s dates do not describe a period. */
+            /** @description Both a period and a year to open came, or neither (problem type validation-failed), or the year’s dates do not describe a period, or a detail given for the entity is not one its record takes (identifier-malformed, identifier-check-digits, legal-form-unknown, nace-code-unknown). */
             400: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description A year to open was named by a member who is not an Organization Administrator (problem type insufficient-role). Or the organization’s plan does not include reports (problem type entitlement-not-granted). */
+            /** @description A year to open was named, or the entity’s details given, by a member who is not an Organization Administrator (problem type insufficient-role). Or the organization’s plan does not include reports (problem type entitlement-not-granted). */
             403: {
                 headers: {
                     [name: string]: unknown;

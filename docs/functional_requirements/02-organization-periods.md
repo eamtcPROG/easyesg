@@ -208,7 +208,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 
 ### FR-17 — Reporting entities
 
-**Status.** Built — delivered 29.3, 30.4.1, 30.4.2, 30.4.3, 175, 176, 177, 180.1, 297
+**Status.** Built — delivered 29.3, 30.4.1, 30.4.2, 30.4.3, 175, 176, 177, 180.1, 297, 314 (missing details given with a report, on S-39)
 
 **Obligation.** The system shall allow reporting entities to be created and edited with legal form, NACE code(s), site locations, **registered address** and the **contact printed on the report's cover**, permitting more than one entity per organization.
 
@@ -216,7 +216,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 |---|---|
 | **Actors** | Organization Administrator creates, edits and archives. Every member reads. |
 | **Traces** | UC-52, UC-53 · D-2 · AD-4 · `architecture.md` §7.2, §9.6 · FR-13, FR-15, FR-16, FR-18, FR-19, FR-20, FR-27 · BR-DIS-4 · entity *Reporting entity* |
-| **Surfaces** | S-13 (Index + Record) · `GET /entities` · `POST /entities` · `GET`, `PATCH /entities/{entityId}` · `GET /entities/nace-codes` · `GET /organizations/legal-forms` |
+| **Surfaces** | S-13 (Index + Record) · S-39 · `GET /entities` · `POST /entities` · `GET`, `PATCH /entities/{entityId}` · `GET /entities/nace-codes` · `GET /organizations/legal-forms` · since task 314, `POST /reports` |
 
 **Inputs.** Name (1 … 200 characters, the name the entity is reported under). Legal form (a key from the organization's country's vocabulary, or null). NACE code(s) (up to 50). Sites (up to 200): name, address line, locality, postal code, country, latitude and longitude as decimal degrees. Registered address (two lines, locality, postal code). Report-cover contact (a name and an email). Identifiers (FR-16) and the consolidation basis and subsidiaries (FR-19).
 
@@ -231,14 +231,16 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 8. An archived entity cannot be edited (FR-20).
 9. Entities are read by every member. The administrator writes (`archived_tasks.md` task 29.3; `actors.md` §5).
 10. **An entity's codes of an earlier revision are replaced by the administrator, never by the platform.** The entity answers how many wait, `activitiesToReview`, zero for an archived one; the record offers what each became, and nothing stored changes before a save (§12.5.6 task-297 row (4)).
+11. **What a report needs and the record lacks may be given with the report** (task 314). `POST /reports` takes the entity's IDNO, legal form and activities, saves them by every rule above in the transaction that creates the report, and before the period's snapshot is taken (FR-18). They fill what is empty and never replace what the record holds. They stay the administrator's to give (§12.5.6 task-314 row).
 
 **Refusals.**
 - NACE code not in the revision in force and not already the record's → 400 `nace-code-unknown`
 - Legal form not in the country's vocabulary → 400 `legal-form-unknown`
 - Consolidated basis with no subsidiary → 400 `consolidation-boundary-empty` (FR-19)
 - Malformed or check-digit-failing identifier → 400 `identifier-malformed`, `identifier-check-digits` (FR-16)
+- The classifier's, the legal form's and the identifier's refusals answer `POST /reports` too, where a detail it carries is refused, and nothing is then stored (task 314)
 - Entity archived → 409 `entity-archived` · Unknown entity, or another organization's → 404 `not-found`
-- Not an Organization Administrator → 403 `insufficient-role`
+- Not an Organization Administrator → 403 `insufficient-role`, on `POST /reports` carrying details as well
 
 **Configuration-held values.** `organization-legal-form.md.json` (ten forms, each mapped to one of EFRAG's five legal-form members for B1), `nace-code.md.2.json` and `nace-code.md.2.1.json` (996 and 1 047 codes in Romanian, Russian and English), `nace-adoption.md.json` (which revision is in force, by date) and `nace-correspondence.md.2_2.1.json` (what each Rev. 2 code became). The names of the forms ship in the release (OQ-43). The classifier's names are the Bureau's and EU Publications Office's published text, held as configuration (§9.6).
 
@@ -258,6 +260,10 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 - **AC-11** Given an entity holding codes of Rev. 2 once Rev. 2.1 is in force, when any other field is saved, then the save succeeds and the codes are kept as they were. *(source: §12.5.6 task-297 row (4))*
 - **AC-12** Given such an entity, when its administrator opens the record, then each old code is shown by its old name with what it became, and only a save stores a replacement. *(source: §12.5.6 task-297 row (4))*
 - **AC-13** Given such an entity, then the entities list marks it, and an archived one carries no mark. *(source: §12.5.6 task-297 row (4))*
+- **AC-14** Given an entity with no IDNO, legal form or activity, when an Organization Administrator creates a report giving all three, then the entity holds them and B1 opens with that legal form and those activities. *(source: §12.5.6 task-314 row (2))*
+- **AC-15** Given such a creation whose details, year or report is refused, then the entity, its periods and its reports are as they were. *(source: §12.5.6 task-314 row (2))*
+- **AC-16** Given an entity that already holds an IDNO, when a report is created giving another, then the entity keeps the one it held and the report is created. *(source: §12.5.6 task-314 row (4))*
+- **AC-17** Given an editor, when they create a report giving any of the details, then the answer is 403 `insufficient-role` and nothing is stored. *(source: §12.5.6 task-314 row (5))*
 
 **History.**
 - 28 Aug 2026 · project owner · the NACE list is configuration seeded from the Bureau's CAEM Rev.2; a contributor reads while the administrator writes; the snapshot table ships ahead of its writer · §7.2 task 29.3 paragraphs; `archived_tasks.md` task 29.3
@@ -265,6 +271,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 - 29 Aug 2026 · project owner · the classifier is searchable server-side, with sourced English labels · §12.5.6 task-30.4.1 and task-30.4.2 rows
 - 28 Sep 2026 · project owner · an empty query answers the first classes; a typed query ranks · §12.5.6 row of 28 Sep 2026
 - 23 Dec 2026 · project owner · CAEM Rev. 2.1 from 1 January 2027, a stored code carries its revision, and the administrator replaces the old ones on S-13 · §12.5.6 task-297 row
+- 29 Dec 2026 · project owner · the details a report needs may be given with it, on S-39 · §12.5.6 task-314 row
 - 29 Sep 2026 · project owner · the organization is founded with its first entity · §12.5.6 task-175 row (3)
 - 29 Sep 2026 · project owner · registered address and report-cover contact added from the organization; the legal-form rule moves here · §12.5.6 task-177 row; UC-52
 - 29 Sep 2026 · build · the create path records the consolidation boundary it was sent · `archived_tasks.md` task 176
@@ -427,7 +434,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 6. **The due date is optional and separate from the period end.** It is a legal date, editable and clearable (null clears) while the period is unlocked. Deadline notices count down to it (FR-165) and the overview marks it passed (FR-23). **No relation is enforced** between the due date, the period's end and the fiscal year, beyond what the opening checks: every date a real calendar day in a known timezone, the end not before the start, and no overlap. A due date before the period end, a fiscal year unrelated to the dates and a period of any length are accepted, because a prior-period catch-up filing can legitimately break each (§12.5.6 task-182 identity and organization row, 182/15).
 7. **A report is a separate, explicit creation**; a period may exist with none (§12.5.6 task-31.3 row; FR-25).
 8. S-14: the fiscal year is chosen from the last five years and the next, nothing preselected, and choosing one fills the dates with its calendar year, which stay editable; a save names the field that is wrong rather than being disabled (design_spec S-14, amended 30 Sep 2026).
-9. **A year may be opened by the report that needs it** (task 312). `POST /reports` takes either a period that is open or the year to open — entity, fiscal year, start, end and optionally a due date — and never both. Given a year, the period is opened by every rule above and the report created in the same transaction, so a refusal of either leaves neither. Opening stays the Organization Administrator's: an editor naming a year to open is refused, and creates against a period already open as before.
+9. **A year may be opened by the report that needs it** (task 312). `POST /reports` takes either a period that is open or the year to open — entity, fiscal year, start, end and optionally a due date — and never both. Given a year, the period is opened by every rule above and the report created in the same transaction, so a refusal of either leaves neither. Opening stays the Organization Administrator's: an editor naming a year to open is refused, and creates against a period already open as before. What the entity's record lacks may come in the same request (FR-17 behaviour 11), and is written before the period, in the same transaction (task 314).
 10. **The versions a start date would pin can be read before anything is opened** (task 312), by `GET /periods/versions`, answered by the same `pinFor()` and by nothing else, so S-39 shows them before they are fixed (FR-66). It is a reading, not a promise: the opening resolves its own.
 
 **Refusals.**

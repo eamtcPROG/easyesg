@@ -107,6 +107,10 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   editor and the role is judged again beneath it** where a year is named, 403 `insufficient-role`. A rule about opening a
   period belongs in that use case and nowhere in the report's. `GET /periods/versions?startsOn=` answers `pinFor()`'s pair
   for a day, every member's — a reading for the screen, never sent back.
+  **Since task 314 it may bring what its entity's record lacks** (§12.5.6's task-314 row): `entityDetails` on the same
+  request, saved by `ManageReportingEntity.fill` before the year is opened, since an entity is held before its
+  periods. It fills and never replaces, and is the Organization Administrator's alone, judged beside the year's. A
+  rule about an entity's field belongs in that use case, and a detail added here is a field picked from its edit's DTO.
 - **Location** (`core/location`; task 292; §12.5.6's task-292 row): `POST /addresses/search`, `GET /map` and
   `GET /map/tiles/{z}/{x}/{y}`, for whoever may write a report, over two ports whose adapters are the only readers of
   Photon and of the map file (`ADDRESS_SEARCH`, `MAP_TILES`; `ADDRESS_SEARCH_URL`, `MAP_FILE`). **It stores nothing**: an

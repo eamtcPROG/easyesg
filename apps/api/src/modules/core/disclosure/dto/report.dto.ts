@@ -12,6 +12,7 @@ import {
   type ReportStatus,
   type ReportSubject,
 } from '../models/report.model';
+import { ReportEntityDetailsRequestDto } from './report-entity-details.dto';
 import { ReportValidationSummaryDto } from './report-validation-summary.dto';
 import { ReportFilingDto } from './report-filing.dto';
 import { ReportFilesDto } from './report-files.dto';
@@ -42,6 +43,8 @@ const STATUSES = Object.values(REPORT_STATUS);
  *
  * **The pins are absent whichever it is.** DR-4 makes the template and taxonomy version the period's to determine; a
  * request field naming one would let a caller pin a filing to a version of their choosing.
+ *
+ * **The company's missing details may come beside either** (task 314), never needed: a report starts without them.
  */
 export class CreateReportRequestDto {
   @ApiPropertyOptional({
@@ -68,6 +71,20 @@ export class CreateReportRequestDto {
   @Type(() => OpenReportingPeriodRequestDto)
   @AloneOf('reportingPeriodId')
   periodToOpen?: OpenReportingPeriodRequestDto;
+
+  @ApiPropertyOptional({
+    type: ReportEntityDetailsRequestDto,
+    description:
+      'What the reporting entity’s record lacks, saved to it with the report or not at all (FR-17) — by the rules of ' +
+      'PATCH /entities/{id}, so the report’s first step opens with them. A detail the record ' +
+      'already holds is kept and the one sent is ignored; null and an empty list give nothing, and clear nothing. An ' +
+      'Organization Administrator’s alone.',
+  })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsObject()
+  @ValidateNested()
+  @Type(() => ReportEntityDetailsRequestDto)
+  entityDetails?: ReportEntityDetailsRequestDto;
 
   /*
    * **No `default:` in the schema.** openapi-typescript treats a property carrying a default as

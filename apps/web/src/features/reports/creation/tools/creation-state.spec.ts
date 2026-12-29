@@ -1,6 +1,7 @@
 import { PROBLEM_TYPE } from '@easyesg/contracts';
 import { describe, expect, it } from 'vitest';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
+import { NO_DETAILS } from './company-details';
 import { choiceOf, CREATION_EVENT, creationReducer, initialCreation, type CreationEvent } from './creation-state';
 
 const refused = (type: string): ApiOutcome<unknown> => ({
@@ -77,5 +78,17 @@ describe('S-39’s form (task 312)', () => {
     expect(state.refusal).toBeNull();
     // The dates it opened stay open: closing them would hide what the reader may be about to correct.
     expect(state.changingDates).toBe(true);
+  });
+
+  // The details are the company's (task 314): a year says nothing about them, and another company has its own.
+  it('keeps the company’s details through a change of year, and drops them with the company', () => {
+    const given: CreationEvent = { type: CREATION_EVENT.DETAILS_EDITED, patch: { idno: '1003600158022' } };
+    const kept = { ...NO_DETAILS, idno: '1003600158022' };
+
+    expect(after(given).details).toEqual(kept);
+    expect(after(given, { type: CREATION_EVENT.YEAR_CHOSEN, year: 2025 }).details).toEqual(kept);
+    expect(
+      after(given, { type: CREATION_EVENT.ENTITY_CHOSEN, choice: { entityId: 'e2', year: 2026 } }).details,
+    ).toEqual(NO_DETAILS);
   });
 });

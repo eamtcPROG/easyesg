@@ -114,7 +114,8 @@ describe('readReportList', () => {
 });
 
 describe('readReportCreation', () => {
-  const alfa = { id: 'e1', name: 'Aurora SRL', status: ENTITY_STATUS.ACTIVE };
+  const held = { idno: '1003600158022', legalForm: 'srl', naceCodes: ['2:10.71'] };
+  const alfa = { id: 'e1', name: 'Aurora SRL', status: ENTITY_STATUS.ACTIVE, ...held };
 
   it('reads the companies and every period of theirs together, neither waiting on the other', () => {
     getList.mockReturnValue(new Promise(() => undefined));
@@ -128,12 +129,12 @@ describe('readReportCreation', () => {
    * FR-20 and §12.5.6's task-187 row: an archived company takes no report and is not offered. In the api's order, which
    * `GET /entities` collates by name (OQ-61): the stub answers out of name order, so a second sort here turns this red.
    */
-  it('offers the active companies in the api’s order', async () => {
+  it('offers the active companies in the api’s order, each with what its record lacks', async () => {
     getList
       .mockResolvedValueOnce(
         ok([
-          { id: 'e2', name: 'Zorile SRL', status: ENTITY_STATUS.ACTIVE },
-          { id: 'e3', name: 'Veche SRL', status: ENTITY_STATUS.ARCHIVED },
+          { id: 'e2', name: 'Zorile SRL', status: ENTITY_STATUS.ACTIVE, ...held, legalForm: null },
+          { id: 'e3', name: 'Veche SRL', status: ENTITY_STATUS.ARCHIVED, ...held },
           alfa,
         ]),
       )
@@ -141,8 +142,8 @@ describe('readReportCreation', () => {
 
     const read = await readReportCreation();
     expect(read.status === TENANT_READ.READY && read.entities).toEqual([
-      { id: 'e2', name: 'Zorile SRL' },
-      { id: 'e1', name: 'Aurora SRL' },
+      { id: 'e2', name: 'Zorile SRL', missing: ['legal_form'] },
+      { id: 'e1', name: 'Aurora SRL', missing: [] },
     ]);
   });
 

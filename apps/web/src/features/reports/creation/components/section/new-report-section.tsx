@@ -2,6 +2,8 @@ import { getTimeZone } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { todayIn } from '@/lib/legal-date';
 import { yearOfDay } from '@/lib/period-fields';
+import { mayAdminister } from '@/lib/membership';
+import { readCompanyDetailOffers } from '@/server/data/company-detail-offers';
 import { readActiveMembership } from '@/server/data/memberships';
 import { readReportCreation } from '@/server/data/reports';
 import { TENANT_READ } from '@/server/data/tenant-read';
@@ -20,6 +22,9 @@ import { NewReportUnreachable } from '../states/new-report-unreachable';
  * **The section reads; the parts render.** It makes the reads a browser cannot — the companies with their periods, the
  * membership that says who may open a year, and Chișinău's year, which is never this reader's clock — and hands each on
  * whole.
+ *
+ * **What a company's details are chosen from is read only where they are asked** (task 314): of an administrator, and of a
+ * company that lacks one. It waits for the first reads because they say both, and most openings of this screen need none.
  *
  * **The address is handed on as it was asked.** What of it holds depends on the years offered, which the form works out
  * at every change of company, so one function decides both (`honoured-choice.ts`).
@@ -52,6 +57,7 @@ export async function NewReportSection({
       </NewReportCard>
     );
   } else {
+    const lacking = mayAdminister(membership) && read.entities.some(({ missing }) => missing.length > 0);
     body = (
       <NewReportForm
         entities={read.entities}
@@ -59,6 +65,7 @@ export async function NewReportSection({
         membership={membership}
         currentYear={yearOfDay(todayIn(timeZone, new Date()))}
         asked={creationChoice(query)}
+        offers={lacking ? await readCompanyDetailOffers() : null}
       />
     );
   }

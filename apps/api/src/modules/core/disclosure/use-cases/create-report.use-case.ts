@@ -1,6 +1,8 @@
 import type { Clock } from '@api/contracts/clock.port';
+import type { EntityDetails } from '@api/modules/core/entity/domain/missing-details';
 import { EntityArchivedError } from '@api/modules/core/entity/errors/entity.errors';
 import { ENTITY_STATUS } from '@api/modules/core/entity/models/reporting-entity.model';
+import type { ManageReportingEntity } from '@api/modules/core/entity/use-cases/manage-reporting-entity.use-case';
 import { PeriodNotFoundError } from '@api/modules/core/period/errors/period.errors';
 import type { ReportingPeriodStore } from '@api/modules/core/period/interfaces/reporting-period-store.interface';
 import type { NewReportingPeriod } from '@api/modules/core/period/models/reporting-period.model';
@@ -19,7 +21,12 @@ export interface CreateReportCommand {
   readonly period: ReportPeriod;
   /** Absent where the caller named none — `DEFAULT_REPORT_SCOPE` is applied here, not at the edge. */
   readonly scope?: ReportScope;
-  /** Who is asking, in the bound organization — read only where a year is to be opened. Null where none is bound. */
+  /** What the entity's record lacks and the reporter gives with the report (task 314). Absent where they gave nothing. */
+  readonly entityDetails?: EntityDetails;
+  /**
+   * Who is asking, in the bound organization — read only where a year is to be opened or the entity's details are given.
+   * Null where none is bound.
+   */
   readonly role: ActingRole | null;
 }
 
@@ -52,7 +59,12 @@ export interface CreateReportCommand {
  * `OpenReportingPeriod`'s own, called and never copied: every rule a period opened on S-14 meets is met here, once.
  * Both writes share the request's transaction, so a refusal of the report leaves no open year behind. **The route
  * admits an editor and the year does not** — a period's lifecycle is the Organization Administrator's (D-2) — so the
- * role is judged here, before anything is read, and only where a year is to be opened.
+ * role is judged here, before anything is read, and only where a year or the entity's details came.
+ *
+ * **The entity's missing details may come with the report** (task 314; §12.5.6's task-314 row), saved by
+ * `ManageReportingEntity` for the same reason and under the same role: the record is the Organization Administrator's
+ * (D-2). **They are written first**, because an entity is always held before its periods (task 304), and a year opened
+ * after them takes its one snapshot of a record already whole.
  */
 export class CreateReport {
   constructor(
@@ -60,10 +72,18 @@ export class CreateReport {
     private readonly periods: ReportingPeriodStore,
     private readonly now: Clock,
     private readonly opening: Pick<OpenReportingPeriod, 'open'>,
+    private readonly entities: Pick<ManageReportingEntity, 'fill'>,
   ) {}
 
   async create(command: CreateReportCommand): Promise<Report> {
-    const reportingPeriodId = await this.periodFor(command);
+    const administers = command.role === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR;
+    if (!administers && ('toOpen' in command.period || command.entityDetails !== undefined)) {
+      throw new InsufficientRoleError();
+    }
+    if (command.entityDetails !== undefined) {
+      await this.entities.fill({ entityId: await this.entityOf(command.period), details: command.entityDetails });
+    }
+    const reportingPeriodId = await this.periodFor(command.period);
 
     const created = await this.reports.create({
       report: { reportingPeriodId, scope: command.scope ?? DEFAULT_REPORT_SCOPE },
@@ -75,12 +95,17 @@ export class CreateReport {
     return created;
   }
 
+  /** Whose details came: the entity the year is opened for, or the one the named period belongs to. */
+  private async entityOf(period: ReportPeriod): Promise<string> {
+    if ('toOpen' in period) return period.toOpen.reportingEntityId;
+    const named = await this.periods.findPeriod({ periodId: period.reportingPeriodId });
+    if (!named) throw new PeriodNotFoundError();
+    return named.reportingEntityId;
+  }
+
   /** The period the report goes against: the one named, held and judged, or the one opened now. */
-  private async periodFor({ period, role }: CreateReportCommand): Promise<string> {
-    if ('toOpen' in period) {
-      if (role !== MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR) throw new InsufficientRoleError();
-      return (await this.opening.open({ period: period.toOpen })).id;
-    }
+  private async periodFor(period: ReportPeriod): Promise<string> {
+    if ('toOpen' in period) return (await this.opening.open({ period: period.toOpen })).id;
     // Reading the period proves three things at once, and RLS makes the first free: that it belongs
     // to the bound tenant, that it exists, and that it is not locked. A locked period is FR-26's
     // refusal rather than FR-22's — the caller is asking for an editable session, not editing the

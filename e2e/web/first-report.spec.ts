@@ -217,6 +217,52 @@ test('the year opens with the dates and the due date given for it, and the choic
   await expect(page.getByRole('row').filter({ hasText: 'Cofetăria' }).getByText('1 apr. 2026 – 31 mar. 2027')).toHaveCount(1);
 });
 
+test('what the company’s record lacks is given where its first report starts, and kept on the record', async ({ page }) => {
+  const name = `${RUN_PREFIX} Patiseria`;
+  await foundedCompany(page, { label: 'details', name });
+  await page.goto('/reports/new?year=2026');
+
+  const details = page.getByRole('region', { name: 'Datele companiei (opțional)' });
+  const idno = details.getByLabel('IDNO', { exact: true });
+  const create = page.getByRole('button', { name: 'Creați raportul' });
+  await expect(details).toBeVisible();
+  await untilHydrated(create);
+  await scan(page);
+
+  // A last digit that disagrees is said at the field, and is the one thing here that holds the report.
+  await idno.fill('1003600158023');
+  await create.click();
+  await expect(idno).toBeFocused();
+  await expect(idno).toHaveAttribute('aria-invalid', 'true');
+  await scan(page);
+  await idno.fill('1003600158022');
+  await expect(idno).not.toHaveAttribute('aria-invalid', 'true');
+
+  await details.getByRole('combobox', { name: 'Forma juridică' }).click();
+  await page.getByRole('option', { name: 'Societate cu răspundere limitată (SRL)' }).click();
+  await details.getByRole('combobox', { name: /Activitățile entității/u }).fill('10.71');
+  await page.getByRole('option').filter({ hasText: '10.71' }).click();
+  await expect(details.getByRole('list', { name: 'Activitățile alese' })).toContainText('10.71');
+
+  await create.click();
+  await page.waitForURL(/\/reports\/[0-9a-f-]+\/B1$/u);
+  // B1 opens on them, the form by EFRAG's name for it, and nobody was sent to the company's page to put them there.
+  await expect(page.getByRole('combobox', { name: 'Forma juridică a întreprinderii' })).toHaveText(
+    'Societate cu răspundere limitată',
+  );
+  await expect(page.getByRole('group', { name: 'Codurile de clasificare sectorială NACE' })).toContainText(
+    'Fabricarea pâinii',
+  );
+
+  // The record holds all three, so the next report asks for none of them.
+  await page.goto('/entities');
+  await page.getByRole('row').filter({ hasText: name }).getByRole('link', { name: /^Deschideți/u }).click();
+  await expect(page.getByLabel('IDNO', { exact: true })).toHaveValue('1003600158022');
+  await page.goto('/reports/new');
+  await expect(page.getByRole('region', { name: 'Compania', exact: true })).toBeVisible();
+  await expect(details).toHaveCount(0);
+});
+
 test('nothing on the page moves while the versions are read', async ({ page }) => {
   await foundedCompany(page, { label: 'still', name: `${RUN_PREFIX} Moara` });
   let answer = () => {};
@@ -251,6 +297,8 @@ test('an editor starts a report in a year already open, and is told who opens th
   const none = years.getByText('Niciun an nu este deschis pentru un raport nou. Un administrator al organizației poate deschide unul.');
   await expect(none).toBeVisible();
   await expect(years.getByRole('radio')).toHaveCount(0);
+  // The company's record is an administrator's to complete, so its gaps are not asked of an editor (task 314).
+  await expect(page.getByRole('region', { name: 'Datele companiei (opțional)' })).toHaveCount(0);
   const create = page.getByRole('button', { name: 'Creați raportul' });
   await untilHydrated(create);
   await create.click();
