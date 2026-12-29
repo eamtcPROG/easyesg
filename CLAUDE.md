@@ -680,7 +680,8 @@ database, not application discipline, enforces them.
 ## Project skills
 
 `nestjs-best-practices` and the two Vercel skills are shared with the other NestJS/Next.js projects;
-the official NestJS set was added on 20 Nov 2026; `one-idea-per-file` and `one-kind-per-folder` were
+the official NestJS set was added on 20 Nov 2026 and the UI and UX set on 29 Dec 2026;
+`one-idea-per-file` and `one-kind-per-folder` were
 written here (task 132), and `closing-a-task` was moved out of this file's "Closing a task"
 (1 Oct 2026). Real files live in `.agents/skills/`; `.claude/skills/` symlinks to them, so both
 Claude Code and other agent tooling see them.
@@ -707,6 +708,33 @@ Claude Code and other agent tooling see them.
   `apps/admin` and `packages/ui`. (corrected 24 Aug 2026, when it named `apps/web` alone). It is not a Next.js skill: `apps/web` is where its `server-` and `async-` categories land, `apps/admin` — Client Components with no server tier — where `rerender-` and `client-` do.
 - **vercel-composition-patterns** — compound components, render props, React 19 APIs.
   Apply in `packages/ui` and any component API that is growing boolean props.
+- **The UI and UX skills** — Emil Kowalski's (`emilkowalski/skills`, MIT; six of its 17, copied at commit
+  `3ee2f06`, 29 Dec 2026). **Load the one a UI or UX decision reaches before taking it**, in `apps/web`,
+  `apps/admin` and `packages/ui`, and read the diff against it afterwards:
+
+  | Deciding | Load |
+  | --- | --- |
+  | how a control looks up close, answers a press or a hover, opens and closes — and whether it should move at all | `emil-design-eng` |
+  | whether motion already there is right, too much, or dropping frames | `improve-animations` |
+  | anything that arrives late or changes size in place — skeletons, messages, labels, counts | `fix-layout-shift` |
+  | how a screen holds real data — a long company name, one row, none, hundreds | `break-ui` |
+  | how a pattern or flow should work, where no artboard and no `UX-` rule says | `ui-research` |
+  | `compact`, and anything touched rather than clicked | `mobile-native` |
+
+  **They advise; `design_spec.md` and the artboards decide.** Where those are silent, a routine choice may
+  follow the skill; one that would be an open question still goes to the owner, with the skill's answer as the
+  recommendation ("Open questions are not debt"). What does not carry over:
+  - **Their motion values.** UX-88 permits four durations and one curve, with no bounce, and `prefers-reduced-motion`
+    drops every motion to an instant change; so their curves, springs and longer durations are declined, and so is
+    *"gentler, not zero"*. S-29 is the approved departure, on its own entry's terms. Their first question — should
+    this move at all — carries over whole.
+  - **Their libraries.** The primitives here are Radix. Motion, Sonner, Vaul and Base UI are a §12 change to propose,
+    never something a skill installs.
+  - **What they write into a project.** Not `npm i -D playwright-core` (Playwright is already here), not a `plans/`
+    folder (work worth doing is a row in `docs/task.md`), and not `break-ui`'s data toggle in an app: its worst case
+    goes in a spec's or a journey's fixture, because the build tested is the build that ships.
+  - **A new look for a shared control** — their press scale, say — is an inventory change (UX-89), reviewed once in
+    `packages/ui`, not something one screen does.
 - **one-idea-per-file** — binds `apps/api`, `apps/web`, `apps/admin` and `packages/ui`.
 - **one-kind-per-folder** — binds `apps/web` and `apps/admin`, in **every directory under `src/`**; **not** `apps/api`.
 - **closing-a-task** — the close procedure: why there is no separate build line, `pnpm gates:scoped`
