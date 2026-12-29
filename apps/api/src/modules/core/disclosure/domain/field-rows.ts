@@ -8,10 +8,10 @@ export type FieldRow = Pick<DisclosureValueKey, 'dimensionKey' | 'ordinal'>;
  *
  * Three shapes, and §7.3's key is what makes them one function rather than three:
  *
- * - **A typed axis is a repeating group, and its rows are its ordinals** — every ordinal the store
- *   holds plus one per site or subsidiary in the snapshot, in order, so a stored third site and a
- *   snapshotted first two render as three rows. Nothing in either is one empty row, as before, so
- *   the group is still answerable.
+ * - **A typed axis is a repeating group, and its rows are the ordinals that stand on it**
+ *   (`standing-rows.ts`) — answered, or given by the snapshot and not removed — in order, so an answered
+ *   third site and a snapshotted first two render as three rows. None standing is one empty row, as
+ *   before, so the group is still answerable.
  * - **An explicit axis is a member-keyed group, and its rows are its members** — the axis's
  *   `defaultMember` first, then the domain's, each at ordinal 0. The default member leads because
  *   it is the member a fact carrying no dimension is taken to mean — the *total* line, so a reader
@@ -32,22 +32,21 @@ export function rowsOf(input: {
   readonly classification: string | null;
   /** The members chosen anywhere on this element's classification axis, in a stable order. */
   readonly chosen: readonly string[];
-  /** The ordinals anything on this element's typed axis is answered at, anywhere in the report. */
-  readonly answeredOrdinals: readonly number[];
-  /** How many rows the platform's defaults offer this element itself. */
-  readonly defaultRows: number;
+  /** The ordinals a row of this element's typed axis stands at, anywhere in the report. */
+  readonly ordinals: readonly number[];
 }): readonly FieldRow[] {
   if (input.repeating) {
-    // **The ordinals the AXIS is answered at, not this element's** (task 36.6). A typed axis
+    // **The ordinals the AXIS stands at, not this element's** (task 36.6). A typed axis
     // identifies a thing — this site, that subsidiary — and §7.3 makes the ordinal that identity,
     // so a row exists for the axis the moment any element on it is answered. Computed per element,
     // a reporter who added a third site by answering its city got `CityOfSite` three rows and
     // `AddressOfSite` two: a ragged group whose third address could not be entered at all. It is
     // task 36.5's classification rule on the other kind of axis, and it is what carries a site from
     // B1 into B5, which share this axis since task 36.4's repair.
-    const ordinals = new Set<number>(input.answeredOrdinals);
-    for (let ordinal = 0; ordinal < input.defaultRows; ordinal += 1) ordinals.add(ordinal);
-    const rows = ordinals.size === 0 ? [0] : [...ordinals].sort((a, b) => a - b);
+    //
+    // **Never this element's own defaults beside them** (task 313): the axis's rows already count what the record
+    // gives, and counted again here they would draw a company-record site the reporter had removed.
+    const rows = input.ordinals.length === 0 ? [0] : [...input.ordinals].sort((a, b) => a - b);
     return rows.map((ordinal) => ({ dimensionKey: NO_DIMENSION, ordinal }));
   }
   if (input.members.length > 0) {

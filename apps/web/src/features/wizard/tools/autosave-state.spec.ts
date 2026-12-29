@@ -481,6 +481,35 @@ describe('a write set aside (task 218)', () => {
   });
 });
 
+describe('a row removed (task 313)', () => {
+  const removed = (state: AutosaveState, keys: readonly string[] = []) =>
+    autosaveReducer(state, { type: AUTOSAVE_EVENT.ROW_REMOVED, committed: [committed('A', '9')], keys });
+
+  it('takes what the api stored for the removal as acknowledged', () => {
+    expect(removed(online()).committed[writeKey(write('A', '1'))]?.valueNumeric).toBe('9');
+  });
+
+  it('leaves the queue as it is: a removal is no flush, and one under way keeps its own answer', () => {
+    const sending = started(changed(online(), write('B', '2')));
+    const after = removed(sending);
+    expect(after.pending).toBe(sending.pending);
+    expect(after.inFlight).toBe(sending.inFlight);
+  });
+
+  it('lets go of what was refused in the row, and of nothing refused elsewhere', () => {
+    const key = writeKey(write('B', '2'));
+    const refused = autosaveReducer(started(changed(online(), write('B', '2'))), {
+      type: AUTOSAVE_EVENT.FLUSH_SUCCEEDED,
+      committed: [],
+      lines: [],
+      refused: [{ key, refusal: { label: null, memberLabel: null, modules: [] } }],
+    });
+    expect(Object.keys(refused.setAside)).toEqual([key]);
+    expect(Object.keys(removed(refused, [writeKey(write('C', '3'))]).setAside)).toEqual([key]);
+    expect(removed(refused, [key]).setAside).toEqual({});
+  });
+});
+
 describe('unacknowledgedAnswer (task 292)', () => {
   const key = writeKey(write('B', '2'));
 

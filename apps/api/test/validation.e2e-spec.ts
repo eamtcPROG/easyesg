@@ -185,7 +185,7 @@ describe('validation runs and their findings (task 41.2)', () => {
       verdict: 'missing',
       // Named and placed for the reader since task 42.2 — the step read's label, in the request's (source) locale, and
       // the module that presents it, so S-08 names a field in a module the browser has not read.
-      field: { elementKey: 'Turnover', dimensionKey: '', ordinal: 0, label: 'Cifra de afaceri', memberLabel: null, modules: ['B1'] },
+      field: { elementKey: 'Turnover', dimensionKey: '', ordinal: 0, label: 'Cifra de afaceri', memberLabel: null, position: null, modules: ['B1'] },
       related: [],
       message: 'validation.required',
       params: {},
@@ -576,7 +576,7 @@ describe('validation runs and their findings (task 41.2)', () => {
           {
             rule: 'b1-entity-idno',
             verdict: 'missing',
-            field: { elementKey: 'entity:idno', dimensionKey: '', ordinal: 0, label: 'IDNO', memberLabel: null, modules: ['B1'] },
+            field: { elementKey: 'entity:idno', dimensionKey: '', ordinal: 0, label: 'IDNO', memberLabel: null, position: null, modules: ['B1'] },
             related: [],
             message: 'validation.entity_idno',
             params: {},
@@ -634,7 +634,7 @@ describe('validation runs and their findings (task 41.2)', () => {
 
       const coverage = findings.find((finding) => finding.rule === 'b10-collective-bargaining');
       const { label, ...placed } = coverage?.field ?? { label: null };
-      expect(placed).toEqual({ elementKey: `input:${COVERED}`, dimensionKey: '', ordinal: 0, memberLabel: null, modules: ['B10'] });
+      expect(placed).toEqual({ elementKey: `input:${COVERED}`, dimensionKey: '', ordinal: 0, memberLabel: null, position: null, modules: ['B10'] });
       // Named as S-07 labels the box — the words, not the key.
       expect(label?.trim()).toBeTruthy();
       expect(label).not.toContain(COVERED);

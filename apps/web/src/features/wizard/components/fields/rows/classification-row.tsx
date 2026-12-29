@@ -1,81 +1,49 @@
 'use client';
 
-import type {
-  DisclosureAxis,
-  DisclosureField as DisclosureFieldShape,
-  DisclosureOption,
-} from '@easyesg/contracts';
+import type { DisclosureAxis, DisclosureField as DisclosureFieldShape } from '@easyesg/contracts';
 import { FieldColumns, Fieldset } from '@easyesg/ui';
-import { useTranslations } from 'next-intl';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { memberOf } from '../../../tools/list-row';
+import type { RowName } from '../../../tools/row-name';
 import { rowsOf } from '../../../tools/side-by-side';
 import type { StepClassificationEntry } from '../../../tools/step-layout';
-import { MemberPicker, memberName } from '../controls/member-picker';
-import { FIELD_MESSAGES, GROUP_MESSAGES } from '../shared/step-messages';
+import { MemberPicker } from '../controls/member-picker';
 import styles from '../styles/step.module.css';
 
 /**
  * One row of a classification: the member it reports, and every element reported for it (task 36.5).
  *
- * **A component rather than a branch, because a row that has no member yet holds the choice.** The
- * api serves a row per member the report already names plus one unassigned row; the reporter picks
- * a pollutant here, and nothing is written until a *value* follows — `blankRow`'s own rule, and the
- * reason the picked member is state rather than a write of its own. An empty row in the store would
- * be met on every later visit by whoever never finished filling it in.
- *
- * **One `useState`**, per the reducer rule: the chosen member is one value nothing else moves with.
- * The cells' drafts belong to their own controls, and they meet only in the key each write carries.
+ * The api serves a row per member the report already names, and an unnamed one where it names none; the reporter picks a
+ * pollutant here and **nothing is written until a value follows**, since an empty row in the store would be met on every
+ * later visit. The choice is the list's to hold (`tools/list-rows-state.ts`), which offers no other row that member and
+ * can take the row away (task 313).
  */
 export function ClassificationRow({
   entry,
   domain,
-  axisNames,
-  byValue,
+  axisName,
+  name,
   taken,
   pairs,
   readOnly,
-  action,
+  onChoose,
+  foot,
   renderField,
 }: {
   readonly entry: StepClassificationEntry;
   readonly domain: DisclosureAxis | undefined;
-  /** What this app calls each axis, for the ones EFRAG's package words nowhere. */
-  readonly axisNames: Readonly<Record<string, string>>;
-  /**
-   * The axis's members indexed by value, built once for the step.
-   *
-   * **The index rather than the resolved member**, because the row's member is not always
-   * `entry.dimensionKey`: a member the reporter has just picked lives in this component's own state
-   * until a value is written under it, so the parent cannot resolve it. Passing the pre-resolved
-   * member made a just-chosen waste entry render *unnamed* — caught by the browser journey.
-   */
-  readonly byValue: ReadonlyMap<string, DisclosureOption>;
+  /** What the row's axis is called, which is the picker's label. */
+  readonly axisName: string;
+  readonly name: RowName;
   readonly taken: ReadonlySet<string>;
   /** Which of the row's figures stand side by side (`tools/side-by-side.ts`), from the row before anything was hidden. */
   readonly pairs: ReadonlyMap<string, number>;
   readonly readOnly: boolean;
-  readonly action: ReactNode;
+  readonly onChoose: (member: string) => void;
+  readonly foot: ReactNode;
   readonly renderField: (field: DisclosureFieldShape) => ReactNode;
 }) {
-  const tGroup = useTranslations(GROUP_MESSAGES);
-  const tField = useTranslations(FIELD_MESSAGES);
-
-  // The reporter's choice for a row the server served without one. `null` means *not chosen here*,
-  // which is not the same as the server's `''` — a row the server DID key stays keyed.
-  const [picked, setPicked] = useState<string | null>(null);
-
-  // What to call the axis: its own domain's name where EFRAG publishes one, this app's otherwise,
-  // and a neutral word if neither — never the axis key, which is an XBRL identifier.
-  const axisName = domain?.label ?? axisNames[entry.axis] ?? tGroup('fallbackName');
-  const member = entry.dimensionKey !== '' ? entry.dimensionKey : (picked ?? '');
-
-  // **The legend names the member, never the axis key.** A member the pinned version words in no
-  // locale falls back to a neutral word, on `renderField`'s own rule: an XBRL name may not reach a
-  // reader, and an unnamed row is a visible defect rather than a plausible-looking wrong word.
-  const legend =
-    member === ''
-      ? tGroup('unassignedRow', { name: axisName })
-      : memberName(byValue.get(member), tField('unnamed'));
+  const member = memberOf(entry);
 
   return (
     <Fieldset
@@ -83,13 +51,7 @@ export function ClassificationRow({
       // chosen its name IS the group's accessible name, so an English waste entry would otherwise
       // be announced as Romanian by the document's own `lang`. `Fieldset.legend` is a `ReactNode`,
       // which is what makes this one span rather than a prop on the component.
-      legend={
-        domain?.memberLanguage === null || domain === undefined || member === '' ? (
-          legend
-        ) : (
-          <span lang={domain.memberLanguage}>{legend}</span>
-        )
-      }
+      legend={name.lang === null ? name.text : <span lang={name.lang}>{name.text}</span>}
       readOnly={readOnly}
       className={styles.group}
     >
@@ -101,7 +63,7 @@ export function ClassificationRow({
           members={domain.members}
           chosen={member}
           taken={taken}
-          onChoose={setPicked}
+          onChoose={onChoose}
           // WCAG 2.2 SC 3.1.2: the api answers which language the names are in, so the listbox is
           // marked rather than left for a screen reader to pronounce as Romanian (task 36.8).
           memberLang={domain.memberLanguage}
@@ -131,9 +93,7 @@ export function ClassificationRow({
             // A quantity's volume beside its mass (task 290); alone — hidden half, or no pair at all — it is a row.
             return row.length === 1 ? cells : <FieldColumns key={row[0]?.elementKey}>{cells}</FieldColumns>;
           })}
-      {/* At the card's foot, as a site's *Add a site* is (task 179.2) — `Fieldset`'s own `action` sat on the legend's
-          line, over the first field's marker. */}
-      {action !== undefined && !readOnly ? <div className={styles.groupFoot}>{action}</div> : null}
+      {foot}
     </Fieldset>
   );
 }

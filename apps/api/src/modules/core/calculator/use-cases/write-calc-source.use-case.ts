@@ -68,16 +68,20 @@ export class WriteCalcSource {
 
     const registered = this.taxonomy.taxonomy({ standard: TAXONOMY_STANDARD.VSME, version: report.taxonomyVersion });
     if (registered === null) throw new TaxonomyVersionUnavailableError();
-    const answered = await this.reports.answeredOrdinals({
-      reportId: command.reportId,
-      elementKeys: siteAxisElements(registered),
-    });
-    if (!siteRows({ answered, snapshotSites: report.snapshotSites }).has(command.siteOrdinal)) {
-      throw new UnknownCalcSiteError();
-    }
+    const elements = siteAxisElements(registered);
+    const stored = await this.reports.rowAnswers({ reportId: command.reportId, elementKeys: elements });
+    const sites = siteRows({ elements, stored, snapshotSites: report.snapshotSites, withLines: [] });
+    // A site emptied by hand stands while lines belong to it (task 313), so those lines can still be corrected. Asked
+    // last and only then: an import writes line after line at sites that stand on their answers.
+    if (!sites.has(command.siteOrdinal) && !(await this.hasLineAt(command))) throw new UnknownCalcSiteError();
 
     const written = await this.sources.write(line);
     if (written === null) throw new CalcSourceElsewhereError();
     return written;
+  }
+
+  private async hasLineAt(site: { readonly reportId: string; readonly siteOrdinal: number }): Promise<boolean> {
+    const lines = await this.sources.forReport({ reportId: site.reportId });
+    return lines.some((line) => line.siteOrdinal === site.siteOrdinal);
   }
 }

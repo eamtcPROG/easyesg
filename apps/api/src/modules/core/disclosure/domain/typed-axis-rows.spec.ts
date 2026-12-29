@@ -29,12 +29,14 @@ const rowsOf = (input: {
   readonly elements: readonly TaxonomyElement[];
   readonly stored?: Parameters<typeof indexStored>[0];
   readonly defaults?: EntityDefaults;
+  readonly kept?: ReadonlyMap<string, readonly number[]>;
 }): AxisRows | undefined =>
   answeredRows({
     elements: input.elements,
     typedAxisOf: (element) => (element.axes.includes(SITE_AXIS) ? SITE_AXIS : null),
     byElement: indexStored(input.stored ?? []).byElement,
     defaults: input.defaults ?? new Map(),
+    kept: input.kept ?? new Map(),
   }).get(SITE_AXIS);
 
 describe('answeredRows', () => {
@@ -57,6 +59,18 @@ describe('answeredRows', () => {
     });
 
     expect([...(rows?.ordinals ?? [])].sort()).toEqual([0, 1]);
+  });
+
+  it('gives an emptied row no place, and keeps one its invoice lines belong to (task 313)', () => {
+    const stored = [
+      aStoredValue({ elementKey: 'CityOfSite', ordinal: 0, valueText: 'Bălți' }),
+      aStoredValue({ elementKey: 'CityOfSite', ordinal: 1, valueText: null }),
+    ];
+
+    expect([...(rowsOf({ elements: [ADDRESS, CITY], stored })?.ordinals ?? [])]).toEqual([0]);
+    expect([...(rowsOf({ elements: [ADDRESS, CITY], stored, kept: new Map([[SITE_AXIS, [1]]]) })?.ordinals ?? [])]).toEqual([
+      0, 1,
+    ]);
   });
 
   it('names a site by the first text element in presentation order that says something about it', () => {
@@ -106,7 +120,7 @@ describe('answeredRows', () => {
         elements: [anElement({ key: 'NumberOfEmployees' })],
         typedAxisOf: () => null,
         byElement: indexStored([aStoredValue({ elementKey: 'NumberOfEmployees', valueNumeric: '12' })]).byElement,
-        defaults: new Map(),
+        defaults: new Map(), kept: new Map(),
       }).size,
     ).toBe(0);
   });

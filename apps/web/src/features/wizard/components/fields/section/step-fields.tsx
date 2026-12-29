@@ -4,10 +4,10 @@ import {
   type DerivationInput,
   type DisclosureAxis,
   type DisclosureField as DisclosureFieldShape,
-  type DisclosureOption,
   type DisclosureTarget,
+  type DisclosureValueResponse,
 } from '@easyesg/contracts';
-import { Button, BUTTON_VARIANT, FieldColumns, Fieldset } from '@easyesg/ui';
+import { FieldColumns, Fieldset } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDismissedNotes } from '@/client/applicability/use-dismissed-notes';
@@ -23,17 +23,16 @@ import { leftOf } from '../../../tools/answered';
 import { servedAnswers } from '../../../tools/answers-held';
 import { writeKey } from '../../../tools/autosave-state';
 import type { PriorValue } from '../../../tools/comparatives';
+import { rowKey, type ListRow } from '../../../tools/list-row';
+import { isLastRow, membersTaken } from '../../../tools/list-rows';
+import { fieldsOf } from '../../../tools/row-removal';
 import { pairsOf } from '../../../tools/side-by-side';
 import { siteFieldsOf } from '../../../tools/site-fields';
 import {
   STEP_ENTRY,
   type StepBreakdownEntry,
   type StepGroupEntry,
-  isLastClassificationRow,
-  isLastRow,
   layOutStep,
-  membersTaken,
-  withAddedRows,
 } from '../../../tools/step-layout';
 import { askedFields, askedInputsOf } from '../../../tools/step-applicability';
 import { TYPED_AXIS } from '../../../tools/typed-axis';
@@ -45,15 +44,18 @@ import { ApplicabilityNote } from '../applicability/applicability-note';
 import { RetainedNotice } from '../applicability/retained-notice';
 import { DerivationInputControl } from '../field/derivation-input-control';
 import { StepField } from '../field/step-field';
+import { RowFoot } from '../removal/row-foot';
+import { RowRemovalDialogue } from '../removal/row-removal-dialogue';
 import { ClassificationRow } from '../rows/classification-row';
 import { TargetChanges } from '../rows/target-changes';
-import { groupLegend } from '../shared/group-legend';
 import { FIELD_MESSAGES, GROUP_MESSAGES } from '../shared/step-messages';
 import { useInputWords } from '../shared/use-input-words';
+import { useRowNames } from '../shared/use-row-names';
 import { SiteCard } from '../site/site-card';
 import styles from '../styles/step.module.css';
 import { useFollowOnReread } from './use-follow-on-reread';
 import { useLeftOnly } from './use-left-only';
+import { useListRows } from './use-list-rows';
 
 /**
  * A step's fields as §6.2's anatomy, bound to autosave (task 35.2) — the list task 35.1 rendered,
@@ -129,36 +131,13 @@ export function StepFields({
   // `StepField` with the state it needs (task 91.4).
   const { change } = useAutosaveActions();
 
-  // Axis to the word for one of its rows. Built like `markerLabels` in `field/step-field.tsx` — the
-  // catalogue is indexed by a literal, and an axis it does not name gets a neutral word rather than
-  // a taxonomy identifier on a screen.
-  const rowNames: Readonly<Record<string, string>> = {
-    [TYPED_AXIS.SITE]: tGroup('names.IdentifierOfSiteTypedAxis'),
-    [TYPED_AXIS.SUBSIDIARY]: tGroup('names.IdentifierOfSubsidiaryTypedAxis'),
-    [TYPED_AXIS.MATERIAL]: tGroup('names.IdentifierOfMaterialTypedAxis'),
-    // **A classification is named by its own domain where EFRAG names one, and only otherwise from
-    // here** (task 36.8). B4's pollutant axis has a default member, so the api answers *Tipul de
-    // poluant* from the member catalogue and this entry is never reached for it. The waste axis has
-    // none — its domain root is in neither the members map nor any catalogue — so the name comes
-    // from the workbook's own column header, *Type of waste*, authored in three locales here rather
-    // than hand-edited into a members catalogue the extractor regenerates.
-    [CLASSIFICATION_AXIS.WASTE]: tGroup('names.TypeOfWasteAxis'),
-    // B8's, and its default member is unworded too — so the name is EFRAG's own column header
-    // again rather than anything the package resolves (task 36.9).
-    [CLASSIFICATION_AXIS.COUNTRY]: tGroup('names.CountryOfEmploymentContractAxis'),
-  };
-
-  // *Add a site* rather than *add another row* (task 179.2), for the typed axes this app words; literal keys, as
-  // `rowNames` above, so a missing word is a compile error rather than a blank button.
+  // *Add a site* rather than *add another row* (task 179.2), for the typed axes this app words; literal keys,
+  // so a missing word is a compile error rather than a blank button.
   const addWords: Readonly<Record<string, string>> = {
     [TYPED_AXIS.SITE]: tGroup('addNamed.IdentifierOfSiteTypedAxis'),
     [TYPED_AXIS.SUBSIDIARY]: tGroup('addNamed.IdentifierOfSubsidiaryTypedAxis'),
     [TYPED_AXIS.MATERIAL]: tGroup('addNamed.IdentifierOfMaterialTypedAxis'),
   };
-
-  // How many rows the reporter has added to each axis beyond the ones the api served. One value
-  // nothing else moves with, which is the case the reducer rule leaves to a single `useState`.
-  const [added, setAdded] = useState<Readonly<Record<string, number>>>({});
 
   // The derivation inputs' wording, by literal key (task 254 moved it beside the note that names them too).
   const inputWords = useInputWords();
@@ -193,8 +172,7 @@ export function StepFields({
 
   // **Memoized deliberately, and this is one of the three cases `apps/web/CLAUDE.md` says bite with
   // `reactCompiler` off** — grouping a list, recomputed per render. This component re-renders on
-  // every autosave transition (the context), while `fields` and `added` move only when the server
-  // re-renders or a row is added, so the grouping ran on every keystroke's acknowledgement.
+  // every autosave transition (the context), while `fields` moves only when the server re-renders, so the grouping ran on every keystroke's acknowledgement.
   const classificationAxes = useMemo(() => new Set(axes.map((axis) => axis.key)), [axes]);
 
   /**
@@ -204,14 +182,21 @@ export function StepFields({
    */
   const laidOut = useMemo(() => laidOutFields(fields), [fields]);
 
-  /** The whole step, rows the reporter added included — what is counted, and what the numbering reads. */
-  const laid = useMemo(
-    () => withAddedRows(layOutStep(laidOut, classificationAxes), added),
-    [laidOut, classificationAxes, added],
-  );
+  const stepEntries = useMemo(() => layOutStep(laidOut, classificationAxes), [laidOut, classificationAxes]);
+  const step = useRef<HTMLDivElement>(null);
+  /**
+   * The step's lists as they stand (task 313). **`laid` is the whole step**, rows the reporter added included — what is
+   * counted, and what a row is numbered along.
+   */
+  const { laid, places: rowPlace, keyOf, asked: removing, add, choose, ask, keep, drop } = useListRows({
+    fields,
+    entries: stepEntries,
+    within: step,
+  });
+  const { nameAxis, nameRow } = useRowNames({ axes, places: rowPlace });
 
   /**
-   * B1's sites by their place in the list, the added ones included, and where each says it is (task 292) — over the
+   * B1's sites by the ordinal each is stored at, the added ones included, and where each says it is (task 292) — over the
    * whole step rather than what is shown of it, since a hidden site is still where the company is.
    */
   const sites = useMemo(
@@ -231,7 +216,7 @@ export function StepFields({
   const served = useMemo(() => servedAnswers({ fields, readOnly }), [fields, readOnly]);
   /** Every figure as the step was read, by the write queue's key — what a sum says it added (`tools/worked-out.ts`). */
   const figures = useMemo(() => new Map(fields.map((field) => [writeKey(field), field.valueNumeric])), [fields]);
-  const { hidden, filter } = useLeftOnly(served);
+  const { hidden, filter, unhide } = useLeftOnly(served);
   const entries = useMemo(() => leftOf({ entries: laid, hidden }), [laid, hidden]);
 
   /**
@@ -257,22 +242,8 @@ export function StepFields({
   // transition, and it walks every entry per classification row while doing so. Both bullets of
   // `apps/web/CLAUDE.md`'s manual-memoization list, in one prop.
   const takenByAxis = useMemo(
-    () => new Map(axes.map((axis) => [axis.key, membersTaken(laid, axis.key)])),
+    () => new Map(axes.map((axis) => [axis.key, membersTaken({ entries: laid, axis: axis.key })])),
     [axes, laid],
-  );
-
-  /**
-   * Each classification's members indexed by value, built once for the step (convention review,
-   * 8 Sep 2026).
-   *
-   * `ClassificationRow` needs its own member to write a legend, and a `find` there is a linear scan
-   * **per row per render** — of 94 pollutants before task 36.8 and of **842 waste entries** after
-   * it, while this component re-renders on every autosave transition. That is `js-index-maps`
-   * exactly, and the same argument `takenByAxis` above was memoized for.
-   */
-  const membersByAxis = useMemo(
-    () => new Map(axes.map((axis) => [axis.key, new Map(axis.members.map((m) => [m.value, m]))])),
-    [axes],
   );
 
   /** Which figures of each classification's rows stand side by side — every row of an axis asks the same ones. */
@@ -321,8 +292,17 @@ export function StepFields({
     [fields, change],
   );
 
+  /** A row off the list, its questions no longer hidden as answered: a blank one may ask them again. */
+  const remove = useCallback(
+    (row: ListRow, cleared?: readonly DisclosureValueResponse[]) => {
+      unhide(fieldsOf(row).map(writeKey));
+      drop(row, cleared);
+    },
+    [unhide, drop],
+  );
+
   return (
-    <div className={styles.fields}>
+    <div className={styles.fields} ref={step}>
       {/* A read-only step has nothing left to do, whatever it left unanswered. */}
       {readOnly ? null : (
         <StepProgress entries={laid} served={served} filtering={hidden !== null} onFilter={filter} />
@@ -357,27 +337,16 @@ export function StepFields({
            * chosen rather than given, so the picker sits inside the group it names.
            */
           <ClassificationRow
-            key={`${entry.axis} ${entry.dimensionKey}`}
+            key={keyOf(entry)}
             entry={entry}
             domain={axisOf(entry.axis)}
-            axisNames={rowNames}
-            byValue={membersByAxis.get(entry.axis) ?? NO_MEMBERS_BY_VALUE}
+            axisName={nameAxis(entry.axis)}
+            name={nameRow({ row: entry, given: null })}
             taken={takenByAxis.get(entry.axis) ?? NO_MEMBERS}
             pairs={pairsByAxis.get(entry.axis) ?? NO_PAIRS}
             readOnly={readOnly}
-            action={
-              isLastClassificationRow(entries, entry) && !readOnly ? (
-                <Button
-                  variant={BUTTON_VARIANT.SECONDARY}
-                  type="button"
-                  onClick={() =>
-                    setAdded((rows) => ({ ...rows, [entry.axis]: (rows[entry.axis] ?? 0) + 1 }))
-                  }
-                >
-                  {tGroup('addRow')}
-                </Button>
-              ) : undefined
-            }
+            onChoose={(member) => choose(entry, member)}
+            foot={footOf(entry, tGroup('addRow'))}
             renderField={renderField}
           />
         ) : (
@@ -404,31 +373,42 @@ export function StepFields({
           ))}
         </div>
       )}
+      {removing === null ? null : (
+        <RowRemovalDialogue
+          key={keyOf(removing.row)}
+          reportId={scope.reportId}
+          asked={removing}
+          onRemoved={remove}
+          onKeep={keep}
+        />
+      )}
     </div>
   );
+
+  /** A row's *Remove*, with *Add* beneath the last row of its list — none on a step nobody may change. */
+  function footOf(row: ListRow, addLabel: string) {
+    if (readOnly) return null;
+    return (
+      <RowFoot
+        row={row}
+        of={rowPlace.get(rowKey(row))?.of ?? 1}
+        nameRow={nameRow}
+        add={isLastRow({ entries, row }) ? { label: addLabel, onAdd: () => add(row.axis) } : null}
+        onDrop={remove}
+        onAsk={ask}
+      />
+    );
+  }
 
   /**
    * One row of a typed axis: a site as its card (task 292), and any other row — or a site nobody may change, or one the
    * standard asks something else of — as its questions one after another.
    *
-   * *Add a site* stands **at the foot of the axis's last card, not beside its legend** (task 179.2): the artboard draws it
-   * under the sites, and `Fieldset`'s own `action` sits on the legend's line, where it lay over the first field's marker.
-   * Named for what it adds where this app words the axis, and the neutral *add another row* otherwise.
+   * *Add a site* is named for what it adds where this app words the axis, and the neutral *add another row* otherwise.
    */
   function renderGroup(entry: StepGroupEntry) {
-    const key = `${entry.axis} ${entry.ordinal}`;
-    const add =
-      isLastRow(entries, entry) && !readOnly ? (
-        <div className={styles.groupFoot}>
-          <Button
-            variant={BUTTON_VARIANT.SECONDARY}
-            type="button"
-            onClick={() => setAdded((rows) => ({ ...rows, [entry.axis]: (rows[entry.axis] ?? 0) + 1 }))}
-          >
-            {addWords[entry.axis] ?? tGroup('add')}
-          </Button>
-        </div>
-      ) : null;
+    const key = keyOf(entry);
+    const foot = footOf(entry, addWords[entry.axis] ?? tGroup('add'));
 
     const site = readOnly ? undefined : sites.get(entry.ordinal);
     if (entry.axis === TYPED_AXIS.SITE && site !== undefined) {
@@ -439,10 +419,10 @@ export function StepFields({
           entityId={entityId}
           site={site}
           places={places}
-          position={entry.ordinal + 1}
+          position={rowPlace.get(rowKey(entry))?.position ?? 1}
           priorValues={priorValues}
         >
-          {add}
+          {foot}
         </SiteCard>
       );
     }
@@ -451,18 +431,13 @@ export function StepFields({
       <Fieldset
         key={key}
         className={styles.group}
-        legend={groupLegend(tGroup, {
-          name: rowNames[entry.axis] ?? tGroup('fallbackName'),
-          position: entry.ordinal + 1,
-          // What the report itself calls this row — B1's address or city for the site B5 is asking about (task 36.6).
-          // Every field of a group shares an ordinal, so they share the name; `null` where nothing has described it yet,
-          // and the position still says which row it is.
-          given: entry.fields[0]?.dimensionLabel ?? null,
-        })}
+        // What the report itself calls this row beside its number — B1's address or city for the site B5 is asking about
+        // (task 36.6); `null` where nothing has described it yet.
+        legend={nameRow({ row: entry, given: entry.fields[0]?.dimensionLabel ?? null }).text}
         readOnly={readOnly}
       >
         {entry.fields.map((field) => renderField(field))}
-        {add}
+        {foot}
       </Fieldset>
     );
   }
@@ -558,17 +533,3 @@ const NO_PAIRS: ReadonlyMap<string, number> = new Map();
 
 /** No row of this axis names a member yet. Module-level, so it is one identity rather than many. */
 const NO_MEMBERS: ReadonlySet<string> = new Set();
-
-/** An axis the step serves no domain for. Module-level for `NO_MEMBERS`' reason. */
-const NO_MEMBERS_BY_VALUE: ReadonlyMap<string, DisclosureOption> = new Map();
-
-/**
- * The classification axes this product has to name itself — the ones EFRAG's package words nowhere.
- *
- * Declared here and unexported, being internal to this file: the value is EFRAG's axis key, used as a
- * **message key** and never rendered, written out so the catalogue lookup is type-checked.
- */
-const CLASSIFICATION_AXIS = {
-  WASTE: 'TypeOfWasteAxis',
-  COUNTRY: 'CountryOfEmploymentContractAxis',
-} as const;

@@ -1,5 +1,6 @@
 import { elementsOf, evaluateRules, type FieldValue, type Finding, type RuleSet } from '@easyesg/validation';
 import { findingKey } from './finding-key';
+import { atStandingRow } from './standing-row';
 
 /**
  * **What the open step's fields show, and where each finding comes from** (task 42.1; FR-40 item 5, OQ-49, BR-VAL-1;
@@ -32,6 +33,8 @@ export function stepFindings(input: {
   readonly rules: { readonly ruleSet: RuleSet; readonly scope: readonly string[] } | null;
   /** The elements the open step presents. */
   readonly stepElements: ReadonlySet<string>;
+  /** The step's rows as it was read, which say where a list still has one. */
+  readonly served: readonly Pick<FieldValue, 'elementKey' | 'ordinal'>[];
   readonly values: readonly FieldValue[];
   /** Last year's comparable answers, for the year-over-year rule (FR-46). */
   readonly prior: readonly FieldValue[];
@@ -40,7 +43,9 @@ export function stepFindings(input: {
 }): StepVerdicts {
   if (input.rules === null) return { findings: input.lastRun, cleared: new Set() };
   const scope = new Set(input.rules.scope.filter((element) => input.stepElements.has(element)));
-  const live = evaluateRules({ ruleSet: input.rules.ruleSet, scope, values: input.values, prior: input.prior });
+  const live = evaluateRules({ ruleSet: input.rules.ruleSet, scope, values: input.values, prior: input.prior }).map(
+    (finding) => atStandingRow({ finding, served: input.served }),
+  );
   const evaluatedHere = new Set(
     input.rules.ruleSet.rules
       .filter((rule) => elementsOf(rule).every((element) => scope.has(element)))

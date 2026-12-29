@@ -636,6 +636,8 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'GET /reports/:id/field-standings': READERS_AND_MONITORS,
   'PUT /reports/:id/derivation-inputs': WRITING_MEMBERS,
   'PUT /reports/:id/values': WRITING_MEMBERS,
+  // A row taken out of a list (task 313) — an edit of the report's answers, so the write's own split.
+  'POST /reports/:id/rows/removal': WRITING_MEMBERS,
   // S-09's invoice lines and the runs that retain them (task 38.1; UC-32, UC-33). The wizard's split, for its reason:
   // the lines are read by every member (FR-25) and written on edit rights (FR-26), and recording a run is the same
   // authoring act as entering the figure it computes.

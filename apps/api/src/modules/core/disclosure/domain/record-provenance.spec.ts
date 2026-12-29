@@ -125,6 +125,16 @@ describe('recordSiteNames', () => {
     expect([...recordSiteNames({ snapshot: twoSites, record, stored: cleared }).keys()]).toEqual([1]);
   });
 
+  it('gives up the name of a site the record only names once it was removed, whatever is added there after (task 313)', () => {
+    const bare = [site({ addressLine1: null, locality: null, countryCode: null })];
+    const emptied = ['AddressOfSite', 'PostalCodeOfSite', 'CityOfSite', 'CountryOfSite', 'GPSLocationOfSite'].map(
+      (elementKey) => [elementKey, [stored({ elementKey, valueText: null })]] as const,
+    );
+
+    expect(recordSiteNames({ snapshot: snapshot(bare), record: new Map(), stored: new Map() }).get(0)).toBe('Bakery and offices');
+    expect(recordSiteNames({ snapshot: snapshot(bare), record: new Map(), stored: new Map(emptied) }).size).toBe(0);
+  });
+
   it('keeps the name when the reporter fills in what the record did not give — that is not a different site', () => {
     const filledIn = new Map([
       ['PostalCodeOfSite', [stored({ elementKey: 'PostalCodeOfSite', valueText: 'MD-3001' })]],

@@ -3,8 +3,10 @@ import configuration, { APP_MODE } from '@api/config/configuration';
 import { CLOCK, type Clock } from '@api/contracts/clock.port';
 import { DerivationInputStoreRepository } from '@api/infrastructure/persistence/core/derivation-input-store.repository';
 import { DisclosureValueStoreRepository } from '@api/infrastructure/persistence/core/disclosure-value-store.repository';
+import { SiteLinesRepository } from '@api/infrastructure/persistence/core/site-lines.repository';
 import { randomUUID } from 'node:crypto';
 import { NOTIFICATION_PORT, type NotificationPort } from '@api/contracts/notification.port';
+import { SITE_LINES, type SiteLines } from '@api/contracts/site-lines.port';
 import { METERING_STREAM, type MeteringStream } from '@api/contracts/metering.port';
 import { ReminderPartiesRepository } from '@api/infrastructure/persistence/core/reminder-parties.repository';
 import { ReportStoreRepository } from '@api/infrastructure/persistence/core/report-store.repository';
@@ -120,6 +122,7 @@ import { AcceptReportMigration } from './use-cases/accept-report-migration.use-c
 import { DeclineReportMigration } from './use-cases/decline-report-migration.use-case';
 import { ReadMigrationReview } from './use-cases/read-migration-review.use-case';
 import { ReadFieldStandings } from './use-cases/read-field-standings.use-case';
+import { RemoveDisclosureRow } from './use-cases/remove-disclosure-row.use-case';
 import { ReadWizardStep, type WizardVocabulary } from './use-cases/read-wizard-step.use-case';
 import { OMISSION_SECTIONS, type OmissionSections } from './interfaces/omission-sections.interface';
 import { OmissionSectionsService } from './services/omission-sections.service';
@@ -204,6 +207,7 @@ const evaluationProviders: Provider[] = [
       OMISSION_SECTIONS,
       OFFERED_MEMBERS,
       COUNTRY_NAMES,
+      SITE_LINES,
     ],
     useFactory: (
       reports: ReportStore,
@@ -219,6 +223,7 @@ const evaluationProviders: Provider[] = [
       omissionSections: OmissionSections,
       offeredMembers: OfferedMembers,
       countryNames: CountryNames,
+      siteLines: SiteLines,
     ) =>
       new ReadWizardStep(
         reports,
@@ -235,8 +240,11 @@ const evaluationProviders: Provider[] = [
         omissionSections,
         offeredMembers,
         countryNames,
+        siteLines,
       ),
   },
+  // Task 313: the sites the report's invoice lines belong to, which the step read counts as rows and a removal refuses.
+  { provide: SITE_LINES, useClass: SiteLinesRepository },
   { provide: DERIVATION_INPUT_STORE, useClass: DerivationInputStoreRepository },
   { provide: DERIVATIONS, useClass: DerivationService },
   { provide: TEMPLATE_DEFAULTS, useClass: TemplateDefaultService },
@@ -312,6 +320,30 @@ const httpProviders: Provider[] = [
       axisShapes: AxisShapes,
       offeredMembers: OfferedMembers,
     ) => new WriteDisclosureValues(reports, values, taxonomy, derivations, calculator, axisShapes, offeredMembers),
+  },
+  // Task 313: a row taken out of a list — its own act beside the ordinary write, since a row lies across several steps.
+  {
+    provide: RemoveDisclosureRow,
+    inject: [
+      REPORT_STORE,
+      DISCLOSURE_VALUE_STORE,
+      TAXONOMY_REGISTRY,
+      DERIVATIONS,
+      DERIVATION_RECALCULATOR,
+      AXIS_SHAPES,
+      ReadWizardStep,
+      SITE_LINES,
+    ],
+    useFactory: (
+      reports: ReportStore,
+      values: DisclosureValueStore,
+      taxonomy: TaxonomyRegistry,
+      derivations: Derivations,
+      calculator: DerivationRecalculator,
+      axisShapes: AxisShapes,
+      reads: ReadWizardStep,
+      siteLines: SiteLines,
+    ) => new RemoveDisclosureRow(reports, values, taxonomy, derivations, calculator, axisShapes, reads, siteLines),
   },
   // Task 38.4: the carbon calculator's figures arrive through this module's own rules, not through its store — a run's
   // write, and UC-34's override, its removal and an explanation, one use case each behind one service.

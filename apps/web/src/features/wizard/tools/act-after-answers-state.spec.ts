@@ -2,25 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { SESSION_STANDING } from '@/lib/session-standing';
 import { FLUSH_FAILURE } from './autosave-state';
-import { INITIAL_SCOPE_CHANGE_STATE, SCOPE_CHANGE_EVENT, heldBackBy, scopeChangeReducer } from './scope-change-state';
+import { INITIAL_ACT_STATE, ACT_EVENT, heldBackBy, actReducer } from './act-after-answers-state';
 
 const UNREACHABLE = { status: API_OUTCOME.Unreachable } as const;
 
-/** A change of the report's modules from the press to its answer (task 301). */
-describe('scopeChangeReducer', () => {
+/** An act that waits for the answers before it, from the press to its own answer (task 301). */
+describe('actReducer', () => {
   it('waits from the press, with the last refusal gone, until the request leaves', () => {
-    const asked = scopeChangeReducer({ waiting: false, failure: UNREACHABLE }, { type: SCOPE_CHANGE_EVENT.ASKED });
+    const asked = actReducer({ waiting: false, failure: UNREACHABLE }, { type: ACT_EVENT.ASKED });
     expect(asked).toEqual({ waiting: true, failure: null });
-    expect(scopeChangeReducer(asked, { type: SCOPE_CHANGE_EVENT.SENT })).toEqual(INITIAL_SCOPE_CHANGE_STATE);
+    expect(actReducer(asked, { type: ACT_EVENT.SENT })).toEqual(INITIAL_ACT_STATE);
   });
 
   it('stops waiting on a failure and keeps it until the question is opened again', () => {
-    const failed = scopeChangeReducer(
+    const failed = actReducer(
       { waiting: true, failure: null },
-      { type: SCOPE_CHANGE_EVENT.FAILED, failure: UNREACHABLE },
+      { type: ACT_EVENT.FAILED, failure: UNREACHABLE },
     );
     expect(failed).toEqual({ waiting: false, failure: UNREACHABLE });
-    expect(scopeChangeReducer(failed, { type: SCOPE_CHANGE_EVENT.REOPENED })).toEqual(INITIAL_SCOPE_CHANGE_STATE);
+    expect(actReducer(failed, { type: ACT_EVENT.REOPENED })).toEqual(INITIAL_ACT_STATE);
   });
 });
 

@@ -1,6 +1,6 @@
 'use client';
 
-import type { CalcFactorSource, CalcSite } from '@easyesg/contracts';
+import type { CalcFactorSource } from '@easyesg/contracts';
 import { Button, BUTTON_VARIANT } from '@easyesg/ui';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -16,7 +16,7 @@ import { LineCard } from './line-card';
  * filter view** — bills arrive per site, and the artboard draws the page that way.
  */
 export function SiteLines({
-  site,
+  name,
   lines,
   sources,
   months,
@@ -25,7 +25,8 @@ export function SiteLines({
   computation,
   derivation,
 }: {
-  readonly site: CalcSite;
+  /** What the site is called (`tools/site-names.ts`). */
+  readonly name: string;
   readonly lines: readonly LineView[];
   /** The factor set's sources by key — what each line names. */
   readonly sources: ReadonlyMap<string, CalcFactorSource>;
@@ -38,7 +39,6 @@ export function SiteLines({
   readonly derivation: { readonly open: string | null; readonly href: (lineId: string | null) => string };
 }) {
   const t = useTranslations(CALCULATOR_MESSAGES);
-  const name = site.name ?? t('sites.unnamed', { position: site.ordinal + 1 });
   return (
     <section className={styles.site} aria-label={name}>
       <div className={styles.siteHead}>

@@ -216,6 +216,8 @@ export const AUTOSAVE_EVENT = {
   SESSION_RESUMED: 'session_resumed',
   /** The reader let a set-aside write go (task 218). */
   DISCARDED: 'discarded',
+  /** A row of a list was removed, and the api answered what it cleared (task 313). */
+  ROW_REMOVED: 'row_removed',
 } as const;
 
 export type AutosaveEvent =
@@ -242,7 +244,14 @@ export type AutosaveEvent =
   | { readonly type: typeof AUTOSAVE_EVENT.RETRY_REQUESTED }
   | { readonly type: typeof AUTOSAVE_EVENT.SESSION_ENDED }
   | { readonly type: typeof AUTOSAVE_EVENT.SESSION_RESUMED }
-  | { readonly type: typeof AUTOSAVE_EVENT.DISCARDED; readonly key: string };
+  | { readonly type: typeof AUTOSAVE_EVENT.DISCARDED; readonly key: string }
+  | {
+      readonly type: typeof AUTOSAVE_EVENT.ROW_REMOVED;
+      /** The row's answers as the api cleared them, and the figures it worked out again without them. */
+      readonly committed: readonly DisclosureValueResponse[];
+      /** The row's own questions, whose refused answers go with it. */
+      readonly keys: readonly string[];
+    };
 
 /** NFR-38: the acknowledgement budget. Past it the indicator moves to *saving* (UX-36). */
 export const ACKNOWLEDGEMENT_BUDGET_MS = 250;
@@ -409,6 +418,18 @@ export function autosaveReducer(state: AutosaveState, event: AutosaveEvent): Aut
     case AUTOSAVE_EVENT.DISCARDED:
       // The field shows what is stored, which is what the reporter chose to keep.
       return event.key in state.setAside ? { ...state, setAside: without(state.setAside, event.key) } : state;
+
+    case AUTOSAVE_EVENT.ROW_REMOVED:
+      // A removal is no flush: it was sent once the queue was empty, so what is pending now was typed since and keeps
+      // its own answer to wait for.
+      return {
+        ...state,
+        committed: {
+          ...state.committed,
+          ...Object.fromEntries(event.committed.map((value) => [writeKey(value), value] as const)),
+        },
+        setAside: event.keys.reduce((kept, key) => without(kept, key), state.setAside),
+      };
 
     default:
       return state;

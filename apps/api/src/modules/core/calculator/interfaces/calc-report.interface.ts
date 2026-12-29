@@ -1,3 +1,4 @@
+import type { RowAnswer } from '@api/modules/core/disclosure/domain/standing-rows';
 import type { LegalDate } from '@api/contracts/types/time';
 
 /**
@@ -30,8 +31,8 @@ export interface CalcReports {
   /** Null when the report is unknown or another tenant's, which RLS makes one answer. */
   find(query: { readonly reportId: string }): Promise<CalcReport | null>;
 
-  /** The ordinals any of `elementKeys` holds an undimensioned value at, in any state — B1's answered site rows. */
-  answeredOrdinals(query: { readonly reportId: string; readonly elementKeys: readonly string[] }): Promise<number[]>;
+  /** What each of `elementKeys` stores at each ordinal, undimensioned and in any state — B1's site rows as answered. */
+  rowAnswers(query: { readonly reportId: string; readonly elementKeys: readonly string[] }): Promise<readonly RowAnswer[]>;
 }
 
 /** DI token beside the interface, as every port in `core/` is (P-7). */

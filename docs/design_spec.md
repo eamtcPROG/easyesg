@@ -828,6 +828,11 @@ phone screen: the form is replaced by what happened, what it means and the way b
   **A subsidiary's registered address** takes the same search in its own field, with no map: a match fills the address in one line, and any other text is kept as typed, for an address in a country the search does not hold.
 
   ***Show only what's left*** keeps a site's card while any of its five questions is open, whole: the map and the search are of no use beside half its fields.
+- **Amended 29 Dec 2026 (project owner, task 313; `architecture.md` §12.5.6's task-313 row): a row that can be added can be removed.** Every list with an *Add* — sites and subsidiaries, materials, pollutants, kinds of waste, countries of employment — carries *Remove* in the foot of each row, at its end, on every step that asks about the list, B5's sites with B1's.
+
+  **An added row still empty goes at once**, with nothing asked: it is the press being taken back. **Any other row is asked about first** (UX-70), the dialogue naming it, saying that its answers go with it — a site's in B1 and in B5 — and that the company record and the other reports do not change. **A site with energy invoices in the calculator is not removed**, and the dialogue says to delete them there first. A row left is numbered by where it stands, so one site is *Site 1*.
+
+  **A list's only row, when it is empty, offers no *Remove***: there is nothing to take away, and an empty list is one blank row. Removing the only row that holds answers leaves that blank row. A read-only step offers none. Focus goes to the list's *Add*.
 
 ### S-08 — Validation panel (in-wizard, persistent)
 

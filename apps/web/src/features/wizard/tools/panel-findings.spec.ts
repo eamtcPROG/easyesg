@@ -8,6 +8,7 @@ const place = (elementKey: string, modules: string[]): FindingField => ({
   elementKey,
   dimensionKey: '',
   ordinal: 0,
+  position: null,
   label: elementKey,
   memberLabel: null,
   modules,

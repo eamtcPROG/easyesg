@@ -1,3 +1,4 @@
+import { isAnswered } from '@easyesg/validation';
 import type { TaxonomyElement } from '@api/contracts/taxonomy-registry.port';
 import { NO_DIMENSION, type DisclosureValue } from '../models/disclosure-value.model';
 
@@ -33,7 +34,10 @@ export function chosenMembers(input: {
       // rows FROM the store, so without this an arbitrary string materialises as a visible row on
       // every element of the axis, labelled *unnamed*. The step read is not the place to repair
       // such a row — it is the place not to draw one.
-      if (value.dimensionKey !== NO_DIMENSION && input.admits({ axis, member: value.dimensionKey })) {
+      //
+      // **And only where it answers something** (task 313): a member whose every amount was emptied, or whose row was
+      // removed, stays stored and holds nothing, and is a row no more.
+      if (value.dimensionKey !== NO_DIMENSION && isAnswered(value) && input.admits({ axis, member: value.dimensionKey })) {
         members.add(value.dimensionKey);
       }
     }

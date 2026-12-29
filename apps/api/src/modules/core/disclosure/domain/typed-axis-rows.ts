@@ -1,18 +1,20 @@
+import { isAnswered } from '@easyesg/validation';
 import { DISCLOSURE_KIND } from '@easyesg/vsme';
 import type { TaxonomyElement } from '@api/contracts/taxonomy-registry.port';
 import { NO_DIMENSION, type DisclosureValue } from '../models/disclosure-value.model';
 import type { EntityDefaults } from './entity-defaults';
+import { standingOrdinals, type RowAnswer } from './standing-rows';
 
 /**
  * A **typed** axis's rows — the sites, the subsidiaries — and what each is called (task 36.6; task 180.3).
  *
- * One idea in two steps: `answeredRows` finds every ordinal the axis has a row at and names each by the report's own
+ * One idea in two steps: `answeredRows` finds every ordinal a row of the axis stands at and names each by the report's own
  * answer, and `withRecordSiteNames` lays the company's name for a site over that, where the company record still
  * gives it. The second only refines the first's answer, so they are read together.
  */
 
 export interface AxisRows {
-  /** Every ordinal the axis has a row for — answered anywhere, or offered by the snapshot. */
+  /** Every ordinal a row of the axis stands at (`standing-rows.ts`), in order. */
   readonly ordinals: ReadonlySet<number>;
   /** What names each, where anything does. */
   readonly names: ReadonlyMap<number, string>;
@@ -39,15 +41,17 @@ export function answeredRows(input: {
   readonly typedAxisOf: (element: TaxonomyElement) => string | null;
   readonly byElement: ReadonlyMap<string, readonly DisclosureValue[]>;
   readonly defaults: EntityDefaults;
+  /** Rows an axis keeps though every answer in them was emptied — the sites with invoice lines (task 313). */
+  readonly kept: ReadonlyMap<string, readonly number[]>;
 }): ReadonlyMap<string, AxisRows> {
-  const gathering = new Map<string, { ordinals: Set<number>; names: Map<number, string> }>();
+  const gathering = new Map<string, { stored: RowAnswer[]; given: Map<string, number>; names: Map<number, string> }>();
   // Presentation order, so the FIRST element that has something names the row — the elements arrive
   // in it already, and relying on that is why no naming vocabulary is declared.
   for (const element of input.elements) {
     const axis = input.typedAxisOf(element);
     if (axis === null) continue;
-    const standing = gathering.get(axis) ?? { ordinals: new Set<number>(), names: new Map<number, string>() };
-    gathering.set(axis, standing);
+    const gathered = gathering.get(axis) ?? { stored: [], given: new Map<string, number>(), names: new Map<number, string>() };
+    gathering.set(axis, gathered);
     const names = element.kind === DISCLOSURE_KIND.TEXT;
 
     // **What THIS element says about each ordinal, resolved before anything is named** (convention
@@ -63,8 +67,9 @@ export function answeredRows(input: {
     // 36.6). B1's `AddressOfSite` is given two rows by the snapshot and B5's site elements none, so
     // reading the element's own defaults would show B5 one row for a two-site company — a site the
     // platform knows about is a site B5 must ask about, whether or not anyone has committed it yet.
-    for (const [ordinal, value] of (input.defaults.get(element.key) ?? []).entries()) {
-      standing.ordinals.add(ordinal);
+    const offered = input.defaults.get(element.key) ?? [];
+    if (offered.length > 0) gathered.given.set(element.key, offered.length);
+    for (const [ordinal, value] of offered.entries()) {
       const text = value?.valueText ?? null;
       if (names && text !== null && text !== '') shown.set(ordinal, text);
     }
@@ -75,7 +80,7 @@ export function answeredRows(input: {
     // by the address the snapshot proposed.
     for (const value of input.byElement.get(element.key) ?? []) {
       if (value.dimensionKey !== NO_DIMENSION) continue;
-      standing.ordinals.add(value.ordinal);
+      gathered.stored.push({ elementKey: element.key, ordinal: value.ordinal, answered: isAnswered(value) });
       if (!names) continue;
       const text = value.valueText;
       if (text !== null && text !== '') shown.set(value.ordinal, text);
@@ -83,9 +88,14 @@ export function answeredRows(input: {
     }
 
     // First element in presentation order that has something wins, and keeps it.
-    for (const [ordinal, text] of shown) if (!standing.names.has(ordinal)) standing.names.set(ordinal, text);
+    for (const [ordinal, text] of shown) if (!gathered.names.has(ordinal)) gathered.names.set(ordinal, text);
   }
-  return gathering;
+  return new Map(
+    [...gathering].map(([axis, { stored, given, names }]) => [
+      axis,
+      { ordinals: standingOrdinals({ stored, given, kept: input.kept.get(axis) }), names },
+    ]),
+  );
 }
 
 /**

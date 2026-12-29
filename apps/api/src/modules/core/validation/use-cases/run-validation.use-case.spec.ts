@@ -55,12 +55,19 @@ class FakeStore implements ValidationStore {
 }
 
 const build = (
-  over: { report?: Partial<ValidationReport> | null; values?: FieldValue[]; scope?: string[]; ruleSet?: RuleSet } = {},
+  over: {
+    report?: Partial<ValidationReport> | null;
+    values?: FieldValue[];
+    scope?: string[];
+    ruleSet?: RuleSet;
+    ordinals?: Record<string, number[]>;
+  } = {},
 ) => {
   const store = new FakeStore();
   const asked: string[] = [];
   const metered: MeteredReportAction[] = [];
   let values = over.values ?? [];
+  let ordinals = new Map(Object.entries(over.ordinals ?? {}));
   let scope = new Map((over.scope ?? ['Turnover', 'Assets']).map((key) => [key, ['B1']] as const));
   const reports: ValidationReports = {
     find: () =>
@@ -77,7 +84,10 @@ const build = (
             },
       ),
   };
-  const scopes: EvaluationScopes = { evaluationScope: () => Promise.resolve({ values, scope, modules: ['B1'], inputs: [] }) };
+  const scopes: EvaluationScopes = {
+    evaluationScope: () =>
+      Promise.resolve({ values, scope, modules: ['B1'], inputs: [], rows: { ordinals, members: new Map() } }),
+  };
   const priors: PriorComparables = { comparable: () => Promise.resolve([]) };
   let idno: string | null = null;
   const entities: ReportingEntityRecord = { idnoOf: () => Promise.resolve(idno) };
@@ -105,6 +115,9 @@ const build = (
     },
     narrow: (next: string[]) => {
       scope = new Map(next.map((key) => [key, ['B1']] as const));
+    },
+    removeRow: (elementKey: string, ordinal: number) => {
+      ordinals = new Map(ordinals).set(elementKey, (ordinals.get(elementKey) ?? []).filter((held) => held !== ordinal));
     },
     recordIdno: (next: string | null) => {
       idno = next;
@@ -279,6 +292,7 @@ describe('RunValidation (UC-40)', () => {
         findings: [],
         rollUp: null,
         placedIn: new Map(),
+        rows: { ordinals: new Map(), members: new Map() },
         taxonomyVersion: '2026-05-01',
       });
     });
@@ -297,6 +311,21 @@ describe('RunValidation (UC-40)', () => {
       await useCase.run({ reportId: REPORT });
       narrow(['Assets']);
       expect((await useCase.read({ reportId: REPORT })).findings).toEqual([]);
+    });
+
+    it('drops a finding on a row removed since the run (task 313)', async () => {
+      const { useCase, removeRow } = build({ ordinals: { Turnover: [0, 1] } });
+      await useCase.run({ reportId: REPORT });
+      removeRow('Turnover', 0);
+      expect((await useCase.read({ reportId: REPORT })).findings).toEqual([]);
+    });
+
+    // The rule names the list by its first position, whichever row is left there.
+    it('finds a whole list missing on the first row it still has (task 313)', async () => {
+      const { useCase } = build({ ordinals: { Turnover: [2, 3] } });
+      const found = [expect.objectContaining({ field: { elementKey: 'Turnover', dimensionKey: '', ordinal: 2 } })];
+      expect((await useCase.run({ reportId: REPORT })).findings).toEqual(found);
+      expect((await useCase.read({ reportId: REPORT })).findings).toEqual(found);
     });
   });
   it('records the run’s events through the stream, as `runEvents` reads the stored run (task 62.5)', async () => {

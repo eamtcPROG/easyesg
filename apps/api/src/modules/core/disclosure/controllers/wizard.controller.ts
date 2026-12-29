@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiListResponse, ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
@@ -9,6 +9,7 @@ import {
   WriteDerivationInputsRequestDto,
   WriteDisclosureValuesRequestDto,
 } from '../dto/wizard-step.dto';
+import { RemoveDisclosureRowRequestDto, RemoveDisclosureRowResponseDto } from '../dto/remove-row.dto';
 import { FIELD_STANDINGS_LIMIT, FieldStandingDto } from '../dto/field-standing.dto';
 import { WriteDerivationInputsResponseDto, WriteDisclosureValuesResponseDto } from '../dto/write-outcome.dto';
 import { NO_SUCH_REPORT } from '../errors/report.errors';
@@ -183,6 +184,36 @@ export class WizardController {
     });
     return new WriteDisclosureValuesResponseDto(written);
   }
+  @Post(':id/rows/removal')
+  @HttpCode(200)
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR)
+  @ApiOperation({
+    summary: 'Remove one row of a list — a site, a subsidiary, a material, a pollutant, a kind of waste, a country',
+    description:
+      'Empties every field the row holds, on every step that asks about it: a site’s area goes with its address. A row ' +
+      'the company record gave stays removed from this report, and the record is not changed (D-2). The report’s change ' +
+      'history keeps what was there. A row already gone answers 200 with nothing stored, so a retry is safe.',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiObjectResponse(RemoveDisclosureRowResponseDto, { status: 200, description: 'What the removal emptied, and each figure it moved.' })
+  @ApiResponse({
+    status: 400,
+    description: 'The version this report pins has no such list, or its rows are fixed by the standard, or are named the other way.',
+  })
+  @ApiResponse({ status: 404, description: NO_SUCH_REPORT })
+  @ApiResponse({
+    status: 409,
+    description:
+      'Invoice lines still belong to the site (FR-33), the reporting period is locked (FR-22), or the entity is archived.',
+  })
+  async removeRow(
+    @Param('id', ParseUUIDPipe) reportId: string,
+    @Body() body: RemoveDisclosureRowRequestDto,
+  ): Promise<RemoveDisclosureRowResponseDto> {
+    const { axis, ordinal, member } = body;
+    return new RemoveDisclosureRowResponseDto(await this.wizard.removeRow({ reportId, row: { axis, ordinal, member } }));
+  }
+
   @Put(':id/derivation-inputs')
   @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR)
   @ApiOperation({

@@ -1,9 +1,10 @@
+import type { SiteLines } from '@api/contracts/site-lines.port';
 import type { Locale } from '@easyesg/i18n';
 import { isAnswered } from '@easyesg/validation';
 import { MEMBER_SEPARATOR } from '@easyesg/vsme';
 import type { CountryNames } from '@api/contracts/country-names.port';
 import type { DisclosureLabelResolver } from '@api/contracts/disclosure-label.port';
-import type { RegisteredTaxonomy, TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
+import type { RegisteredTaxonomy, TaxonomyElement, TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import type { OrganizationVocabulary } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
 import { naceCodeKey } from '@api/modules/core/organization/models/nace-code.model';
 import { TAXONOMY_STANDARD } from '@api/modules/platform/taxonomy/constants/taxonomy.constants';
@@ -17,6 +18,7 @@ import { chosenMembers } from '../domain/chosen-members';
 import { derivationInputsFor } from '../domain/derivation-inputs';
 import { derivationSources } from '../domain/derivation-sources';
 import { inputsInScope } from '../domain/inputs-in-scope';
+import { listRows } from '../domain/list-rows';
 import { toField } from '../domain/disclosure-field';
 import { entityDefaults, type EntityDefaults } from '../domain/entity-defaults';
 import { rowsOf } from '../domain/field-rows';
@@ -26,7 +28,7 @@ import { recordSiteNames, showsRecordValue } from '../domain/record-provenance';
 import { resumeModuleOf } from '../domain/resume-module';
 import { indexStored, keyOf, type StoredValues } from '../domain/stored-values';
 import { answeredElsewhere, targetRowsOn } from '../domain/target-rows';
-import { answeredRows, withRecordSiteNames } from '../domain/typed-axis-rows';
+import { answeredRows, withRecordSiteNames, type AxisRows } from '../domain/typed-axis-rows';
 import {
   DisclosureModuleNotFoundError,
   DisclosureModuleOutOfScopeError,
@@ -162,6 +164,8 @@ export class ReadWizardStep {
     private readonly offeredMembers: OfferedMembers,
     /** What a country is called (task 260) — the shared catalogue's, so the PDF prints a country as S-07 shows it. */
     private readonly countryNames: CountryNames,
+    /** The sites with invoice lines, which stand whatever their own answers say (task 313). */
+    private readonly siteLines: SiteLines,
   ) {}
 
   /** The persistent module list (UX-5), with how much of each module has been answered. */
@@ -275,17 +279,7 @@ export class ReadWizardStep {
       classificationAxes: this.axisShapes.classificationAxes({ standard: registered.standard }),
     });
 
-    // Whether an axis is typed is asked of the registry once per axis, not once per element: B1
-    // alone names its site axis on five elements.
-    const typedAxes = new Map<string, boolean>();
-    const isTyped = (key: string): boolean => {
-      const known = typedAxes.get(key);
-      if (known !== undefined) return known;
-      const typed =
-        this.taxonomy.axis({ standard: registered.standard, version: registered.version, key })?.typed ?? false;
-      typedAxes.set(key, typed);
-      return typed;
-    };
+    const isTyped = this.typedAxes(registered);
 
     // Which classification domains this step needs, filled by the walk below (task 36.5).
     const classifications = new Set<string>();
@@ -297,17 +291,10 @@ export class ReadWizardStep {
       admits: (candidate) => members.admits(candidate),
       byElement,
     });
-    // The ordinals each typed axis is answered at, and what names them (task 36.6). Built over
-    // EVERY element of the version, not the step's — a B5 row exists because B1 named a site.
+    const { rows, siteAxis } = await this.standingRows({ reportId: query.reportId, registered, byElement, defaults });
     const rowsByAxis = withRecordSiteNames({
-      rows: answeredRows({
-        elements: registered.elements,
-        typedAxisOf: (element) => element.axes.find(isTyped) ?? null,
-        byElement,
-        defaults,
-      }),
-      // The site axis as B1's address names it, rather than a key written here (task 180.3).
-      siteAxis: registered.elements.find((element) => element.key === B1_ELEMENT.SITE_ADDRESS)?.axes.find(isTyped),
+      rows,
+      siteAxis,
       names: recordSiteNames({ snapshot, record, stored: byElement }),
     });
     // Read once for the step: which elements are derived (task 38.4) and, below, the inputs they read.
@@ -365,9 +352,8 @@ export class ReadWizardStep {
           members: targetRowsOn({ element, module: query.module, targets }) ?? members.membersFor(element),
           classification,
           chosen: classification === null ? [] : (chosenByAxis.get(classification) ?? []),
-          // The axis's ordinals, which already fold in the snapshot's rows for every element on it.
-          answeredOrdinals: [...(answered?.ordinals ?? [])],
-          defaultRows: perOrdinal.length,
+          // The axis's rows, which already count what the snapshot gives and leave out what was removed (task 313).
+          ordinals: [...(answered?.ordinals ?? [])],
         }).map((row) => {
           const value = byKey.get(keyOf({ elementKey: element.key, ...row }));
           // A row in any state suppresses the default: cleared is a decision (§12.5.6, task 91.2).
@@ -478,9 +464,19 @@ export class ReadWizardStep {
         input.valueNumeric,
       ]),
     );
+    const { defaults } = await this.defaultsFor(report, registered);
+    const isTyped = this.typedAxes(registered);
+    const { rows } = await this.standingRows({ reportId: query.reportId, registered, byElement, defaults });
     return {
       values: [...byElement.values()].flat(),
       scope,
+      rows: listRows({
+        elements: registered.elements,
+        typedAxisOf: (element) => element.axes.find(isTyped) ?? null,
+        ordinalsOf: new Map([...rows].map(([axis, { ordinals }]) => [axis, ordinals])),
+        classificationAxes: this.axisShapes.classificationAxes({ standard: registered.standard }),
+        byElement,
+      }),
       // The values a computed figure is worked out from, where the figure is in scope (task 254): a rule requires them,
       // on their own boxes, and never the figure, which no reporter can type.
       inputs: inputsInScope({
@@ -495,6 +491,51 @@ export class ReadWizardStep {
         omittedModules: omitted,
         ruledOut,
       }),
+    };
+  }
+
+  /**
+   * What the company record gives this report's fields, row by row — read by the removal of a row, which empties each
+   * field the record gives it (task 313), so that what counts as given is the step's own answer.
+   */
+  async recordDefaults(query: { readonly reportId: string }): Promise<EntityDefaults> {
+    const { report, registered } = await this.pinned(query.reportId);
+    return (await this.defaultsFor(report, registered)).record;
+  }
+
+  /**
+   * The rows that stand on each typed axis (task 36.6; task 313) — one reading for the step, which draws them, and for
+   * the evaluation scope, which places a finding by them. Built over EVERY element of the version, not one step's: a
+   * B5 row exists because B1 named a site.
+   */
+  private async standingRows(input: {
+    readonly reportId: string;
+    readonly registered: RegisteredTaxonomy;
+    readonly byElement: StoredValues['byElement'];
+    readonly defaults: EntityDefaults;
+  }): Promise<{ readonly rows: ReadonlyMap<string, AxisRows>; readonly siteAxis: string | undefined }> {
+    const { registered, byElement, defaults } = input;
+    const isTyped = this.typedAxes(registered);
+    // The site axis as B1's address names it, rather than a key written here (task 180.3).
+    const siteAxis = registered.elements.find((element) => element.key === B1_ELEMENT.SITE_ADDRESS)?.axes.find(isTyped);
+    // A site emptied by hand stands while invoice lines belong to it.
+    const kept = new Map(
+      siteAxis === undefined ? [] : [[siteAxis, await this.siteLines.sitesWithLines({ reportId: input.reportId })]],
+    );
+    const typedAxisOf = (element: TaxonomyElement): string | null => element.axes.find(isTyped) ?? null;
+    return { siteAxis, rows: answeredRows({ elements: registered.elements, typedAxisOf, byElement, defaults, kept }) };
+  }
+
+  /** Whether an axis is typed, asked of the registry once per axis: B1 alone names its site axis on five elements. */
+  private typedAxes(registered: RegisteredTaxonomy): (key: string) => boolean {
+    const known = new Map<string, boolean>();
+    return (key) => {
+      const typed =
+        known.get(key) ??
+        this.taxonomy.axis({ standard: registered.standard, version: registered.version, key })?.typed ??
+        false;
+      known.set(key, typed);
+      return typed;
     };
   }
 

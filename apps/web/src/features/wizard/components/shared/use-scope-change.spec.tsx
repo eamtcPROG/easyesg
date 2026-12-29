@@ -84,7 +84,7 @@ describe('useScopeChange', () => {
 
   it('goes at once where nothing is unsent, and lands where it was asked to', async () => {
     const { result } = adding();
-    await settling(() => result.current.change());
+    await settling(() => result.current.ask());
     expect(changeScope).toHaveBeenCalledExactlyOnceWith({ reportId: 'r1', scope: REPORT_SCOPE.BASIC_AND_COMPREHENSIVE });
     expect(push).toHaveBeenCalledExactlyOnceWith('/reports/r1/C1');
   });
@@ -92,7 +92,7 @@ describe('useScopeChange', () => {
   it('waits for an answer on its way, asking the queue to try now, and goes once it is acknowledged', async () => {
     queue.publish(UNSENT);
     const { result } = adding();
-    await settling(() => result.current.change());
+    await settling(() => result.current.ask());
     expect(retry).toHaveBeenCalledOnce();
     expect(changeScope).not.toHaveBeenCalled();
     expect(result.current.busy).toBe(true);
@@ -105,7 +105,7 @@ describe('useScopeChange', () => {
   it('waits until the browser’s stored queue is read: before that, nothing pending says nothing', async () => {
     queue.publish({ ...SETTLED, hydrated: false });
     const { result } = adding();
-    await settling(() => result.current.change());
+    await settling(() => result.current.ask());
     expect(changeScope).not.toHaveBeenCalled();
 
     // Read, and it held an answer an earlier step left.
@@ -118,7 +118,7 @@ describe('useScopeChange', () => {
   it('is not made where the answers before it are refused, and says why in the api’s words', async () => {
     queue.publish(UNSENT);
     const { result } = adding();
-    await settling(() => result.current.change());
+    await settling(() => result.current.ask());
     await settling(() => queue.publish({ ...UNSENT, failure: { kind: FLUSH_FAILURE.REFUSED, problem: LOCKED } }));
     expect(changeScope).not.toHaveBeenCalled();
     expect(result.current.failure).toEqual({ status: API_OUTCOME.Problem, problem: LOCKED });
@@ -131,7 +131,7 @@ describe('useScopeChange', () => {
   it('is not made offline, whatever is unsent', async () => {
     queue.publish({ ...SETTLED, connection: CONNECTION.OFFLINE });
     const { result } = adding();
-    await settling(() => result.current.change());
+    await settling(() => result.current.ask());
     expect(changeScope).not.toHaveBeenCalled();
     expect(result.current.failure).toEqual({ status: API_OUTCOME.Unreachable });
   });
@@ -139,20 +139,20 @@ describe('useScopeChange', () => {
   it('is dropped where the session ends under it, saying nothing of its own, and can be asked again', async () => {
     queue.publish(UNSENT);
     const { result } = adding();
-    await settling(() => result.current.change());
+    await settling(() => result.current.ask());
     await settling(() => queue.publish({ ...UNSENT, session: SESSION_STANDING.ENDED }));
     expect(result.current).toMatchObject({ busy: false, failure: null });
 
     // Signed in again, the answers go; the change waits to be asked for.
     await settling(() => queue.publish(SETTLED));
     expect(changeScope).not.toHaveBeenCalled();
-    await settling(() => result.current.change());
+    await settling(() => result.current.ask());
     expect(changeScope).toHaveBeenCalledOnce();
   });
 
   it('waits out the new attempt a press makes over a failure that stood before it', async () => {
     const { result } = adding(StandingFailure);
-    await settling(() => result.current.change());
+    await settling(() => result.current.ask());
     expect(result.current.failure).toBeNull();
     expect(result.current.busy).toBe(true);
     await settling(() => queue.publish(SETTLED));
@@ -162,7 +162,7 @@ describe('useScopeChange', () => {
   it('keeps the api’s refusal of the change itself, and goes nowhere', async () => {
     changeScope.mockResolvedValue({ status: API_OUTCOME.Problem, problem: LOCKED });
     const { result } = adding();
-    await settling(() => result.current.change());
+    await settling(() => result.current.ask());
     expect(result.current.failure).toEqual({ status: API_OUTCOME.Problem, problem: LOCKED });
     expect(push).not.toHaveBeenCalled();
   });

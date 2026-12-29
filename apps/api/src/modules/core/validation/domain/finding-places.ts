@@ -1,5 +1,6 @@
 import type { DisclosureLabel } from '@easyesg/i18n';
 import type { FieldAddress, Finding } from '@easyesg/validation';
+import { rowPosition, type ListRows } from '@api/modules/core/disclosure/domain/list-rows';
 import type { FieldPlace, PlacedFinding } from '../models/validation-run.model';
 
 /**
@@ -19,12 +20,16 @@ import type { FieldPlace, PlacedFinding } from '../models/validation-run.model';
  * the IDNO, which no taxonomy labels — and placed where the run's scope placed it, in B1. **A derivation input is named
  * by the word S-07 labels its box with** (task 254), and placed in its figure's modules.
  *
+ * **A field in a numbered list carries its row's number** (task 313), counted among the rows the list holds now: a site
+ * removed before it moves the number the step shows, and a stored ordinal would name another site.
+ *
  * Pure, so the naming is a spec rather than a journey: the caller passes the version's labels.
  */
 export function placeFindings(input: {
   readonly findings: readonly Finding[];
   /** Where each element of the report's scope sits — the run's scope (`ValidationReading.placedIn`). */
   readonly placedIn: ReadonlyMap<string, readonly string[]>;
+  readonly rows: ListRows;
   readonly labels: Readonly<Record<string, DisclosureLabel>> | null;
   readonly members: Readonly<Record<string, DisclosureLabel>> | null;
   /**
@@ -35,6 +40,7 @@ export function placeFindings(input: {
 }): readonly PlacedFinding[] {
   const place = (address: FieldAddress): FieldPlace => ({
     ...address,
+    position: rowPosition({ rows: input.rows, address }),
     label: input.labels?.[address.elementKey]?.text ?? input.outsideFieldNames[address.elementKey] ?? null,
     memberLabel: address.dimensionKey === '' ? null : (input.members?.[address.dimensionKey]?.text ?? null),
     // A field the scope no longer presents — a related field whose module has since been omitted — has nowhere to go.

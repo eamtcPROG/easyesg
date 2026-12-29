@@ -2472,6 +2472,39 @@
         },
         "fallbackName": "Row",
         "addRow": "Add a row",
+        "removal": {
+          "remove": "Remove",
+          "removeNamed": "Remove {row}",
+          "site": {
+            "title": "Remove this site?",
+            "consequence": "Every answer about this site is deleted from the report, both in B1 and in B5.",
+            "confirm": "Remove the site",
+            "cancel": "Keep it"
+          },
+          "subsidiary": {
+            "title": "Remove this subsidiary?",
+            "consequence": "The answers about this subsidiary are deleted from the report.",
+            "confirm": "Remove the subsidiary",
+            "cancel": "Keep it"
+          },
+          "material": {
+            "title": "Remove this material?",
+            "consequence": "The answers about this material are deleted from the report.",
+            "confirm": "Remove the material",
+            "cancel": "Keep it"
+          },
+          "row": {
+            "title": "Remove this row?",
+            "consequence": "The answers in this row are deleted from the report.",
+            "confirm": "Remove the row",
+            "cancel": "Keep it"
+          },
+          "retained": "The company’s record and your other reports stay as they are.",
+          "unreachable": {
+            "title": "Nothing was removed",
+            "body": "We could not reach the server, so the report is as it was. Try again in a moment."
+          }
+        },
         "unassignedRow": "{name} — to choose",
         "domainLanguage": "This classification is published in English only, so the names below are in English. The code beside each entry is the one from the official list.",
         "hazardous": "Hazardous",

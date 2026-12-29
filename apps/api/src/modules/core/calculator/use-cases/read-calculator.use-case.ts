@@ -50,17 +50,17 @@ export class ReadCalculator {
 
     // In turn rather than together: every read is on the request's one transaction, whose connection runs one
     // statement at a time whatever the caller asks for.
-    const answered = await this.reports.answeredOrdinals({
-      reportId: query.reportId,
-      elementKeys: siteAxisElements(registered),
-    });
+    const elements = siteAxisElements(registered);
+    const stored = await this.reports.rowAnswers({ reportId: query.reportId, elementKeys: elements });
     const names = await this.siteNames.names({ reportId: query.reportId });
     const sources = await this.sources.forReport({ reportId: query.reportId });
     const latest = await this.runs.latest({ reportId: query.reportId });
     const factorSet = this.factorSets.inForce({ country: report.countryCode, periodStart: report.periodStart.date });
-    const sites = [...siteRows({ answered, snapshotSites: report.snapshotSites })]
-      .sort((a, b) => a - b)
-      .map((ordinal) => ({ ordinal, name: names.get(ordinal) ?? null }));
+    const withLines = sources.map((source) => source.siteOrdinal);
+    const sites = [...siteRows({ elements, stored, snapshotSites: report.snapshotSites, withLines })].map((ordinal) => ({
+      ordinal,
+      name: names.get(ordinal) ?? null,
+    }));
 
     return {
       factorSet,

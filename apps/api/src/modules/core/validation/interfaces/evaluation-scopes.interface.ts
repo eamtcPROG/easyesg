@@ -1,4 +1,5 @@
 import type { FieldValue } from '@easyesg/validation';
+import type { ListRows } from '@api/modules/core/disclosure/domain/list-rows';
 
 /**
  * What a report's validation evaluates over (task 41.2): its stored answers, and the elements in its scope with the
@@ -16,6 +17,8 @@ export interface EvaluationScope {
    * and what the reporter stored — read into the run as fields by `withDerivationInputs`.
    */
   readonly inputs: readonly { readonly key: string; readonly modules: readonly string[]; readonly value: string | null }[];
+  /** The rows the report's lists hold (task 313), which place a finding on one and drop it once the row is removed. */
+  readonly rows: ListRows;
 }
 
 export interface EvaluationScopes {

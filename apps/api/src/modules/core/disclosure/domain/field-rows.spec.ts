@@ -1,24 +1,23 @@
 import { rowsOf } from './field-rows';
 
 /** Task 133.2: which rows a step shows for one element — §7.3's three shapes. */
-const NONE = { repeating: false, members: [], classification: null, chosen: [], answeredOrdinals: [], defaultRows: 0 };
+const NONE = { repeating: false, members: [], classification: null, chosen: [], ordinals: [] };
 
 describe('rowsOf', () => {
   describe('a typed axis — a repeating group', () => {
-    it('shows every ordinal the axis is answered at and every one the defaults offer, in order', () => {
-      expect(rowsOf({ ...NONE, repeating: true, answeredOrdinals: [4, 1], defaultRows: 2 })).toEqual([
-        { dimensionKey: '', ordinal: 0 },
+    it('shows the rows that stand on the axis, in order, and no other', () => {
+      expect(rowsOf({ ...NONE, repeating: true, ordinals: [4, 1] })).toEqual([
         { dimensionKey: '', ordinal: 1 },
         { dimensionKey: '', ordinal: 4 },
       ]);
     });
 
-    it('shows one empty row where nothing is answered or offered, so the group can be started', () => {
+    it('shows one empty row where none stands, so the group can be started', () => {
       expect(rowsOf({ ...NONE, repeating: true })).toEqual([{ dimensionKey: '', ordinal: 0 }]);
     });
 
     it('takes precedence over a member list, which a typed axis cannot have', () => {
-      expect(rowsOf({ ...NONE, repeating: true, members: ['TotalMember'], answeredOrdinals: [1] })).toEqual([
+      expect(rowsOf({ ...NONE, repeating: true, members: ['TotalMember'], ordinals: [1] })).toEqual([
         { dimensionKey: '', ordinal: 1 },
       ]);
     });

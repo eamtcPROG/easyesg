@@ -1,4 +1,5 @@
 import type { InputInScope } from '../domain/inputs-in-scope';
+import type { ListRows } from '../domain/list-rows';
 import type { DisclosureValue } from './disclosure-value.model';
 import { scopeAsks, type ReportScope } from './report.model';
 
@@ -14,6 +15,8 @@ export interface ReportEvaluationScope {
    * requires on the box the reporter types into, where it never requires the figure computed from it.
    */
   readonly inputs: readonly InputInScope[];
+  /** The rows the report's lists hold (task 313), as its steps show them. */
+  readonly rows: ListRows;
 }
 
 /**

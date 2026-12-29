@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { reportCalculatorRoute } from '@/lib/routes';
 import type { LineView } from '../../tools/lines';
+import { namedSites } from '../../tools/site-names';
 import { CALCULATOR_MESSAGES } from '../shared/calculator-messages';
 import styles from '../styles/calculator.module.css';
 
@@ -30,10 +31,10 @@ export function SiteChips({
   if (sites.length < 2) return null;
   const chips = [
     { site: null, label: t('all', { count: lines.length }) },
-    ...sites.map((site) => ({
+    ...namedSites({ sites, unnamed: (position) => t('unnamed', { position }) }).map((site) => ({
       site: site.ordinal,
       label: t('one', {
-        name: site.name ?? t('unnamed', { position: site.ordinal + 1 }),
+        name: site.name,
         count: lines.filter((line) => line.siteOrdinal === site.ordinal).length,
       }),
     })),

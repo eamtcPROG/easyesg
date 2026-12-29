@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { isAnswered, type FieldValue } from '@easyesg/validation';
 import type { CalcReport, CalcReports } from '@api/modules/core/calculator/interfaces/calc-report.interface';
+import type { RowAnswer } from '@api/modules/core/disclosure/domain/standing-rows';
 import { TenantRepository } from '../tenant-repository';
 
 interface CalcReportRow {
@@ -55,14 +57,16 @@ export class CalcReportsRepository extends TenantRepository<never> implements Ca
     };
   }
 
-  async answeredOrdinals(query: { reportId: string; elementKeys: readonly string[] }): Promise<number[]> {
+  async rowAnswers(query: { reportId: string; elementKeys: readonly string[] }): Promise<readonly RowAnswer[]> {
     if (query.elementKeys.length === 0) return [];
-    const rows = await this.manager.query<{ ordinal: number }[]>(
-      `SELECT DISTINCT ordinal FROM core.report_disclosure_value
-        WHERE report_id = $1 AND element_key = ANY($2::text[]) AND dimension_key = ''
-        ORDER BY ordinal`,
+    // The columns rather than a condition over them: what counts as an answer is `isAnswered`'s to say, once.
+    const rows = await this.manager.query<(FieldValue & { readonly ordinal: number })[]>(
+      `SELECT element_key AS "elementKey", ordinal, state, value_numeric AS "valueNumeric", value_text AS "valueText",
+              value_boolean AS "valueBoolean", value_date::text AS "valueDate"
+         FROM core.report_disclosure_value
+        WHERE report_id = $1 AND element_key = ANY($2::text[]) AND dimension_key = ''`,
       [query.reportId, [...query.elementKeys]],
     );
-    return rows.map((row) => row.ordinal);
+    return rows.map((row) => ({ elementKey: row.elementKey, ordinal: row.ordinal, answered: isAnswered(row) }));
   }
 }

@@ -58,7 +58,7 @@ untouched (`features/public/cookie-choice/`); §4.2's global tier with, since ta
 banner across every signed-in screen, and since task 50.2.1 the band's notification bell with the unread count, polled
 every minute, and its row in the compact drawer, the bell opening the panel of the latest notices since 50.2.2. **Drawn as the design review
 drew them since task 288** (`design_spec.md` §4.6, §4.2): S-05, S-06, S-39, S-13, S-14, S-15, UX-124's card and bar, and the account menu, with its
-*Appearance* kept on the account; **and since task 289** S-16, S-26, S-27 and S-28; **and since task 290** S-07's step — a card per question under one line counting the answered, with *Show only what's left*, its foot a quiet row, the energy and waste totals worked out and never typed, a stored code never shown — with S-08 beside it, in view as the step scrolls, and the reader's own group of modules alone unfolded; **and since task 292** each of B1's sites as one card, found by its address and placed on a map, and a subsidiary's registered address found by the same search. **S-39 is one page since task 312** (`architecture.md` §12.5.6's task-312 row): the company stated where there is one, the year chosen from the last five and the next and opened with its report in one request, its dates changed and its due date given in place, the versions it would pin read as the year is chosen (`client/period-versions/`) — so nobody opens a period on S-14 to start a report, and S-14's return to S-39 is gone. **Not live:** those nine addresses alone.
+*Appearance* kept on the account; **and since task 289** S-16, S-26, S-27 and S-28; **and since task 290** S-07's step — a card per question under one line counting the answered, with *Show only what's left*, its foot a quiet row, the energy and waste totals worked out and never typed, a stored code never shown — with S-08 beside it, in view as the step scrolls, and the reader's own group of modules alone unfolded; **and since task 292** each of B1's sites as one card, found by its address and placed on a map, and a subsidiary's registered address found by the same search. **S-39 is one page since task 312** (`architecture.md` §12.5.6's task-312 row): the company stated where there is one, the year chosen from the last five and the next and opened with its report in one request, its dates changed and its due date given in place, the versions it would pin read as the year is chosen (`client/period-versions/`) — so nobody opens a period on S-14 to start a report, and S-14's return to S-39 is gone. **Each list of S-07 with an *Add* has a *Remove* since task 313** (B1's sites and subsidiaries, B4, B7, B8 and B5's sites with B1's), and S-07, S-08 and S-09 number a row by its place. **Not live:** those nine addresses alone.
 
 `docs/archived_tasks.md` says what each closed task shipped and `docs/task.md` what each remaining one must. What follows is what a reader needs in hand for each live slice, grouped by
 the seam it sits on rather than by the task that built it.
@@ -487,7 +487,15 @@ Six things to know before touching it:
 - **An act that moves what the api judges an answer by goes after the queue** (task 301; §12.5.6's task-301 row). A change
   of the report's scope sent past an unsent answer had that answer refused, and the step read *failed* for good.
   `useScopeChange` waits for `isSettled` — nothing unsent **and the stored queue read** — sends, and says why where it
-  cannot. A new act of that kind takes the same wait; a step change needs none.
+  cannot. A new act of that kind takes the same wait; a step change needs none. Since task 313 the wait is
+  `useActAfterAnswers` (`components/shared/`), which the scope's change and a row's removal both run through.
+- **A list's rows are held by `useListRows`, and removing one is an act of its own** (task 313; §12.5.6's task-313 row).
+  The step read serves the rows that stand, or one blank row where none does; `useListRows` lays the added and the
+  removed over it, and every foot, title and finding asks it for a row's place, never the row's `ordinal`. An added row
+  still empty is dropped in the browser; any other asks first and sends `POST /reports/{id}/rows/removal`, whose answers
+  enter the queue's committed ones by `ROW_REMOVED`, which also forgets what was held for the row. **A row is keyed by
+  its removals too**, so the blank row left in an emptied one's place is a new row and keeps no draft of it. The queue
+  sends an answer for a row that is gone like any other, and it makes the row again, holding that answer alone.
 - **Every field's help is the api's** (tasks 91.1, 94): EFRAG's documentation label where it publishes
   one, the platform's own sentence for every other element, with `helpStanding` beside it — so
   `StepField` passes `field.help` and adds nothing of its own. UX-30's statement on the
@@ -1122,7 +1130,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **478 files here are Client Components**, so the three
+  **483 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and

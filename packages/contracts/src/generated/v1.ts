@@ -1355,6 +1355,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/{id}/rows/removal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove one row of a list — a site, a subsidiary, a material, a pollutant, a kind of waste, a country
+         * @description Empties every field the row holds, on every step that asks about it: a site’s area goes with its address. A row the company record gave stays removed from this report, and the record is not changed (D-2). The report’s change history keeps what was there. A row already gone answers 200 with nothing stored, so a retry is safe.
+         */
+        post: operations["WizardController_removeRow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/{id}/derivation-inputs": {
         parameters: {
             query?: never;
@@ -6257,6 +6277,8 @@ export interface components {
             dimensionKey: string;
             /** @description Position within a repeating group; 0 otherwise. */
             ordinal: number;
+            /** @description The number its row carries on the step, counted among the rows the list holds — a removed row before it leaves the stored ordinal behind. Null for a field on no numbered list. */
+            position: number | null;
             /**
              * @description The field’s label in the request’s language, as the step read words it; null where none is worded.
              * @example Numărul de angajați
@@ -7013,6 +7035,26 @@ export interface components {
         WriteDisclosureValuesRequestDto: {
             /** @description One field on blur, or everything a step change or an offline queue accumulated (FR-37, FR-38). The write is an upsert on the natural key, so a retried queue does not double-write. */
             values: components["schemas"]["DisclosureValueWriteDto"][];
+        };
+        RemoveDisclosureRowResponseDto: {
+            /** @description Each field the removal emptied, on every step that asks about the row. Empty where it was gone already. */
+            stored: components["schemas"]["DisclosureValueResponseDto"][];
+            /** @description Each computed figure the removal moved, as now stored (FR-29). */
+            recomputed: components["schemas"]["DisclosureValueResponseDto"][];
+        };
+        RemoveDisclosureRowRequestDto: {
+            /**
+             * @description The list the row is in — the axis a step’s fields name as their group.
+             * @example IdentifierOfSiteTypedAxis
+             */
+            axis: string;
+            /** @description The row’s ordinal, in a list the reporter names each row of — a site, a subsidiary, a material. */
+            ordinal?: number;
+            /**
+             * @description The row’s member, in a list the standard names the rows of — a pollutant, a kind of waste, a country. Refused beside an ordinal.
+             * @example AmmoniaNH3Member
+             */
+            member?: string;
         };
         RefusedInputDto: {
             /** @example AnnualHoursWorkedPerEmployee */
@@ -13534,6 +13576,55 @@ export interface operations {
                 content?: never;
             };
             /** @description The reporting period is locked (FR-22), with no `refused` — or, listing them in `refused`, nothing was stored and the first value was refused for the report’s state: a figure the calculator computed, whose replacement is the override route; a Comprehensive element on a Basic report (FR-177); or B1’s basis for preparation naming an option the report’s scope does not, the scope being changed on the report itself (FR-27). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WizardController_removeRow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemoveDisclosureRowRequestDto"];
+            };
+        };
+        responses: {
+            /** @description What the removal emptied, and each figure it moved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["RemoveDisclosureRowResponseDto"];
+                    };
+                };
+            };
+            /** @description The version this report pins has no such list, or its rows are fixed by the standard, or are named the other way. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such report in the active organization. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invoice lines still belong to the site (FR-33), the reporting period is locked (FR-22), or the entity is archived. */
             409: {
                 headers: {
                     [name: string]: unknown;

@@ -50,10 +50,10 @@ export const SiteCard = memo(function SiteCard({
   readonly site: SiteFields;
   /** Every site's coordinates field in the list's order, this one's among them — where the company is known to be. */
   readonly places: readonly DisclosureField[];
-  /** This site's number, as its title counts it. */
+  /** This site's place in the list, as its title counts it. */
   readonly position: number;
   readonly priorValues: ReadonlyMap<string, PriorValue>;
-  /** *Add a site*, beneath the last of them. */
+  /** The row's foot: *Remove*, and *Add a site* beneath the last of them. */
   readonly children?: ReactNode;
 }) {
   const t = useTranslations(SITE_MESSAGES);

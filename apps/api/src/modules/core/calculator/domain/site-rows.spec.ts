@@ -28,16 +28,32 @@ describe('a report’s B1 site rows', () => {
   });
 
   describe('siteRows', () => {
+    const NONE = { elements: ['AddressOfSite', 'CityOfSite'], stored: [], snapshotSites: 0, withLines: [] };
+
     it('counts each site the snapshot holds, before anyone answers it', () => {
-      expect([...siteRows({ answered: [], snapshotSites: 2 })]).toEqual([0, 1]);
+      expect([...siteRows({ ...NONE, snapshotSites: 2 })]).toEqual([0, 1]);
     });
 
     it('adds a site the reporter added beyond the snapshot', () => {
-      expect([...siteRows({ answered: [0, 2], snapshotSites: 2 })].sort()).toEqual([0, 1, 2]);
+      const stored = [{ elementKey: 'CityOfSite', ordinal: 2, answered: true }];
+      expect([...siteRows({ ...NONE, stored, snapshotSites: 2 })]).toEqual([0, 1, 2]);
     });
 
     it('holds no row for a report with no site at all', () => {
-      expect(siteRows({ answered: [], snapshotSites: 0 }).size).toBe(0);
+      expect(siteRows(NONE).size).toBe(0);
+    });
+
+    it('holds no row for a site the reporter removed, the record’s included (task 313)', () => {
+      const stored = NONE.elements.flatMap((elementKey) => [
+        { elementKey, ordinal: 0, answered: false },
+        { elementKey, ordinal: 2, answered: false },
+      ]);
+      expect([...siteRows({ ...NONE, stored, snapshotSites: 2 })]).toEqual([1]);
+    });
+
+    it('keeps an emptied site its lines still belong to (task 313)', () => {
+      const stored = [{ elementKey: 'CityOfSite', ordinal: 1, answered: false }];
+      expect([...siteRows({ ...NONE, stored, withLines: [1] })]).toEqual([1]);
     });
   });
 });

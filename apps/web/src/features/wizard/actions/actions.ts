@@ -1,6 +1,13 @@
 'use server';
 
-import type { Report, ReportScope, UpdateReportRequest, Validation } from '@easyesg/contracts';
+import type {
+  RemoveDisclosureRowRequest,
+  RemoveDisclosureRowResponse,
+  Report,
+  ReportScope,
+  UpdateReportRequest,
+  Validation,
+} from '@easyesg/contracts';
 import { mapOutcome, type ApiOutcome } from '@/lib/api-outcome';
 import { api } from '@/server/api/api-client';
 
@@ -34,4 +41,21 @@ export async function changeScopeAction(input: {
 }): Promise<ApiOutcome<null>> {
   const outcome = await api.patch<UpdateReportRequest, Report>(`/reports/${input.reportId}`, { scope: input.scope });
   return mapOutcome(outcome, () => null);
+}
+
+/**
+ * A row taken off one of the report's lists (task 313; UC-19; `architecture.md` §12.5.6's task-313 row):
+ * `POST /reports/{id}/rows/removal`, which clears every answer given about it, on whatever step it was given.
+ *
+ * **Nothing is revalidated here**, the check's reason: the dialogue refreshes the step it stands over once the removed
+ * answers are out of the queue's own record. What the api cleared and worked out again is handed back for that.
+ */
+export async function removeRowAction(input: {
+  readonly reportId: string;
+  readonly row: RemoveDisclosureRowRequest;
+}): Promise<ApiOutcome<RemoveDisclosureRowResponse>> {
+  return api.post<RemoveDisclosureRowRequest, RemoveDisclosureRowResponse>(
+    `/reports/${input.reportId}/rows/removal`,
+    input.row,
+  );
 }

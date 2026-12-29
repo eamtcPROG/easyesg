@@ -26,7 +26,7 @@ const FIRST_COMPREHENSIVE_MODULE = 'C1';
 export function ComprehensiveOffer({ reportId }: { readonly reportId: string }) {
   const t = useTranslations(WIZARD_MESSAGES);
   const tForms = useTranslations('forms');
-  const { busy, failure, change } = useScopeChange({
+  const { busy, failure, ask } = useScopeChange({
     reportId,
     scope: REPORT_SCOPE.BASIC_AND_COMPREHENSIVE,
     landing: reportStepRoute({ reportId, module: FIRST_COMPREHENSIVE_MODULE }),
@@ -45,7 +45,7 @@ export function ComprehensiveOffer({ reportId }: { readonly reportId: string }) 
     <div className={styles.offer}>
       <p className={styles.offerText}>{t('rail.offer.absent')}</p>
       <TextLink asChild>
-        <button type="button" className={styles.offerAction} onClick={change} disabled={busy} aria-busy={busy}>
+        <button type="button" className={styles.offerAction} onClick={ask} disabled={busy} aria-busy={busy}>
           {t('rail.offer.add')}
         </button>
       </TextLink>

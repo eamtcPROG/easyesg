@@ -9,10 +9,10 @@ const RAN = new Date('2026-10-09T04:00:00Z');
 const AFTER = new Date('2026-10-09T09:00:00Z');
 const field = (elementKey: string) => ({ elementKey, dimensionKey: '', ordinal: 0 });
 
-function build(input: { readonly listed?: readonly string[] | null; readonly answers?: readonly CurrentAnswer[]; readonly scope?: readonly string[] }) {
+function build(input: { readonly listed?: readonly string[] | null; readonly answers?: readonly CurrentAnswer[]; readonly scope?: readonly string[]; readonly ordinals?: Record<string, number[]> }) {
   const cancelled: CancelNotificationCommand[] = [];
   const answersRead = jest.fn().mockResolvedValue(input.answers ?? []);
-  const evaluationScope = jest.fn().mockResolvedValue({ values: [], scope: new Map((input.scope ?? []).map((key) => [key, ['B1']])), modules: [] });
+  const evaluationScope = jest.fn().mockResolvedValue({ values: [], scope: new Map((input.scope ?? []).map((key) => [key, ['B1']])), modules: [], rows: { ordinals: new Map(Object.entries(input.ordinals ?? {})), members: new Map() } });
   const lastRun: LastRunOutstanding = {
     of: () => Promise.resolve(input.listed === null ? null : { ranAt: RAN, fields: (input.listed ?? ['Turnover']).map(field) }),
     answers: answersRead,
@@ -25,8 +25,8 @@ function build(input: { readonly listed?: readonly string[] | null; readonly ans
     },
   };
   const useCase = new ClearOutstandingNotice(lastRun, { evaluationScope } as unknown as ReadWizardStep, notifications);
-  const run = (writtenElements: readonly string[]) =>
-    useCase.execute({ reportId: 'report-1', organizationId: 'org-1', writtenElements });
+  const run = (writtenElements: readonly string[], rowRemoved = false) =>
+    useCase.execute({ reportId: 'report-1', organizationId: 'org-1', writtenElements, rowRemoved });
   return { run, cancelled, answersRead, evaluationScope };
 }
 
@@ -60,6 +60,13 @@ describe('ClearOutstandingNotice (task 51.2)', () => {
     const { run, cancelled, evaluationScope } = build({ listed: ['WasteDirectedToDisposalMass'], scope: ['Turnover'] });
     await run([OMITTED_DISCLOSURES_ELEMENT]);
     expect(evaluationScope).toHaveBeenCalledWith({ reportId: 'report-1' });
+    expect(cancelled).toHaveLength(1);
+  });
+
+  // The removal writes the row's answers empty, never the field the run missed there, so the row itself is asked about.
+  it('withdraws the notice when a removed row held the last field it listed (task 313)', async () => {
+    const { run, cancelled } = build({ listed: ['CityOfSite'], scope: ['CityOfSite'], ordinals: { CityOfSite: [1] } });
+    await run(['AddressOfSite'], true);
     expect(cancelled).toHaveLength(1);
   });
 

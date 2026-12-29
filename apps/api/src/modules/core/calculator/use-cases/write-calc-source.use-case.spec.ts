@@ -54,6 +54,13 @@ describe('WriteCalcSource', () => {
     await expect(write.execute({ ...line, siteOrdinal: 2 })).resolves.toMatchObject({ siteOrdinal: 2 });
   });
 
+  it('still admits a line at a site emptied by hand, where another line already belongs (task 313)', async () => {
+    const { write, sources } = build();
+    await sources.write({ ...line, sourceId: 'line-0', siteOrdinal: 3 });
+
+    await expect(write.execute({ ...line, siteOrdinal: 3 })).resolves.toMatchObject({ siteOrdinal: 3 });
+  });
+
   it.each([
     ['a malformed line', { ...line, contents: { ...line.contents, unitCode: null } }, CalcSourceContentsError],
     ['an unknown report', { ...line, reportId: 'elsewhere' }, ReportNotFoundError],

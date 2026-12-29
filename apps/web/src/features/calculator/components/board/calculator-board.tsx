@@ -11,6 +11,7 @@ import { isQueuedLine } from '@/features/wizard/tools/autosave-state';
 import { reportCalculatorRoute } from '@/lib/routes';
 import { computationOf } from '../../tools/computation';
 import { linesOf } from '../../tools/lines';
+import { namedSites } from '../../tools/site-names';
 import { AddSource } from '../adding/add-source';
 import { ImportDone } from '../importing/done/import-done';
 import { ImportPanel } from '../importing/section/import-panel';
@@ -104,7 +105,11 @@ export function CalculatorBoard({
     [calculator.factorSet],
   );
   const computation = useMemo(() => computationOf(calculator), [calculator]);
-  const sites = shownSite === null ? calculator.sites : calculator.sites.filter((site) => site.ordinal === shownSite);
+  const named = useMemo(
+    () => namedSites({ sites: calculator.sites, unnamed: (position) => t('sites.unnamed', { position }) }),
+    [calculator.sites, t],
+  );
+  const sites = shownSite === null ? named : named.filter((site) => site.ordinal === shownSite);
   const shownLines = lines.filter((line) => sites.some((site) => site.ordinal === line.siteOrdinal));
   const focused = openLine !== null && shownLines.some((line) => line.id === openLine);
   const lineHref = (lineId: string | null) => reportCalculatorRoute({ reportId, site: shownSite, line: lineId });
@@ -168,7 +173,7 @@ export function CalculatorBoard({
         sites.map((site) => (
           <SiteLines
             key={site.ordinal}
-            site={site}
+            name={site.name}
             lines={lines.filter((line) => line.siteOrdinal === site.ordinal)}
             sources={sources}
             months={calculator.months}

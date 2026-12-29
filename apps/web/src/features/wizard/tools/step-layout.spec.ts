@@ -2,14 +2,7 @@ import { DISCLOSURE_ORIGIN, DISCLOSURE_KIND, DISCLOSURE_STATE, type DisclosureFi
 import { describe, expect, it } from 'vitest';
 import {
   STEP_ENTRY,
-  blankRow,
-  isLastClassificationRow,
-  isLastRow,
   layOutStep,
-  membersTaken,
-  nextOrdinal,
-  withAddedRows,
-  type StepClassificationEntry,
   type StepGroupEntry,
 } from './step-layout';
 
@@ -286,114 +279,6 @@ describe('layOutStep (task 36.2)', () => {
   });
 });
 
-describe('nextOrdinal', () => {
-  it('goes one past the highest row, not one past the count', () => {
-    // Rows 0 and 2 is what the api serves once row 1 has been cleared. Counting would answer 2 and
-    // the new row would collide with the existing one on the store's natural key.
-    const entries = layOutStep([site('CityOfSite', 0, 1), site('CityOfSite', 2, 1)]);
-    expect(nextOrdinal(entries, SITES)).toBe(2 + 1);
-  });
-
-  it('starts at zero for an axis the step has no rows of', () => {
-    expect(nextOrdinal(layOutStep([field({ elementKey: 'Assets' })]), SITES)).toBe(0);
-  });
-});
-
-describe('blankRow', () => {
-  it('carries the group’s questions at the new ordinal, holding nothing', () => {
-    // **The template row is NAMED**, which is what makes the last assertion below mean anything:
-    // a fixture whose source row is already anonymous cannot tell an inherited name from a cleared
-    // one, and the first version of that assertion could not fail (gate-integrity review).
-    const [group] = layOutStep([
-      { ...site('AddressOfSite', 0, 2), dimensionLabel: 'Amplasament 2 — Orhei' },
-      { ...site('CityOfSite', 0, 3), dimensionLabel: 'Amplasament 2 — Orhei' },
-    ]) as StepGroupEntry[];
-    const added = blankRow(group, 1);
-
-    expect(added.ordinal).toBe(1);
-    expect(added.fields.map((f) => f.elementKey)).toEqual(['AddressOfSite', 'CityOfSite']);
-    expect(added.fields.every((f) => f.ordinal === 1)).toBe(true);
-    expect(added.fields.every((f) => f.valueText === null)).toBe(true);
-    // **And it holds no *name*** (gate-integrity review, 9 Sep 2026). `dimensionLabel: null` was
-    // added by a convention review on 8 Sep for a defect its own comment describes — an added row
-    // inheriting the template row's name, *"Amplasament 3 — Orhei, a site nobody has described
-    // wearing site 2's name"* — and deleting that line left every web test green. The sibling half
-    // of the same fix, `blankCell`'s `dimensionKey: ''`, was covered; this half was not.
-    expect(added.fields.every((f) => f.dimensionLabel === null)).toBe(true);
-  });
-
-  it('offers no default on an added row, so the snapshot’s site is not shown twice', () => {
-    const [group] = layOutStep([
-      { ...site('CityOfSite', 0, 3), defaultValue: { valueText: 'Chișinău', valueNumeric: null, valueBoolean: null, valueDate: null } },
-    ]) as StepGroupEntry[];
-
-    expect(group.fields[0]?.defaultValue?.valueText).toBe('Chișinău');
-    expect(blankRow(group, 1).fields[0]?.defaultValue).toBeNull();
-  });
-});
-
-/**
- * The add-a-row flow (task 36.2), which had no coverage at any layer until the gate-integrity
- * review said so: no unit spec, because both functions were unexported locals in a `.tsx`, and no
- * browser journey, because none clicks the control.
- */
-describe('withAddedRows and isLastRow', () => {
-  const twoSites = () => layOutStep([site('CityOfSite', 0, 3), site('CityOfSite', 1, 3)]);
-
-  it('appends past the highest row, and leaves a step with no additions untouched', () => {
-    const entries = twoSites();
-    expect(withAddedRows(entries, {})).toBe(entries);
-
-    const grown = withAddedRows(entries, { [SITES]: 2 });
-    const groups = grown.filter((e): e is StepGroupEntry => e.kind === STEP_ENTRY.GROUP);
-    expect(groups.map((g) => g.ordinal)).toEqual([0, 1, 2, 3]);
-    // Added rows hold nothing and offer nothing: the snapshot's sites are already rows above them.
-    expect(groups.slice(2).every((g) => g.fields.every((f) => f.defaultValue === null))).toBe(true);
-  });
-
-  it('numbers an added row past the highest, not past the count', () => {
-    // Rows 0 and 2 — what the api serves once row 1 has been cleared. `nextOrdinal` has its own case
-    // for this; **`withAddedRows` did not, and `rows.length` passed every other one** (mutation, 3
-    // Sep 2026). Counting would write a second row 2, colliding on the store's natural key.
-    const gapped = layOutStep([site('CityOfSite', 0, 3), site('CityOfSite', 2, 3)]);
-
-    const grown = withAddedRows(gapped, { [SITES]: 1 });
-    const groups = grown.filter((e): e is StepGroupEntry => e.kind === STEP_ENTRY.GROUP);
-    expect(groups.map((g) => g.ordinal)).toEqual([0, 2, 3]);
-  });
-
-  it('keeps the group contiguous, so the axis after it stays where it was', () => {
-    // Since task 179.2 the groups close the step, so what follows a site's card is the next axis's — B1's subsidiaries.
-    const SUBS = 'IdentifierOfSubsidiaryTypedAxis';
-    const entries = layOutStep([
-      site('CityOfSite', 0, 3),
-      field({ elementKey: 'NameOfTheSubsidiary', ordinal: 0, order: 4, axes: [SUBS], repeating: true }),
-    ]);
-
-    const grown = withAddedRows(entries, { [SITES]: 1 });
-    // Site, added site, then the subsidiary that followed them — not appended after it.
-    expect(grown.map((e) => (e.kind === STEP_ENTRY.GROUP ? [e.axis, e.ordinal] : e.kind))).toEqual([
-      [SITES, 0],
-      [SITES, 1],
-      [SUBS, 0],
-    ]);
-  });
-
-  it('adds nothing for an axis the step has no row of, since there is no row to copy', () => {
-    const entries = layOutStep([field({ elementKey: 'Assets' })]);
-    expect(withAddedRows(entries, { [SITES]: 3 })).toEqual(entries);
-  });
-
-  it('gives the add control to the axis’s last row alone', () => {
-    const groups = twoSites().filter((e): e is StepGroupEntry => e.kind === STEP_ENTRY.GROUP);
-    const entries = twoSites();
-    // One control per group, not one per row: a fieldset each offering "add another" reads as four
-    // different actions.
-    expect(groups.map((g) => isLastRow(entries, g))).toEqual([false, true]);
-  });
-});
-
-
 /**
  * A classification's rows (task 36.5; UC-22) — the transpose of a breakdown's grouping.
  *
@@ -459,57 +344,5 @@ describe('a classification groups by member, across elements', () => {
       STEP_ENTRY.BREAKDOWN,
       STEP_ENTRY.BREAKDOWN,
     ]);
-  });
-
-  it('offers the picker every member no row already reports', () => {
-    // Two rows on one pollutant would collide on §7.3's natural key and the second would overwrite
-    // the first, so the control makes it unrepresentable rather than refusing it afterwards.
-    const entries = layOutStep(
-      [
-        emission('AmountOfEmissionToAir', 'AlachlorMember'),
-        emission('AmountOfEmissionToAir', 'AsbestosMember'),
-        emission('AmountOfEmissionToAir', ''),
-      ],
-      POLLUTANTS,
-    );
-    expect([...membersTaken(entries, 'TypeOfPollutantAxis')].sort()).toEqual([
-      'AlachlorMember',
-      'AsbestosMember',
-    ]);
-    // The unassigned row contributes nothing: `''` is not a member, and adding it would offer the
-    // picker one fewer option for no reason.
-    expect(membersTaken(entries, 'TypeOfPollutantAxis').has('')).toBe(false);
-  });
-
-  it('adds an unnamed row after the axis’s last, and names nothing in it', () => {
-    const entries = layOutStep([emission('AmountOfEmissionToAir', 'AlachlorMember')], POLLUTANTS);
-    const added = withAddedRows(entries, { TypeOfPollutantAxis: 1 });
-
-    expect(added).toHaveLength(2);
-    const fresh = added[1] as StepClassificationEntry;
-    // **No member and no values** — a repeating group's added row is *site 3* the moment it
-    // appears, and a classification's is a question. A copy carrying the template's member would
-    // write the new row's answers over the old row's.
-    expect({ kind: fresh.kind, member: fresh.dimensionKey }).toEqual({
-      kind: STEP_ENTRY.CLASSIFICATION,
-      member: '',
-    });
-    expect(fresh.fields.map((f) => ({ key: f.dimensionKey, value: f.valueNumeric }))).toEqual([
-      { key: '', value: null },
-    ]);
-  });
-
-  it('offers the add control on the last row only, so a table asks once', () => {
-    const entries = layOutStep(
-      [
-        emission('AmountOfEmissionToAir', 'AlachlorMember'),
-        emission('AmountOfEmissionToAir', 'AsbestosMember'),
-      ],
-      POLLUTANTS,
-    );
-    const rows = entries.filter(
-      (entry): entry is StepClassificationEntry => entry.kind === STEP_ENTRY.CLASSIFICATION,
-    );
-    expect(rows.map((row) => isLastClassificationRow(entries, row))).toEqual([false, true]);
   });
 });

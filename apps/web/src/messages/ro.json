@@ -2472,6 +2472,39 @@
         },
         "fallbackName": "Rând",
         "addRow": "Adăugați un rând",
+        "removal": {
+          "remove": "Eliminați",
+          "removeNamed": "Eliminați: {row}",
+          "site": {
+            "title": "Eliminați acest amplasament?",
+            "consequence": "Toate răspunsurile despre acest amplasament se șterg din raport, și cele din B1, și cele din B5.",
+            "confirm": "Eliminați amplasamentul",
+            "cancel": "Păstrați-l"
+          },
+          "subsidiary": {
+            "title": "Eliminați această filială?",
+            "consequence": "Răspunsurile despre această filială se șterg din raport.",
+            "confirm": "Eliminați filiala",
+            "cancel": "Păstrați-o"
+          },
+          "material": {
+            "title": "Eliminați acest material?",
+            "consequence": "Răspunsurile despre acest material se șterg din raport.",
+            "confirm": "Eliminați materialul",
+            "cancel": "Păstrați-l"
+          },
+          "row": {
+            "title": "Eliminați acest rând?",
+            "consequence": "Răspunsurile din acest rând se șterg din raport.",
+            "confirm": "Eliminați rândul",
+            "cancel": "Păstrați-l"
+          },
+          "retained": "Fișa companiei și celelalte rapoarte rămân neschimbate.",
+          "unreachable": {
+            "title": "Eliminarea nu a reușit",
+            "body": "Nu am putut ajunge la server, așa că raportul a rămas cum era. Încercați din nou peste câteva momente."
+          }
+        },
         "unassignedRow": "{name} — de ales",
         "domainLanguage": "Această clasificare este publicată doar în engleză, așa că denumirile de mai jos sunt în engleză. Codul din dreptul fiecărei intrări este cel din nomenclatorul oficial.",
         "hazardous": "Periculos",

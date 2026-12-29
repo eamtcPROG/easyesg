@@ -10,6 +10,8 @@ export interface ClearOutstandingNoticeCommand {
   readonly organizationId: string;
   /** The elements the write answered, cleared or declared — what it could have cleared. */
   readonly writtenElements: readonly string[];
+  /** Whether it removed a row of a list (task 313), whose every field then stops being asked. */
+  readonly rowRemoved?: boolean;
 }
 
 /**
@@ -18,8 +20,8 @@ export interface ClearOutstandingNoticeCommand {
  * transaction**, so the notice leaves the centre with the answer that cleared it.
  *
  * **Cheap unless it could matter.** A write touching no listed field and no omission reads nothing more; one that does
- * reads the listed rows; and only a write to B1's omission list computes the scope, the one write that can take a field
- * out of it. Nothing is evaluated (182/26 stands), so a field held by a consistency finding waits for the next check.
+ * reads the listed rows; and only a write to B1's omission list and the removal of a row compute the scope, the two that
+ * can take a field out of what the report asks. Nothing is evaluated (182/26 stands), so a field held by a consistency finding waits for the next check.
  * A withdrawal of a notice that is not open is no error (FR-167), so a write that clears what was already cleared costs
  * one outbox row and nothing else.
  */
@@ -35,14 +37,12 @@ export class ClearOutstandingNotice {
     if (last === null || last.fields.length === 0) return;
 
     const written = new Set(command.writtenElements);
-    const omitting = written.has(OMITTED_DISCLOSURES_ELEMENT);
-    if (!omitting && !last.fields.some((field) => written.has(field.elementKey))) return;
+    const narrowing = command.rowRemoved === true || written.has(OMITTED_DISCLOSURES_ELEMENT);
+    if (!narrowing && !last.fields.some((field) => written.has(field.elementKey))) return;
 
     const answers = await this.lastRun.answers({ reportId: command.reportId, fields: last.fields });
-    const inScope = omitting
-      ? new Set((await this.reads.evaluationScope({ reportId: command.reportId })).scope.keys())
-      : null;
-    if (!outstandingCleared({ listed: last.fields, answers, ranAt: last.ranAt, inScope })) return;
+    const asked = narrowing ? await this.reads.evaluationScope({ reportId: command.reportId }) : null;
+    if (!outstandingCleared({ listed: last.fields, answers, ranAt: last.ranAt, asked })) return;
 
     await this.notifications.cancel({
       categoryKey: NOTIFICATION_CATEGORY.OUTSTANDING_REPORT,

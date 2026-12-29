@@ -26,11 +26,29 @@ const PLACED = new Map<string, readonly string[]>([
   ['EnergyConsumptionFromElectricity', ['B3']],
 ]);
 
+/** The second and fourth sites stand, the others removed (task 313). */
+const ROWS = { ordinals: new Map([['CityOfSite', [1, 3]]]), members: new Map<string, readonly string[]>() };
+
 describe('placeFindings', () => {
+  // The number the reader sees beside the site, which a removed one before it has moved.
+  it('numbers a field of a numbered list by its row’s place there, and no other field', () => {
+    const [placed] = placeFindings({
+      findings: [finding({ field: { elementKey: 'CityOfSite', dimensionKey: '', ordinal: 3 } })],
+      placedIn: PLACED,
+      rows: ROWS,
+      labels: LABELS,
+      members: MEMBERS,
+      outsideFieldNames: {},
+    });
+    expect(placed?.field).toMatchObject({ ordinal: 3, position: 2 });
+    expect(placed?.related[0]?.position).toBeNull();
+  });
+
   it('names the field and each related one by its label, and places each in the modules presenting it', () => {
     const [placed] = placeFindings({
       findings: [finding()],
       placedIn: PLACED,
+      rows: ROWS,
       labels: LABELS,
       members: MEMBERS,
       outsideFieldNames: {},
@@ -39,6 +57,7 @@ describe('placeFindings', () => {
       elementKey: 'NumberOfMaleEmployees',
       dimensionKey: '',
       ordinal: 0,
+      position: null,
       label: 'Numărul de angajați bărbați',
       memberLabel: null,
       modules: ['B8'],
@@ -57,6 +76,7 @@ describe('placeFindings', () => {
         finding({ field: { elementKey: 'NumberOfMaleEmployees', dimensionKey: 'MD', ordinal: 0 } }),
       ],
       placedIn: PLACED,
+      rows: ROWS,
       labels: LABELS,
       members: MEMBERS,
       outsideFieldNames: {},
@@ -69,6 +89,7 @@ describe('placeFindings', () => {
     const [placed] = placeFindings({
       findings: [finding({ field: { elementKey: 'Turnover', dimensionKey: '', ordinal: 0 } })],
       placedIn: PLACED,
+      rows: ROWS,
       labels: null,
       members: null,
       outsideFieldNames: {},
@@ -80,6 +101,7 @@ describe('placeFindings', () => {
     const [placed] = placeFindings({
       findings: [finding({ field: { elementKey: 'entity:idno', dimensionKey: '', ordinal: 0 }, related: [] })],
       placedIn: new Map([...PLACED, ['entity:idno', ['B1']]]),
+      rows: ROWS,
       labels: LABELS,
       members: MEMBERS,
       outsideFieldNames: { 'entity:idno': 'IDNO' },
@@ -88,6 +110,7 @@ describe('placeFindings', () => {
       elementKey: 'entity:idno',
       dimensionKey: '',
       ordinal: 0,
+      position: null,
       label: 'IDNO',
       memberLabel: null,
       modules: ['B1'],
@@ -99,6 +122,7 @@ describe('placeFindings', () => {
     const [placed] = placeFindings({
       findings: [finding({ field: { elementKey: covered, dimensionKey: '', ordinal: 0 }, related: [] })],
       placedIn: new Map([...PLACED, [covered, ['B10']]]),
+      rows: ROWS,
       labels: LABELS,
       members: MEMBERS,
       outsideFieldNames: { [covered]: 'Employees covered by collective bargaining agreements' },
@@ -107,6 +131,7 @@ describe('placeFindings', () => {
       elementKey: covered,
       dimensionKey: '',
       ordinal: 0,
+      position: null,
       label: 'Employees covered by collective bargaining agreements',
       memberLabel: null,
       modules: ['B10'],

@@ -23,8 +23,8 @@ const COMPANY_RECORD_ELEMENTS: ReadonlySet<string> = new Set(
   Object.values(B1_ELEMENT).filter((key) => key !== B1_ELEMENT.BASIS_FOR_PREPARATION),
 );
 
-/** A site's elements — what makes a site row the record's site. */
-const SITE_ELEMENTS: readonly string[] = [
+/** The elements the record gives a site — what makes a site row the record's site, and what removing one empties. */
+export const RECORD_SITE_ELEMENTS: readonly string[] = [
   B1_ELEMENT.SITE_ADDRESS,
   B1_ELEMENT.SITE_POSTAL_CODE,
   B1_ELEMENT.SITE_CITY,
@@ -73,6 +73,10 @@ export function showsRecordValue(input: {
  * the reporter changed, or cleared, is named as before, by its own answer, since it may no longer be the site the
  * record named. Filling in something the record did not give is not a change of site.
  *
+ * **A site the record names and says nothing else about** has no answer that could differ from the record's, so its name
+ * goes when nothing is stored over every field of it — which is what removing it writes (task 313). Another site added
+ * there later is not the one the record named.
+ *
  * Keyed by the snapshot's ordinal, which is the order B1's rows take (by name, then id).
  */
 export function recordSiteNames(input: {
@@ -86,15 +90,18 @@ export function recordSiteNames(input: {
   for (const [ordinal, site] of (input.snapshot?.sites ?? []).entries()) {
     const name = site.name.trim();
     if (name === '') continue;
-    const stillTheRecords = SITE_ELEMENTS.every((key) => {
+    const fields = RECORD_SITE_ELEMENTS.map((key) => {
       const given = input.record.get(key)?.[ordinal] ?? null;
-      if (given === null || !givesSomething(given)) return true;
-      const value = input.stored
-        .get(key)
-        ?.find((stored) => stored.ordinal === ordinal && stored.dimensionKey === NO_DIMENSION);
-      return value === undefined || holdsWhatWasGiven(value, given);
+      return {
+        given: given !== null && givesSomething(given) ? given : null,
+        value: input.stored
+          .get(key)
+          ?.find((stored) => stored.ordinal === ordinal && stored.dimensionKey === NO_DIMENSION),
+      };
     });
-    if (stillTheRecords) names.set(ordinal, name);
+    const asGiven = fields.every(({ given, value }) => given === null || value === undefined || holdsWhatWasGiven(value, given));
+    const removed = fields.every(({ given, value }) => given === null && value !== undefined);
+    if (asGiven && !removed) names.set(ordinal, name);
   }
   return names;
 }

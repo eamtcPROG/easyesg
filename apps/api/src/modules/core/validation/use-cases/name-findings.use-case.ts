@@ -45,6 +45,7 @@ export class NameFindings {
       findings: placeFindings({
         findings: command.reading.findings,
         placedIn: command.reading.placedIn,
+        rows: command.reading.rows,
         labels: this.labels.labels(at),
         members: this.labels.memberLabels(at),
         // The fields no version labels — the entity's IDNO (task 210) and the derivation inputs (task 254) — by the

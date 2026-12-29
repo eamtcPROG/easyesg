@@ -27,6 +27,7 @@ import {
   WriteDerivationInputs,
   type DerivationInputWriteInput,
 } from '../use-cases/write-derivation-inputs.use-case';
+import { RemoveDisclosureRow, type RemoveDisclosureRowCommand } from '../use-cases/remove-disclosure-row.use-case';
 import {
   WriteDisclosureValues,
   type DisclosureValueInput,
@@ -53,6 +54,7 @@ export class WizardService {
     @Inject(DISCLOSURE_LABELS) private readonly labels: DisclosureLabelResolver,
     private readonly savedAnswers: MeterSavedAnswers,
     private readonly standings: ReadFieldStandings,
+    private readonly rowRemovals: RemoveDisclosureRow,
   ) {}
 
   modules(query: { readonly reportId: string }): Promise<readonly DisclosureModuleSummary[]> {
@@ -122,16 +124,36 @@ export class WizardService {
       throw new ItemsRefusedError({ first: first.refusal, refused });
     }
 
+    await this.clearNotice({ reportId: command.reportId, stored: outcome.stored });
+    await this.meterSavedAnswers({ reportId: command.reportId, modules: outcome.storedModules });
+    return { stored: outcome.stored, refused, recomputed: outcome.recomputed };
+  }
+
+  /**
+   * A row taken out of a list (task 313). Not metered, unlike a write: it answers nothing, so it is no first value and
+   * reaches no module. FR-164's notice is asked, since the row may have held the last field the run found missing.
+   */
+  async removeRow(command: RemoveDisclosureRowCommand): ReturnType<RemoveDisclosureRow['execute']> {
+    const outcome = await this.rowRemovals.execute(command);
+    await this.clearNotice({ reportId: command.reportId, stored: outcome.stored, rowRemoved: true });
+    return outcome;
+  }
+
+  /** FR-164's notice, withdrawn where this write left nothing of what the last run listed (task 51.2). */
+  private async clearNotice(input: {
+    readonly reportId: string;
+    readonly stored: readonly DisclosureValue[];
+    readonly rowRemoved?: boolean;
+  }): Promise<void> {
     const organizationId = requestContext()?.organizationId;
     // The tenant transaction has bound it before a controller runs; its absence is not a refusal to word.
     if (organizationId === undefined) throw new Error('A disclosure was written with no organization bound');
     await this.clearance.execute({
-      reportId: command.reportId,
+      reportId: input.reportId,
       organizationId,
-      writtenElements: outcome.stored.map((value) => value.elementKey),
+      writtenElements: input.stored.map((value) => value.elementKey),
+      rowRemoved: input.rowRemoved,
     });
-    await this.meterSavedAnswers({ reportId: command.reportId, modules: outcome.storedModules });
-    return { stored: outcome.stored, refused, recomputed: outcome.recomputed };
   }
 
   /** The inputs a derived figure is computed from, by `write`'s rule for what it refuses (task 218). */

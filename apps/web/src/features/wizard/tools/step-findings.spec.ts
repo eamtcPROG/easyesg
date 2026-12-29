@@ -32,10 +32,11 @@ const lastRunFinding = (rule: string, element: string): Finding => ({
   params: {},
 });
 
-const verdicts = (over: { values?: FieldValue[]; lastRun?: Finding[]; step: string[]; scope?: string[] }) =>
+const verdicts = (over: { values?: FieldValue[]; lastRun?: Finding[]; step: string[]; scope?: string[]; served?: FieldValue[] }) =>
   stepFindings({
     rules: { ruleSet: RULES, scope: over.scope ?? ['Turnover', 'NumberOfEmployees', 'NumberOfMaleEmployees', 'NumberOfFemaleEmployees'] },
     stepElements: new Set(over.step),
+    served: over.served ?? over.step.map((elementKey) => ({ elementKey })),
     values: over.values ?? [],
     prior: [],
     lastRun: over.lastRun ?? [],
@@ -73,7 +74,7 @@ describe('stepFindings', () => {
   it('answers the last run alone where the rules could not be read', () => {
     const lastRun = [lastRunFinding('b1-turnover', 'Turnover')];
     expect(
-      stepFindings({ rules: null, stepElements: new Set(['Turnover']), values: [], prior: [], lastRun }),
+      stepFindings({ rules: null, stepElements: new Set(['Turnover']), served: [], values: [], prior: [], lastRun }),
     ).toEqual({ findings: lastRun, cleared: new Set() });
   });
 
@@ -88,5 +89,18 @@ describe('stepFindings', () => {
     expect([...answered.cleared]).toEqual(['b1-turnover\u0000Turnover\u0000\u00000']);
     // Still unanswered, so still raised — not cleared.
     expect(verdicts({ step: ['Turnover'], lastRun: [turnover] }).cleared.size).toBe(0);
+  });
+
+  it('puts what is said of a whole list on the first row the list still has', () => {
+    // The first of two sites was removed (task 313), and the interpreter names ordinal 0 for a list that answers nothing.
+    const second = { elementKey: 'Turnover', ordinal: 1 };
+    const [finding] = find({ step: ['Turnover'], served: [second], values: [second] });
+    expect(finding?.field).toEqual({ elementKey: 'Turnover', dimensionKey: '', ordinal: 1 });
+  });
+
+  it('reads the last run’s finding on that row as the same finding, not one the answers cleared', () => {
+    const second = { elementKey: 'Turnover', ordinal: 1 };
+    const moved = { ...lastRunFinding('b1-turnover', 'Turnover'), field: { elementKey: 'Turnover', dimensionKey: '', ordinal: 1 } };
+    expect(verdicts({ step: ['Turnover'], served: [second], values: [second], lastRun: [moved] }).cleared.size).toBe(0);
   });
 });

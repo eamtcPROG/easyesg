@@ -10,6 +10,7 @@ import { IMPORT_EVENT, IMPORT_STAGE, type ImportEvent, type ImportState } from '
 import { wordsOf } from '../../../tools/import-text';
 import { unitsOf } from '../../../tools/import-values';
 import { importView } from '../../../tools/import-view';
+import { namedSites } from '../../../tools/site-names';
 import { CALCULATOR_MESSAGES } from '../../shared/calculator-messages';
 import { useCalculatorWords } from '../../shared/use-calculator-words';
 import styles from '../../styles/calculator.module.css';
@@ -54,9 +55,9 @@ export function ImportMapping({
   const options = {
     [IMPORT_FIELD.SOURCE]: sources.map((source) => ({ value: source.key, label: sourceName(source.key) })),
     [IMPORT_FIELD.UNIT]: unitsOf(sources).map((code) => ({ value: code, label: unitName(code) })),
-    [IMPORT_FIELD.SITE]: sites.map((site) => ({
+    [IMPORT_FIELD.SITE]: namedSites({ sites, unnamed: (position) => tSites('unnamed', { position }) }).map((site) => ({
       value: String(site.ordinal),
-      label: site.name ?? tSites('unnamed', { position: site.ordinal + 1 }),
+      label: site.name,
     })),
   };
   const view = importView({

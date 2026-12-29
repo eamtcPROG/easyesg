@@ -20,6 +20,8 @@ import { useAutosaveNow } from '../../providers/autosave-context';
 export function useLeftOnly(served: readonly FieldValue[]): {
   readonly hidden: ReadonlySet<string> | null;
   readonly filter: (filtering: boolean) => void;
+  /** Questions with nothing left to hide them for: a removed row's, which a blank one may ask again (task 313). */
+  readonly unhide: (keys: readonly string[]) => void;
 } {
   const now = useAutosaveNow();
   const [hidden, setHidden] = useState<ReadonlySet<string> | null>(null);
@@ -35,6 +37,10 @@ export function useLeftOnly(served: readonly FieldValue[]): {
     [served, now],
   );
 
+  const unhide = useCallback((keys: readonly string[]) => {
+    setHidden((current) => (current === null ? null : new Set([...current].filter((key) => !keys.includes(key)))));
+  }, []);
+
   const filtering = hidden !== null;
   useEffect(() => {
     if (!filtering) return;
@@ -47,5 +53,5 @@ export function useLeftOnly(served: readonly FieldValue[]): {
     return () => window.removeEventListener('hashchange', show, { capture: true });
   }, [filtering]);
 
-  return { hidden, filter };
+  return { hidden, filter, unhide };
 }

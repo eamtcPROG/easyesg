@@ -120,6 +120,11 @@ export interface AutosaveHandle {
   readonly retry: () => void;
   /** The reader lets a set-aside write go, by its key (task 218). */
   readonly discard: (key: string) => void;
+  /** A list's row was removed (task 313): what the api cleared and worked out again, and the row's own questions. */
+  readonly rowRemoved: (removal: {
+    readonly committed: readonly DisclosureValueResponse[];
+    readonly keys: readonly string[];
+  }) => void;
   /** A navigation found the session gone (task 92): nothing flushes, and the step's dialogue opens. */
   readonly endSession: () => void;
   /** The reader signed in again over the step (task 92): what waited is sent. */
@@ -349,8 +354,12 @@ export function useAutosave(input: {
   const retry = useCallback(() => dispatch({ type: AUTOSAVE_EVENT.RETRY_REQUESTED }), []);
   // The reader lets a set-aside write go (task 218); the field shows what is stored.
   const discard = useCallback((key: string) => dispatch({ type: AUTOSAVE_EVENT.DISCARDED, key }), []);
+  const rowRemoved = useCallback<AutosaveHandle['rowRemoved']>(
+    (removal) => dispatch({ type: AUTOSAVE_EVENT.ROW_REMOVED, ...removal }),
+    [],
+  );
   const endSession = useCallback(() => dispatch({ type: AUTOSAVE_EVENT.SESSION_ENDED }), []);
   const resume = useCallback(() => dispatch({ type: AUTOSAVE_EVENT.SESSION_RESUMED }), []);
 
-  return { state, change, retry, discard, endSession, resume, durable: store.durable };
+  return { state, change, retry, discard, rowRemoved, endSession, resume, durable: store.durable };
 }

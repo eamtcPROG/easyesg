@@ -45,6 +45,17 @@ describe('chosenMembers', () => {
     expect(rows.get(POLLUTANT_AXIS)).toEqual(['BenzeneMember']);
   });
 
+  it('draws no row for a member whose every amount was emptied (task 313)', () => {
+    const rows = chosen([
+      aStoredValue({ elementKey: 'EmissionsToAir', dimensionKey: 'AmmoniaMember', valueNumeric: null }),
+      aStoredValue({ elementKey: 'EmissionsToWater', dimensionKey: 'AmmoniaMember', valueNumeric: null }),
+      aStoredValue({ elementKey: 'EmissionsToAir', dimensionKey: 'BenzeneMember', valueNumeric: null }),
+      aStoredValue({ elementKey: 'EmissionsToWater', dimensionKey: 'BenzeneMember', valueNumeric: '0' }),
+    ]);
+
+    expect(rows.get(POLLUTANT_AXIS)).toEqual(['BenzeneMember']);
+  });
+
   it('answers an axis nobody has chosen on with no members, and nothing for an element on none', () => {
     const rows = chosen([aStoredValue({ elementKey: 'NumberOfEmployees', valueNumeric: '12' })]);
 

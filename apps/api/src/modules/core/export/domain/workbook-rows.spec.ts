@@ -11,6 +11,7 @@ describe('a template table’s rows', () => {
     const rows = tableRows({
       group: { kind: TEMPLATE_GROUP.ORDINAL, axis: 'IdentifierOfSiteTypedAxis', rows: 100 },
       fields: [{ dimensionKey: '', ordinal: 0 }, { dimensionKey: '', ordinal: 4 }],
+      standing: [0, 1, 2, 3, 4],
       lists,
     });
     expect(rows.rowOf({ dimensionKey: '', ordinal: 4 })).toBe(4);
@@ -18,10 +19,32 @@ describe('a template table’s rows', () => {
     expect(rows.keys).toEqual([]);
   });
 
+  // Task 313: the file numbers the sites the report still lists, as the screens do, so no row is left blank for a
+  // removed one and the ID beside a site in B1 is the one B5 names it by.
+  it('counts a row removed from the report out of both tables, B1’s row and B5’s key alike', () => {
+    const fields = [{ dimensionKey: '', ordinal: 1 }, { dimensionKey: '', ordinal: 3 }];
+    const standing = [1, 3];
+    const sites = tableRows({ group: { kind: TEMPLATE_GROUP.ORDINAL, axis: 'IdentifierOfSiteTypedAxis', rows: 100 }, fields, standing, lists });
+    expect(fields.map((field) => sites.rowOf(field))).toEqual([0, 1]);
+    expect(fields.map((field) => sites.dimensionOf(field))).toEqual(['1', '2']);
+
+    const key = at('IdentifierOfSitesInBiodiversitySensitiveAreasTypedAxis');
+    const areas = tableRows({
+      group: { kind: TEMPLATE_GROUP.KEYED, axis: 'IdentifierOfSiteTypedAxis', key, rows: 100 },
+      fields: [fields[1]],
+      standing,
+      lists,
+    });
+    expect(areas.rowOf(fields[1])).toBe(0);
+    expect(areas.dimensionOf(fields[1])).toBe('2');
+    expect(areas.keys).toEqual([{ at: { ...key, row: 0 }, value: { kind: CELL_VALUE_KIND.NUMBER, value: '2' } }]);
+  });
+
   it('fills a keyed table from the top, each row naming the ordinal it describes, counted from 1 — B5’s sites', () => {
     const rows = tableRows({
       group: { kind: TEMPLATE_GROUP.KEYED, axis: 'IdentifierOfSiteTypedAxis', key: at('IdentifierOfSitesInBiodiversitySensitiveAreasTypedAxis'), rows: 100 },
       fields: [{ dimensionKey: '', ordinal: 4 }, { dimensionKey: '', ordinal: 1 }, { dimensionKey: '', ordinal: 4 }],
+      standing: [0, 1, 2, 3, 4],
       lists,
     });
     expect(rows.rowOf({ dimensionKey: '', ordinal: 1 })).toBe(0);
@@ -37,6 +60,7 @@ describe('a template table’s rows', () => {
     const rows = tableRows({
       group: { kind: TEMPLATE_GROUP.CLASSIFIED, axis: 'TypeOfPollutantAxis', member: at('TypeOfPollutantAxis'), list: 'pollutant', rows: 100 },
       fields: [{ dimensionKey: 'AmmoniaNH3Member', ordinal: 0 }, { dimensionKey: 'AldrinMember', ordinal: 0 }, { dimensionKey: 'AmmoniaNH3Member', ordinal: 0 }],
+      standing: [],
       lists,
     });
     expect(rows.rowOf({ dimensionKey: 'AldrinMember', ordinal: 0 })).toBe(1);
@@ -51,6 +75,7 @@ describe('a template table’s rows', () => {
     const rows = tableRows({
       group: { kind: TEMPLATE_GROUP.CLASSIFIED, axis: 'CountryOfEmploymentContractAxis', member: at('CountryOfEmploymentContractAxis'), list: 'country', rows: 100, qualify: 'country:' },
       fields: [{ dimensionKey: 'MD', ordinal: 0 }],
+      standing: [],
       lists,
     });
     expect(rows.keys[0].value).toEqual({ kind: CELL_VALUE_KIND.TEXT, value: 'Moldova, Republic of' });
@@ -58,7 +83,7 @@ describe('a template table’s rows', () => {
 
   it('refuses a report that outgrows the table, rather than leaving a row out', () => {
     const fields = Array.from({ length: 101 }, (_, ordinal) => ({ dimensionKey: '', ordinal }));
-    expect(() => tableRows({ group: { kind: TEMPLATE_GROUP.ORDINAL, axis: 'IdentifierOfSiteTypedAxis', rows: 100 }, fields, lists })).toThrow(
+    expect(() => tableRows({ group: { kind: TEMPLATE_GROUP.ORDINAL, axis: 'IdentifierOfSiteTypedAxis', rows: 100 }, fields, standing: fields.map((field) => field.ordinal), lists })).toThrow(
       /holds 100 rows, and the report fills 101/u,
     );
   });
@@ -68,6 +93,7 @@ describe('a template table’s rows', () => {
       tableRows({
         group: { kind: TEMPLATE_GROUP.CLASSIFIED, axis: 'TypeOfPollutantAxis', member: at('TypeOfPollutantAxis'), list: 'pollutant', rows: 100 },
         fields: [{ dimensionKey: 'UnobtainiumMember', ordinal: 0 }],
+        standing: [],
         lists,
       }).keys;
     expect(run).toThrow(/holds no string for UnobtainiumMember/u);

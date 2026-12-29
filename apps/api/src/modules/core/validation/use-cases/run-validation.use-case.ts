@@ -2,6 +2,7 @@ import { evaluateRules } from '@easyesg/validation';
 import type { Clock } from '@api/contracts/clock.port';
 import type { MeteringStream } from '@api/contracts/metering.port';
 import type { LegalDate } from '@api/contracts/types/time';
+import { atStandingRow, NO_LIST_ROWS } from '@api/modules/core/disclosure/domain/list-rows';
 import { ReportNotFoundError } from '@api/modules/core/disclosure/errors/report.errors';
 import { ruleSetDate } from '../domain/rule-set-date';
 import { withDerivationInputs } from '../domain/derivation-input-fields';
@@ -76,11 +77,13 @@ export class RunValidation {
     const rules = await this.rulesFor({ report, on: rulesOn.date });
     if (rules === null) throw new ValidationRulesUnavailableError();
 
-    const { values: answers, scope, modules } = await this.scopeOf(command.reportId);
+    const { values: answers, scope, modules, rows } = await this.scopeOf(command.reportId);
     const idno = await this.entities.idnoOf({ reportId: command.reportId });
     const values = [...answers, ...entityFieldValues({ idno })];
     const prior = await this.priors.comparable({ reportId: command.reportId });
-    const findings = evaluateRules({ ruleSet: rules.ruleSet, scope: new Set(scope.keys()), values, prior });
+    const found = evaluateRules({ ruleSet: rules.ruleSet, scope: new Set(scope.keys()), values, prior });
+    // A rule over a whole list names its first position, which may be a row the reporter removed (task 313).
+    const findings = found.map((finding) => ({ ...finding, field: atStandingRow({ rows, address: finding.field }) }));
     // UC-38's signal, from what this run read and found (task 41.3) — computed once, here, and read as it is left.
     const counted = rollUp({ scope, modules, values, findings });
 
@@ -102,7 +105,7 @@ export class RunValidation {
       evaluatedAt: run.evaluatedAt,
     });
     for (const event of events) await this.metering.record(event);
-    return { run, findings, rollUp: counted, placedIn: scope, taxonomyVersion: report.taxonomyVersion };
+    return { run, findings, rollUp: counted, placedIn: scope, rows, taxonomyVersion: report.taxonomyVersion };
   }
 
   async rules(query: ReadValidationRulesQuery): Promise<ValidationRules> {
@@ -118,13 +121,16 @@ export class RunValidation {
     const report = await this.found(query.reportId);
     const stored = await this.store.read({ reportId: query.reportId });
     const { taxonomyVersion } = report;
-    if (stored === null) return { run: null, findings: [], rollUp: null, placedIn: new Map(), taxonomyVersion };
-    const { scope } = await this.scopeOf(query.reportId);
+    if (stored === null) {
+      return { run: null, findings: [], rollUp: null, placedIn: new Map(), rows: NO_LIST_ROWS, taxonomyVersion };
+    }
+    const { scope, rows } = await this.scopeOf(query.reportId);
     return {
       run: stored.run,
-      findings: findingsInScope({ findings: stored.findings, scope }),
+      findings: findingsInScope({ findings: stored.findings, scope, rows }),
       rollUp: stored.rollUp,
       placedIn: scope,
+      rows,
       taxonomyVersion,
     };
   }

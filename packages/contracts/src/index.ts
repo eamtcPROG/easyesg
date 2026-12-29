@@ -511,6 +511,12 @@ export type WriteDerivationInputsRequest =
  */
 export type WriteDisclosureValuesResponse = components['schemas']['WriteDisclosureValuesResponseDto'];
 export type RefusedValue = components['schemas']['RefusedValueDto'];
+/**
+ * A row taken out of a list the reporter adds to (task 313): the axis, and the row on it — its place in a numbered list,
+ * or its member where the list is chosen from a classification. The answer is what the removal emptied, on every step.
+ */
+export type RemoveDisclosureRowRequest = components['schemas']['RemoveDisclosureRowRequestDto'];
+export type RemoveDisclosureRowResponse = components['schemas']['RemoveDisclosureRowResponseDto'];
 export type WriteDerivationInputsResponse = components['schemas']['WriteDerivationInputsResponseDto'];
 export type RefusedInput = components['schemas']['RefusedInputDto'];
 // The carbon calculator — S-09's read and its lines (UC-32; tasks 38.1, 39.1).

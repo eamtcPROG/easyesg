@@ -1,4 +1,4 @@
-import { DISCLOSURE_STATE, type DisclosureField } from '@easyesg/contracts';
+import type { DisclosureField } from '@easyesg/contracts';
 
 /**
  * How a step's fields lay out (task 36.2) — a flat list of questions, or a repeating group.
@@ -35,6 +35,8 @@ export interface StepGroupEntry {
   readonly axis: string;
   readonly ordinal: number;
   readonly fields: readonly DisclosureField[];
+  /** The number the reader added it under (`list-rows.ts`), absent on a row the step was read with. */
+  readonly added?: number;
 }
 
 /**
@@ -84,6 +86,10 @@ export interface StepClassificationEntry {
    */
   readonly dimensionKey: string;
   readonly fields: readonly DisclosureField[];
+  /** The number the reader added it under (`list-rows.ts`), absent on a row the step was read with. */
+  readonly added?: number;
+  /** The member chosen on screen for a row read without one, until an answer is stored under it. */
+  readonly chosen?: string;
 }
 
 export type StepEntry = StepFieldEntry | StepGroupEntry | StepBreakdownEntry | StepClassificationEntry;
@@ -228,180 +234,4 @@ function reorderRows(entries: readonly StepEntry[]): readonly StepEntry[] {
     );
   }
   return [...questions, ...groups];
-}
-
-/**
- * The ordinal a new row of this axis would take.
- *
- * One past the highest the step carries, never the count: a step showing rows 0 and 2 — which the
- * api produces where the reporter cleared row 1 — would otherwise write a second row 2 and the two
- * would collide on the store's natural key.
- */
-export function nextOrdinal(entries: readonly StepEntry[], axis: string): number {
-  const ordinals = entries.flatMap((entry) =>
-    entry.kind === STEP_ENTRY.GROUP && entry.axis === axis ? [entry.ordinal] : [],
-  );
-  return ordinals.length === 0 ? 0 : Math.max(...ordinals) + 1;
-}
-
-/**
- * A blank row of an existing group, at `ordinal` — what *add a site* renders before anything is
- * typed into it.
- *
- * **Client-side, and stored only when answered.** Writing an empty row on the click would put a
- * `missing` row in the store for a site that may never be described, and the reporter would meet it
- * again on every later visit. The row exists in the screen; the store learns of it when a value
- * does, which is the same rule a served default follows (§12.5.6, task 91.2).
- */
-export function blankRow(template: StepGroupEntry, ordinal: number): StepGroupEntry {
-  return {
-    kind: STEP_ENTRY.GROUP,
-    axis: template.axis,
-    ordinal,
-    fields: template.fields.map((field) => ({
-      ...field,
-      ordinal,
-      // **The template's IDENTITY is cleared along with its values** (convention review, 8 Sep
-      // 2026). Until task 36.6 a typed row's `dimensionLabel` was always null, so there was nothing
-      // here to copy; now it carries what the report calls that site, and an added row inherited it
-      // — *Amplasament 3 — Orhei*, a site nobody has described wearing site 2's name. `blankCell`
-      // twelve lines down clears exactly this for the other axis kind, which is where the shape
-      // was noticed and not applied.
-      dimensionLabel: null,
-      valueNumeric: null,
-      valueText: null,
-      valueBoolean: null,
-      valueDate: null,
-      // A row added after a declared gap is not itself a declared gap: `state` and `unitCode` are
-      // as much the template's answer as its values are.
-      unitCode: null,
-      state: DISCLOSURE_STATE.MISSING,
-      notAvailableReason: null,
-      carriedForward: false,
-      fromRecord: false,
-      // A new row is the reporter's, so it carries no pre-fill: the snapshot's sites are the rows
-      // the api already served, and offering one here would put the same site on the screen twice.
-      defaultValue: null,
-    })),
-  };
-}
-
-/**
- * The step's rows plus the ones the reporter added, each a blank copy of that axis's last row.
- *
- * **Here rather than in the component that calls it** (gate-integrity review, 3 Sep 2026): these two
- * decide where an added row lands and which row owns the add control, and as unexported locals in a
- * `.tsx` file they had no spec and no browser journey — the whole add-a-row flow was unguarded.
- *
- * Appended rather than inserted, at ordinals past the highest the api served, so an added row never
- * collides with a stored one on the natural key §7.3 gives a value.
- */
-export function withAddedRows(
-  entries: readonly StepEntry[],
-  added: Readonly<Record<string, number>>,
-): readonly StepEntry[] {
-  return Object.entries(added).reduce<readonly StepEntry[]>((standing, [axis, count]) => {
-    const rows = standing.filter(
-      (entry): entry is StepGroupEntry => entry.kind === STEP_ENTRY.GROUP && entry.axis === axis,
-    );
-    const template = rows.at(-1);
-    // **A classification's added row is not a repeating group's**, so the two are separate branches
-    // rather than one with a flag: a typed axis's new row takes the next *ordinal*, and a
-    // classification's takes no identity at all until the reporter picks a member.
-    if (template === undefined) return withAddedClassificationRows(standing, axis, count);
-    const start = nextOrdinal(standing, axis);
-    const extra = Array.from({ length: count }, (_unused, index) => blankRow(template, start + index));
-    // After the axis's own last row, so the group stays contiguous and any axis after it keeps its place.
-    const at = standing.lastIndexOf(template) + 1;
-    return [...standing.slice(0, at), ...extra, ...standing.slice(at)];
-  }, entries);
-}
-
-/**
- * The classification rows the reporter added, each a member-less copy of that axis's last row.
- *
- * **Member-less, and that is the whole difference from `blankRow`.** A repeating group's new row is
- * *site 3* the moment it appears; a classification's new row is a question — *which pollutant?* —
- * and has no key until it is answered. So `dimensionKey` stays `''` and nothing is written under it
- * (§7.3 would take an empty dimension as the undimensioned row, which for a dimensioned element is
- * a fact the standard does not admit).
- */
-function withAddedClassificationRows(
-  entries: readonly StepEntry[],
-  axis: string,
-  count: number,
-): readonly StepEntry[] {
-  const rows = entries.filter(
-    (entry): entry is StepClassificationEntry =>
-      entry.kind === STEP_ENTRY.CLASSIFICATION && entry.axis === axis,
-  );
-  const template = rows.at(-1);
-  if (template === undefined) return entries;
-  const extra = Array.from({ length: count }, (): StepClassificationEntry => ({
-    kind: STEP_ENTRY.CLASSIFICATION,
-    axis,
-    dimensionKey: '',
-    fields: template.fields.map(blankCell),
-  }));
-  const at = entries.lastIndexOf(template) + 1;
-  return [...entries.slice(0, at), ...extra, ...entries.slice(at)];
-}
-
-/**
- * One cell of an added classification row: the element's shape with nothing in it.
- *
- * `dimensionKey` is emptied along with the values, because this cell belongs to no member yet — a
- * copy carrying the template's member would write the new row's answers over the old row's.
- */
-const blankCell = (field: DisclosureField): DisclosureField => ({
-  ...field,
-  dimensionKey: '',
-  dimensionLabel: null,
-  valueNumeric: null,
-  valueText: null,
-  valueBoolean: null,
-  valueDate: null,
-  unitCode: null,
-  state: DISCLOSURE_STATE.MISSING,
-  notAvailableReason: null,
-  carriedForward: false,
-  fromRecord: false,
-  defaultValue: null,
-});
-
-/**
- * Every member the step's rows already report on one axis (task 36.5).
- *
- * The picker offers what is left, because two rows reporting one pollutant would collide on §7.3's
- * natural key — `(report, element, dimension, ordinal)` — and the second would silently overwrite
- * the first. Making it unrepresentable is the same move `ChoiceSet` makes for a set-valued answer.
- */
-export function membersTaken(entries: readonly StepEntry[], axis: string): ReadonlySet<string> {
-  return new Set(
-    entries.flatMap((entry) =>
-      entry.kind === STEP_ENTRY.CLASSIFICATION && entry.axis === axis && entry.dimensionKey !== ''
-        ? [entry.dimensionKey]
-        : [],
-    ),
-  );
-}
-
-/** The add control belongs to the axis's last row, so a table offers it once rather than per row. */
-export function isLastClassificationRow(
-  entries: readonly StepEntry[],
-  row: StepClassificationEntry,
-): boolean {
-  const rows = entries.filter(
-    (entry): entry is StepClassificationEntry =>
-      entry.kind === STEP_ENTRY.CLASSIFICATION && entry.axis === row.axis,
-  );
-  return rows.at(-1) === row;
-}
-
-/** The add control belongs to the axis's last row, so a group offers it once rather than per row. */
-export function isLastRow(entries: readonly StepEntry[], group: StepGroupEntry): boolean {
-  const rows = entries.filter(
-    (entry): entry is StepGroupEntry => entry.kind === STEP_ENTRY.GROUP && entry.axis === group.axis,
-  );
-  return rows.at(-1)?.ordinal === group.ordinal;
 }

@@ -1,3 +1,5 @@
+import type { FieldAddress } from '@easyesg/validation';
+import { NO_LIST_ROWS } from '../domain/list-rows';
 import { outstandingCleared } from './outstanding-cleared';
 
 const RAN = new Date('2026-10-09T04:00:00Z');
@@ -17,7 +19,7 @@ describe('outstandingCleared (task 51.2)', () => {
           { value: { elementKey: 'AddressOfSite', ordinal: 1, valueText: 'str. Ismail 45' }, updatedAt: AFTER },
         ],
         ranAt: RAN,
-        inScope: null,
+        asked: null,
       }),
     ).toBe(true);
   });
@@ -28,7 +30,7 @@ describe('outstandingCleared (task 51.2)', () => {
         listed: [address('Turnover')],
         answers: [{ value: { elementKey: 'Turnover', state: 'not_available' }, updatedAt: AFTER }],
         ranAt: RAN,
-        inScope: null,
+        asked: null,
       }),
     ).toBe(true);
   });
@@ -42,7 +44,7 @@ describe('outstandingCleared (task 51.2)', () => {
           { value: { elementKey: 'AddressOfSite', ordinal: 0, valueText: 'str. Ismail 45' }, updatedAt: AFTER },
         ],
         ranAt: RAN,
-        inScope: null,
+        asked: null,
       }),
     ).toBe(false);
   });
@@ -53,7 +55,7 @@ describe('outstandingCleared (task 51.2)', () => {
         listed: [address('NumberOfEmployeesForCountryOfEmploymentContract')],
         answers: [{ value: { elementKey: 'NumberOfEmployeesForCountryOfEmploymentContract', valueNumeric: '12' }, updatedAt: BEFORE }],
         ranAt: RAN,
-        inScope: null,
+        asked: null,
       }),
     ).toBe(false);
   });
@@ -64,7 +66,7 @@ describe('outstandingCleared (task 51.2)', () => {
         listed: [address('Turnover')],
         answers: [{ value: { elementKey: 'Turnover', valueNumeric: null }, updatedAt: AFTER }],
         ranAt: RAN,
-        inScope: null,
+        asked: null,
       }),
     ).toBe(false);
   });
@@ -75,7 +77,7 @@ describe('outstandingCleared (task 51.2)', () => {
         listed,
         answers: [{ value: { elementKey: 'Turnover', valueNumeric: '1200000' }, updatedAt: AFTER }],
         ranAt: RAN,
-        inScope: new Set(['Turnover']),
+        asked: { scope: new Set(['Turnover']), rows: NO_LIST_ROWS },
       }),
     ).toBe(true);
   });
@@ -87,12 +89,21 @@ describe('outstandingCleared (task 51.2)', () => {
         listed: [address('Turnover'), address('entity:idno')],
         answers: [{ value: { elementKey: 'Turnover', valueNumeric: '1200000' }, updatedAt: AFTER }],
         ranAt: RAN,
-        inScope: null,
+        asked: null,
       }),
     ).toBe(false);
   });
 
+  // The second site was added by mistake and removed again: what the run missed in it is asked nowhere (task 313).
+  it('counts a field on a removed row as cleared, and one on a row that stands as still owed', () => {
+    const rows = { ordinals: new Map([['AddressOfSite', [0]]]), members: new Map<string, readonly string[]>() };
+    const asked = { scope: new Set(['AddressOfSite']), rows };
+    const cleared = (listed: FieldAddress[]) => outstandingCleared({ listed, answers: [], ranAt: RAN, asked });
+    expect(cleared([address('AddressOfSite', 1)])).toBe(true);
+    expect(cleared([address('AddressOfSite', 0), address('AddressOfSite', 1)])).toBe(false);
+  });
+
   it('clears nothing when the run listed nothing', () => {
-    expect(outstandingCleared({ listed: [], answers: [], ranAt: RAN, inScope: null })).toBe(false);
+    expect(outstandingCleared({ listed: [], answers: [], ranAt: RAN, asked: null })).toBe(false);
   });
 });

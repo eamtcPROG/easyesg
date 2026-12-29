@@ -20,10 +20,17 @@ const text = (value: string): CellValue => ({ kind: CELL_VALUE_KIND.TEXT, value 
 const number = (value: string): CellValue => ({ kind: CELL_VALUE_KIND.NUMBER, value });
 const yes: CellValue = { kind: CELL_VALUE_KIND.BOOLEAN, value: true };
 
+/** The axis of the table the template places an element on — what the step read says of a field, and the export numbers by. */
+const axesOf = (elementKey: string): string[] => {
+  const placement = map.elements[elementKey];
+  return placement !== undefined && 'group' in placement && placement.group !== undefined ? [map.groups[placement.group].axis] : [];
+};
+
 /** A field as the step read serves it, answered — every member the export does not read left at its quiet value. */
 const field = (elementKey: string, kind: DisclosureField['kind'], answer: Partial<DisclosureField> = {}): DisclosureField =>
   ({
     elementKey,
+    axes: axesOf(elementKey),
     dimensionKey: '',
     ordinal: 0,
     kind,

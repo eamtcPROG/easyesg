@@ -36,6 +36,8 @@ export interface AutosaveContextValue {
   readonly retry: ReturnType<typeof useAutosave>['retry'];
   /** Lets a set-aside write go (task 218) — the banner's, per item. */
   readonly discard: ReturnType<typeof useAutosave>['discard'];
+  /** A list's row was removed (task 313) — the removal dialogue's, once the api has answered. */
+  readonly rowRemoved: ReturnType<typeof useAutosave>['rowRemoved'];
   /** The report the queue is this report's — what a set-aside item's link leads into (task 218). */
   readonly reportId: string;
   /** The session tier said the session has ended (task 92) — the rail's and the exit's probe. */
@@ -53,7 +55,7 @@ export interface AutosaveContextValue {
  */
 export type AutosaveActions = Pick<
   AutosaveContextValue,
-  'change' | 'retry' | 'discard' | 'reportId' | 'endSession' | 'resume' | 'durable'
+  'change' | 'retry' | 'discard' | 'rowRemoved' | 'reportId' | 'endSession' | 'resume' | 'durable'
 >;
 
 const AutosaveContext = createContext<AutosaveContextValue | null>(null);
@@ -74,7 +76,11 @@ export function AutosaveProvider({
   // per render would reload the queue on every keystroke.
   const [store] = useState(browserPendingWriteStore);
   const scope = pendingWriteScope({ accountId, reportId });
-  const { state, change, retry, discard, endSession, resume, durable } = useAutosave({ reportId, scope, store });
+  const { state, change, retry, discard, rowRemoved, endSession, resume, durable } = useAutosave({
+    reportId,
+    scope,
+    store,
+  });
 
   // **The queue's state, published for the readers that select from it** (task 244) — a field reads its own entry
   // and re-renders when that moves, not on every transition a commit makes. Published after the
@@ -82,8 +88,8 @@ export function AutosaveProvider({
   const [published] = useState(() => createStateStore(state));
   useLayoutEffect(() => published.publish(state), [published, state]);
   const actions = useMemo<AutosaveActions>(
-    () => ({ change, retry, discard, reportId, endSession, resume, durable }),
-    [change, retry, discard, reportId, endSession, resume, durable],
+    () => ({ change, retry, discard, rowRemoved, reportId, endSession, resume, durable }),
+    [change, retry, discard, rowRemoved, reportId, endSession, resume, durable],
   );
 
   // A non-primitive handed to a provider: memoized, or every consumer re-renders on every render
@@ -98,12 +104,13 @@ export function AutosaveProvider({
       change,
       retry,
       discard,
+      rowRemoved,
       reportId,
       endSession,
       resume,
       durable,
     }),
-    [state, change, retry, discard, reportId, endSession, resume, durable],
+    [state, change, retry, discard, rowRemoved, reportId, endSession, resume, durable],
   );
 
   // Task 83.2: the step's standing, told to the `(app)` layout's registry, so an organization switch in

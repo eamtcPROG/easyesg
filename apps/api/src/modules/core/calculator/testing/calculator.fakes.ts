@@ -1,3 +1,4 @@
+import type { RowAnswer } from '@api/modules/core/disclosure/domain/standing-rows';
 import type { CalculatedFigures } from '@api/modules/core/disclosure/interfaces/calculated-figures.interface';
 import type { CalcReport, CalcReports } from '../interfaces/calc-report.interface';
 import type { CalcRunStore } from '../interfaces/calc-run-store.interface';
@@ -63,8 +64,9 @@ export class FakeCalcReports implements CalcReports {
     return Promise.resolve(this.reports.find((report) => report.reportId === query.reportId) ?? null);
   }
 
-  answeredOrdinals(query: { readonly reportId: string }): Promise<number[]> {
-    return Promise.resolve([...(this.answered.get(query.reportId) ?? [])]);
+  rowAnswers(query: { readonly reportId: string }): Promise<readonly RowAnswer[]> {
+    const ordinals = this.answered.get(query.reportId) ?? [];
+    return Promise.resolve(ordinals.map((ordinal) => ({ elementKey: 'AddressOfSite', ordinal, answered: true })));
   }
 }
 

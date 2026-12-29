@@ -86,7 +86,7 @@ export function ValidationProvider({
     const lastRun = validation?.findings ?? NONE;
     const stepElements = new Set(served.map((answer) => answer.elementKey));
     const values = answersHeld({ served, state: { committed, pending, committedInputs } });
-    const step = stepFindings({ rules, stepElements, values, prior, lastRun });
+    const step = stepFindings({ rules, stepElements, served, values, prior, lastRun });
     return { byField: findingsByField(step.findings), cleared: step.cleared };
   }, [served, committed, pending, committedInputs, rules, prior, validation]);
 

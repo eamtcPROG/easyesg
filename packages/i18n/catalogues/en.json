@@ -401,6 +401,7 @@
       "reminder_not_outstanding": "The report is no longer open — its period has been locked or it is ready to file — so the reminder was not sent. Refresh the page to see the reports still open.",
       "reminder_to_self": "You cannot send a reminder to yourself, so it was not sent. Choose the colleague you want to remind about the report.",
       "reminder_recipient_not_found": "The person you chose is no longer part of this organisation, so the reminder was not sent. Refresh the page to see the current members.",
+      "site_has_lines": "This site still has energy bills in the calculator, so it cannot be removed. Remove its bills in the calculator first, then remove the site.",
       "computed_figure_not_writable": "This figure was calculated from your invoice lines, so it cannot be typed over here. Replace it with your own figure and the reason for it, or change the invoice lines it was calculated from.",
       "no_computed_figure": "There is no calculated figure here to explain or replace, so nothing was changed. Calculate the figure from your invoice lines first, or type the figure directly.",
       "not_available_reason_required": "A field marked not available needs a reason, so the value was not saved. Write why the information is not available and save again.",

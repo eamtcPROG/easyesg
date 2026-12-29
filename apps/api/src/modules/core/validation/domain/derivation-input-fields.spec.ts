@@ -13,6 +13,7 @@ describe('withDerivationInputs', () => {
     ]),
     modules: ['B1', 'B10'],
     inputs,
+    rows: { ordinals: new Map(), members: new Map() },
   });
 
   it('places each input in its figure’s modules, under its input: key', () => {

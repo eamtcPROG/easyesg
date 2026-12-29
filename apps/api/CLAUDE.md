@@ -890,6 +890,14 @@ Four things to know before touching it:
 - **The writes admit the editor**, which is the opposite of the split `EntitiesController` and
   `PeriodsController` carry — master data is OA-owned (D-2), a report is the Contributor's workspace
   (UC-18, FR-26). A create route the RC could not reach means the author cannot start their report.
+- **A row of a list stands where something is answered in it, and `domain/standing-rows.ts` is the one judge** (task 313;
+  §12.5.6's task-313 row). A stored row holding nothing makes no row of a list any more, so the step read, the calculator's
+  sites, a finding's `position`, the exports and `record-provenance` all ask it, and a new reader of rows by `ordinal`
+  must. `POST /reports/{id}/rows/removal` clears a row's whole axis in every module, stored and given by the record alike,
+  and stores *nothing* rather than deleting, since the record's default would otherwise come back. **A site with invoice
+  lines stands whatever B1 holds, and its removal is refused** (409), asked through `contracts/site-lines.port.ts` rather
+  than the calculator's module, and answered in both modes, `esg_worker` reading `core.calc_source` for it. **A row is numbered by
+  its place** (`domain/list-rows.ts`); its `ordinal` stays its key in the store and on the wire.
 
 
 **Validation**

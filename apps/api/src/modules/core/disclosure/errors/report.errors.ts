@@ -491,3 +491,17 @@ export class ReportMigrationNotAwaitingError extends DomainError {
     super('core.report.migration_not_awaiting');
   }
 }
+
+/**
+ * A B1 site was to be removed while invoice lines still belong to it (task 313; FR-33 behaviour 4). **409**: the site is
+ * there and the request is well formed; what stands in its way is the calculator's own data, which the reporter removes
+ * first. Refused rather than cascaded, because the lines are bills somebody entered.
+ */
+export class SiteHasLinesError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.Conflict;
+  readonly status = 409;
+
+  constructor() {
+    super('core.report.site_has_lines');
+  }
+}

@@ -47,6 +47,16 @@ export class FieldAddressDto implements FieldAddress {
 export class FindingFieldDto extends FieldAddressDto {
   @ApiProperty({
     nullable: true,
+    type: 'integer',
+    minimum: 1,
+    description:
+      'The number its row carries on the step, counted among the rows the list holds — a removed row before it leaves ' +
+      'the stored ordinal behind. Null for a field on no numbered list.',
+  })
+  readonly position: number | null;
+
+  @ApiProperty({
+    nullable: true,
     type: String,
     example: 'Numărul de angajați',
     description: 'The field’s label in the request’s language, as the step read words it; null where none is worded.',
@@ -71,6 +81,7 @@ export class FindingFieldDto extends FieldAddressDto {
 
   constructor(place: FieldPlace) {
     super(place);
+    this.position = place.position;
     this.label = place.label;
     this.memberLabel = place.memberLabel;
     this.modules = [...place.modules];

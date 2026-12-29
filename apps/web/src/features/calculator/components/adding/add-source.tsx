@@ -10,6 +10,7 @@ import type { CalcLineWrite } from '@/features/wizard/tools/autosave-state';
 import { readFigure } from '../../tools/figure-input';
 import { figureRule } from '../../tools/figure-rule';
 import { FigureChoice } from '../shared/figure-choice';
+import { namedSites } from '../../tools/site-names';
 import { sourceGroups } from '../../tools/source-groups';
 import { CALCULATOR_MESSAGES } from '../shared/calculator-messages';
 import { useCalculatorWords } from '../shared/use-calculator-words';
@@ -119,9 +120,9 @@ export function AddSource({
             name="siteOrdinal"
             label={t('site')}
             placeholder={t('chooseSite')}
-            options={sites.map((each) => ({
+            options={namedSites({ sites, unnamed: (position) => tSites('unnamed', { position }) }).map((each) => ({
               value: String(each.ordinal),
-              label: each.name ?? tSites('unnamed', { position: each.ordinal + 1 }),
+              label: each.name,
             }))}
             rules={{ required: t('siteRequired') }}
           />

@@ -225,7 +225,7 @@
     "row_complete": {
       "happened": "Acest rând a fost început, dar îi lipsește încă această valoare.",
       "consequence": "Rândul ar fi raportat pe jumătate completat.",
-      "action": "Completați valoarea sau ștergeți rândul, dacă nu ar trebui să existe."
+      "action": "Completați valoarea sau eliminați rândul, dacă nu ar trebui să existe."
     },
     "sum": {
       "inconsistent": {
@@ -401,6 +401,7 @@
       "reminder_not_outstanding": "Raportul nu mai este deschis — perioada lui a fost blocată sau raportul este gata de depunere —, așa că mementoul nu a fost trimis. Reîmprospătați pagina pentru a vedea rapoartele încă deschise.",
       "reminder_to_self": "Nu vă puteți trimite un memento dumneavoastră, așa că nu a fost trimis. Alegeți colegul căruia doriți să-i amintiți de raport.",
       "reminder_recipient_not_found": "Persoana aleasă nu mai face parte din această organizație, așa că mementoul nu a fost trimis. Reîmprospătați pagina pentru a vedea membrii actuali.",
+      "site_has_lines": "Acest amplasament are încă facturi de energie în calculator, așa că nu poate fi eliminat. Ștergeți mai întâi facturile lui din calculator, apoi eliminați amplasamentul.",
       "computed_figure_not_writable": "Această cifră a fost calculată din liniile facturilor dvs., așa că nu poate fi înlocuită prin scriere aici. Înlocuiți-o cu propria cifră și motivul ei sau modificați liniile de factură din care a fost calculată.",
       "no_computed_figure": "Aici nu există o cifră calculată de explicat sau de înlocuit, așa că nu s-a modificat nimic. Calculați mai întâi cifra din liniile facturilor dvs. sau introduceți cifra direct.",
       "not_available_reason_required": "Un câmp marcat ca indisponibil are nevoie de un motiv, așa că valoarea nu a fost salvată. Scrieți de ce informația nu este disponibilă și salvați din nou.",

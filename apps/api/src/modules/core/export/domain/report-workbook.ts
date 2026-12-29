@@ -156,7 +156,11 @@ export function assembleReportWorkbook(sources: WorkbookSources, map: DigitalTem
       const placement = map.elements[field.elementKey];
       return placement !== undefined && 'group' in placement && placement.group === groupKey;
     });
-    const rows = tableRows({ group, fields: onTable, lists: map.lists });
+    // Every row the report lists on the axis, a blank one included: a row is numbered among all of them (task 313).
+    const standing = [
+      ...new Set(sources.fields.flatMap((field) => (field.axes.includes(group.axis) ? [field.ordinal] : []))),
+    ].sort((left, right) => left - right);
+    const rows = tableRows({ group, fields: onTable, standing, lists: map.lists });
     tables.set(groupKey, rows);
     rows.keys.forEach((key) => write(key.at, key.value));
   }

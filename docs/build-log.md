@@ -43232,3 +43232,49 @@ a spec written for them and deleted.
 **Not run**: `migrations:check` and `pnpm e2e:worker`, since no schema, consumer or worker graph changed; `image:check`,
 `facade:check` and the `*:prove` gates, which CI runs on the push; and `gates:clean` with the three review agents, which
 are the Stage's. Russian and Romanian were driven by the journeys and read as text; the photographs are in English.
+
+## Task 313 — a row of a report's list can be removed · 2026-12-29
+
+The owner pressed *Add a site* in B1 by mistake, could not take the site away, and was asked for its address. The rules are
+`architecture.md` §12.5.6's task-313 row and `design_spec.md` S-07's bullet of this date; what follows is what they do not
+say.
+
+**What was found.**
+
+- **An added site was harmless until it was touched.** Nothing is stored by *Add*, so a reload dropped it. One answer typed
+  and emptied left a stored row holding nothing, which made the site stand for good. The rule that a stored row makes a row
+  of a list was written for the company's record, where *cleared is a decision*, and it held for a row nobody meant.
+- **The platform had been telling people to remove the row.** The warning on a half-answered row ends *or remove the row if
+  it should not be there*, and no screen offered that. Its Romanian verb is the button's now.
+- **The first press of *Remove* was lost where a field was still being typed in.** Leaving the field stored it, the row then
+  said what it lacked, and the button moved from under the pointer between press and release. The browser journey caught it
+  only once it typed before removing; the first version, which pressed on an untouched row, had passed. *Add* stands in the
+  same foot and had the same fault, so both take the press without taking the focus, and leave the field on release.
+  S-13's *Remove* met it on 29 Sep 2026 and A-05's *Publish* in task 295.
+
+**Declined.** Deleting the stored rows: the company's record would answer in their place at the next read, and the site would
+come back. Moving the later rows down by one: it rewrites every answer and invoice line after the removed one, and the change
+trail with them. A migration: rows already stored holding nothing stop standing by the new reading alone.
+
+**What was searched.** Every reader of a row's `ordinal`, since each had printed it as a number: S-07's titles, S-09's chips,
+lines, form and import, a finding's name, the Excel template's site IDs and B5's reference to them. The PDF prints none.
+Every list with an *Add*: six, and all six have *Remove*.
+
+**What was proven to bite.** Undone one at a time, each turned its own case red: the focus after a removal, the read-only
+guard, the key that gives a blank row a new draft, the number by place, the typed text counted at the press, the name of a
+removed company site, and a line admitted at a site emptied by hand.
+
+**What ran.** The unit suites whole: `apps/api` 4,122, `apps/web` 3,551, `apps/admin` 848. `pnpm e2e` whole, in its two
+passes: 3,622 passed and three failed — `validation.e2e-spec.ts` compared a finding's field exactly, and the field now carries its
+row's place. They were corrected and the file run again alone, 30. `pnpm e2e:worker`, 40. The browser suite on every project,
+on the build that ships: 556 passed and one failed, the next paragraph's. `lint`, `typecheck`, `openapi:check`,
+`events:check`, `routes:check`, `boundaries`, `docs:check` and the `packages/i18n` suite.
+
+**The browser failure is the console's, and it was there before.** `page-frame.spec.ts` measured A-07's log 2 px wider than its card at
+1024 px. Nothing of `apps/admin` or `packages/ui` is in this change, and the same test passes on a fresh test stack: the log
+is append-only, the stack had collected two days of suites, and its first page then held every state and every answer at
+once, whose widest words together no longer fit. An operator's own log can hold the same mix, so the overflow is real and
+two pixels; it is recorded here and left for a change to the console.
+
+**Not run**: `migrations:check`, no schema having changed; `image:check`, `facade:check` and the `*:prove` gates, which CI
+runs on the push; and `gates:clean` with the three review agents, which are the Stage's.

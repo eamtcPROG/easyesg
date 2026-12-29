@@ -45,7 +45,7 @@ export function useScopeLowering(report: LowerableReport): {
   const t = useTranslations(WIZARD_MESSAGES);
   const format = useFormatter();
   const [open, setOpen] = useState(false);
-  const { busy, failure, change, reopen } = useScopeChange({
+  const { busy, failure, ask, reopen } = useScopeChange({
     reportId: report.id,
     scope: REPORT_SCOPE.BASIC,
     landing: reportRoute(report.id),
@@ -96,7 +96,7 @@ export function useScopeLowering(report: LowerableReport): {
           </Callout>
         )
       }
-      onConfirm={change}
+      onConfirm={ask}
       onCancel={() => setOpen(false)}
     />
   );

@@ -16,7 +16,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 
 ### FR-24 — The guided wizard
 
-**Status.** Built — delivered 35.1, 35.2, 35.3, 36.1 … 36.14, 89, 91.1 … 91.4, 94 (help for every element), 179, 180, 183, 292 (B1's sites found by their address and placed on a map), 297 (each activity named in its own revision)
+**Status.** Built — delivered 35.1, 35.2, 35.3, 36.1 … 36.14, 89, 91.1 … 91.4, 94 (help for every element), 179, 180, 183, 292 (B1's sites found by their address and placed on a map), 297 (each activity named in its own revision), 313 (a row of a list removed)
 
 **Obligation.** The system shall provide a guided, stepped wizard over every VSME Basic Module disclosure B1 … B11, one step per module, capturing a module's structured and narrative content together, and entering a report at the module where work last happened or, where nothing is answered, at the first incomplete step.
 
@@ -24,7 +24,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 |---|---|
 | **Actors** | Editor or OA writes. A view-only member reads the same steps read-only. |
 | **Traces** | UC-18, UC-19 … UC-29 (UC-20 named, OQ-4) · D-2 · AD-3 · AD-9 · UX-9, UX-10, UX-13 · FR-155 |
-| **Surfaces** | S-07 (Wizard archetype) · `GET /reports/{id}/modules` · `GET /reports/{id}/modules/{module}` · `PUT /reports/{id}/values` · `PUT /reports/{id}/derivation-inputs` · `POST /addresses/search` · `GET /map` · `GET /map/tiles/{z}/{x}/{y}` |
+| **Surfaces** | S-07 (Wizard archetype) · `GET /reports/{id}/modules` · `GET /reports/{id}/modules/{module}` · `PUT /reports/{id}/values` · `PUT /reports/{id}/derivation-inputs` · `POST /reports/{id}/rows/removal` · `POST /addresses/search` · `GET /map` · `GET /map/tiles/{z}/{x}/{y}` |
 
 **Preconditions.** A report exists for an open or locked period (FR-21). A locked period serves its steps read-only.
 
@@ -32,13 +32,15 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 1. The api joins the taxonomy, the labels and the stored values. The screen joins none of them (§12.5.6 task-89 row).
 2. The steps are the modules of the taxonomy version pinned to the report (FR-66). A module's code (`B1` … `C9`) is data and renders untranslated (task-35.1 row).
 3. An element may belong to several modules, as B3 and C3 share eight (task-36.4 row).
-4. Within a step, single questions come first and repeating groups after. A typed axis renders as a group per ordinal, and the reporter may add one (task-179.2 and task-36.2 rows).
+4. Within a step, single questions come first and repeating groups after. A typed axis renders as a group per ordinal, and the reporter may add one and take one away (behaviour 9; task-179.2, task-36.2 and task-313 rows).
 5. The module list derives each module's state in the browser — omitted, not applicable (waiting on B1 / ruled out), complete, in progress, not started — and never gates navigation (task-179.1 row).
 6. Entry follows FR-39's position rule.
 7. Every field shows help (UX-17): EFRAG's documentation label where one exists, and the platform's own sentence for every other element, authored in three locales. Each help carries its own standing, so an English field can show EFRAG's label above a platform-authored sentence (task-91.1 and task-94 rows).
 8. **A site in B1 is found by its address and placed on a map** (owner, 22 Dec 2026). The search is the platform's own, over OpenStreetMap's data for Moldova and Romania, typed in Romanian or in Russian; no address leaves the platform (NFR-27). A match chosen fills the site's address, postal code, city, country and coordinates as ordinary answers the reporter may change, and moving the pin writes the coordinates alone. **Neither is ever needed**: where the search or the map is missing, the card says so and the fields are filled by hand (§12.5.6's task-292 row).
+9. **A row the reporter can add, they can remove** (owner, 29 Dec 2026): a site, a subsidiary, a material, a pollutant, a kind of waste, a country of employment. Removing one clears every answer on its axis, in every module that asks about it, so a site leaves B5 with B1; the reporting entity's record is unchanged (D-2), and a site that came from it stays removed from this report. A row added since the step was read and still empty goes at once; any other is asked about first (UX-70). The rows left are numbered by their place in the list, in the wizard, the calculator, a finding and the exported workbook. Removing a list's only row leaves one blank row.
 
 **Refusals.**
+- A site removed while it holds invoice lines in the calculator → 409 `conflict` (`core.report.site_has_lines`; FR-33 behaviour 4)
 - A step read for a module the pinned taxonomy lacks → 404 `not-found` (`core.report.module_not_found`; task 183; §12.5.6's task-182 row (6))
 - A report pinned to a withdrawn taxonomy version → 500 `taxonomy-version-unavailable` (task-89 row)
 - The address search out of reach → 503 `address-search-unavailable`; the map not held → 503 `map-unavailable`; the step's fields stay editable (§12.5.6's task-292 row (8))
@@ -54,6 +56,8 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 - **AC-5** Given a module code the pinned taxonomy lacks, when its step is read, then the answer is 404. *(source: §12.5.6 task-182 row (6))*
 - **AC-6** Given any element of the pinned version, when its step is read in any locale, then the field carries help and the help's own standing — official only where EFRAG wrote it, in English. *(source: §12.5.6 task-94 row (1); UX-17)*
 - **AC-7** Given a site in B1, when the reporter types its address and chooses a match, then its address, postal code, city, country and coordinates are filled and each stays editable; and when the search or the map cannot be reached, then the same fields can be filled by hand. *(source: §12.5.6 task-292 row (6), (8))*
+- **AC-8** Given a B1 with two sites, when the first is removed, then none of its answers is held in B1 or in B5, the second is *Site 1* on both steps, in the calculator and in the exported workbook, and the reporting entity's own record still lists both. *(source: §12.5.6 task-313 row (2), (4), (6))*
+- **AC-9** Given a site added by mistake and left empty, when it is removed, then it leaves the step with no question asked and nothing is stored for it. *(source: §12.5.6 task-313 row (5))*
 
 **History.**
 - 18 Aug 2026 · OQ-4 closed · UC-20 named explicitly in Source UC · index §10
@@ -61,6 +65,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 - 5 Oct 2026 · project owner · an unknown module is a 404 · §12.5.6 task-182 row (6)
 - 9 Oct 2026 · project owner · help for every element, EFRAG's or the platform's, with its standing per entry · §12.5.6 task-94 row; UX-17
 - 22 Dec 2026 · project owner · a site found by its address and placed on a map, on the platform's own search and map · §12.5.6 task-292 row (written here on 23 Dec 2026, by Stage 7's specification review)
+- 29 Dec 2026 · project owner · a row the reporter can add can be removed · §12.5.6 task-313 row
 
 ### FR-25 — The reports list
 
@@ -476,7 +481,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 1. A line holds **one figure for the period**, or, where the period spans twelve calendar months, **twelve month figures whose sum is its quantity** (task 39.1). The months are counted from the period's start month; the server computes the sum, so quantity and months cannot disagree; a month left empty is flagged on the line and never refused, and at least one month holds a figure. A period of any other length keeps the single figure (§12.5.6 task-39 row (1)).
 2. Source and unit are checked against the factor set the period resolves to when the line is written (FR-35), and checked again when a run reads them.
 3. The lines are the report's **working set**. A run copies them into its own retained inputs in the run's transaction, so later edits to a line never alter what a past run read.
-4. A B1 site that still holds lines cannot be removed until its lines are.
+4. A B1 site that still holds lines cannot be removed until its lines are, and the refusal says so (FR-24 behaviour 9; §12.5.6 task-313 row (3)). A site whose B1 answers were all cleared by hand still stands while it holds lines, so no line is left under a site no screen shows.
 
 **Refusals.**
 - Unknown source → 400 · `validation-failed` (`core.calculator.unknown_source`)
@@ -501,10 +506,12 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 - **AC-4** Given a run has read a set of lines, when a line is later edited or deleted, then that run's retained inputs are unchanged and still retrievable. *(source: FR text; OQ-20; §12.5.6 task-38.1 row)*
 - **AC-5** Given the period is locked, when any member, the administrator included, writes a line, then the write is refused with 409 `report-not-editable`. *(source: FR-22)*
 - **AC-6** Given the same line write is replayed with the same identifier, then one line results and no duplicate exists. *(source: §12.5.6 task-38.1 row)*
+- **AC-7** Given a site with a line, when its removal is asked for in B1, then it is refused with 409 and neither the site nor the line changes; when the line is deleted first, then the site is removed. *(source: §12.5.6 task-313 row (3))*
 
 **History.**
 - 1 Oct 2026 · project owner · the two layers (working lines, a run's copy), lines on B1 sites, one figure per period with the monthly form deferred, and run permanence · `architecture.md` §12.5.6 task-38.1 row, §7.2
 - 7 Oct 2026 · project owner · twelve month rows from the period's start, summed, a missing month flagged; only on a twelve-month period; lines through the queue, the run and B3 figure actions direct · §12.5.6 task-39 row (1), (2)
+- 29 Dec 2026 · project owner · behaviour 4 enforced, now that a site can be removed · §12.5.6 task-313 row (3)
 
 ### FR-34 — Compute Scope 1 and location-based Scope 2
 

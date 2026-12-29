@@ -7,8 +7,8 @@ import type { GROUP_MESSAGES } from './step-messages';
  * its own.
  *
  * **The position stays either way**, which is what makes a repeated name usable: two sites in one
- * city are *Amplasament 1 — Orhei* and *Amplasament 2 — Orhei*, and the ordinal is the identity
- * §7.3 actually keys on. The name only helps a reader tell them apart.
+ * city are *Amplasament 1 — Orhei* and *Amplasament 2 — Orhei*. It is the row's place in the list, which moves up when one
+ * above it is removed (task 313), and never the ordinal it is stored at.
  *
  * Two catalogue keys rather than one with an empty argument, because a message with a dangling
  * separator is a message the translator cannot fix.

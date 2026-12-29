@@ -1,5 +1,6 @@
 import type { FieldAddress, Finding, RuleSet } from '@easyesg/validation';
 import type { LegalDate } from '@api/contracts/types/time';
+import type { ListRows } from '@api/modules/core/disclosure/domain/list-rows';
 import type { RollUp } from './roll-up.model';
 
 /**
@@ -45,6 +46,8 @@ export interface ValidationReading {
    * (task 42.2). What names a finding's step: a field in B3 and C3 is reached from either.
    */
   readonly placedIn: ReadonlyMap<string, readonly string[]>;
+  /** The rows the report's lists hold now (task 313) — what numbers a finding's row. */
+  readonly rows: ListRows;
   /** The taxonomy version the report pins, whose labels name a finding's field (task 42.2; DR-4). */
   readonly taxonomyVersion: string;
 }
@@ -64,9 +67,12 @@ export interface ValidationRules {
 
 /**
  * A field as S-08 names it (task 42.2; FR-42): its address, its label and its member's in the reader's locale — `null`
- * where the catalogue words none — and the modules that present it in the report's scope, empty where none does.
+ * where the catalogue words none — and the modules that present it in the report's scope, empty where none does. And,
+ * in a numbered list, the number its row carries on the step (task 313), which the stored ordinal is not once a row
+ * before it was removed; `null` outside one.
  */
 export interface FieldPlace extends FieldAddress {
+  readonly position: number | null;
   readonly label: string | null;
   readonly memberLabel: string | null;
   readonly modules: readonly string[];

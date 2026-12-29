@@ -4,6 +4,7 @@ import { Combobox, type ComboboxOption } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import type { DisclosureOption } from '@easyesg/contracts';
+import { memberName } from '../../../tools/member-name';
 import { FIELD_MESSAGES, GROUP_MESSAGES } from '../shared/step-messages';
 
 /**
@@ -147,19 +148,3 @@ function describe(
   ].filter((mark): mark is string => mark !== null);
   return marks.length === 0 ? {} : { description: marks.join(' · ') };
 }
-
-/**
- * What a member is called — **exported, because two components name the same member in one render**
- * (convention review, 8 Sep 2026).
- *
- * `MemberPicker` renders it as the combobox's chosen option and `ClassificationRow` as the legend
- * directly above it, so a copy per caller is the shape the root file's rule describes: each is
- * locally correct, and if either chain changes the legend and the picker name one pollutant two
- * ways with nothing failing.
- *
- * The stored value is the member's XBRL name, so falling back to it would print
- * `AmmoniaNH3Member` at a reporter — the shape the user-facing-text rule forbids. The
- * classification's own code is the honest middle step; a neutral word is the floor.
- */
-export const memberName = (member: DisclosureOption | undefined, unnamed: string): string =>
-  member?.label ?? member?.code ?? unnamed;

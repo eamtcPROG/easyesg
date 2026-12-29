@@ -79,9 +79,18 @@
   block-size: 14px;
 }
 
-/* The group's own control — *Add a site* — under its last question rather than on its legend's line. */
+/* A row's own controls — *Add a site*, and *Remove* at the far end from it — under its last question rather than on its
+   legend's line, where they lay over the first field's marker. */
 .groupFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
   padding-block-start: var(--space-4);
+}
+
+.groupFoot .removeRow {
+  margin-inline-start: auto;
 }
 
 /* C3's two worked-out changes beneath an emission's three years (task 79.3): said, not asked, so the step's own
