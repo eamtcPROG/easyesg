@@ -23,7 +23,7 @@ export function ScopeQuestion({
   return (
     <RecordSection id={ID} heading={t('title')} description={t('hint')}>
       <RadioGroup
-        className={styles.answers}
+        className={styles.scopes}
         labelledBy={headingOf(ID)}
         value={scope}
         onValueChange={(value) => {

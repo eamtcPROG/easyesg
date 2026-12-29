@@ -32,7 +32,7 @@ import {
   type FieldProblem,
   type PeriodField,
   type RequiredField,
-} from '../../tools/period-fields';
+} from '@/lib/period-fields';
 import { periodStanding } from '../../tools/periods';
 import {
   INITIAL_PERIOD_RECORD_STATE,
@@ -78,7 +78,7 @@ import { PERIODS_MESSAGES } from '../shared/periods-messages';
  * **The fiscal year is chosen from a list, and a save says which field is wrong** (project owner, 30 Sep
  * 2026). The years are the last five and the next, around Chișinău's current year, which the section
  * reads on the server; a year another period holds is listed disabled, and choosing one fills empty
- * dates with its calendar year (`tools/period-fields.ts`). A save pressed with something missing is
+ * dates with its calendar year (`lib/period-fields.ts`). A save pressed with something missing is
  * refused here, before any request, and each field then says what it lacks, with a summary above
  * them (UX-111); an overlap refusal marks the two dates beside the api's own sentence, and a year refusal — a race, or
  * another client, since the list never offers a held year — marks the year (task 186).

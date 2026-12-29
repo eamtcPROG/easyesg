@@ -62,7 +62,7 @@
   min-inline-size: 0;
 }
 
-/* `.leadRegion` is an arm that replaces all three questions — the teaching empty state, a failed read — and stands
+/* `.leadRegion` is an arm that replaces all three questions — the first report's card, a failed read — and stands
    where the first of them would. */
 .leadRegion,
 .attentionRegion {
@@ -158,6 +158,16 @@
 
 .cardInset {
   padding: var(--space-6);
+}
+
+/* The card a company with nothing yet is met with (task 312): the inventory's empty state drawn as one of this page's
+   cards — a solid edge and the raised ground — with the accent on its icon, since what it holds is the way to begin. */
+.firstReport {
+  --empty-state-surface: var(--surface-default);
+  --empty-state-edge: 1px solid var(--border-default);
+  --empty-state-inset: clamp(var(--space-7), 4vw, var(--space-8)) clamp(var(--space-5), 3vw, var(--space-6));
+  --empty-state-icon-surface: var(--accent-tint);
+  --empty-state-icon-ink: var(--accent);
 }
 
 .eyebrow {

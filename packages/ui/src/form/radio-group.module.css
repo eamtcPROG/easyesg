@@ -63,6 +63,22 @@
   opacity: 0.55;
 }
 
+/* One answer that cannot be given while the others can (task 312): on the page's ground in the quiet ink, never faded —
+   its second line says why, and a reason has to be readable. */
+.option.unavailable:has(input:disabled) {
+  background: var(--surface-sunken);
+  opacity: 1;
+}
+
+.unavailable .optionLabel,
+.unavailable .description {
+  color: var(--text-muted);
+}
+
+.unavailable input {
+  opacity: 0.55;
+}
+
 /* Replaced, never removed — the global two-layer ring, matching the text field's — and drawn on the card, which is
    what a reader sees as the thing in focus. */
 .option:has(input:focus-visible) {

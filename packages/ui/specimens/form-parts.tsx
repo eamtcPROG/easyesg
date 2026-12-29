@@ -98,6 +98,18 @@ function Language({ id, initial, error, disabled }: { id: string; initial?: stri
   );
 }
 
+const YEARS = [
+  { value: '2027', label: '2027' },
+  { value: '2026', label: '2026' },
+  { value: '2025', label: '2025', description: 'Has a report', disabled: true },
+  { value: '2024', label: '2024', description: 'Locked', disabled: true },
+];
+
+function Year({ id, initial, error }: { id: string; initial?: string; error?: string }) {
+  const [value, setValue] = useState(initial);
+  return <RadioGroup id={id} label="Year" options={YEARS} value={value} onValueChange={setValue} error={error} />;
+}
+
 const PLACES: readonly ComboboxOption[] = [
   { value: 'balti', label: 'Strada Ștefan cel Mare 62', description: 'Bălți, MD-3100, Republic of Moldova' },
   { value: 'chisinau', label: 'Bulevardul Ștefan cel Mare și Sfânt 62', description: 'Chișinău, Republic of Moldova' },
@@ -131,7 +143,8 @@ function Place({ id, initial = '', error, disabled }: { id: string; initial?: st
 
 /**
  * The new form parts at rest, filled, refused and disabled (task 286.5), the read-only value (286.6), the joined radios
- * (291), the combobox as a search (292) and the text area with its label beside it (294).
+ * (291), the combobox as a search (292), the text area with its label beside it (294) and the radios of which some
+ * cannot be chosen (312).
  */
 export function FormSpecimens() {
   return (
@@ -159,6 +172,10 @@ export function FormSpecimens() {
         <Language id="language" initial="English" />
         <Language id="language-invalid" error="No language is chosen, so nothing can be made. Choose one." />
         <Language id="language-disabled" initial="English" disabled />
+      </Specimen>
+      <Specimen name="Radio group, some answers out of reach">
+        <Year id="year" initial="2026" />
+        <Year id="year-invalid" error="Choose the year the report is for." />
       </Specimen>
       <Specimen name="Text area, its label beside it">
         <TextArea id="message" label="English" help="Empty: the Romanian is shown." labelAt={TEXT_AREA_LABEL.BESIDE} rows={3} />

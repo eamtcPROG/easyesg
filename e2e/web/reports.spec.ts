@@ -107,12 +107,12 @@ test('the index lists a report and its row opens the wizard (UC-17, and the exit
   await expect(page.getByRole('heading', { level: 1 })).toContainText('B1');
 });
 
-test('the teaching empty state offers the first report, and the creation flow makes one (UC-18)', async ({
+test('the teaching empty state offers the first report, and a year already open is made one without asking its dates (UC-18)', async ({
   page,
 }) => {
   const organizationId = await signedIn(page, 'create');
-  // An entity with a free period and no report: what the creation flow exists to offer.
-  await seedOpenPeriod({ organizationId, name: `${RUN_PREFIX}-Aurora` });
+  // A company with a year open and no report. One with no year at all is `first-report.spec.ts`'s.
+  const { entityId } = await seedOpenPeriod({ organizationId, name: `${RUN_PREFIX}-Aurora` });
 
   await page.goto('/reports');
 
@@ -122,23 +122,8 @@ test('the teaching empty state offers the first report, and the creation flow ma
   await page.getByRole('link', { name: 'Creați primul raport' }).click();
   await page.waitForURL('**/reports/new');
 
-  // All three questions from the start (task 288): the period says what it waits on, and a create pressed too early
-  // says which answer is missing rather than doing nothing.
-  await expect(page.getByText('Alegeți întâi entitatea. Perioadele ei apar aici.', { exact: true })).toBeVisible();
-  const submit = page.getByRole('button', { name: 'Creați raportul' });
-  await submit.click();
-  await expect(page.getByText('Alegeți întâi entitatea pentru care se face raportul.', { exact: true })).toHaveCount(1);
-  await expect(page).toHaveURL(/\/reports\/new$/u);
-
-  // The first two choices are kept in the address (UX-4) — asserted by reloading on the half-made choice rather than by
-  // trusting the component to have kept it.
-  await page.getByRole('radio', { name: `${RUN_PREFIX}-Aurora` }).check();
-  await page.waitForURL(/\/reports\/new\?entity=/u);
-  await page.getByRole('radio', { name: /^2026/u }).check();
-  await page.waitForURL(/period=/u);
-  await page.reload();
-  await expect(page.getByRole('radio', { name: /^2026/u })).toBeChecked();
-
+  await page.getByRole('radio', { name: '2026', exact: true }).check();
+  await page.waitForURL(`**/reports/new?entity=${entityId}&year=2026`);
   // **Task 32.3's deliverable: the pin is on the screen before the report exists.** DR-4 is only
   // checkable by a reader if it is shown, and this is the moment it decides what the report becomes.
   await expect(page.getByText('Șablon')).toBeVisible();
@@ -148,20 +133,10 @@ test('the teaching empty state offers the first report, and the creation flow ma
   // gone, on the screen whose whole deliverable is that both are checkable.
   await expect(page.getByText('1.3.0', { exact: true })).toHaveCount(1);
   await expect(page.getByText('2026-05-01', { exact: true })).toHaveCount(1);
+  // An open year's dates are stated: there is nothing on the page that would change them.
+  await expect(page.getByRole('button', { name: 'Modificați perioada' })).toHaveCount(0);
 
-  // A period id that names nothing must not reach the write — a stale link, or a period that
-  // gained a report since the page was opened. No period is chosen, and the create asks for one rather than 409-ing.
-  const chosen = new URL(page.url());
-  const entityParam = chosen.searchParams.get('entity') ?? '';
-  await page.goto(`/reports/new?entity=${entityParam}&period=00000000-0000-7000-8000-000000000000`);
-  await expect(page.getByRole('radio', { name: /^2026/u })).not.toBeChecked();
-  await submit.click();
-  await expect(page.getByText('Alegeți perioada pe care o acoperă raportul.', { exact: true })).toHaveCount(1);
-  await page.goBack();
-
-  // Back is a document load of its own, so this press may come before React has the button.
-  await untilHydrated(submit);
-  await submit.click();
+  await page.getByRole('button', { name: 'Creați raportul' }).click();
   // Straight into the wizard at the step work should start on — the created report carries the
   // period's pins, which the API copies rather than re-resolving (task 31.3).
   await page.waitForURL(/\/reports\/[0-9a-f-]+\/B1$/u);
@@ -172,26 +147,27 @@ test('the teaching empty state offers the first report, and the creation flow ma
   await expect(page.getByRole('row').filter({ hasText: `${RUN_PREFIX}-Aurora` })).toHaveCount(1);
 });
 
-test('the creation flow offers no archived entity, and an address naming one chooses nothing (task 187)', async ({
+test('the creation flow offers no archived company, and an address naming one chooses nothing (task 187)', async ({
   page,
 }) => {
-  // FR-20 and §12.5.6's task-187 row: S-39 lists active entities only, and `?entity=` naming an archived one — S-05's
-  // old link, a bookmark — reads as no choice made, rather than drawing its periods under a choice the api refuses.
+  // FR-20 and §12.5.6's task-187 row: S-39 lists active companies only, and `?entity=` naming an archived one — S-05's
+  // old link, a bookmark — reads as no choice made, rather than drawing its years under a choice the api refuses.
   const organizationId = await signedIn(page, 'archivedcreate');
-  await seedOpenPeriod({ organizationId, name: `${RUN_PREFIX}-Activa` });
+  const { entityId: activeId } = await seedOpenPeriod({ organizationId, name: `${RUN_PREFIX}-Activa` });
+  const { entityId: otherId } = await seedOpenPeriod({ organizationId, name: `${RUN_PREFIX}-Alta` });
   const { entityId: archivedId } = await seedOpenPeriod({ organizationId, name: `${RUN_PREFIX}-Veche`, archived: true });
 
-  await page.goto('/reports/new');
-  await expect(page.getByRole('radio', { name: `${RUN_PREFIX}-Activa` })).toHaveCount(1);
-  await expect(page.getByText(`${RUN_PREFIX}-Veche`)).toHaveCount(0);
-
+  const companies = page.getByRole('radiogroup', { name: 'Compania' });
   await page.goto(`/reports/new?entity=${archivedId}`);
-  // The active entity still offered, so the absences below are the page's answer and not an empty one.
-  await expect(page.getByRole('radio', { name: `${RUN_PREFIX}-Activa` })).toHaveCount(1);
+  await expect(companies.getByRole('radio')).toHaveCount(2);
   await expect(page.getByText(`${RUN_PREFIX}-Veche`)).toHaveCount(0);
-  // No period is offered, since no entity is chosen.
-  await expect(page.getByRole('radio', { name: /^2026/u })).toHaveCount(0);
-  await expect(page.getByText('Alegeți întâi entitatea. Perioadele ei apar aici.', { exact: true })).toBeVisible();
+  await expect(companies.getByRole('radio', { checked: true })).toHaveCount(0);
+
+  // The control for it: an active one the address names is chosen.
+  for (const [id, name] of [[activeId, 'Activa'], [otherId, 'Alta']] as const) {
+    await page.goto(`/reports/new?entity=${id}`);
+    await expect(companies.getByRole('radio', { name: `${RUN_PREFIX}-${name}` })).toBeChecked();
+  }
 });
 
 test('a filtered-to-nothing list offers the filter back, not the teaching state', async ({ page }) => {
@@ -238,8 +214,8 @@ test('S-06 takes S-13’s conventions — *new report* in the filter row, and a 
   await expect(trail.locator('[aria-current="page"]')).toHaveText('Raport nou');
 
   // *Back* leads up to S-06, from a half-made choice as well — the owner's choice over following the origin.
-  await page.getByRole('radio', { name: `${RUN_PREFIX}-Tipografia` }).check();
-  await page.waitForURL(/\/reports\/new\?entity=/u);
+  await page.getByRole('radio', { name: '2025', exact: true }).check();
+  await page.waitForURL(/\/reports\/new\?entity=[0-9a-f-]+&year=2025$/u);
   await page.getByRole('link', { name: 'Înapoi la rapoarte' }).click();
   await page.waitForURL('**/reports');
   await expect(page.getByRole('heading', { level: 1, name: 'Rapoarte' })).toBeVisible();
@@ -437,12 +413,10 @@ test('the creation flow asks the scope, Basic chosen, and a report made with the
   await seedOpenPeriod({ organizationId, name: `${RUN_PREFIX}-Cuprinzătoare` });
 
   await page.goto('/reports/new');
-  await page.getByRole('radio', { name: `${RUN_PREFIX}-Cuprinzătoare` }).check();
-  await page.waitForURL(/\/reports\/new\?entity=/u);
-  await page.getByRole('radio', { name: /^2026/u }).check();
-  await page.waitForURL(/period=/u);
+  await page.getByRole('radio', { name: '2026', exact: true }).check();
+  await page.waitForURL(/&year=2026$/u);
 
-  // The third question, two answers, Basic chosen until the reader chooses otherwise (FR-177's default).
+  // The last question, two answers, Basic chosen until the reader chooses otherwise (FR-177's default).
   const scope = page.getByRole('radiogroup', { name: 'Ce cuprinde raportul' });
   await expect(scope.getByRole('radio')).toHaveCount(2);
   await expect(scope.getByRole('radio', { name: /^Modulul de bază Cele unsprezece/u })).toBeChecked();

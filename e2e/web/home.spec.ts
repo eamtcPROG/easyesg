@@ -126,10 +126,11 @@ test('the home greets the reader and states the organization and role (UX-137, U
     `${RUN_PREFIX}-single · Administrator al organizației`,
   );
 
-  // §4.6's first-use state: an organization with no reporting period is taught what a filing is
-  // and offered the one action that leads to creating one, which is the entity it hangs off.
-  await expect(page.getByText('Nu există încă nicio perioadă de raportare')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Vedeți entitățile' })).toBeVisible();
+  // §4.6's first-use state: an organization with nothing yet is taught what a report is and offered the one act that
+  // starts it (task 312), beside the heading's own way to the same page.
+  await expect(page.getByText('Încă nu aveți niciun raport')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Începeți primul raport' })).toHaveAttribute('href', '/reports/new');
+  await expect(page.getByRole('link', { name: 'Raport nou' })).toHaveAttribute('href', '/reports/new');
 });
 
 test('the membership list states where the reader belongs, and which is active', async ({
@@ -204,14 +205,14 @@ test('a period nobody has started is a row with an action (UC-67, FR-23)', async
   // region that dropped the filing, or a chip leaking into the attention list, changes a count here.
   await expect(rows.getByText('perioada 2025 nu are încă un raport')).toHaveCount(1);
   await expect(rows.getByText('Neînceput')).toHaveCount(1);
-  // The creation flow, with the entity already chosen, from both — one rule (`filingStepOf`) in two places. A row
+  // The creation flow, with the company and the year already chosen, from both — one rule (`filingStepOf`) in two places. A row
   // whose action pointed at the bare creation screen would make the reader re-answer a question this row knows. The
   // table's is a button in a column of them since task 288, so it is named for its filing where the sentence's is not.
   const inSentence = rows.getByRole('link', { name: 'Începeți raportul', exact: true });
   const inTable = rows.getByRole('link', { name: `Începeți raportul ${RUN_PREFIX}-Moara · 2025`, exact: true });
   await expect(inSentence).toHaveCount(1);
   await expect(inTable).toHaveText('Începeți');
-  for (const way of [inSentence, inTable]) await expect(way).toHaveAttribute('href', /\/reports\/new\?entity=/u);
+  for (const way of [inSentence, inTable]) await expect(way).toHaveAttribute('href', /\/reports\/new\?entity=[0-9a-f-]+&year=2025$/u);
   // And the heading's own way in (task 255), which knows no entity, for a member who may write.
   await expect(page.getByRole('link', { name: 'Raport nou' })).toHaveCount(1);
 });

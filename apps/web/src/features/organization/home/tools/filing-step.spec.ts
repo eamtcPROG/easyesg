@@ -51,10 +51,10 @@ describe('a filing’s next step', () => {
     expect(filingStepOf({ row, membership: VIEWER })?.kind).toBe(FILING_STEP.OPEN);
   });
 
-  it('starts one where the period has none, with its entity already chosen', () => {
+  it('starts one where the period has none, with its company and its year already chosen', () => {
     expect(filingStepOf({ row: rowOf(), membership: EDITOR })).toEqual({
       kind: FILING_STEP.START,
-      href: `${ROUTES.REPORT_NEW}?entity=e1`,
+      href: `${ROUTES.REPORT_NEW}?entity=e1&year=2026`,
     });
   });
 

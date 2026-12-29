@@ -14,8 +14,9 @@ import { REPORT_CREATION_MESSAGES } from '../shared/report-creation-messages';
  * *cancel* leads and where the breadcrumb's one step leads, so all three ways out agree. A reader who came from S-05
  * still has the browser's Back.
  *
- * **No leave question**: the entity and the period live in the address, so leaving loses nothing. **Directive-free and
- * not async**, so the states draw it on the server and the form in the browser.
+ * **No leave question**: the company and the year live in the address, and dates typed for a year nobody has opened are a
+ * few seconds' work (task 312). **Directive-free and not async**, so the states draw it on the server and the form in the
+ * browser.
  */
 export function NewReportCard({
   actions,

@@ -1,6 +1,6 @@
 import type { ReportingPeriodValue } from '@easyesg/ui';
 import type { Notice } from '@/lib/notice';
-import type { FieldMark } from './period-fields';
+import type { FieldMark } from '@/lib/period-fields';
 
 /**
  * S-14's Record screen state (task 32.1.2).

@@ -18,16 +18,11 @@ import { readReportCreation, readReportList } from './reports';
 import { TENANT_READ } from './tenant-read';
 
 /**
- * The reports seam (tasks 32.2.2, 32.3).
+ * The reports seam (tasks 32.2.2, 32.3, 312).
  *
- * **Written because the gate review deleted this seam's one domain decision and watched 275 tests
- * pass.** The withholding — which periods the creation flow may offer — is the only rule here that
- * is not a pass-through, and both of its causes were unguarded: a period that already carries a
- * report, and one whose period is locked. The e2e seeds a free period, so neither branch had a
- * subject anywhere.
- *
- * The refusal arms are asserted for the same reason: `FORBIDDEN` and `UNREACHABLE` are different
- * screens, and nothing else in the tree tells them apart.
+ * The refusal arms are asserted because `FORBIDDEN` and `UNREACHABLE` are different screens, and nothing else in the
+ * tree tells them apart. Which years a report can be started for is `offered-years.ts`'s rule and its spec's; what is
+ * held here is that a year's report and its lock reach it.
  */
 const ok = <T,>(items: readonly T[]) => ({
   status: API_OUTCOME.Ok,
@@ -119,127 +114,77 @@ describe('readReportList', () => {
 });
 
 describe('readReportCreation', () => {
-  // In the api's order, which `GET /entities` collates by name (OQ-61): the stub answers out of name order, so a second
-  // sort here — the runtime's collation, not the api's — turns this red.
-  it('offers the entities in the api’s order and asks for no periods until one is chosen', async () => {
-    getList.mockResolvedValueOnce(
-      ok([
-        { id: 'e2', name: 'Zorile SRL', status: ENTITY_STATUS.ACTIVE },
-        { id: 'e1', name: 'Aurora SRL', status: ENTITY_STATUS.ACTIVE },
-      ]),
-    );
+  const alfa = { id: 'e1', name: 'Aurora SRL', status: ENTITY_STATUS.ACTIVE };
 
-    const read = await readReportCreation();
-
-    expect(read.status).toBe(TENANT_READ.READY);
-    expect(read.status === TENANT_READ.READY && read.entities.map((e) => e.name)).toEqual([
-      'Zorile SRL',
-      'Aurora SRL',
-    ]);
-    // One request, not three: `GET /periods` is scoped to an entity, so there is nothing to ask yet.
-    expect(getList).toHaveBeenCalledTimes(1);
-  });
-
-  /**
-   * **The withholding, both causes.** A period holds at most one report, and `CreateReport` refuses
-   * a locked one outright (FR-26, UC-18) — so offering either would put a refusal behind a control
-   * that looked available. Deleting one filter or the other must fail here; before this spec, both
-   * could be deleted with the whole suite green.
-   */
-  it('withholds a period that already has a report, and one that is locked', async () => {
-    getList
-      .mockResolvedValueOnce(ok([{ id: 'e1', name: 'Aurora SRL', status: ENTITY_STATUS.ACTIVE }]))
-      .mockResolvedValueOnce(
-        ok([
-          period({ id: 'free' }),
-          period({ id: 'taken' }),
-          period({ id: 'locked', lockedAt: 1_787_000_000_000 }),
-        ]),
-      )
-      .mockResolvedValueOnce(ok([report({ reportingPeriodId: 'taken' })]));
-
-    const read = await readReportCreation('e1');
-
-    expect(read.status).toBe(TENANT_READ.READY);
-    expect(read.status === TENANT_READ.READY && read.periods.map((p) => p.id)).toEqual(['free']);
-  });
-
-  it('offers nothing where every period of the entity is spoken for', async () => {
-    getList
-      .mockResolvedValueOnce(ok([{ id: 'e1', name: 'Aurora SRL', status: ENTITY_STATUS.ACTIVE }]))
-      .mockResolvedValueOnce(ok([period({ id: 'taken' })]))
-      .mockResolvedValueOnce(ok([report({ reportingPeriodId: 'taken' })]));
-
-    const read = await readReportCreation('e1');
-    expect(read.status === TENANT_READ.READY && read.periods).toEqual([]);
-  });
-
-  /**
-   * **"This entity has no free period" and "we could not ask" are different answers**, and only one
-   * of them is the reader's to act on — so a failed period read is `UNREACHABLE`, never an empty
-   * offer, however well the entities read went.
-   */
-  it('reports unreachable when the entities arrived and the periods did not', async () => {
-    getList
-      .mockResolvedValueOnce(ok([{ id: 'e1', name: 'Aurora SRL', status: ENTITY_STATUS.ACTIVE }]))
-      .mockResolvedValueOnce(unreachable)
-      .mockResolvedValueOnce(ok([]));
-
-    expect((await readReportCreation('e1')).status).toBe(TENANT_READ.UNREACHABLE);
-  });
-
-  /**
-   * Task 275.5: the address names the entity, so nothing about its periods waits to be asked. The entities never answer
-   * here, and the other two have been asked anyway.
-   */
-  it('starts the periods and the reports of the entity the address names beside the entities', () => {
+  it('reads the companies and every period of theirs together, neither waiting on the other', () => {
     getList.mockReturnValue(new Promise(() => undefined));
 
-    void readReportCreation('e1');
+    void readReportCreation();
 
-    expect(getList.mock.calls.map(([path]) => path)).toEqual([
-      '/entities',
-      '/periods?reportingEntityId=e1',
-      '/reports?reportingEntityId=e1',
+    expect(getList.mock.calls.map(([path]) => path)).toEqual(['/entities', '/periods']);
+  });
+
+  /**
+   * FR-20 and §12.5.6's task-187 row: an archived company takes no report and is not offered. In the api's order, which
+   * `GET /entities` collates by name (OQ-61): the stub answers out of name order, so a second sort here turns this red.
+   */
+  it('offers the active companies in the api’s order', async () => {
+    getList
+      .mockResolvedValueOnce(
+        ok([
+          { id: 'e2', name: 'Zorile SRL', status: ENTITY_STATUS.ACTIVE },
+          { id: 'e3', name: 'Veche SRL', status: ENTITY_STATUS.ARCHIVED },
+          alfa,
+        ]),
+      )
+      .mockResolvedValueOnce(ok([]));
+
+    const read = await readReportCreation();
+    expect(read.status === TENANT_READ.READY && read.entities).toEqual([
+      { id: 'e2', name: 'Zorile SRL' },
+      { id: 'e1', name: 'Aurora SRL' },
+    ]);
+  });
+
+  /** A period holds one report and a locked one takes none (FR-26, UC-18) — said of the year, never by leaving it out. */
+  it('hands on a year that has a report and one that is locked, each marked', async () => {
+    getList
+      .mockResolvedValueOnce(ok([alfa]))
+      .mockResolvedValueOnce(
+        ok([
+          period({ id: 'free', report: null }),
+          period({ id: 'taken', report: report() }),
+          period({ id: 'locked', report: null, lockedAt: 1_787_000_000_000 }),
+        ]),
+      );
+
+    const read = await readReportCreation();
+    expect(
+      read.status === TENANT_READ.READY && read.periods.map(({ id, reported, locked }) => [id, reported, locked]),
+    ).toEqual([
+      ['free', false, false],
+      ['taken', true, false],
+      ['locked', false, true],
     ]);
   });
 
   /**
-   * FR-20 and §12.5.6's task-187 row: an archived entity is not offered, and an address naming one reads as no choice
-   * made — so what was read of its periods is put down, and none of it reaches the screen.
+   * **"No year is open" and "we could not ask" are different answers**: read as the first, a failed period read would
+   * offer to open a year that already has its report.
    */
-  it('offers no archived entity, and none of its periods under an address naming one', async () => {
-    getList
-      .mockResolvedValueOnce(
-        ok([
-          { id: 'e1', name: 'Aurora SRL', status: ENTITY_STATUS.ACTIVE },
-          { id: 'e3', name: 'Veche SRL', status: ENTITY_STATUS.ARCHIVED },
-        ]),
-      )
-      .mockResolvedValueOnce(ok([period({ id: 'free' })]))
-      .mockResolvedValueOnce(ok([]));
+  it('reports unreachable when either read fails', async () => {
+    getList.mockResolvedValueOnce(ok([alfa])).mockResolvedValueOnce(unreachable);
+    expect((await readReportCreation()).status).toBe(TENANT_READ.UNREACHABLE);
 
-    const read = await readReportCreation('e3');
-
-    expect(read.status === TENANT_READ.READY && read.entities.map((e) => e.name)).toEqual(['Aurora SRL']);
-    expect(read.status === TENANT_READ.READY && read.entityId).toBeUndefined();
-    expect(read.status === TENANT_READ.READY && read.periods).toEqual([]);
+    getList.mockResolvedValueOnce(unreachable).mockResolvedValueOnce(ok([]));
+    expect((await readReportCreation()).status).toBe(TENANT_READ.UNREACHABLE);
   });
 
-  it('asks the reader to choose, whatever the reads it puts down answered', async () => {
-    getList
-      .mockResolvedValueOnce(ok([{ id: 'e1', name: 'Aurora SRL', status: ENTITY_STATUS.ACTIVE }]))
-      .mockResolvedValueOnce(unreachable)
-      .mockResolvedValueOnce(refusal(PROBLEM_TYPE.InsufficientRole));
+  it('reports a permission refusal from either read', async () => {
+    getList.mockResolvedValueOnce(refusal(PROBLEM_TYPE.InsufficientRole)).mockResolvedValueOnce(ok([]));
+    expect((await readReportCreation()).status).toBe(TENANT_READ.FORBIDDEN);
 
-    const read = await readReportCreation('gone');
-
-    expect(read.status).toBe(TENANT_READ.READY);
-    expect(read.status === TENANT_READ.READY && read.entityId).toBeUndefined();
-  });
-
-  it('reports a permission refusal from the entities read', async () => {
-    getList.mockResolvedValueOnce(refusal(PROBLEM_TYPE.InsufficientRole));
+    getList.mockResolvedValueOnce(ok([alfa])).mockResolvedValueOnce(refusal(PROBLEM_TYPE.MembershipRequired));
     expect((await readReportCreation()).status).toBe(TENANT_READ.FORBIDDEN);
   });
 });

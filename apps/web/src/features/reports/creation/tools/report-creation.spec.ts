@@ -1,52 +1,73 @@
-import { describe, expect, it } from 'vitest';
 import { ENTITY_STATUS, type ReportingEntity } from '@easyesg/contracts';
-import { creationAddress, creationChoice, creationEntities } from './report-creation';
+import { describe, expect, it } from 'vitest';
+import { creationChoice, creationQuery, offeredEntities } from './report-creation';
+
+/** An address as Next hands it over: a repeated key is a list. */
+const at = (query: string) => {
+  const params = new URLSearchParams(query);
+  return creationChoice(
+    Object.fromEntries(
+      [...new Set(params.keys())].map((key) => {
+        const values = params.getAll(key);
+        return [key, values.length > 1 ? values : values[0]];
+      }),
+    ),
+  );
+};
 
 describe('creationChoice', () => {
-  it('reads both choices from the address', () => {
-    expect(creationChoice({ entity: 'e1', period: 'p1' })).toEqual({ entityId: 'e1', periodId: 'p1' });
+  it('reads the company and the year from the address', () => {
+    expect(at('entity=e1&year=2026')).toEqual({ entityId: 'e1', year: 2026 });
   });
 
-  it('answers undefined for a choice not yet made', () => {
-    expect(creationChoice({})).toEqual({ entityId: undefined, periodId: undefined });
+  it('answers undefined for a choice not made', () => {
+    expect(at('')).toEqual({ entityId: undefined, year: undefined });
   });
 
   it('takes the first value of a repeated key', () => {
-    expect(creationChoice({ entity: ['e1', 'e2'] })).toEqual({ entityId: 'e1', periodId: undefined });
+    expect(at('entity=e1&entity=e2&year=2026&year=2025')).toEqual({ entityId: 'e1', year: 2026 });
+  });
+
+  it.each(['26', '2026.5', '20266', 'next', '', '-2026'])('reads a year of %j as none chosen', (year) => {
+    expect(at(`year=${year}`).year).toBeUndefined();
+  });
+
+  // §12.5.6's task-312 row (6): an address kept from before names a period, and opens with no year chosen.
+  it('reads nothing from an address that names a period', () => {
+    expect(at('entity=e1&period=p1')).toEqual({ entityId: 'e1', year: undefined });
   });
 });
 
-describe('creationAddress', () => {
-  it('writes what `creationChoice` reads, and the bare address for no choice', () => {
-    expect(creationAddress({ entityId: 'e1', periodId: 'p1' })).toBe('/reports/new?entity=e1&period=p1');
-    expect(creationAddress({ entityId: 'e1' })).toBe('/reports/new?entity=e1');
-    expect(creationAddress({})).toBe('/reports/new');
+describe('creationQuery', () => {
+  it.each([{ entityId: 'e1', year: 2026 }, { entityId: 'e1' }, { year: 2026 }, {}])(
+    'writes what `creationChoice` reads: %j',
+    (choice) => {
+      expect(at(creationQuery(choice))).toEqual({ entityId: undefined, year: undefined, ...choice });
+    },
+  );
+
+  it('writes nothing for no choice', () => {
+    expect(creationQuery({})).toBe('');
   });
 });
 
-/** FR-20 and §12.5.6's task-187 row: the entities S-39 offers, and the address's choice as the screen honours it. */
-describe('creationEntities', () => {
+/** FR-20 and §12.5.6's task-187 row: the companies S-39 offers. */
+describe('offeredEntities', () => {
   const anEntity = (over: Partial<ReportingEntity>): ReportingEntity =>
     ({ id: 'e1', name: 'Alfa SRL', status: ENTITY_STATUS.ACTIVE, ...over }) as ReportingEntity;
-  const ENTITIES = [
-    anEntity({ id: 'e2', name: 'Gama SA' }),
-    anEntity({ id: 'e3', name: 'Beta SRL', status: ENTITY_STATUS.ARCHIVED }),
-    anEntity({ id: 'e1', name: 'Alfa SRL' }),
-  ];
 
   // In the api's order, which `GET /entities` collates by name (OQ-61): the fixture is not in name order, so a re-sort
   // here — a second collation, the runtime's — turns this red.
-  it('offers the active entities only, in the order the api gives them', () => {
-    expect(creationEntities({ entities: ENTITIES }).entities).toEqual([
+  it('offers the active ones only, in the order the api gives them', () => {
+    expect(
+      offeredEntities([
+        anEntity({ id: 'e2', name: 'Gama SA' }),
+        anEntity({ id: 'e3', name: 'Beta SRL', status: ENTITY_STATUS.ARCHIVED }),
+        anEntity({ id: 'e1', name: 'Alfa SRL' }),
+      ]),
+    ).toEqual([
       { id: 'e2', name: 'Gama SA' },
       { id: 'e1', name: 'Alfa SRL' },
     ]);
-  });
-
-  it('keeps a choice it offers, and reads an archived or unknown entity as no choice made', () => {
-    expect(creationEntities({ entities: ENTITIES, entityId: 'e2' }).entityId).toBe('e2');
-    expect(creationEntities({ entities: ENTITIES, entityId: 'e3' }).entityId).toBeUndefined();
-    expect(creationEntities({ entities: ENTITIES, entityId: 'nobody' }).entityId).toBeUndefined();
-    expect(creationEntities({ entities: ENTITIES }).entityId).toBeUndefined();
   });
 });

@@ -134,6 +134,30 @@ describe('RadioGroup (§11.5)', () => {
     for (const radio of screen.getAllByRole('radio')) expect(radio).toBeDisabled();
   });
 
+  it('keeps one answer out of reach and its reason with it, the others still open (task 312)', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <RadioGroup
+        label="Year"
+        options={[
+          { value: '2026', label: '2026' },
+          { value: '2025', label: '2025', description: 'Has a report', disabled: true },
+        ]}
+        value={undefined}
+        onValueChange={onValueChange}
+      />,
+    );
+
+    const taken = screen.getByRole('radio', { name: /^2025\s*Has a report$/u });
+    expect(taken).toBeDisabled();
+    expect(taken.closest('label')).toHaveClass(styles.unavailable);
+    expect(screen.getByRole('radio', { name: '2026' }).closest('label')).not.toHaveClass(styles.unavailable);
+    await userEvent.click(screen.getByText('Has a report'));
+    expect(onValueChange).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByText('2026'));
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('2026');
+  });
+
   it('shows the caller’s choice and not the click — a choice the caller does not take stays unchosen', async () => {
     // The wizard holds the value: a refused write, or *Mark not available*, must leave no answer checked. A group that
     // checked itself on a click would show an answer the store never received.

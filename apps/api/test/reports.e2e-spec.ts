@@ -13,6 +13,9 @@ import {
   REPORT_STATUS,
 } from '../src/modules/core/disclosure/models/report.model';
 import { DISCLOSURE_STATE } from '../src/modules/core/disclosure/models/disclosure-value.model';
+import { DisclosureModule } from '../src/modules/core/disclosure/disclosure.module';
+import { ReportAlreadyExistsError } from '../src/modules/core/disclosure/errors/report.errors';
+import { REPORT_STORE, type ReportStore } from '../src/modules/core/disclosure/interfaces/report-store.interface';
 import { asOrganization, connectAs, deleteNoticeWithdrawalsOf } from './support/database';
 import {
   cleanupSignedInAccounts,
@@ -330,6 +333,139 @@ describe('reports (UC-17, UC-18)', () => {
       expect(problemOf(refused.body)).toBe(`${PROBLEM_BASE_URI}/entity-archived`);
       const listed = objectsOf((await http().get('/api/v1/reports').set(editor.authorization).expect(200)).body);
       expect(listed.filter((report) => report.reportingPeriodId === periodId)).toEqual([]);
+    });
+  });
+
+  /**
+   * FR-21 behaviours 9 and 10 (task 312.1; §12.5.6's task-312 row): the year a report is for, opened by the request that
+   * creates it. **What only the database can say is the *neither***: the period is really inserted before the report is
+   * refused, so an empty table afterwards is the transaction's doing and not an order of checks.
+   */
+  describe('opening the year with its report (FR-21 AC-15 … AC-18)', () => {
+    interface PeriodBody {
+      id: string;
+      fiscalYear: number;
+      templateVersion: string;
+      taxonomyVersion: string;
+      priorPeriodId: string | null;
+      dueDate: { date: string; timezone: string } | null;
+      report: { id: string } | null;
+    }
+
+    const aYear = (year: number, over: Record<string, unknown> = {}) => ({
+      reportingEntityId: entityId,
+      fiscalYear: year,
+      periodStart: { date: `${year}-01-01`, timezone: CHISINAU },
+      periodEnd: { date: `${year}-12-31`, timezone: CHISINAU },
+      ...over,
+    });
+
+    const create = (account: SignedInAccount, body: Record<string, unknown>) =>
+      http().post('/api/v1/reports').set(account.authorization).send(body);
+
+    const periods = async (): Promise<PeriodBody[]> =>
+      ((await http().get('/api/v1/periods').set(admin.authorization).expect(200)).body as { objects: PeriodBody[] }).objects;
+
+    const versionsFor = (startsOn: string, account = editor) =>
+      http().get('/api/v1/periods/versions').query({ startsOn }).set(account.authorization);
+
+    it('AC-15: opens the year and creates its report, with its versions, its prior link and its due date', async () => {
+      const prior = await openPeriod(2025);
+
+      const report = objectOf(
+        (
+          await create(admin, {
+            periodToOpen: aYear(2026, { dueDate: { date: '2027-04-30', timezone: CHISINAU } }),
+            scope: REPORT_SCOPE.BASIC_AND_COMPREHENSIVE,
+          }).expect(201)
+        ).body,
+      );
+
+      const opened = (await periods()).find((period) => period.fiscalYear === 2026);
+      expect(opened).toMatchObject({
+        id: report.reportingPeriodId,
+        templateVersion: REGISTERED_TEMPLATE,
+        taxonomyVersion: REGISTERED_VERSION,
+        priorPeriodId: prior,
+        dueDate: { date: '2027-04-30', timezone: CHISINAU },
+        report: { id: report.id },
+      });
+      expect(report).toMatchObject({
+        scope: REPORT_SCOPE.BASIC_AND_COMPREHENSIVE,
+        templateVersion: REGISTERED_TEMPLATE,
+        taxonomyVersion: REGISTERED_VERSION,
+      });
+    });
+
+    it('AC-16: stores neither where the year’s dates overlap another period', async () => {
+      await openPeriod(2025);
+
+      const refused = await create(admin, {
+        periodToOpen: aYear(2026, { periodStart: { date: '2025-07-01', timezone: CHISINAU } }),
+      }).expect(409);
+
+      expect(problemOf(refused.body)).toBe(`${PROBLEM_BASE_URI}/period-overlaps`);
+      expect((await periods()).map((period) => period.fiscalYear)).toEqual([2025]);
+    });
+
+    /**
+     * The store's refusal is the double; the year opened before it, and its undoing, are the database's. The spy reads
+     * the periods the request has written by the time the report is asked for, so a flow that never opened the year —
+     * and so left nothing behind for no good reason — fails here rather than passing.
+     */
+    it('AC-16: stores neither where the year was opened and the report then refused', async () => {
+      const store = app.select(DisclosureModule).get<ReportStore>(REPORT_STORE);
+      let openedBefore: string | undefined;
+      const refusal = jest.spyOn(store, 'create').mockImplementationOnce((input) => {
+        openedBefore = input.report.reportingPeriodId;
+        return Promise.reject(new ReportAlreadyExistsError());
+      });
+
+      try {
+        const refused = await create(admin, { periodToOpen: aYear(2026) }).expect(409);
+        expect(problemOf(refused.body)).toBe(`${PROBLEM_BASE_URI}/report-already-exists`);
+      } finally {
+        refusal.mockRestore();
+      }
+
+      expect(openedBefore).toEqual(expect.any(String));
+      expect(await periods()).toEqual([]);
+    });
+
+    it('AC-17: refuses an editor a year to open, storing nothing, and admits them to a period already open', async () => {
+      const refused = await create(editor, { periodToOpen: aYear(2026) }).expect(403);
+
+      expect(problemOf(refused.body)).toBe(`${PROBLEM_BASE_URI}/insufficient-role`);
+      expect(await periods()).toEqual([]);
+
+      await createReport(await openPeriod(2026)).expect(201);
+    });
+
+    /** Two adoptions meet at 1 January 2026, so the two starts must differ — a read answering *today's* would not. */
+    it.each([2025, 2026])('AC-18: reads for a start in %i the versions a period opened from it then pins', async (year) => {
+      const read = ((await versionsFor(`${year}-01-01`).expect(200)).body as { object: PeriodBody }).object;
+
+      const report = objectOf((await create(admin, { periodToOpen: aYear(year) }).expect(201)).body);
+
+      expect(read).toEqual({ templateVersion: report.templateVersion, taxonomyVersion: report.taxonomyVersion });
+      expect(read.templateVersion === REGISTERED_TEMPLATE).toBe(year === 2026);
+    });
+
+    it.each(['2026-02-30', 'versions', ''])('refuses %p as a start date', async (startsOn) => {
+      const refused = await versionsFor(startsOn).expect(400);
+
+      expect(problemOf(refused.body)).toBe(`${PROBLEM_BASE_URI}/validation-failed`);
+    });
+
+    it('refuses a request naming both a period and a year to open, or neither, storing nothing', async () => {
+      const open = await openPeriod(2025);
+
+      for (const body of [{ reportingPeriodId: open, periodToOpen: aYear(2026) }, {}, { periodToOpen: null }]) {
+        const refused = await create(admin, body).expect(400);
+        expect(problemOf(refused.body)).toBe(`${PROBLEM_BASE_URI}/validation-failed`);
+      }
+
+      expect(await periods()).toMatchObject([{ fiscalYear: 2025, report: null }]);
     });
   });
 

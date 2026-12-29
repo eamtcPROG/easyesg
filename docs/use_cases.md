@@ -1573,6 +1573,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   3. The system pins the current VSME template and taxonomy version to it.
   4. The system links the immediately preceding period so comparatives resolve automatically.
   5. Optionally, the Administrator records a due date — the date by which the report must be complete, which is not the same as the period end.
+- **Alternate flows:** **Opened with its report** (added 29 Dec 2026, project owner, task 312). The Administrator starts a report (UC-18) for a year that is not open yet. The year's dates are its calendar year unless changed, and the due date is optional. The system does steps 2 to 4 and creates the report in one act, or does neither. A Contributor starts a report only for a year already open.
 - **Business rules:** The optional due date is what deadline notifications count down to (UC-170).
 - **Related FRs:** FR-21, FR-45, FR-66
 - **Related UCs:** UC-45, UC-52, UC-57, UC-75, UC-170

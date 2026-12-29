@@ -43192,3 +43192,43 @@ success message over the page from before the save.
 - **What ran.** The tenant browser suite on the build that ships, 355 and then 120, none retried, and the three that had failed
   five times more each. The web unit suite, 3,439 of 3,442: the three were in `use-scope-change.spec.tsx`, whose helper let
   one microtask pass where the answer takes a turn now; corrected, that file passes, and the suite was not run whole again.
+
+## Task 312 — A first report started from one page · 2026-12-29
+
+The project owner wanted a person who has just signed in to go from the dashboard to a report without meeting a period
+first. Asked how, they chose *one short page* over a question per step, asked to see it drawn, and approved the drawing:
+*"Build it as drawn. I build the page and the dashboard card exactly as they are on the canvas"*. `design_spec.md` S-39,
+S-05 and S-14 hold what a reader sees, FR-21's behaviours 9 and 10 the rules, and `architecture.md` §12.5.6's task-312
+row the decisions with what each declined.
+
+**The way was not long, it was shut.** A founded company's *New report* said that every period already had a report,
+which was untrue of a company with none, and the way on was three screens away. No journey could say so, because each
+seeded a period first. `first-report.spec.ts` founds a company and seeds nothing, in three languages.
+
+**One decision was taken while building, and the drawing does not show it.** An editor in a company with no open year was
+to be told that *an administrator opens the other years*, which speaks of others where there are none. That state has a
+sentence of its own: no year is open for a new report, and an Organization Administrator can open one.
+
+**Four places where the built screens and the drawing differ**, found by photographing one beside the other:
+
+- **The year list holds seven years where the drawing shows six.** The list is S-14's, the owner's range of 30 Sep 2026
+  as `fiscalYearChoices` has read it since: the current year, the five before it and the next. The drawing stopped a
+  year short, so 2021 stands alone on a second row at 1440 px. Taking it away here would make the two screens that open a
+  year disagree about which exist. **Put to the owner at the close.**
+- **S-05's *Filing deadline* card is not beside the first-report card.** Task 255 leaves it out where there is no period
+  yet, and the drawing put it there by mistake.
+- **The two-step verification notice is amber**, as it already was. The drawing had it blue.
+- **A press with no year chosen edges the year cards in red**, which is the Radio group's own look for a missing answer.
+
+**What was searched.** Every reader of `?period=` and of S-14's `from=new-report`, since both went: the addresses built
+by S-05 and S-14, and the four journeys that drove them. Every wording that sent a person to *open a period first*.
+
+**What ran.** The unit suites whole: `packages/ui` 703, `apps/web` 3,511, `apps/admin` 848, `apps/api` 4,084. The browser
+suite whole, every project, on the build that ships: 554, none retried. `pnpm e2e` whole: 3,611. `lint`, every changed
+workspace's `typecheck` and the console's, `openapi:check`, `events:check`, `routes:check`, `boundaries` and `docs:check`.
+`packages/contracts` has no suite: its proof is the typecheck and the regenerated contract. The photographs were taken by
+a spec written for them and deleted.
+
+**Not run**: `migrations:check` and `pnpm e2e:worker`, since no schema, consumer or worker graph changed; `image:check`,
+`facade:check` and the `*:prove` gates, which CI runs on the push; and `gates:clean` with the three review agents, which
+are the Stage's. Russian and Romanian were driven by the journeys and read as text; the photographs are in English.

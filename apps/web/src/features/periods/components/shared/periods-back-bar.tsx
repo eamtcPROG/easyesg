@@ -8,11 +8,10 @@ import { PageBackBar } from '@/shared/page-back-bar';
 import { periodsBack } from '../../tools/periods-back';
 import { PERIODS_MESSAGES } from './periods-messages';
 
-/** *Back*'s name for each place the list returns to — the entity's with its name, the others as they name themselves. */
+/** *Back*'s name for each place the list returns to — the entity's with its name, the list as it names itself. */
 const BACK_LABEL = {
   [PERIODS_FROM.ENTITIES]: 'back.entities',
   [PERIODS_FROM.ENTITY]: 'back.entity',
-  [PERIODS_FROM.NEW_REPORT]: 'back.newReport',
 } as const satisfies Record<PeriodsFrom, string>;
 
 /**
@@ -22,8 +21,8 @@ const BACK_LABEL = {
  * means anything against one and an organization reporting on three has three of these lists.
  *
  * **`record` is the one difference between the two screens.** Without it this is the list, and *Back* returns to where
- * the reader came from — the entities, the entity, or the new report, as the link that opened the page said, and up to
- * the entity when nothing said (§11.5's Back-to-context; `tools/periods-back.ts`). With it the list is a step and *Back*
+ * the reader came from — the entities or the entity, as the link that opened the page said, and up to the entity when
+ * nothing said (§11.5's Back-to-context; `tools/periods-back.ts`). With it the list is a step and *Back*
  * leads one level up to it, carrying `from` on so the list still knows.
  *
  * **Directive-free and not async**, so the list draws it on the server with the plain link and the record inside its
