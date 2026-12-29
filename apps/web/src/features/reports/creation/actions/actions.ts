@@ -10,12 +10,10 @@ import { api } from '@/server/api/api-client';
  * S-06's one write (UC-18, FR-26; task 32.3), as a Server Action — task 20's transport decision,
  * unchanged.
  *
- * **One field on the request, and the omissions are the point.** `CreateReportRequest` carries
- * `reportingPeriodId` and an optional `scope`, and nothing else: the template and taxonomy versions
- * are **copied from the period**, which pinned them when it was opened (FR-66, DR-4), so neither is
- * a field a caller could name. Task 31.3 recorded why re-resolving them at creation gives one
- * filing two disagreeing pins with nothing failing, and `esg_app` holds no `UPDATE` on either
- * column — this seam simply has nothing to send.
+ * **A period, or the year to open for it** (task 312), and one omission is the point: neither the template version nor
+ * the taxonomy's is a field a caller could name. They are **copied from the period**, which pins them when it is opened
+ * (FR-66, DR-4) — task 31.3 recorded why resolving them again at creation gives one filing two disagreeing pins with
+ * nothing failing — so this seam has nothing to send.
  *
  * **`scope` is sent since task 78.4**, as S-39 chose it — Basic unless the reader chose otherwise (FR-177's *settable
  * at creation*; §12.5.6's task-182 report-authoring row (9)), which closes task 32.3's recorded deferral. The api applies

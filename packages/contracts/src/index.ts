@@ -455,8 +455,8 @@ export {
 export type Report = components['schemas']['ReportResponseDto'];
 /** A report as the list names it: with the module it opens at, so a link to it is the step rather than a redirect (task 275.4). */
 export type ListedReport = components['schemas']['ListedReportDto'];
-/** Creating one (UC-18; task 32.3). Carries the period and an optional scope — the two version pins
- *  are copied from the period and are deliberately not fields (FR-66, DR-4). */
+/** Creating one (UC-18; tasks 32.3, 312). Exactly one of a period already open and the year to open with it, and an
+ *  optional scope — the two version pins are copied from the period and are deliberately not fields (FR-66, DR-4). */
 export type CreateReportRequest = components['schemas']['CreateReportRequestDto'];
 /** Changing its scope on a report in progress (UC-192; task 78.3) — the one field a later edit may name. */
 export type UpdateReportRequest = components['schemas']['UpdateReportRequestDto'];
@@ -620,6 +620,8 @@ export type ListedReportingPeriod = components['schemas']['ListedReportingPeriod
 export type PeriodReport = components['schemas']['PeriodReportDto'];
 export type OpenReportingPeriodRequest =
   components['schemas']['OpenReportingPeriodRequestDto'];
+/** The versions a period starting on a day would be pinned to, read before one is opened (task 312; FR-66). */
+export type PeriodVersions = components['schemas']['PeriodVersionsResponseDto'];
 export type UpdateReportingPeriodRequest =
   components['schemas']['UpdateReportingPeriodRequestDto'];
 /** UC-58's stated reason. Required, and required to say something — UX-72 displays it thereafter. */

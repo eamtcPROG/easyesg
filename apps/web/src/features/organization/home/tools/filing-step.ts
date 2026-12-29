@@ -1,4 +1,5 @@
 import type { AccountMembership } from '@easyesg/contracts';
+import { creationQuery } from '@/features/reports/creation/tools/report-creation';
 import { mayWrite } from '@/lib/membership';
 import { ROUTES, reportOpeningRoute, withQuery } from '@/lib/routes';
 import type { OverviewRow } from './overview';
@@ -42,7 +43,8 @@ export const filingStepOf = ({
   if (row.entityArchived) return { kind: FILING_STEP.ENTITY_ARCHIVED };
   if (row.periodLocked) return { kind: FILING_STEP.PERIOD_LOCKED };
   if (!mayWrite(membership)) return null;
-  // The creation flow's own address, with the entity already chosen — its decisions ride the query string precisely so a
-  // half-made one is a link.
-  return { kind: FILING_STEP.START, href: withQuery(ROUTES.REPORT_NEW, `entity=${row.entityId}`) };
+  // The creation flow's own address, with the company and the year this row is about already chosen — the two ride its
+  // query string precisely so a half-made report is a link.
+  const query = creationQuery({ entityId: row.entityId, year: row.fiscalYear });
+  return { kind: FILING_STEP.START, href: withQuery(ROUTES.REPORT_NEW, query) };
 };

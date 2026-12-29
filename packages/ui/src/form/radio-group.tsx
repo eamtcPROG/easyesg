@@ -30,10 +30,12 @@ import { RadioMark } from './radio-mark';
  * There is no way back to *nothing chosen* — a radio group has none — so a caller whose answer may be withdrawn offers
  * that as its own act.
  *
- * States (§8.1, the applicable subset): **rest · hover · focus · checked · disabled · invalid**. A read-only screen
- * draws the answer as text rather than a disabled group (UX-13), and that is the caller's: this control cannot know
- * which words a reader should see in its place. `help` and `error` are wired through `aria-describedby` as `Select`
- * wires them, and the error carries a stable id for UX-111's summary.
+ * States (§8.1, the applicable subset): **rest · hover · focus · checked · disabled · invalid** — and *disabled* is two
+ * looks (task 312): the whole group while something runs is faded, and one answer that cannot be given stands on the
+ * page's ground with its words legible, since they say why. A read-only screen draws the answer as text rather than a
+ * disabled group (UX-13), and that is the caller's: this control cannot know which words a reader should see in its
+ * place. `help` and `error` are wired through `aria-describedby` as `Select` wires them, and the error carries a stable
+ * id for UX-111's summary.
  *
  * Like every control here it renders text and owns none.
  */
@@ -43,6 +45,7 @@ export interface RadioOption {
   readonly label: ReactNode;
   /** A second line under the label, where the caller has one: what choosing this means. */
   readonly description?: ReactNode;
+  /** This answer cannot be given while the others can. Say why in `description`: the card is drawn to be read. */
   readonly disabled?: boolean;
 }
 
@@ -129,7 +132,10 @@ export function RadioGroup({
         aria-disabled={disabled ? true : undefined}
       >
         {options.map((option) => (
-          <label key={option.value} className={styles.option}>
+          <label
+            key={option.value}
+            className={option.disabled === true ? `${styles.option} ${styles.unavailable}` : styles.option}
+          >
             <RadioMark
               name={groupName}
               value={option.value}

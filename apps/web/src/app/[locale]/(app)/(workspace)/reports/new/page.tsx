@@ -3,11 +3,10 @@ import { REPORT_CREATION_MESSAGES } from '@/features/reports/creation/components
 import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/i18n/page';
 
 /**
- * S-39 · Report creation · OA, RC · UC-18, UC-192 (task 32.3; the design review's one card since task 288)
+ * S-39 · Report creation · OA, RC · UC-18, UC-56, UC-192 (task 32.3; the year opened with its report since task 312)
  *
- * **The entity and the period ride the address**, so a half-made choice is something the reader can reload, share or
- * come back to (UX-4) — which is also what lets the period list depend on the entity: `GET /periods` is scoped to one
- * entity by design (FR-21), so its periods are read for the entity the address names.
+ * **The company and the year ride the address**, so a half-made choice is something the reader can reload, share or
+ * come back to (UX-4), and S-05's rows can lead here with both already made.
  *
  * **Carry-forward is not here**: *"what to bring over from VSME 2024"*, on the first artboard, is per-field in the
  * wizard (§6.6, UX-32) and has no field on `POST /reports`.

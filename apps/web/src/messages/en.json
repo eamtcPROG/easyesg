@@ -906,9 +906,10 @@
         "start": "Start the report",
         "open": "Open the report",
         "empty": {
-          "title": "No reporting period yet",
-          "body": "A filing covers one entity and one year. Once you open the first reporting period for an entity, this is where you will see what needs attention, where you left off, and how everything stands.",
-          "action": "Go to entities"
+          "label": "Your first report",
+          "title": "You have no report yet",
+          "body": "A report gathers your company’s sustainability figures for one year, in the form banks and larger customers ask for. Everything you enter is saved, so you can stop and come back.",
+          "action": "Start your first report"
         },
         "loading": "Loading the reporting status…",
         "unreachable": {
@@ -1227,8 +1228,7 @@
       "lede": "Every report is prepared for a period. The period fixes the version of the standard and links last year, which is where comparatives come from.",
       "back": {
         "entity": "Back to {name}",
-        "entities": "Back to reporting entities",
-        "newReport": "Back to the new report"
+        "entities": "Back to reporting entities"
       },
       "caption": "The entity’s reporting periods",
       "archived": {
@@ -1432,7 +1432,7 @@
       },
       "create": {
         "title": "New report",
-        "lede": "A report covers one entity and one reporting period.",
+        "lede": "A report covers one company and one year.",
         "back": "Back to reports",
         "permission": {
           "title": "You cannot create reports in this organisation",
@@ -1441,7 +1441,7 @@
         },
         "unreachable": {
           "title": "We could not find out what a report can be created for",
-          "body": "The service did not answer, so we do not know which entities and periods are available. Reload the page in a moment."
+          "body": "The service did not answer, so we do not know which companies and years are available. Reload the page in a moment."
         },
         "standard": {
           "title": "Standard",
@@ -1449,33 +1449,41 @@
           "hint": "It is the one banks and larger customers ask for. Others become available as the platform supports them."
         },
         "entity": {
-          "title": "Reporting entity",
-          "hint": "Choose the entity the report is for. The periods on offer follow from it.",
+          "title": "Company",
+          "hint": "Choose the company the report is for.",
           "noneTitle": "No reporting entity",
           "noneBody": "A report is made for an entity, and your organisation has none yet — so there is nothing to create one for.",
           "noneAction": "Add an entity",
-          "missing": "First choose the entity the report is for."
+          "missing": "First choose the company the report is for."
         },
-        "period": {
-          "title": "Reporting period",
-          "hint": "Only periods that do not already have a report are shown.",
-          "noneTitle": "No free period",
-          "noneBody": "Every period of this entity already has a report, and a period can hold only one. Open a new period, or choose another entity.",
-          "noneAction": "See the entity's periods",
-          "waits": "Choose the entity first. Its periods appear here.",
-          "missing": "Choose the period the report covers.",
-          "loading": "Loading the entity’s periods…"
+        "year": {
+          "title": "Year",
+          "hint": "The year the figures are for, not the year you send the report.",
+          "missing": "Choose the year the report is for.",
+          "reported": "Has a report",
+          "locked": "Locked",
+          "dates": "Dates",
+          "changeDates": "Change dates",
+          "dueOptional": "Due date (optional)",
+          "dueHelp": "When the report must be complete. Deadline notices count down to it.",
+          "due": "Due date",
+          "rangeInvalid": "The period ends before it starts. Choose an end day that falls after the start day.",
+          "othersOpenedBy": "An organisation administrator opens the other years.",
+          "noneOpen": "No year is open for a new report. An organisation administrator can open one.",
+          "noneLeft": "Every year you can report on already has a report, and a year holds only one. Open the one you want to continue from the list.",
+          "seeReports": "See your reports"
         },
         "pins": {
           "title": "The versions this report is pinned to",
           "template": "Template",
           "taxonomy": "Taxonomy",
-          "hint": "They are taken from the period you choose and stay fixed for the life of the report, so a figure always means the same thing.",
-          "waits": "The versions appear here once you choose the period."
+          "hint": "They are taken from the year you choose and stay fixed for the life of the report, so a figure always means the same thing.",
+          "waits": "The versions appear here once you choose the year.",
+          "unavailable": "The versions could not be read just now. You can create the report without them: you will see them in the report."
         },
         "submit": "Create the report",
         "cancel": "Cancel",
-        "loading": "Loading the entities and periods…",
+        "loading": "Loading the companies and years…",
         "scope": {
           "title": "What the report covers",
           "hint": "You will start on B1 either way. The Comprehensive Module can also be added or removed later, on the report itself.",

@@ -79,8 +79,9 @@ export class ReportService {
     return report;
   }
 
-  create(command: CreateReportCommand): Promise<Report> {
-    return this.reports.create(command);
+  /** UC-18: the role is the request's, for the year only an Organization Administrator may open (task 312.1). */
+  create(command: Omit<CreateReportCommand, 'role'>): Promise<Report> {
+    return this.reports.create({ ...command, role: requestContext()?.role ?? null });
   }
 
   /** UC-192 (tasks 31.3, 78.3): the scope raised or lowered, and B1's stored basis with it. */

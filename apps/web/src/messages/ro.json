@@ -906,9 +906,10 @@
         "start": "Începeți raportul",
         "open": "Deschideți raportul",
         "empty": {
-          "title": "Nu există încă nicio perioadă de raportare",
-          "body": "O raportare acoperă o entitate și un an. După ce deschideți prima perioadă de raportare pentru o entitate, aici veți vedea ce necesită atenție, unde ați rămas și cum stau lucrurile în ansamblu.",
-          "action": "Vedeți entitățile"
+          "label": "Primul dumneavoastră raport",
+          "title": "Încă nu aveți niciun raport",
+          "body": "Un raport adună datele de sustenabilitate ale companiei pentru un an, în forma cerută de bănci și de clienții mari. Tot ce introduceți se salvează, așa că vă puteți opri și reveni oricând.",
+          "action": "Începeți primul raport"
         },
         "loading": "Se încarcă starea raportărilor…",
         "unreachable": {
@@ -1227,8 +1228,7 @@
       "lede": "Fiecare raport se pregătește pentru o perioadă. Perioada fixează versiunea standardului și leagă anul precedent, de unde se preiau comparativele.",
       "back": {
         "entity": "Înapoi la {name}",
-        "entities": "Înapoi la entitățile raportoare",
-        "newReport": "Înapoi la raportul nou"
+        "entities": "Înapoi la entitățile raportoare"
       },
       "caption": "Perioadele entității",
       "archived": {
@@ -1432,7 +1432,7 @@
       },
       "create": {
         "title": "Raport nou",
-        "lede": "Un raport acoperă o singură entitate și o singură perioadă de raportare.",
+        "lede": "Un raport acoperă o singură companie și un singur an.",
         "back": "Înapoi la rapoarte",
         "permission": {
           "title": "Nu puteți crea rapoarte în această organizație",
@@ -1441,7 +1441,7 @@
         },
         "unreachable": {
           "title": "Nu am putut afla pentru ce se poate crea un raport",
-          "body": "Serviciul nu a răspuns, deci nu știm ce entități și ce perioade sunt disponibile. Reîncărcați pagina peste câteva momente."
+          "body": "Serviciul nu a răspuns, deci nu știm ce companii și ce ani sunt disponibili. Reîncărcați pagina peste câteva momente."
         },
         "standard": {
           "title": "Standardul",
@@ -1449,33 +1449,41 @@
           "hint": "Este standardul pe care îl cer băncile și clienții mari. Alte standarde apar pe măsură ce platforma le acceptă."
         },
         "entity": {
-          "title": "Entitatea raportoare",
-          "hint": "Alegeți entitatea pentru care se face raportul. Perioadele disponibile depind de ea.",
+          "title": "Compania",
+          "hint": "Alegeți compania pentru care se face raportul.",
           "noneTitle": "Nicio entitate raportoare",
           "noneBody": "Un raport se face pentru o entitate, iar organizația dumneavoastră nu are încă niciuna — deci nu există pentru ce să creați unul.",
           "noneAction": "Adăugați o entitate",
-          "missing": "Alegeți întâi entitatea pentru care se face raportul."
+          "missing": "Alegeți întâi compania pentru care se face raportul."
         },
-        "period": {
-          "title": "Perioada de raportare",
-          "hint": "Sunt afișate doar perioadele care nu au deja un raport.",
-          "noneTitle": "Nicio perioadă liberă",
-          "noneBody": "Fiecare perioadă a acestei entități are deja un raport, iar o perioadă poate avea unul singur. Deschideți o perioadă nouă sau alegeți altă entitate.",
-          "noneAction": "Vedeți perioadele entității",
-          "waits": "Alegeți întâi entitatea. Perioadele ei apar aici.",
-          "missing": "Alegeți perioada pe care o acoperă raportul.",
-          "loading": "Se încarcă perioadele entității…"
+        "year": {
+          "title": "Anul",
+          "hint": "Anul la care se referă datele, nu anul în care trimiteți raportul.",
+          "missing": "Alegeți anul pentru care se face raportul.",
+          "reported": "Are deja raport",
+          "locked": "Blocat",
+          "dates": "Perioada",
+          "changeDates": "Modificați perioada",
+          "dueOptional": "Termenul de finalizare (opțional)",
+          "dueHelp": "Data până la care raportul trebuie să fie gata. De la ea pornesc notificările.",
+          "due": "Termenul de finalizare",
+          "rangeInvalid": "Perioada se încheie înainte să înceapă. Alegeți o zi de sfârșit ulterioară zilei de început.",
+          "othersOpenedBy": "Ceilalți ani îi deschide un administrator al organizației.",
+          "noneOpen": "Niciun an nu este deschis pentru un raport nou. Un administrator al organizației poate deschide unul.",
+          "noneLeft": "Toți anii pentru care puteți raporta au deja un raport, iar un an are un singur raport. Deschideți din listă raportul pe care vreți să îl continuați.",
+          "seeReports": "Vedeți rapoartele"
         },
         "pins": {
           "title": "Versiunile la care se fixează raportul",
           "template": "Șablon",
           "taxonomy": "Taxonomie",
-          "hint": "Sunt preluate din perioada aleasă și rămân neschimbate pe toată durata raportului, ca cifrele să însemne mereu același lucru.",
-          "waits": "Versiunile apar aici după ce alegeți perioada."
+          "hint": "Sunt preluate din anul ales și rămân neschimbate pe toată durata raportului, astfel încât o cifră înseamnă întotdeauna același lucru.",
+          "waits": "Versiunile apar aici după ce alegeți anul.",
+          "unavailable": "Versiunile nu au putut fi citite acum. Puteți crea raportul și fără ele: le veți vedea în raport."
         },
         "submit": "Creați raportul",
         "cancel": "Renunțați",
-        "loading": "Se încarcă entitățile și perioadele…",
+        "loading": "Se încarcă companiile și anii…",
         "scope": {
           "title": "Ce cuprinde raportul",
           "hint": "Veți începe cu B1 în ambele cazuri. Modulul cuprinzător poate fi adăugat sau eliminat și mai târziu, din raport.",

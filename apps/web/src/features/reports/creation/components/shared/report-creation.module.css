@@ -1,25 +1,112 @@
-/* S-39 (task 32.3; the design review's one card since task 288). Spacing only — anything with its own anatomy is an
-   inventory component in `@easyesg/ui` (UX-89); these classes arrange them. */
+/* S-39 (task 32.3; one page with its year since task 312). Spacing and the few words the screen states itself — anything
+   with its own anatomy is an inventory component in `@easyesg/ui` (UX-89); these classes arrange them. */
 
 .screen { display: flex; flex-direction: column; }
 
-/* Two answers to a row, and one alone at half the card, as the board draws them; one to a row where two would be under
-   15rem. */
-.answers {
-  --radio-group-columns: repeat(auto-fill, minmax(min(100%, max(15rem, calc(50% - var(--space-4)))), 1fr));
+/* Each question's cards at the width its words need: a name, a year, a version's description. The years keep their
+   column, so three stand where three of six would; the other two share the row. */
+.companies { --radio-group-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.years { --radio-group-columns: repeat(auto-fill, minmax(min(100%, 136px), 1fr)); }
+.scopes { --radio-group-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+
+/* The one company, under its heading as its value rather than as a section's content. */
+.soleEntity {
+  margin: calc(-1 * var(--space-3)) 0 0;
+  color: var(--text-default);
+  font: 400 15px/24px var(--font-text);
+  overflow-wrap: anywhere;
 }
 
-/* A question that waits on another: its place, drawn, with what it waits on in it. */
-.waits {
+/* A sentence standing with the years, or in their place. */
+.aside {
   margin: 0;
-  padding: var(--space-5);
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-1);
-  color: var(--text-muted);
-  font: 400 14.5px/22px var(--font-text);
+  color: var(--text-body);
+  font: 400 14px/20px var(--font-text);
+  max-inline-size: 60ch;
+}
+
+/* What a chosen year brings with it: its dates, then its due date. */
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0;
+  padding-block-start: var(--space-2);
+}
+
+.stated { margin: 0; }
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.factLabel {
+  color: var(--text-default);
+  font: 600 14px/20px var(--font-text);
+}
+
+.factValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  color: var(--text-default);
+  font: 400 15px/24px var(--font-text);
+}
+
+/* A button wearing `TextLink`'s look: the link's colour and underline, none of a button's chrome. */
+.factValue .changeDates {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 14px/20px var(--font-text);
+  cursor: pointer;
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 280px));
+  gap: var(--space-5);
+}
+
+.due { inline-size: min(100%, 280px); }
+
+.noneLeft {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.noneLeftText {
+  margin: 0;
+  color: var(--text-body);
+  font: 400 15px/24px var(--font-text);
+  max-inline-size: 60ch;
 }
 
 .standard { color: var(--text-default); }
+
+/* The two versions on their way: the pins' own two rows (`VersionPins` in a side card), a bar where each number goes. */
+.pinsReading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--text-muted);
+  font: 400 13px/19px var(--font-text);
+}
+
+.pinReading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.pinReading .pinBar { inline-size: 76px; }
 
 /* A refusal stands on a line of its own above the two buttons. */
 .refusal { flex: 1 1 100%; }

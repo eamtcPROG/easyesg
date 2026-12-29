@@ -4,10 +4,10 @@
   align-items: center;
   text-align: center;
   gap: var(--space-4);
-  padding: var(--space-9) var(--space-6);
+  padding: var(--empty-state-inset, var(--space-9) var(--space-6));
   /* On the page's own ground a caller names the card's surface instead, or the space would not show as one. */
   background: var(--empty-state-surface, var(--surface-sunken));
-  border: 1px dashed var(--border-default);
+  border: var(--empty-state-edge, 1px dashed var(--border-default));
   border-radius: var(--radius-2);
 }
 
@@ -17,8 +17,8 @@
   inline-size: 48px;
   block-size: 48px;
   border-radius: 50%;
-  background: var(--surface-sunken);
-  color: var(--text-muted);
+  background: var(--empty-state-icon-surface, var(--surface-sunken));
+  color: var(--empty-state-icon-ink, var(--text-muted));
 }
 
 .icon > svg {

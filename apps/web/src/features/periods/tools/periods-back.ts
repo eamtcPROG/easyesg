@@ -1,5 +1,5 @@
 import { PERIODS_FROM, type PeriodsFrom } from '@/lib/periods-from';
-import { ROUTES, entityRoute, withQuery } from '@/lib/routes';
+import { ROUTES, entityRoute } from '@/lib/routes';
 
 /**
  * Where S-14's list sends its arrow — back to where the reader came from (§11.5's Back-to-context; project owner,
@@ -11,8 +11,6 @@ import { ROUTES, entityRoute, withQuery } from '@/lib/routes';
 const BACK_TO: Record<PeriodsFrom, (entityId: string) => string> = {
   [PERIODS_FROM.ENTITIES]: () => ROUTES.ENTITIES,
   [PERIODS_FROM.ENTITY]: (entityId) => entityRoute(entityId),
-  // The flow the reader left, with the entity they had chosen still chosen, as its own entity links write it.
-  [PERIODS_FROM.NEW_REPORT]: (entityId) => withQuery(ROUTES.REPORT_NEW, `entity=${encodeURIComponent(entityId)}`),
 };
 
 export const periodsBack = (input: {

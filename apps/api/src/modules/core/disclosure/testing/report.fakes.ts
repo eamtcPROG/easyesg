@@ -69,6 +69,16 @@ export const aReport = (overrides: Partial<Report> = {}): Report => ({
   ...overrides,
 });
 
+/** What a report reads of the period it goes against. */
+export interface PinnedPeriod {
+  readonly id: string;
+  readonly templateVersion: string;
+  readonly taxonomyVersion: string;
+  readonly subject?: Report['subject'];
+  /** What the period snapshotted at open; absent models a period that took none (pre-31.1). */
+  readonly snapshot?: EntitySnapshot;
+}
+
 export class FakeReportStore implements ReportStore {
   /**
    * **The fake is constructed with the periods it may pin from**, because that is what the real
@@ -76,18 +86,19 @@ export class FakeReportStore implements ReportStore {
    * version strings from that period's row rather than from anything the caller supplies. A fake
    * that accepted a pin as an argument would model the shape DR-4 forbids and let a spec assert a
    * guarantee the product does not have.
+   *
+   * A function where the periods change while the use case runs — a year opened with its report (task 312.1) — and is
+   * asked at the write, as the statement reads the table then.
    */
   constructor(
-    private readonly periods: {
-      id: string;
-      templateVersion: string;
-      taxonomyVersion: string;
-      subject?: Report['subject'];
-      /** What the period snapshotted at open; absent models a period that took none (pre-31.1). */
-      snapshot?: EntitySnapshot;
-    }[] = [],
+    private readonly periods: readonly PinnedPeriod[] | (() => readonly PinnedPeriod[]) = [],
     private rows: Report[] = [],
   ) {}
+
+  private periodOf(periodId: string | undefined): PinnedPeriod | undefined {
+    const periods = typeof this.periods === 'function' ? this.periods() : this.periods;
+    return periods.find((row) => row.id === periodId);
+  }
 
   get all(): readonly Report[] {
     return this.rows;
@@ -109,12 +120,12 @@ export class FakeReportStore implements ReportStore {
   entitySnapshotOf(input: { reportId: string }): Promise<EntitySnapshot | null> {
     // Through the report's period, as the real store's join does — never a snapshot keyed by report.
     const report = this.rows.find((row) => row.id === input.reportId);
-    const period = this.periods.find((row) => row.id === report?.reportingPeriodId);
+    const period = this.periodOf(report?.reportingPeriodId);
     return Promise.resolve(period?.snapshot ?? null);
   }
 
   create(input: { report: NewReport; at: Date }): Promise<Report | null> {
-    const period = this.periods.find((row) => row.id === input.report.reportingPeriodId);
+    const period = this.periodOf(input.report.reportingPeriodId);
     // Null for an unknown period, matching the real store: its `INSERT ... SELECT` inserts nothing
     // when the period is missing or belongs to another tenant, and RLS makes those one answer.
     if (!period) return Promise.resolve(null);

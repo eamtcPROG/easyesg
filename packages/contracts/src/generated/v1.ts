@@ -992,9 +992,29 @@ export interface paths {
         put?: never;
         /**
          * Open a reporting period (UC-56)
-         * @description The template and taxonomy versions are pinned by the system from the registered adoption (FR-66, DR-4) and the preceding period is linked automatically (FR-45) — neither is a field on this request, deliberately.
+         * @description A period may also be opened by the report that needs it, on POST /reports. The template and taxonomy versions are pinned by the system from the registered adoption (FR-66, DR-4) and the preceding period is linked automatically (FR-45) — neither is a field on this request, deliberately.
          */
         post: operations["PeriodsController_open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/periods/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The versions a period starting on a day would be pinned to (FR-66)
+         * @description Read before anything is opened, so they can be shown before they are fixed. A reading and not a promise: opening the period resolves its own.
+         */
+        get: operations["PeriodsController_versions"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1176,8 +1196,8 @@ export interface paths {
         get: operations["ReportsController_list"];
         put?: never;
         /**
-         * Create the report for a reporting period (UC-18)
-         * @description The template and taxonomy versions are copied from the period, which pinned them when it was opened (FR-66, DR-4) — neither is a field on this request, deliberately. A period carries at most one report.
+         * Create the report for a reporting period, or for a year opened with it (UC-18, UC-56)
+         * @description Exactly one of a period already open and the year to open. A year is opened by the rules of POST /periods and in the same transaction, so a refusal of either half stores neither. The template and taxonomy versions are copied from the period, which pinned them when it was opened (FR-66, DR-4) — neither is a field on this request, deliberately. A period carries at most one report.
          */
         post: operations["ReportsController_create"];
         delete?: never;
@@ -6126,6 +6146,18 @@ export interface components {
              */
             resumeModule: string | null;
         };
+        PeriodVersionsResponseDto: {
+            /**
+             * @description The EFRAG Digital Template’s release a report would be pinned to.
+             * @example 1.3.0
+             */
+            templateVersion: string;
+            /**
+             * @description The VSME taxonomy version a report would be pinned to.
+             * @example 2026-05-01
+             */
+            taxonomyVersion: string;
+        };
         ReportingPeriodResponseDto: {
             /** Format: uuid */
             id: string;
@@ -6848,9 +6880,11 @@ export interface components {
         CreateReportRequestDto: {
             /**
              * Format: uuid
-             * @description The reporting period this report covers. A period carries at most one report, and the period is what determines the pinned versions (FR-66, DR-4).
+             * @description The reporting period this report covers, already open. A period carries at most one report, and the period is what determines the pinned versions (FR-66, DR-4). Required unless a year to open is given, and refused beside one.
              */
-            reportingPeriodId: string;
+            reportingPeriodId?: string;
+            /** @description The year to open for this report, where the entity holds none for it yet (FR-21) — opened by the same rules as POST /periods and stored with the report or not at all. An Organization Administrator’s alone; refused beside a period. */
+            periodToOpen?: components["schemas"]["OpenReportingPeriodRequestDto"];
             /**
              * @description Which VSME modules this report covers. Comprehensive is additive over Basic and may also be added later (FR-177). Defaults to Basic.
              * @enum {string}
@@ -12667,6 +12701,45 @@ export interface operations {
             };
         };
     };
+    PeriodsController_versions: {
+        parameters: {
+            query: {
+                /** @description The first day of the period, an ISO 8601 calendar date. */
+                startsOn: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The versions. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["PeriodVersionsResponseDto"];
+                    };
+                };
+            };
+            /** @description The day is not a calendar date (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No taxonomy version is registered to pin for that day. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     PeriodsController_view: {
         parameters: {
             query?: never;
@@ -13059,7 +13132,14 @@ export interface operations {
                     };
                 };
             };
-            /** @description The organization’s plan does not include reports (problem type entitlement-not-granted). */
+            /** @description Both a period and a year to open came, or neither (problem type validation-failed), or the year’s dates do not describe a period. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A year to open was named by a member who is not an Organization Administrator (problem type insufficient-role). Or the organization’s plan does not include reports (problem type entitlement-not-granted). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -13068,14 +13148,14 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
-            /** @description No such reporting period in the active organization. */
+            /** @description No such reporting period, or entity, in the active organization. */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description The period already has a report, its entity is archived, or the period is locked. Or the organization’s plan allows no more (problem type entitlement-quota-exceeded, with limit and used members). */
+            /** @description The period already has a report, its entity is archived, or the period is locked. Or the year to open is one the entity already holds, its dates overlap another period’s, or no taxonomy version is registered to pin. Or the organization’s plan allows no more (problem type entitlement-quota-exceeded, with limit and used members). */
             409: {
                 headers: {
                     [name: string]: unknown;

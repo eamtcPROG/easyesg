@@ -3,9 +3,12 @@ import { periodRangeIsOrdered, type ReportingPeriodValue } from '@easyesg/ui';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
 
 /**
- * S-14's form rules over the four values (project owner, 30 Sep 2026): which fiscal years are offered, the dates a
- * chosen year fills in, which fields a save is still missing, and which fields a refusal names. **Pure, and carrying
- * no `server-only`**, so each is a unit spec rather than a browser journey.
+ * A reporting period's form rules over its four values (project owner, 30 Sep 2026): which fiscal years are offered, the
+ * dates a chosen year fills in, which fields a save is still missing, and which fields a refusal names. **Pure, and
+ * carrying no `server-only`**, so each is a unit spec rather than a browser journey.
+ *
+ * **In `lib/` because two screens open a period** (task 312): S-14, on its own, and S-39, with the report that needs it.
+ * One copy is what makes the two offer the same years and mark the same fields.
  */
 
 /** A field of the picker — what a message is attached to and what a summary links to. */

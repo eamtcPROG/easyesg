@@ -15,8 +15,11 @@ import { RequiresRole } from '@api/modules/identity/membership/decorators/requir
 import { ACTING_ROLE, MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import {
   ListedReportingPeriodDto,
+  newPeriodOf,
   OpenReportingPeriodRequestDto,
   PeriodReopeningResponseDto,
+  PeriodVersionsQueryDto,
+  PeriodVersionsResponseDto,
   ReopenPeriodRequestDto,
   ReportingPeriodResponseDto,
   UpdateReportingPeriodRequestDto,
@@ -88,6 +91,22 @@ export class PeriodsController {
     return listed.map((entry) => new ListedReportingPeriodDto(entry));
   }
 
+  // Above `:id`, which would otherwise answer this path with `versions` read as an identifier.
+  @Get('versions')
+  @RequiresRole(MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.VIEWER)
+  @ApiOperation({
+    summary: 'The versions a period starting on a day would be pinned to (FR-66)',
+    description:
+      'Read before anything is opened, so they can be shown before they are fixed. A reading and not a promise: ' +
+      'opening the period resolves its own.',
+  })
+  @ApiObjectResponse(PeriodVersionsResponseDto, { status: 200, description: 'The versions.' })
+  @ApiResponse({ status: 400, description: 'The day is not a calendar date (problem type validation-failed).' })
+  @ApiResponse({ status: 409, description: 'No taxonomy version is registered to pin for that day.' })
+  versions(@Query() query: PeriodVersionsQueryDto): PeriodVersionsResponseDto {
+    return new PeriodVersionsResponseDto(this.periods.versions({ startsOn: query.startsOn }));
+  }
+
   @Get(':id')
   @RequiresRole(
     MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
@@ -108,6 +127,7 @@ export class PeriodsController {
   @ApiOperation({
     summary: 'Open a reporting period (UC-56)',
     description:
+      'A period may also be opened by the report that needs it, on POST /reports. ' +
       'The template and taxonomy versions are pinned by the system from the registered adoption ' +
       '(FR-66, DR-4) and the preceding period is linked automatically (FR-45) — neither is a ' +
       'field on this request, deliberately.',
@@ -124,16 +144,7 @@ export class PeriodsController {
   async open(
     @Body() body: OpenReportingPeriodRequestDto,
   ): Promise<ReportingPeriodResponseDto> {
-    const period = await this.periods.open({
-      period: {
-        reportingEntityId: body.reportingEntityId,
-        fiscalYear: body.fiscalYear,
-        periodStart: body.periodStart,
-        periodEnd: body.periodEnd,
-        dueDate: body.dueDate ?? null,
-      },
-    });
-    return new ReportingPeriodResponseDto(period);
+    return new ReportingPeriodResponseDto(await this.periods.open({ period: newPeriodOf(body) }));
   }
 
   @Get(':id/reopenings')

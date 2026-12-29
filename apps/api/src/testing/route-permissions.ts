@@ -594,6 +594,9 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // wizard has to name which period it is filling in, so refusing them the read would put their own
   // workspace out of reach.
   'GET /periods': READERS_AND_MONITORS,
+  // The versions a start date would pin (task 312.1), read before a year is opened — a member's question, and no part of
+  // a report a client named, so a monitoring officer is not admitted.
+  'GET /periods/versions': ALL_MEMBERS,
   'GET /periods/:id': READERS_AND_MONITORS,
   'POST /periods': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'PATCH /periods/:id': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,

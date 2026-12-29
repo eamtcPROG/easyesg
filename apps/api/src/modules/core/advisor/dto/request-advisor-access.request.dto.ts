@@ -1,5 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsString, Length, MaxLength, ValidateBy, ValidateIf, type ValidationArguments } from 'class-validator';
+import { IsEmail, IsString, Length, MaxLength, ValidateBy, ValidateIf } from 'class-validator';
+import { AloneOf } from '@api/app/decorators/alone-of.decorator';
 import { Trim } from '@api/app/decorators/trim.decorator';
 import { isAccessCodeShaped } from '../domain/access-code';
 
@@ -42,13 +43,6 @@ export class RequestAdvisorAccessRequestDto {
       defaultMessage: () => 'code must be twelve characters of an access code',
     },
   })
-  @ValidateBy({
-    name: 'aloneOfEmail',
-    validator: {
-      validate: (_: unknown, args?: ValidationArguments) =>
-        (args?.object as RequestAdvisorAccessRequestDto | undefined)?.email === undefined,
-      defaultMessage: () => 'code must not be given with email',
-    },
-  })
+  @AloneOf('email')
   code?: string;
 }

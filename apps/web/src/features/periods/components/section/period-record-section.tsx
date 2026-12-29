@@ -4,7 +4,7 @@ import { PERIODS_FROM_PARAM, readPeriodsFrom } from '@/lib/periods-from';
 import { readPeriodRecord } from '@/server/data/periods';
 import { TENANT_READ } from '@/server/data/tenant-read';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
-import { yearOfDay } from '../../tools/period-fields';
+import { yearOfDay } from '@/lib/period-fields';
 import { PeriodRecordForm } from '../form/period-record-form';
 import { PeriodsHeading } from '../heading/periods-heading';
 import styles from '../shared/periods.module.css';

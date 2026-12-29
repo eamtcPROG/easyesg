@@ -9,7 +9,10 @@ import { headingOf, QUESTION_ID } from './question-ids';
 
 const ID = QUESTION_ID[CREATION_QUESTION.ENTITY];
 
-/** S-39's first question — which company the report is for, or the way to add one where there is none to choose. */
+/**
+ * Which company the report is for — **asked only where there is a choice** (task 312). One company is a fact, stated; a
+ * question with one answer would be a step a new company takes for nothing. With none, the way to add one stands here.
+ */
 export function EntityQuestion({
   entities,
   entityId,
@@ -24,21 +27,33 @@ export function EntityQuestion({
 }) {
   const t = useTranslations(`${REPORT_CREATION_MESSAGES}.entity`);
 
+  if (entities.length === 0) {
+    return (
+      <RecordSection id={ID} heading={t('title')}>
+        <NewReportNoEntity />
+      </RecordSection>
+    );
+  }
+
+  if (entities.length === 1) {
+    return (
+      <RecordSection id={ID} heading={t('title')}>
+        <p className={styles.soleEntity}>{entities[0].name}</p>
+      </RecordSection>
+    );
+  }
+
   return (
     <RecordSection id={ID} heading={t('title')} description={t('hint')}>
-      {entities.length === 0 ? (
-        <NewReportNoEntity />
-      ) : (
-        <RadioGroup
-          className={styles.answers}
-          labelledBy={headingOf(ID)}
-          required
-          value={entityId}
-          onValueChange={onChooseAction}
-          error={missing ? t('missing') : undefined}
-          options={entities.map((entity) => ({ value: entity.id, label: entity.name }))}
-        />
-      )}
+      <RadioGroup
+        className={styles.companies}
+        labelledBy={headingOf(ID)}
+        required
+        value={entityId}
+        onValueChange={onChooseAction}
+        error={missing ? t('missing') : undefined}
+        options={entities.map((entity) => ({ value: entity.id, label: entity.name }))}
+      />
     </RecordSection>
   );
 }

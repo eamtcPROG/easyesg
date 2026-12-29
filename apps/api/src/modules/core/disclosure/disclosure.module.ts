@@ -8,6 +8,8 @@ import { NOTIFICATION_PORT, type NotificationPort } from '@api/contracts/notific
 import { METERING_STREAM, type MeteringStream } from '@api/contracts/metering.port';
 import { ReminderPartiesRepository } from '@api/infrastructure/persistence/core/reminder-parties.repository';
 import { ReportStoreRepository } from '@api/infrastructure/persistence/core/report-store.repository';
+import { OrganizationStoreRepository } from '@api/infrastructure/persistence/core/organization-store.repository';
+import { ReportingEntityStoreRepository } from '@api/infrastructure/persistence/core/reporting-entity-store.repository';
 import { ReportingPeriodStoreRepository } from '@api/infrastructure/persistence/core/reporting-period-store.repository';
 import {
   REPORTING_PERIOD_STORE,
@@ -17,8 +19,14 @@ import { COUNTRY_NAMES, type CountryNames } from '@api/contracts/country-names.p
 import { DERIVATION_INPUT_OWNERS } from '@api/contracts/derivation-input-owners.port';
 import { DISCLOSURE_LABELS, type DisclosureLabelResolver } from '@api/contracts/disclosure-label.port';
 import { TAXONOMY_REGISTRY, type TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
+import {
+  REPORTING_ENTITY_STORE,
+  type ReportingEntityStore,
+} from '@api/modules/core/entity/interfaces/reporting-entity-store.interface';
+import { ORGANIZATION_STORE, type OrganizationStore } from '@api/modules/core/organization/interfaces/organization-store.interface';
 import { ORGANIZATION_VOCABULARY } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
 import { OrganizationModule } from '@api/modules/core/organization/organization.module';
+import { OpenReportingPeriod } from '@api/modules/core/period/use-cases/open-reporting-period.use-case';
 import { LocalizationModule } from '@api/modules/platform/localization/localization.module';
 import { NotificationModule } from '@api/modules/platform/notification/notification.module';
 import { MeteringModule } from '@api/modules/platform/metering/metering.module';
@@ -342,11 +350,27 @@ const httpProviders: Provider[] = [
       taxonomy: TaxonomyRegistry,
     ) => new WriteDerivationInputs(reports, inputs, derivations, calculator, taxonomy),
   },
+  // Task 312.1: a report may open its own year, by the use case `POST /periods` runs. Built here over the stores it reads,
+  // as `PeriodModule` builds it, because that module imports this one for `ReadWizardStep` and an import back would close
+  // a cycle.
+  { provide: REPORTING_ENTITY_STORE, useClass: ReportingEntityStoreRepository },
+  { provide: ORGANIZATION_STORE, useClass: OrganizationStoreRepository },
+  {
+    provide: OpenReportingPeriod,
+    inject: [REPORTING_PERIOD_STORE, REPORTING_ENTITY_STORE, TAXONOMY_REGISTRY, CLOCK, ORGANIZATION_STORE],
+    useFactory: (
+      periods: ReportingPeriodStore,
+      entities: ReportingEntityStore,
+      taxonomy: TaxonomyRegistry,
+      now: Clock,
+      organizations: OrganizationStore,
+    ) => new OpenReportingPeriod(periods, entities, taxonomy, now, organizations),
+  },
   {
     provide: CreateReport,
-    inject: [REPORT_STORE, REPORTING_PERIOD_STORE, CLOCK],
-    useFactory: (reports: ReportStore, periods: ReportingPeriodStore, now: Clock) =>
-      new CreateReport(reports, periods, now),
+    inject: [REPORT_STORE, REPORTING_PERIOD_STORE, CLOCK, OpenReportingPeriod],
+    useFactory: (reports: ReportStore, periods: ReportingPeriodStore, now: Clock, opening: OpenReportingPeriod) =>
+      new CreateReport(reports, periods, now, opening),
   },
   // UC-192's scope change (task 78.3), and B1's stored basis with it — on the request's transaction, as every store is.
   {

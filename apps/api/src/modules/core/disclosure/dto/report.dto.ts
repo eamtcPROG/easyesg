@@ -1,6 +1,8 @@
 import { ENTITY_STATUS, type EntityStatus } from '@api/modules/core/entity/models/reporting-entity.model';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsIn, IsObject, IsOptional, IsUUID, ValidateIf, ValidateNested } from 'class-validator';
+import { AloneOf } from '@api/app/decorators/alone-of.decorator';
 import {
   REPORT_SCOPE,
   REPORT_STATUS,
@@ -15,9 +17,10 @@ import { ReportFilingDto } from './report-filing.dto';
 import { ReportFilesDto } from './report-files.dto';
 import { type SupersedingPin, supersedingPin } from '../domain/superseding-pin';
 import type { TaxonomyPin } from '@api/contracts/taxonomy-registry.port';
-import { LegalDateDto } from '@api/modules/core/period/dto/reporting-period.dto';
+import { LegalDateDto, newPeriodOf, OpenReportingPeriodRequestDto } from '@api/modules/core/period/dto/reporting-period.dto';
 import type { EpochMillis, LegalDate } from '@api/contracts/types/time';
 import type { ListedReport } from '../services/report.service';
+import type { ReportPeriod } from '../use-cases/create-report.use-case';
 
 /**
  * OpenAPI can type an instant only as `integer`, so the unit has to be stated in prose on every one
@@ -32,21 +35,40 @@ const EPOCH_MILLIS = 'Unix epoch milliseconds, UTC.';
 const SCOPES = Object.values(REPORT_SCOPE);
 const STATUSES = Object.values(REPORT_STATUS);
 
+/**
+ * S-39's request (UC-18; tasks 31.3, 312.1): the year the report is for, named one of two ways — **exactly one** of a
+ * period already open and the year to open with it. Both or neither is malformed: the period is required where no year
+ * came, and a year is refused beside a period.
+ *
+ * **The pins are absent whichever it is.** DR-4 makes the template and taxonomy version the period's to determine; a
+ * request field naming one would let a caller pin a filing to a version of their choosing.
+ */
 export class CreateReportRequestDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
     format: 'uuid',
     description:
-      'The reporting period this report covers. A period carries at most one report, and the ' +
-      'period is what determines the pinned versions (FR-66, DR-4).',
+      'The reporting period this report covers, already open. A period carries at most one report, and the ' +
+      'period is what determines the pinned versions (FR-66, DR-4). Required unless a year to open is given, and ' +
+      'refused beside one.',
   })
+  @ValidateIf((dto: CreateReportRequestDto) => dto.periodToOpen === undefined || dto.reportingPeriodId !== undefined)
   @IsUUID()
-  reportingPeriodId!: string;
+  reportingPeriodId?: string;
 
-  /**
-   * **The only field of substance on this request, and the pins are absent beside it.** DR-4 makes
-   * the template and taxonomy version the period's to determine; a request field naming one would
-   * let a caller pin a filing to a version of their choosing.
-   */
+  @ApiPropertyOptional({
+    type: OpenReportingPeriodRequestDto,
+    description:
+      'The year to open for this report, where the entity holds none for it yet (FR-21) — opened by the same rules ' +
+      'as POST /periods and stored with the report or not at all. An Organization Administrator’s alone; refused ' +
+      'beside a period.',
+  })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsObject()
+  @ValidateNested()
+  @Type(() => OpenReportingPeriodRequestDto)
+  @AloneOf('reportingPeriodId')
+  periodToOpen?: OpenReportingPeriodRequestDto;
+
   /*
    * **No `default:` in the schema.** openapi-typescript treats a property carrying a default as
    * always present and emits it as REQUIRED, so the generated client would oblige every caller to
@@ -65,6 +87,12 @@ export class CreateReportRequestDto {
   @IsIn(SCOPES)
   scope?: ReportScope;
 }
+
+/** The year the report is for, as the use case takes it. The DTO admits exactly one, so where no year came the period did. */
+export const reportPeriodOf = (body: CreateReportRequestDto): ReportPeriod =>
+  body.periodToOpen === undefined
+    ? { reportingPeriodId: body.reportingPeriodId ?? '' }
+    : { toOpen: newPeriodOf(body.periodToOpen) };
 
 /**
  * The editable half of a report.

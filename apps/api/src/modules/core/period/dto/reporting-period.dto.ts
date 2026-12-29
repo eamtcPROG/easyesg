@@ -10,11 +10,13 @@ import {
   Matches,
   Max,
   Min,
+  ValidateBy,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { Trim } from '@api/app/decorators/trim.decorator';
-import type { EpochMillis, LegalDate } from '@api/contracts/types/time';
+import type { TaxonomyPin } from '@api/contracts/taxonomy-registry.port';
+import { isCalendarDay, type EpochMillis, type LegalDate } from '@api/contracts/types/time';
 import { ENTITY_STATUS, type EntityStatus } from '@api/modules/core/entity/models/reporting-entity.model';
 import {
   REPORT_STATUS,
@@ -23,6 +25,7 @@ import {
 } from '@api/modules/core/disclosure/models/report.model';
 import { ReportValidationSummaryDto } from '@api/modules/core/disclosure/dto/report-validation-summary.dto';
 import type {
+  NewReportingPeriod,
   PeriodReopening,
   PeriodReport,
   ReportingPeriod,
@@ -34,6 +37,10 @@ import type { ListedPeriod } from '../services/period.service';
  * of them — CLAUDE.md's rule, and the reason this sentence repeats rather than being omitted.
  */
 const EPOCH_MILLIS = 'Unix epoch milliseconds, UTC.';
+
+/** The start every example on this surface shows. */
+const EXAMPLE_START = '2026-01-01';
+const EXAMPLE_TAXONOMY_VERSION = '2026-05-01';
 
 /** ISO 8601 calendar date. Shape only — that it names a real day is a domain rule. */
 const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/u;
@@ -48,7 +55,7 @@ const IANA_ZONE = /^[A-Za-z0-9+_-]+(\/[A-Za-z0-9+_.-]+)*$/u;
  * whole requirement is that a legal date never travels without its zone.
  */
 export class LegalDateDto implements LegalDate {
-  @ApiProperty({ example: '2026-01-01', description: 'ISO 8601 calendar date. No time, no offset.' })
+  @ApiProperty({ example: EXAMPLE_START, description: 'ISO 8601 calendar date. No time, no offset.' })
   @Trim()
   @IsString()
   @Matches(CALENDAR_DATE)
@@ -104,6 +111,46 @@ export class OpenReportingPeriodRequestDto {
   @ValidateNested()
   @Type(() => LegalDateDto)
   dueDate?: LegalDateDto | null;
+}
+
+/** The year as the opening takes it — one reading for the two routes that open one, `POST /periods` and `POST /reports`. */
+export const newPeriodOf = (body: OpenReportingPeriodRequestDto): NewReportingPeriod => ({
+  reportingEntityId: body.reportingEntityId,
+  fiscalYear: body.fiscalYear,
+  periodStart: body.periodStart,
+  periodEnd: body.periodEnd,
+  dueDate: body.dueDate ?? null,
+});
+
+/** `GET /periods/versions`' question (task 312.1): the day a period would start on, before anything is opened. */
+export class PeriodVersionsQueryDto {
+  @ApiProperty({ example: EXAMPLE_START, description: 'The first day of the period, an ISO 8601 calendar date.' })
+  @IsString()
+  @ValidateBy({
+    name: 'isCalendarDay',
+    validator: {
+      validate: (value: unknown) => typeof value === 'string' && isCalendarDay(value),
+      defaultMessage: () => 'startsOn must be a calendar date',
+    },
+  })
+  startsOn!: string;
+}
+
+/**
+ * The versions a period opened from that day would pin (task 312.1; FR-66) — the two a report carries, and a reading
+ * rather than a promise: the opening resolves its own.
+ */
+export class PeriodVersionsResponseDto {
+  @ApiProperty({ example: '1.3.0', description: 'The EFRAG Digital Template’s release a report would be pinned to.' })
+  readonly templateVersion: string;
+
+  @ApiProperty({ example: EXAMPLE_TAXONOMY_VERSION, description: 'The VSME taxonomy version a report would be pinned to.' })
+  readonly taxonomyVersion: string;
+
+  constructor(pin: TaxonomyPin) {
+    this.templateVersion = pin.templateVersion;
+    this.taxonomyVersion = pin.taxonomyVersion;
+  }
 }
 
 /**
@@ -212,13 +259,13 @@ export class ReportingPeriodResponseDto {
   readonly dueDate: LegalDate | null;
 
   @ApiProperty({
-    example: '2026-05-01',
+    example: EXAMPLE_TAXONOMY_VERSION,
     description: 'The EFRAG Digital Template release this period is pinned to (DR-4, FR-66).',
   })
   readonly templateVersion: string;
 
   @ApiProperty({
-    example: '2026-05-01',
+    example: EXAMPLE_TAXONOMY_VERSION,
     description: 'The VSME taxonomy release this period is pinned to (DR-4, FR-66).',
   })
   readonly taxonomyVersion: string;

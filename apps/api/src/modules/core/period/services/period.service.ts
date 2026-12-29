@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { TAXONOMY_REGISTRY, type TaxonomyPin, type TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import { requestContext } from '@api/infrastructure/persistence/request-context';
 import { ReadWizardStep } from '@api/modules/core/disclosure/use-cases/read-wizard-step.use-case';
 import type { PeriodReopening, ReportingPeriod } from '../models/reporting-period.model';
@@ -6,7 +7,7 @@ import {
   REPORTING_PERIOD_STORE,
   type ReportingPeriodStore,
 } from '../interfaces/reporting-period-store.interface';
-import { PeriodNotFoundError } from '../errors/period.errors';
+import { PeriodNotFoundError, TaxonomyVersionUnavailableError } from '../errors/period.errors';
 // A value import, not `import type` — Nest reads `design:paramtypes` from the value graph, and an
 // erased type-only import leaves `Function` in the metadata (see `EntityService`'s note).
 import {
@@ -37,6 +38,7 @@ export class PeriodService {
     private readonly lockPeriod: LockReportingPeriod,
     @Inject(REPORTING_PERIOD_STORE) private readonly store: ReportingPeriodStore,
     private readonly wizard: ReadWizardStep,
+    @Inject(TAXONOMY_REGISTRY) private readonly registry: TaxonomyRegistry,
   ) {}
 
   /**
@@ -68,6 +70,16 @@ export class PeriodService {
     const period = await this.store.findPeriod({ periodId });
     if (!period) throw new PeriodNotFoundError();
     return period;
+  }
+
+  /**
+   * What a period starting on that day would pin (task 312.1), so S-39 shows the versions before they are fixed.
+   * `pinFor()` for the start date, as the opening asks it, and the opening's own refusal where nothing answers.
+   */
+  versions(input: { readonly startsOn: string }): TaxonomyPin {
+    const pin = this.registry.pinFor({ on: input.startsOn });
+    if (!pin) throw new TaxonomyVersionUnavailableError();
+    return pin;
   }
 
   open(command: OpenPeriodCommand): Promise<ReportingPeriod> {

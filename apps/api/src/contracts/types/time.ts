@@ -70,21 +70,22 @@ export const isIanaTimeZone = (value: string): boolean => {
 };
 
 /**
- * Whether a value is a well-formed `LegalDate`: an ISO calendar date that **is the day it spells**,
- * paired with a real zone.
+ * Whether a string is an ISO calendar date that **is the day it spells** — `LegalDate`'s `date` half, asked alone
+ * where the zone is not in question (task 312's versions read).
  *
  * The round-trip is what makes it more than a regex. `2026-02-30` matches the shape and `Date`
  * accepts it, rolling forward to 2 March — so a period boundary the user never typed would be
  * stored, and a fiscal year would be settled by a silent correction. Comparing the parsed date's
  * own ISO rendering back to the input is what refuses it.
  */
-export const isLegalDate = (value: LegalDate): boolean => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value.date)) return false;
-  const parsed = new Date(`${value.date}T00:00:00Z`);
-  if (Number.isNaN(parsed.getTime())) return false;
-  if (parsed.toISOString().slice(0, 10) !== value.date) return false;
-  return isIanaTimeZone(value.timezone);
+export const isCalendarDay = (value: string): boolean => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 };
+
+/** Whether a value is a well-formed `LegalDate`: a real calendar day paired with a real zone. */
+export const isLegalDate = (value: LegalDate): boolean => isCalendarDay(value.date) && isIanaTimeZone(value.timezone);
 
 /**
  * Whether an unvalidated value — an outbox payload's — is a well-formed `LegalDate` (`isLegalDate`'s test, from no

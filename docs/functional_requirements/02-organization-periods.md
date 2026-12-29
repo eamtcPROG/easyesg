@@ -404,7 +404,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 
 ### FR-21 — Open a reporting period
 
-**Status.** Built — delivered 31.1, 32.1.1, 32.1.2, 33.1, 33.3, 186 (one period per fiscal year)
+**Status.** Built — delivered 31.1, 32.1.1, 32.1.2, 33.1, 33.3, 186 (one period per fiscal year), 312 (a year opened with its report, on S-39)
 
 **Obligation.** The system shall allow a reporting period to be opened for an entity with fiscal year and start and end dates, pinning the current template and taxonomy version and linking the immediately preceding period, and shall record an optional due date by which the report must be complete, distinct from the period end.
 
@@ -412,7 +412,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 |---|---|
 | **Actors** | Organization Administrator opens and edits. Every member reads. |
 | **Traces** | UC-56 · NFR-3, NFR-34 · DR-4 · D-3 · BR-PER-3 · FR-18, FR-22, FR-23, FR-45, FR-65, FR-66, FR-165 · entity *Reporting period* |
-| **Surfaces** | S-14 (Index + Record) · `GET /periods` · `POST /periods` · `GET`, `PATCH /periods/{id}` |
+| **Surfaces** | S-14 (Index + Record) · S-39 · `GET /periods` · `POST /periods` · `GET`, `PATCH /periods/{id}` · since task 312, `POST /reports` and `GET /periods/versions` |
 
 **Preconditions.** The entity exists and is active (UC-56; FR-20). A taxonomy version is registered (UC-56; UC-75).
 
@@ -427,6 +427,8 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 6. **The due date is optional and separate from the period end.** It is a legal date, editable and clearable (null clears) while the period is unlocked. Deadline notices count down to it (FR-165) and the overview marks it passed (FR-23). **No relation is enforced** between the due date, the period's end and the fiscal year, beyond what the opening checks: every date a real calendar day in a known timezone, the end not before the start, and no overlap. A due date before the period end, a fiscal year unrelated to the dates and a period of any length are accepted, because a prior-period catch-up filing can legitimately break each (§12.5.6 task-182 identity and organization row, 182/15).
 7. **A report is a separate, explicit creation**; a period may exist with none (§12.5.6 task-31.3 row; FR-25).
 8. S-14: the fiscal year is chosen from the last five years and the next, nothing preselected, and choosing one fills the dates with its calendar year, which stay editable; a save names the field that is wrong rather than being disabled (design_spec S-14, amended 30 Sep 2026).
+9. **A year may be opened by the report that needs it** (task 312). `POST /reports` takes either a period that is open or the year to open — entity, fiscal year, start, end and optionally a due date — and never both. Given a year, the period is opened by every rule above and the report created in the same transaction, so a refusal of either leaves neither. Opening stays the Organization Administrator's: an editor naming a year to open is refused, and creates against a period already open as before.
+10. **The versions a start date would pin can be read before anything is opened** (task 312), by `GET /periods/versions`, answered by the same `pinFor()` and by nothing else, so S-39 shows them before they are fixed (FR-66). It is a reading, not a promise: the opening resolves its own.
 
 **Refusals.**
 - End before start, a boundary that is not a real calendar day, or an unknown timezone → 400 `validation-failed` (`core.period.dates_invalid`)
@@ -436,7 +438,8 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 - A fiscal year the entity already holds → 409 `period-fiscal-year-taken`
 - No taxonomy version registered → 409 `taxonomy-version-unavailable`
 - Editing a locked period → 409 `period-locked` (FR-22)
-- Not an Organization Administrator → 403 `insufficient-role`
+- Not an Organization Administrator → 403 `insufficient-role`, on `POST /reports` naming a year to open as well
+- `POST /reports` naming both a period and a year to open, or neither → 400 `validation-failed`
 
 **Configuration-held values.** The adoption schedule, `config/seed/reporting-taxonomy.vsme.json`: `2026-02-01` valid to 1 Jan 2026, `2026-05-01` valid from it. Adoption is this platform's decision, not the newest registered version (`config/seed/README.md`).
 
@@ -457,6 +460,10 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 - **AC-12** Given an editor or a view-only member, then they read periods and any write is refused with 403. *(source: controller roles)*
 - **AC-13** Given an entity that holds a period for fiscal year 2026, when a second period is opened with fiscal year 2026, or an existing period is edited to it, then the answer is 409 `period-fiscal-year-taken` and nothing changes. *(source: §12.5.6 task-182 identity and organization row, 182/10; `design_spec.md` S-14; §12.5.6 task-186 row)*
 - **AC-14** Given a due date before the period's end, or a fiscal year that is not the year of either date, then the period is accepted. *(source: §12.5.6 task-182 identity and organization row, 182/15)*
+- **AC-15** Given an entity with no period, when an Organization Administrator creates a report naming the year 2026, then the period exists with its versions and prior link, the report exists against it, and both were stored together. *(source: §12.5.6 task-312 row)*
+- **AC-16** Given a report creation naming a year whose dates overlap another period, or whose report cannot be created, then neither the period nor the report exists. *(source: §12.5.6 task-312 row)*
+- **AC-17** Given an editor, when they create a report naming a year to open, then the answer is 403 `insufficient-role` and nothing is stored; given a period already open, then the report is created. *(source: §12.5.6 task-312 row)*
+- **AC-18** Given a start date, when the versions it would pin are read and a period is then opened from it, then the two agree. *(source: §12.5.6 task-312 row; FR-66)*
 
 **History.**
 - 29 Aug 2026 · project owner · the snapshot is referenced by the period; the prior link is maintained, not set once; periods may not overlap and fiscal year is not unique · §12.5.6 task-31.1 rows
@@ -465,6 +472,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 - 30 Sep 2026 · project owner · S-14 takes S-13's conventions: year chosen from a list, a save names the wrong field, a way back that returns to its origin · `design_spec.md` S-14 amendments
 - 5 Oct 2026 · project owner · a fiscal year is unique per entity, reversing task 31.1's decision; no relation between due date, fiscal year and dates is enforced · §12.5.6 task-182 identity and organization row (182/10, 182/15)
 - 9 Oct 2026 · project owner · a repeated year already stored refuses the migration and changes nothing; the year is judged before the dates · §12.5.6 task-186 row
+- 29 Dec 2026 · project owner · a year may be opened together with its report, on S-39; who may open one is unchanged · §12.5.6 task-312 row
 
 ### FR-22 — Lock and reopen a period
 

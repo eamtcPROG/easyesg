@@ -1,62 +1,54 @@
 import { ENTITY_STATUS, type ReportingEntity } from '@easyesg/contracts';
-import { ROUTES, withQuery } from '@/lib/routes';
 
 /**
- * The two choices the creation screen carries in its address (UX-4): the entity and, once one is
- * chosen, the period. Pure, so the parse is a unit spec. `?entity=` and `?period=` reach the screen
- * through the address bar — a repeated key takes its first value and an absent one is `undefined` —
- * and the section re-finds the period in what the API answered rather than trusting the id.
+ * The two choices S-39 keeps in its address (UX-4): the company and the year (task 312), read from it when the screen
+ * opens and written back as each is made. Pure, so the parse and its inverse are one unit spec.
+ *
+ * **An address is a request, not an answer**: `honoured-choice.ts` decides what of it the screen can keep.
  */
-
 export interface CreationChoice {
   readonly entityId?: string;
-  readonly periodId?: string;
+  readonly year?: number;
 }
 
-const single = (
-  params: Record<string, string | string[] | undefined>,
-  key: string,
-): string | undefined => {
-  const value = params[key];
-  return Array.isArray(value) ? value[0] : value;
+const ENTITY_PARAM = 'entity';
+const YEAR_PARAM = 'year';
+
+/** Four digits and nothing else: `2026.5`, `26` and an empty value name no fiscal year. */
+const YEAR = /^\d{4}$/u;
+
+/** A route's address as Next hands it to the server. */
+type Address = Record<string, string | string[] | undefined>;
+
+const firstOf = (value: string | string[] | undefined): string | undefined =>
+  Array.isArray(value) ? value[0] : value;
+
+/** The choices an address names — a repeated key's first value, and `undefined` for one it does not name. */
+export const creationChoice = (address: Address): CreationChoice => {
+  const year = firstOf(address[YEAR_PARAM]) ?? '';
+  return { entityId: firstOf(address[ENTITY_PARAM]), year: YEAR.test(year) ? Number(year) : undefined };
 };
 
-export const creationChoice = (
-  query: Record<string, string | string[] | undefined>,
-): CreationChoice => ({ entityId: single(query, 'entity'), periodId: single(query, 'period') });
-
-/** The address that carries a choice — `creationChoice`'s inverse, so what a press writes is what a reload reads. */
-export const creationAddress = ({ entityId, periodId }: CreationChoice): string => {
+/** The query that carries a choice — `creationChoice`'s inverse, so what a press writes is what a reload reads. */
+export const creationQuery = ({ entityId, year }: CreationChoice): string => {
   const query = new URLSearchParams();
-  if (entityId !== undefined) query.set('entity', entityId);
-  if (periodId !== undefined) query.set('period', periodId);
-  return withQuery(ROUTES.REPORT_NEW, query.toString());
+  if (entityId !== undefined) query.set(ENTITY_PARAM, entityId);
+  if (year !== undefined) query.set(YEAR_PARAM, String(year));
+  return query.toString();
 };
 
-/** An entity the screen offers to start a report for — the two fields its list draws. */
+/** A company the screen offers to start a report for — the two fields its list draws. */
 export interface OfferedEntity {
   readonly id: string;
   readonly name: string;
 }
 
 /**
- * The entities S-39 offers, and the entity choice as it can honour it (FR-20; 182/14; §12.5.6's task-187 row).
- *
- * **Active entities only, in the api's order** (`GET /entities` collates them by name, OQ-61): an archived entity takes
- * no new report, which the api refuses with `entity-archived`, so the list does not offer it — S-13 is where it is
- * still listed. **An `?entity=` naming one it
- * does not offer reads as no choice made**: S-05's row of an archived entity's period no longer links here, but a
- * bookmark or a stale tab still can, and drawing that entity's periods with nothing chosen above them would offer a
- * write the api then refuses.
+ * The companies S-39 offers (FR-20; 182/14; §12.5.6's task-187 row): **active ones only, in the api's order**. An
+ * archived one takes no new report, which the api refuses with `entity-archived`, so the list does not offer it — S-13 is
+ * where it is still listed. `GET /entities` collates by name (OQ-61), and a second sort here would re-collate it.
  */
-export const creationEntities = (input: {
-  readonly entities: readonly ReportingEntity[];
-  readonly entityId?: string;
-}): { readonly entities: readonly OfferedEntity[]; readonly entityId?: string } => {
-  const entities = input.entities
+export const offeredEntities = (entities: readonly ReportingEntity[]): readonly OfferedEntity[] =>
+  entities
     .filter((entity) => entity.status === ENTITY_STATUS.ACTIVE)
-    // In the api's order, which `GET /entities` collates by name (OQ-61) — a second sort here would re-collate it.
     .map((entity) => ({ id: entity.id, name: entity.name }));
-  const offered = entities.some((entity) => entity.id === input.entityId);
-  return { entities, entityId: offered ? input.entityId : undefined };
-};
