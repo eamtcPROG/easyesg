@@ -65,7 +65,7 @@ import { OptionResolver } from './option-resolver';
  */
 export type WizardVocabulary = Pick<
   OrganizationVocabulary,
-  'registeredLegalForms' | 'naceClassifierFor' | 'naceSuccessorsOf' | 'legalFormMemberFor'
+  'naceClassifierFor' | 'naceSuccessorsOf' | 'legalFormMemberFor'
 >;
 
 export interface ReadModulesQuery {
@@ -128,9 +128,8 @@ export class ReadWizardStep {
     private readonly taxonomy: TaxonomyRegistry,
     private readonly labels: DisclosureLabelResolver,
     /**
-     * For the two enumeration domains the package does not word (task 91.1): NACE names in Romanian
-     * and Russian come from the platform's own CAEM classifier, keyed by the pointed code, and the
-     * country domain — ISO 3166, not shipped — offers the countries the platform registers.
+     * For NACE, an enumeration domain the package words in English alone (task 91.1): its names in Romanian
+     * and Russian come from the platform's own CAEM classifier, keyed by the pointed code.
      */
     private readonly vocabulary: WizardVocabulary,
     /**

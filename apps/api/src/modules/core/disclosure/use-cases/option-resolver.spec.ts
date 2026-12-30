@@ -13,7 +13,7 @@ import { OptionResolver, type OptionVocabulary } from './option-resolver';
 
 /**
  * Task 133.2: the answers a choice field offers, from each of the three sources — over a registry that answers
- * enumerations and records each time it is asked, and a vocabulary that answers the two reads the options make.
+ * enumerations and records each time it is asked, and a vocabulary that answers the one read the options make.
  */
 const LEGAL_FORMS = anEnumeration({
   key: 'vsme:ListOfUndertakingsLegalFormsMember',
@@ -57,7 +57,6 @@ const CLASSIFIERS: Readonly<Record<string, readonly NaceCode[]>> = {
 };
 
 const vocabulary: OptionVocabulary = {
-  registeredLegalForms: () => [{ countryCode: 'md', legalForms: ['srl', 'sa'] }],
   // Each revision's own names, so a member named from the wrong one is visible (task 297).
   naceClassifierFor: ({ countryCode, revision }) =>
     countryCode === 'md' ? (CLASSIFIERS[revision] ?? null) : null,
@@ -79,7 +78,7 @@ const resolver = (
     locale: over.locale ?? 'ro',
     offered: over.offered ?? new Map(),
     countryName: (code) => COUNTRY_NAMES[code] ?? null,
-    admits: ({ domain, member }) => domain === COUNTRIES.key && (over.admitted ?? ['country:MD', 'country:RO']).includes(member),
+    admits: ({ domain, member }) => domain === COUNTRIES.key && (over.admitted ?? ['country:MD', 'country:RO', 'country:BG']).includes(member),
   });
 
 /** The shared catalogue's Romanian names, as `CountryNames` answers them — Moldova and nothing else. */
@@ -155,34 +154,35 @@ describe('OptionResolver', () => {
     }
   });
 
-  it('offers the countries the platform registers, by code, named by the shared catalogue (task 260)', () => {
+  it('offers the countries a site may be in, by code, named by the shared catalogue (tasks 260, 316)', () => {
     const country = anElement({ key: 'Country', kind: DISCLOSURE_KIND.ENUMERATION, domain: COUNTRIES.key });
 
     expect(resolver().optionsFor(country)).toEqual([
       { value: 'country:MD', label: 'Republica Moldova', code: 'MD', hazardous: null },
+      { value: 'country:RO', label: null, code: 'RO', hazardous: null },
     ]);
   });
 });
 
 /**
  * Task 260 (§12.5.6's task-260 row (1)): what an answer holds and the field does not offer is served beside the options,
- * so a reader can name it — a site's country the step pre-filled from the entity, outside the registered ones.
+ * so a reader can name it — a site's country the step pre-filled from the entity, outside the offered ones.
  */
 describe('OptionResolver.heldFor', () => {
   const country = anElement({ key: 'CountryOfSite', kind: DISCLOSURE_KIND.ENUMERATION, domain: COUNTRIES.key });
 
   it('holds a country the write admits and the picker does not offer, by its code where the catalogue lacks a name', () => {
-    expect(resolver().heldFor({ element: country, answer: 'country:RO' })).toEqual([
-      { value: 'country:RO', label: null, code: 'RO', hazardous: null },
+    expect(resolver().heldFor({ element: country, answer: 'country:BG' })).toEqual([
+      { value: 'country:BG', label: null, code: 'BG', hazardous: null },
     ]);
     // What the picker offers is not held again, and the options are unchanged by what is held.
     expect(resolver().heldFor({ element: country, answer: 'country:MD' })).toEqual([]);
-    expect(resolver().optionsFor(country)?.map((option) => option.value)).toEqual(['country:MD']);
+    expect(resolver().optionsFor(country)?.map((option) => option.value)).toEqual(['country:MD', 'country:RO']);
   });
 
   it('holds nothing a domain does not admit — an answer stored before task 258 — and nothing for an empty answer', () => {
     expect(resolver().heldFor({ element: country, answer: 'country:ADRefused' })).toEqual([]);
-    expect(resolver({ admitted: [] }).heldFor({ element: country, answer: 'country:RO' })).toEqual([]);
+    expect(resolver({ admitted: [] }).heldFor({ element: country, answer: 'country:BG' })).toEqual([]);
     expect(resolver().heldFor({ element: country, answer: null })).toEqual([]);
   });
 

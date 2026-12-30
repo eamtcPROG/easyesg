@@ -208,7 +208,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 
 ### FR-17 — Reporting entities
 
-**Status.** Built — delivered 29.3, 30.4.1, 30.4.2, 30.4.3, 175, 176, 177, 180.1, 297, 314 (missing details given with a report, on S-39)
+**Status.** Built — delivered 29.3, 30.4.1, 30.4.2, 30.4.3, 175, 176, 177, 180.1, 297, 314 (missing details given with a report, on S-39), 316 (addresses found and sites placed on S-13)
 
 **Obligation.** The system shall allow reporting entities to be created and edited with legal form, NACE code(s), site locations, **registered address** and the **contact printed on the report's cover**, permitting more than one entity per organization.
 
@@ -232,6 +232,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 9. Entities are read by every member. The administrator writes (`archived_tasks.md` task 29.3; `actors.md` §5).
 10. **An entity's codes of an earlier revision are replaced by the administrator, never by the platform.** The entity answers how many wait, `activitiesToReview`, zero for an archived one; the record offers what each became, and nothing stored changes before a save (§12.5.6 task-297 row (4)).
 11. **What a report needs and the record lacks may be given with the report** (task 314). `POST /reports` takes the entity's IDNO, legal form and activities, saves them by every rule above in the transaction that creates the report, and before the period's snapshot is taken (FR-18). They fill what is empty and never replace what the record holds. They stay the administrator's to give (§12.5.6 task-314 row).
+12. **An address may be found and a site placed on a map, on the record as in a report** (task 316; FR-24's behaviour 8). Both fill the fields the save already sends, and neither is ever needed. **A site may be in Moldova or in Romania**, the same two B1 offers; an organization is still founded only in a registered country (§12.5.6 task-316 row (2)).
 
 **Refusals.**
 - NACE code not in the revision in force and not already the record's → 400 `nace-code-unknown`
@@ -263,6 +264,8 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 - **AC-14** Given an entity with no IDNO, legal form or activity, when an Organization Administrator creates a report giving all three, then the entity holds them and B1 opens with that legal form and those activities. *(source: §12.5.6 task-314 row (2))*
 - **AC-15** Given such a creation whose details, year or report is refused, then the entity, its periods and its reports are as they were. *(source: §12.5.6 task-314 row (2))*
 - **AC-16** Given an entity that already holds an IDNO, when a report is created giving another, then the entity keeps the one it held and the report is created. *(source: §12.5.6 task-314 row (4))*
+- **AC-17** Given an entity's record, when its administrator chooses a found address for a site and saves, then the site holds that street, town, postal code, country and place; and when they discard instead, then the record is as it was. *(source: §12.5.6 task-316 row (1))*
+- **AC-18** Given a site, then its country is chosen from Moldova and Romania, on the record and in B1 alike. *(source: §12.5.6 task-316 row (2))*
 - **AC-17** Given an editor, when they create a report giving any of the details, then the answer is 403 `insufficient-role` and nothing is stored. *(source: §12.5.6 task-314 row (5))*
 
 **History.**

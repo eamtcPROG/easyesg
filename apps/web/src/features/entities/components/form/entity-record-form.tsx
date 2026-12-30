@@ -19,6 +19,7 @@ import { archiveEntityAction, createEntityAction, updateEntityAction } from '../
 import { ENTITY_STANDING_MEANING } from '../../tools/entities';
 import type { EntityPeriod } from '../../tools/entity-periods';
 import { toFields, toRequest, type EntityFields } from '../../tools/entity-fields';
+import type { EntityForm } from '../../tools/entity-form';
 import type { CountryOption } from '../../tools/countries';
 import {
   ENTITY_EVENT,
@@ -78,7 +79,7 @@ export interface EntityRecordFormProps {
   readonly suggestions: readonly NaceCodeMatch[];
   /** Legal forms for the organization's country, already labelled by the page. */
   readonly legalForms: readonly { readonly value: string; readonly label: string }[];
-  /** The countries a site may be in, named (task 180.1). */
+  /** The countries a site may be in, named, the organization's own first (tasks 180.1, 316). */
   readonly countries: readonly CountryOption[];
   /** Its periods, for the side column's way into S-14 — null when they could not be read, and in create mode, where
    *  there is no entity for them to belong to and the panel is not drawn. */
@@ -108,10 +109,12 @@ export function EntityRecordForm({
   // What the record is called, in its heading and at the end of the way back alike.
   const title = entity ? entity.name : t('createTitle');
 
-  const { control, handleSubmit, reset, formState, setFocus } = useForm<EntityFields>({
+  const { control, handleSubmit, reset, formState, setFocus, setValue, getValues } = useForm<EntityFields>({
     mode: 'onTouched',
     defaultValues: toFields(entity),
   });
+  // For the two sections that fill their own fields, from an address or a map (task 316).
+  const form = useMemo<EntityForm>(() => ({ control, setValue, getValues }), [control, setValue, getValues]);
   // A finding on the entity's IDNO, followed from S-08 or S-11, lands focus in its input (task 210).
   useFieldLanding(setFocus);
 
@@ -257,9 +260,10 @@ export function EntityRecordForm({
             suggestions={suggestions}
             onCodesChangeAction={(codes) => dispatch({ kind: ENTITY_EVENT.CODES_CHANGED, codes })}
           />
-          <AddressSection control={control} archived={archived} />
+          {/* Drawn anew by a discard, whose fields come back and whose search is the section's own to forget. */}
+          <AddressSection key={state.discards} form={form} archived={archived} />
           <BoundarySection control={control} archived={archived} />
-          <SitesSection control={control} archived={archived} countries={countries} />
+          <SitesSection form={form} archived={archived} countries={countries} />
           <ReportContactSection control={control} archived={archived} />
         </RecordCard>
 

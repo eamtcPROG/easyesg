@@ -88,6 +88,11 @@ export interface EntityRecordState {
    * this is set, and *leave* goes there. The address rather than a flag, so the answer cannot go somewhere else.
    */
   readonly leaving: string | null;
+  /**
+   * How many times the reader has put the form back (task 316) — what a part keeps beside the form, an address search's
+   * text, is forgotten by.
+   */
+  readonly discards: number;
 }
 
 export const initialEntityRecordState = (activity: readonly NaceCodeMatch[]): EntityRecordState => ({
@@ -96,6 +101,7 @@ export const initialEntityRecordState = (activity: readonly NaceCodeMatch[]): En
   codes: activity,
   confirmingArchive: false,
   leaving: null,
+  discards: 0,
 });
 
 /** Whether the activity list differs from what was stored — the half of "dirty" the form cannot see. */
@@ -135,7 +141,7 @@ export function entityRecordReducer(state: EntityRecordState, event: EntityEvent
 
     // Nothing attempted and nothing to report; the codes go back to what was stored.
     case ENTITY_EVENT.DISCARDED:
-      return { ...state, report: null, codes: state.served };
+      return { ...state, report: null, codes: state.served, discards: state.discards + 1 };
 
     case ENTITY_EVENT.CODES_CHANGED:
       return { ...state, codes: event.codes };

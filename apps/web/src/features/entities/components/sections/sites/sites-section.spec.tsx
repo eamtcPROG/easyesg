@@ -1,51 +1,28 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { describe, expect, it, vi } from 'vitest';
-import { ENTITY_STATUS, type CreateReportingEntityRequest, type ReportingEntity } from '@easyesg/contracts';
+import type { CreateReportingEntityRequest, ReportingEntity } from '@easyesg/contracts';
 import ro from '@/messages/ro.json';
+import { reportingEntity, storedSite } from '@/test/entity-fixture';
 import { toFields, toRequest, type EntityFields } from '../../../tools/entity-fields';
 import { SitesSection } from './sites-section';
+
+/** No map here: `placed-site.spec.tsx` holds what a site's search and map do. */
+vi.mock('@/client/map/use-map-extent', () => ({
+  useMapExtent: () => ({ extent: null, failed: true, reading: false, readAgain: vi.fn() }),
+}));
 
 /**
  * S-13's sites as a reader adds, removes and takes a removal back (project owner, 28 Sep 2026), against the real
  * Romanian catalogue and a real form — the rows are react-hook-form's, and what they send is `toRequest`'s. The
  * boundary's subsidiaries are the same parts over the other collection; these cases hold the parts.
  */
-const stored = (name: string, id: string) => ({
-  id,
-  name,
-  addressLine1: null,
-  locality: null,
-  postalCode: null,
-  countryCode: null,
-  latitude: null,
-  longitude: null,
+const ENTITY = reportingEntity({
+  sites: [storedSite({ id: 's1', name: 'Depozit Strășeni' }), storedSite({ id: 's2', name: 'Sediu' })],
 });
-
-const ENTITY: ReportingEntity = {
-  id: 'e1',
-  name: 'Brutăria Lina SRL',
-  legalForm: null,
-  idno: null,
-  lei: null,
-  registeredAddressLine1: null,
-  registeredAddressLine2: null,
-  registeredLocality: null,
-  registeredPostalCode: null,
-  reportContactName: null,
-  reportContactEmail: null,
-  naceCodes: [],
-  activitiesToReview: 0,
-  status: ENTITY_STATUS.ACTIVE,
-  archivedAt: null,
-  consolidationBasis: null,
-  consolidationMembers: [],
-  sites: [stored('Depozit Strășeni', 's1'), stored('Sediu', 's2')],
-  createdAt: 1_788_000_000_000,
-  updatedAt: 1_788_000_000_000,
-};
 
 function Harness({
   entity,
@@ -56,10 +33,13 @@ function Harness({
   readonly archived?: boolean;
   readonly onSave: (request: CreateReportingEntityRequest) => void;
 }) {
-  const { control, handleSubmit } = useForm<EntityFields>({ mode: 'onTouched', defaultValues: toFields(entity) });
+  const { control, getValues, setValue, handleSubmit } = useForm<EntityFields>({
+    mode: 'onTouched',
+    defaultValues: toFields(entity),
+  });
   return (
     <form onSubmit={(event) => void handleSubmit((fields) => onSave(toRequest(fields, [])))(event)}>
-      <SitesSection control={control} archived={archived} countries={COUNTRIES} />
+      <SitesSection form={{ control, getValues, setValue }} archived={archived} countries={COUNTRIES} />
       <button type="submit">Salvează</button>
     </form>
   );
@@ -68,15 +48,23 @@ function Harness({
 const renderSites = (entity: ReportingEntity | null, archived = false) => {
   const onSave = vi.fn<(request: CreateReportingEntityRequest) => void>();
   render(
-    <NextIntlClientProvider locale="ro" messages={{ organization: ro.organization }}>
-      <Harness entity={entity} archived={archived} onSave={onSave} />
-    </NextIntlClientProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <NextIntlClientProvider
+        locale="ro"
+        messages={{ organization: ro.organization, vocabulary: { countries: { MD: 'Republica Moldova' } } }}
+      >
+        <Harness entity={entity} archived={archived} onSave={onSave} />
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
   );
   return { onSave, user: userEvent.setup() };
 };
 
-/** The one country the platform registers today, as the record section names it. */
-const COUNTRIES = [{ value: 'MD', label: 'Republica Moldova' }];
+/** The countries a site may be in, as the record section names them. */
+const COUNTRIES = [
+  { value: 'MD', label: 'Republica Moldova' },
+  { value: 'RO', label: 'România' },
+];
 
 const sitesSent = (onSave: ReturnType<typeof vi.fn>) =>
   (onSave.mock.calls[0]?.[0] as CreateReportingEntityRequest | undefined)?.sites?.map((site) => site.name);
@@ -184,7 +172,7 @@ describe('S-13 · sites', () => {
     await user.click(screen.getByRole('button', { name: 'Salvează' }));
 
     const sent = onSave.mock.calls[0]?.[0].sites?.at(-1);
-    // The new site starts in the one registered country, so the reader need not choose it.
+    // The new site starts in the organization's own country, so the reader need not choose it.
     expect(sent).toMatchObject({
       name: 'Hala',
       postalCode: 'MD-2012',

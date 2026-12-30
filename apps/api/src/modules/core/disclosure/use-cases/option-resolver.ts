@@ -1,4 +1,5 @@
 import type { DisclosureLabel, Locale } from '@easyesg/i18n';
+import { SITE_COUNTRY_CODES } from '@easyesg/validation';
 import { isChoiceKind, membersOf } from '@easyesg/vsme';
 import {
   ENUMERATION_TAXONOMY,
@@ -16,10 +17,10 @@ import { qualifiedDomainOf } from '../domain/qualified-domain';
 import type { DisclosureOption } from '../models/wizard-step.model';
 
 /**
- * The two operations of the vocabulary port the options read — a `Pick`, so this resolver depends on no operation it
- * never calls (CLAUDE.md, Interface Segregation), and a spec fakes two methods.
+ * The one operation of the vocabulary port the options read — a `Pick`, so this resolver depends on no operation it
+ * never calls (CLAUDE.md, Interface Segregation), and a spec fakes one method.
  */
-export type OptionVocabulary = Pick<OrganizationVocabulary, 'registeredLegalForms' | 'naceClassifierFor'>;
+export type OptionVocabulary = Pick<OrganizationVocabulary, 'naceClassifierFor'>;
 
 /**
  * The answers a choice field offers, per domain (task 91.1).
@@ -31,7 +32,7 @@ export type OptionVocabulary = Pick<OrganizationVocabulary, 'registeredLegalForm
  * read at the revision the members are of** (task 297): Rev. 2 gives 227 of the codes it shares with Rev. 2.1 to another
  * activity or another wording of it, and a member named from it told a reporter they had chosen what they had not.
  * The country domain is ISO 3166, which the package only references: the members are the countries
- * the platform registers a vocabulary for, named from the shared catalogue the browser reads too (task 260), in the
+ * a site may be in (task 316), named from the shared catalogue the browser reads too (task 260), in the
  * request's locale — `null` where it does not word one, so a reader shows the code rather than an English word for a
  * Russian reader.
  *
@@ -120,8 +121,8 @@ export class OptionResolver {
     const qualify = (member: string): string => `${enumeration.taxonomy}:${member}`;
 
     if (enumeration.taxonomy === ENUMERATION_TAXONOMY.COUNTRY) {
-      // ISO 3166: the countries the platform registers, named by the shared catalogue (task 260).
-      return this.input.vocabulary.registeredLegalForms().map(({ countryCode }) => this.country(countryCode.toUpperCase()));
+      // ISO 3166: the countries a site may be in (task 316), named by the shared catalogue (task 260).
+      return SITE_COUNTRY_CODES.map((code) => this.country(code));
     }
 
     if (enumeration.taxonomy === ENUMERATION_TAXONOMY.NACE) {

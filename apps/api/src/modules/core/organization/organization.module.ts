@@ -95,7 +95,7 @@ const httpProviders: Provider[] = [
       ? [{ provide: ORGANIZATION_VOCABULARY, useClass: OrganizationVocabularyService }]
       : httpProviders,
   // The vocabulary port, for the wizard (task 91.1): NACE members named in the platform's own
-  // Romanian and Russian, and the countries the platform registers as ISO 3166's members.
+  // Romanian and Russian.
   exports: [ORGANIZATION_VOCABULARY],
 })
 export class OrganizationModule {}

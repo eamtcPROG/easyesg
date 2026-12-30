@@ -1144,7 +1144,8 @@
           "postalCode": "Codul poștal",
           "lineTooLong": "Rândul depășește 200 de caractere și nu poate fi salvat. Scurtați-l.",
           "localityTooLong": "Localitatea depășește 120 de caractere și nu poate fi salvată. Scurtați-o.",
-          "postalCodeTooLong": "Codul poștal depășește 20 de caractere și nu poate fi salvat. Lăsați doar codul."
+          "postalCodeTooLong": "Codul poștal depășește 20 de caractere și nu poate fi salvat. Lăsați doar codul.",
+          "clearSearch": "Goliți căutarea adresei juridice"
         },
         "boundary": {
           "heading": "Perimetrul de raportare",
@@ -1163,6 +1164,10 @@
           "membersNone": "Nicio filială inclusă în perimetru.",
           "memberRemoved": "„{member}” va fi scoasă din perimetru când salvați modificările."
         },
+        "addressSearch": {
+          "label": "Găsiți adresa",
+          "help": "Alegeți-o din listă și câmpurile de mai jos se completează."
+        },
         "sites": {
           "heading": "Amplasamente",
           "lede": "Locurile în care entitatea își desfășoară activitatea. Ele decid întrebările despre biodiversitate.",
@@ -1176,6 +1181,7 @@
           "countryPlaceholder": "Alegeți țara",
           "coordinates": "Coordonatele",
           "coordinatesHelp": "Latitudinea și longitudinea, așa cum le copiază o hartă — de exemplu 47.0105, 28.8638. De ele depinde dacă amplasamentul se află într-o zonă protejată sau în apropierea ei.",
+          "coordinatesWhy": "De ele depinde dacă amplasamentul se află într-o zonă protejată sau în apropierea ei.",
           "coordinatesInvalid": "Acestea nu sunt coordonate. Scrieți latitudinea și longitudinea separate prin virgulă — de exemplu 47.0105, 28.8638 — sau lăsați câmpul gol.",
           "add": "Adăugați un amplasament",
           "remove": "Ștergeți amplasamentul {site}",
@@ -1247,11 +1253,11 @@
           "command": "Țineți apăsată tasta ⌘ și derulați ca să măriți harta",
           "fingers": "Folosiți două degete pentru a muta harta"
         },
-        "outside": "Harta acoperă doar Republica Moldova. Pentru acest amplasament completați câmpurile de mai jos.",
+        "outside": "Harta acoperă doar Republica Moldova. Pentru acest amplasament completați câmpurile.",
         "unreadable": "Harta poate arăta un singur loc, iar coordonatele de mai jos nu indică unul singur. Răspunsul rămâne cum l-ați scris.",
-        "unreachable": "Harta nu poate fi încărcată acum. Completați câmpurile de mai jos; se salvează ca de obicei.",
+        "unreachable": "Harta nu poate fi încărcată acum. Completați câmpurile; se salvează ca de obicei.",
         "again": "Încercați din nou",
-        "undrawable": "Browserul dumneavoastră nu poate afișa harta. Completați câmpurile de mai jos; se salvează ca de obicei.",
+        "undrawable": "Browserul dumneavoastră nu poate afișa harta. Completați câmpurile; se salvează ca de obicei.",
         "credit": "Hartă: © OpenStreetMap"
       },
       "search": {
@@ -1259,7 +1265,11 @@
         "searching": "Se caută adresa",
         "none": "Nicio adresă găsită. Verificați cum este scrisă strada sau adăugați localitatea.",
         "unavailable": "Adresele nu pot fi căutate acum.",
-        "credit": "Adrese: © contribuitorii OpenStreetMap"
+        "credit": "Adrese: © contribuitorii OpenStreetMap",
+        "placeholder": "Strada, numărul, localitatea",
+        "clear": "Goliți căutarea pentru amplasamentul {position}",
+        "pinYourself": "Nu este în listă? Puneți chiar dumneavoastră marcajul pe hartă.",
+        "byHand": "Adresele nu pot fi căutate acum. Completați câmpurile de mai jos; se salvează ca de obicei."
       }
     },
     "periods": {
@@ -2674,12 +2684,8 @@
       "site": {
         "search": {
           "label": "Găsiți adresa amplasamentului",
-          "placeholder": "Strada, numărul, localitatea",
           "guide": "Scrieți strada, numărul și localitatea, apoi alegeți adresa din listă. Marcajul de pe hartă și câmpurile de mai jos se completează după ea.",
-          "guideWithoutMap": "Scrieți strada, numărul și localitatea, apoi alegeți adresa din listă. Câmpurile de mai jos se completează după ea.",
-          "clear": "Goliți căutarea pentru amplasamentul {position}",
-          "pinYourself": "Nu este în listă? Puneți chiar dumneavoastră marcajul pe hartă.",
-          "byHand": "Adresele nu pot fi căutate acum. Completați câmpurile de mai jos; se salvează ca de obicei."
+          "guideWithoutMap": "Scrieți strada, numărul și localitatea, apoi alegeți adresa din listă. Câmpurile de mai jos se completează după ea."
         },
         "coordinatesFromPin": "Se completează din marcaj. Le puteți și scrie.",
         "sameAsLastYear": "La fel ca anul trecut",

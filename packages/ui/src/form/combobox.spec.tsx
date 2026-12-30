@@ -114,6 +114,23 @@ describe('Combobox', () => {
     expect(input).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('keeps Enter while its list is open, an answer in it or not, and gives it to the form once closed (task 316)', async () => {
+    const submitted = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(
+      <form onSubmit={submitted}>
+        <Harness options={[]} loading />
+        <button type="submit">Save</button>
+      </form>,
+    );
+    // Typed and entered at once, before anything has been found.
+    await userEvent.type(screen.getByRole('combobox'), 'brut{Enter}');
+    expect(submitted).not.toHaveBeenCalled();
+    expect(screen.getByRole('combobox')).toHaveAttribute('aria-expanded', 'true');
+
+    await userEvent.keyboard('{Escape}{Enter}');
+    expect(submitted).toHaveBeenCalledTimes(1);
+  });
+
   it('marks the chosen option for assistive technology, not by colour alone (UX-102)', async () => {
     const user = userEvent.setup();
     render(<Harness />);

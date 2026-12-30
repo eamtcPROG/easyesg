@@ -4,6 +4,7 @@ import {
   VALUE_COLUMN,
   type DisclosureField,
 } from '@easyesg/contracts';
+import { isCountryMember } from './country-member';
 import { BOOLEAN_CHOICE } from './values';
 
 /**
@@ -14,8 +15,9 @@ import { BOOLEAN_CHOICE } from './values';
  * **Option cards for every yes/no and a single choice of two to four answers; a select for the rest.** Four is the
  * owner's line, and it is a count read off the wire rather than a list of elements: B1's four two-answer choices and
  * the Basic Module's yes/no questions become cards, legal form's five answers stay a select, and a domain that grows
- * past four moves back by this rule rather than by an edit somewhere. A set-valued answer is neither — several may be
- * chosen, which a radio cannot say — and is `ChoiceSet`'s.
+ * past four moves back by this rule rather than by an edit somewhere. **A country is a select however few are offered**
+ * (task 316): it is one of a list that will grow, looked for by its name, and not a question with two answers. A
+ * set-valued answer is neither — several may be chosen, which a radio cannot say — and is `ChoiceSet`'s.
  */
 export const CHOICE_CONTROL = { CARDS: 'cards', SELECT: 'select' } as const;
 
@@ -43,8 +45,8 @@ export interface ChoiceWords {
  *
  * **What the field holds and does not offer is an answer too, after the offered ones** (task 260; `architecture.md`
  * §12.5.6's task-260 row (1)) — a site's country pre-filled from the entity, outside the countries the picker offers — so
- * the select shows it chosen rather than empty. **The control is still the offered count's**: a one-country select
- * holding Romania stays a select, rather than turning into two cards on the one row that holds it.
+ * the select shows it chosen rather than empty. **The control is still the offered count's**: an answer the field
+ * does not offer never turns a select into cards on the one row that holds it.
  */
 export function choiceOf(input: {
   readonly field: Pick<DisclosureField, 'kind' | 'options' | 'held'>;
@@ -64,7 +66,9 @@ export function choiceOf(input: {
 
   const options = field.options ?? [];
   const control =
-    options.length >= OPTION_CARDS.FEWEST && options.length <= OPTION_CARDS.MOST
+    options.length >= OPTION_CARDS.FEWEST &&
+    options.length <= OPTION_CARDS.MOST &&
+    !options.some(({ value }) => isCountryMember(value))
       ? CHOICE_CONTROL.CARDS
       : CHOICE_CONTROL.SELECT;
   return {

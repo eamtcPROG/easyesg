@@ -1144,7 +1144,8 @@
           "postalCode": "Postal code",
           "lineTooLong": "The line is longer than 200 characters and cannot be saved. Shorten it.",
           "localityTooLong": "The locality is longer than 120 characters and cannot be saved. Shorten it.",
-          "postalCodeTooLong": "The postal code is longer than 20 characters and cannot be saved. Leave only the code."
+          "postalCodeTooLong": "The postal code is longer than 20 characters and cannot be saved. Leave only the code.",
+          "clearSearch": "Clear the search for the registered address"
         },
         "boundary": {
           "heading": "Reporting boundary",
@@ -1163,6 +1164,10 @@
           "membersNone": "No subsidiaries inside the boundary.",
           "memberRemoved": "“{member}” will leave the boundary when you save your changes."
         },
+        "addressSearch": {
+          "label": "Find the address",
+          "help": "Choose it from the list and the fields below fill in."
+        },
         "sites": {
           "heading": "Sites",
           "lede": "The places the entity operates from. They decide the biodiversity questions.",
@@ -1176,6 +1181,7 @@
           "countryPlaceholder": "Choose a country",
           "coordinates": "Coordinates",
           "coordinatesHelp": "Latitude and longitude, as a map copies them — for example 47.0105, 28.8638. They decide whether the site is in or near a protected area.",
+          "coordinatesWhy": "They decide whether the site is in or near a protected area.",
           "coordinatesInvalid": "These are not coordinates. Type the latitude and the longitude separated by a comma — for example 47.0105, 28.8638 — or leave the field empty.",
           "add": "Add a site",
           "remove": "Remove the site {site}",
@@ -1247,11 +1253,11 @@
           "command": "Hold ⌘ and scroll to zoom the map",
           "fingers": "Use two fingers to move the map"
         },
-        "outside": "The map covers the Republic of Moldova only. For this site, fill in the fields below.",
+        "outside": "The map covers the Republic of Moldova only. For this site, fill in the fields.",
         "unreadable": "The map can show one place, and the coordinates below don’t give a single one. Your answer stays as you wrote it.",
-        "unreachable": "The map can’t be loaded right now. Fill in the fields below; they are saved as usual.",
+        "unreachable": "The map can’t be loaded right now. Fill in the fields; they are saved as usual.",
         "again": "Try again",
-        "undrawable": "Your browser can’t show the map. Fill in the fields below; they are saved as usual.",
+        "undrawable": "Your browser can’t show the map. Fill in the fields; they are saved as usual.",
         "credit": "Map: © OpenStreetMap"
       },
       "search": {
@@ -1259,7 +1265,11 @@
         "searching": "Looking for the address",
         "none": "No address found. Check how the street is spelled, or add the town.",
         "unavailable": "Addresses can’t be searched right now.",
-        "credit": "Addresses: © OpenStreetMap contributors"
+        "credit": "Addresses: © OpenStreetMap contributors",
+        "placeholder": "Street, number, town",
+        "clear": "Clear the search for site {position}",
+        "pinYourself": "Not in the list? Put the pin on the map yourself.",
+        "byHand": "Addresses can’t be searched right now. Fill in the fields below; they are saved as usual."
       }
     },
     "periods": {
@@ -2674,12 +2684,8 @@
       "site": {
         "search": {
           "label": "Find the site’s address",
-          "placeholder": "Street, number, town",
           "guide": "Type the street, number and town, then choose the address from the list. The pin and the fields below fill in from it.",
-          "guideWithoutMap": "Type the street, number and town, then choose the address from the list. The fields below fill in from it.",
-          "clear": "Clear the search for site {position}",
-          "pinYourself": "Not in the list? Put the pin on the map yourself.",
-          "byHand": "Addresses can’t be searched right now. Fill in the fields below; they are saved as usual."
+          "guideWithoutMap": "Type the street, number and town, then choose the address from the list. The fields below fill in from it."
         },
         "coordinatesFromPin": "Set by the pin. You can also type it.",
         "sameAsLastYear": "Same as last year",

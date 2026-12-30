@@ -1532,7 +1532,8 @@
       "gt": "Peasant farm (GȚ)"
     },
     "countries": {
-      "MD": "Republic of Moldova"
+      "MD": "Republic of Moldova",
+      "RO": "Romania"
     },
     "consolidationBases": {
       "individual": "Individual — this entity alone",

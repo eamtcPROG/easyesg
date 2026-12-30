@@ -71,11 +71,19 @@ describe('choiceOf', () => {
     const romania = { value: 'country:RO', label: null, code: 'RO', hazardous: null };
     const choice = choiceOf({ field: { kind: DISCLOSURE_KIND.ENUMERATION, options: [moldova], held: [romania] }, words });
 
-    // One country offered is a select, and holding a second does not make it two cards.
+    // One answer offered is a select, and holding a second does not make it two cards.
     expect(choice?.control).toBe(CHOICE_CONTROL.SELECT);
     expect(choice?.answers).toEqual([
       { value: 'country:MD', label: 'Republica Moldova', description: 'MD' },
       { value: 'country:RO', label: 'RO' },
     ]);
+  });
+
+  it('asks a country in a select however few are offered — one of a list that will grow, not a question with two answers (task 316)', () => {
+    const countries = [
+      { value: 'country:MD', label: 'Republica Moldova', code: 'MD', hazardous: null },
+      { value: 'country:RO', label: 'România', code: 'RO', hazardous: null },
+    ];
+    expect(controlOf(DISCLOSURE_KIND.ENUMERATION, countries)).toBe(CHOICE_CONTROL.SELECT);
   });
 });

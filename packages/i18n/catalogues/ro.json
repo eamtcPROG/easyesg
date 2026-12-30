@@ -1532,7 +1532,8 @@
       "gt": "Gospodărie țărănească (GȚ)"
     },
     "countries": {
-      "MD": "Republica Moldova"
+      "MD": "Republica Moldova",
+      "RO": "România"
     },
     "consolidationBases": {
       "individual": "Individuală — doar această entitate",

@@ -1,8 +1,8 @@
 /* A site's map (tasks 292, 315): its frame at one height whether or not the map has arrived, what stands over it, and the
-   one line beneath. The map's own colours are the token cascade's, read by `tools/map-style.ts`. */
+   one line beneath. A screen that stands it beside its fields gives it another, in `--map-block-size`. The map's own colours are the token cascade's, read by `tools/map-style.ts`. */
 .frame {
   position: relative;
-  block-size: 360px;
+  block-size: var(--map-block-size, 360px);
   overflow: hidden;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-2);

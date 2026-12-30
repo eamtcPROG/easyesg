@@ -530,7 +530,7 @@ const thresholdChangeProviders: Provider[] = [
   // `TaxonomyModule` and `LocalizationModule` imported rather than their providers re-registered:
   // both hold a parsed cache, and a second registration is a second cache (PeriodModule's rule).
   // `OrganizationModule` for its vocabulary port (task 91.1): the wizard names NACE members in the
-  // platform's own Romanian and Russian and offers the countries the platform registers.
+  // platform's own Romanian and Russian.
   // `NotificationModule` for `NOTIFICATION_PORT` (task 50.3), which the reminder raises through.
   // `TraceModule` for `FIELD_CHANGE_COUNTS` (task 84), which the step read's field footers state.
   imports: [TaxonomyModule, LocalizationModule, OrganizationModule, NotificationModule, MeteringModule, TraceModule],

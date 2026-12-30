@@ -411,11 +411,13 @@ describe('the wizard surface (S-07; UC-19, UC-35)', () => {
     const intermediation = nace?.options?.find((o) => o.code === '47.91');
     expect(intermediation?.label).toBe('Servicii de intermediere pentru vânzarea cu amănuntul nespecializată');
 
-    // ISO 3166 is referenced and not shipped: the countries the platform registers, named by the shared catalogue in the
+    // ISO 3166 is referenced and not shipped: the countries a site may be in, named by the shared catalogue in the
     // negotiated locale since task 260 — so the PDF, which reads this step, prints the country as S-07 shows it.
     const country = step.fields.find((f) => f.elementKey === 'CountryOfPrimaryOperationsAndLocationOfSignificantAssets');
-    expect(country?.options?.map((o) => o.value)).toEqual(['country:MD']);
-    expect(country?.options?.[0]?.label).toBe('Republica Moldova');
+    expect(country?.options?.map((o) => [o.value, o.label])).toEqual([
+      ['country:MD', 'Republica Moldova'],
+      ['country:RO', 'România'],
+    ]);
     expect(country?.held).toEqual([]);
 
     // A field that is not a choice offers nothing.
@@ -638,16 +640,16 @@ describe('the wizard surface (S-07; UC-19, UC-35)', () => {
   };
 
   it('serves a site’s pre-filled country the picker does not offer beside the options, named by its code (task 260)', async () => {
-    const { entityId, reportId } = await ownReport('Moara de Peste Prut');
+    const { entityId, reportId } = await ownReport('Moara de la Dunăre');
     await http().patch(`/api/v1/entities/${entityId}`).set(admin.authorization).send({
-      sites: [{ name: 'Moara', locality: 'Iași', countryCode: 'RO' }],
+      sites: [{ name: 'Moara', locality: 'Ruse', countryCode: 'BG' }],
     }).expect(200);
 
     const site = rowsOf(await readStep(reportId), 'CountryOfSite')[0];
-    expect(site?.defaultValue?.valueText).toBe('country:RO');
-    // Offered: the registered countries, unchanged. Held: Romania, which the catalogue does not word, so by its code.
-    expect(site?.options?.map((o) => o.value)).toEqual(['country:MD']);
-    expect(site?.held).toEqual([{ value: 'country:RO', label: null, code: 'RO', hazardous: null }]);
+    expect(site?.defaultValue?.valueText).toBe('country:BG');
+    // Offered: the countries a site may be in, unchanged. Held: Bulgaria, which the catalogue does not word, so by its code.
+    expect(site?.options?.map((o) => o.value)).toEqual(['country:MD', 'country:RO']);
+    expect(site?.held).toEqual([{ value: 'country:BG', label: null, code: 'BG', hazardous: null }]);
   });
 
   it('follows the entity into B1 until B1 is opened — the company filled in after the period opened (FR-27 as amended, task 180.2)', async () => {
@@ -1023,7 +1025,7 @@ describe('the wizard surface (S-07; UC-19, UC-35)', () => {
             // Task 213's measured case: a country no list names, on a site row.
             { elementKey: 'CountryOfSite', ordinal: 0, valueText: 'country:ADRefused', state: DISCLOSURE_STATE.OK },
             // A site abroad: ISO 3166 as the package carries it, wider than the countries the picker offers (row (2)).
-            { elementKey: 'CountryOfSite', ordinal: 1, valueText: 'country:RO', state: DISCLOSURE_STATE.OK },
+            { elementKey: 'CountryOfSite', ordinal: 1, valueText: 'country:BG', state: DISCLOSURE_STATE.OK },
             // A set holding one member outside the domain beside one inside it.
             { elementKey: 'NaceSectorClassificationCodes', valueText: 'nace:NACE_C1071 nace:NACE_Z9999', state: DISCLOSURE_STATE.OK },
           ],
@@ -1031,7 +1033,7 @@ describe('the wizard surface (S-07; UC-19, UC-35)', () => {
       );
 
       expect(answer.stored.map((value) => [value.elementKey, value.ordinal, value.valueText])).toEqual([
-        ['CountryOfSite', 1, 'country:RO'],
+        ['CountryOfSite', 1, 'country:BG'],
       ]);
       expect(answer.refused.map((item) => [item.elementKey, item.ordinal, item.type])).toEqual([
         ['CountryOfSite', 0, `${PROBLEM_BASE_URI}/validation-failed`],
@@ -1045,7 +1047,7 @@ describe('the wizard surface (S-07; UC-19, UC-35)', () => {
           [reportId],
         ),
       );
-      expect(held).toEqual([{ element_key: 'CountryOfSite', ordinal: 1, value_text: 'country:RO' }]);
+      expect(held).toEqual([{ element_key: 'CountryOfSite', ordinal: 1, value_text: 'country:BG' }]);
     });
 
     it('refuses a request it stored nothing of as its first refusal, listing every one', async () => {

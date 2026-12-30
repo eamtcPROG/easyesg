@@ -502,15 +502,22 @@ Six things to know before touching it:
   omitted-disclosures field is that field's help since task 94, not a notice the screen keeps;
   `architecture.md` §12.5.6's task-94 row says why it stays platform-authored.
 
-**A site's search and its map** (tasks 292, 315; §12.5.6's task-292 and task-315 rows). `features/location/` holds both, in
+**A site's search and its map** (tasks 292, 315, 316; §12.5.6's task-292, task-315 and task-316 rows). `features/location/` holds both, in
 words of its own (`organization.location.*`), because a site is not the wizard's alone: `components/search/` is the box an
 address is chosen from, `components/map/` the card's map and a phone's picture of it, `components/larger/` the one that
 fills a dialogue, `components/drawn/` the part fetched with the library. B1's card (`wizard/components/fields/site/`) hands
-them what the five fields hold and turns what comes back into writes. Nine things to know before touching them:
+them what the five fields hold and turns what comes back into writes; S-13's site row
+(`entities/components/sections/sites/placed-site.tsx`) does the same over the record's form, and its registered address takes
+the search alone. Eleven things to know before touching them:
 
 - **The five fields are the answer; the search and the map only fill them.** A chosen match and a moved pin go through
   `change`, as a field's own control does (`tools/site-fill.ts`), so nothing is held beside the report, and
   `e2e/web/sites.spec.ts` answers a site with both out of reach.
+- **What an address says of a street, a town and a postal code is one rule** (`tools/address-parts.ts`), read by the
+  report's writes and by the record's two forms (`entities/tools/address-fill.ts`).
+- **On the record nothing is sent until the save**, so a choice is `setValue` with `CHOSEN`: dirty, for the bar and the
+  leaving question, and judged, so a refusal it answers goes. The map follows coordinates typed there once the field is
+  left, since the form holds every keystroke and half a pair is a place abroad.
 - **The card reads the five as they stand now**, unsent or stored (`field/use-held-answer.ts`), because the pin, the
   title and the foot follow them; a field alone reads only itself.
 - **`maplibre-gl` is imported by `map/use-drawn-map.ts` alone**, which is fetched when a reader comes near a map
@@ -1140,7 +1147,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **495 files here are Client Components**, so the three
+  **497 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and

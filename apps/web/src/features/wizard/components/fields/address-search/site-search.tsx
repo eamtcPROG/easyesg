@@ -4,6 +4,7 @@ import type { AddressMatch, NearbyPoint } from '@easyesg/contracts';
 import { useTranslations } from 'next-intl';
 import { AddressBox } from '@/features/location/components/search/address-box';
 import { useAddressSearch } from '@/features/location/components/search/use-address-search';
+import { ADDRESS_SEARCH_MESSAGES } from '@/features/location/components/shared/location-messages';
 import styles from '@/features/location/components/styles/search.module.css';
 import { SEARCH_STANDING } from '@/features/location/tools/address-search-state';
 import { SITE_MESSAGES } from '../shared/step-messages';
@@ -31,6 +32,7 @@ export function SiteSearch({
   readonly onChoose: (match: AddressMatch) => void;
 }) {
   const t = useTranslations(`${SITE_MESSAGES}.search`);
+  const tSearch = useTranslations(ADDRESS_SEARCH_MESSAGES);
   const search = useAddressSearch({ initial: '', near });
 
   return (
@@ -38,15 +40,15 @@ export function SiteSearch({
       <AddressBox
         search={search}
         label={t('label')}
-        placeholder={t('placeholder')}
+        placeholder={tSearch('placeholder')}
         guide={mapped ? t('guide') : t('guideWithoutMap')}
-        clearLabel={t('clear', { position })}
-        note={mapped ? t('pinYourself') : undefined}
+        clearLabel={tSearch('clear', { position })}
+        note={mapped ? tSearch('pinYourself') : undefined}
         onChoose={({ match }) => onChoose(match)}
       />
       {search.state.standing === SEARCH_STANDING.UNREACHABLE ? (
         <p className={styles.unreachable} role="status">
-          {t('byHand')}
+          {tSearch('byHand')}
         </p>
       ) : null}
     </div>

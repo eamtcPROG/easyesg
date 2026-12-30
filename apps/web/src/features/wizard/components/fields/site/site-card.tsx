@@ -10,8 +10,9 @@ import { PLACE, nearestOtherPoint, placeOf } from '@/features/location/tools/map
 import { SITE_MAP } from '@/features/location/tools/site-standing';
 import { heldAnswerIn } from '../../../tools/held-answer';
 import type { PriorValue } from '../../../tools/comparatives';
+import { countryCodeOf } from '../../../tools/country-member';
 import { siteFieldList, type SiteFields } from '../../../tools/site-fields';
-import { countryCodeOf, writesForMatch, writesForPoint } from '../../../tools/site-fill';
+import { writesForMatch, writesForPoint } from '../../../tools/site-fill';
 import { sharedProvenance } from '../../../tools/site-foot';
 import { siteNameOf } from '../../../tools/site-name';
 import { draftOf } from '../../../tools/values';

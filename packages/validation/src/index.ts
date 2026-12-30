@@ -135,4 +135,6 @@ export {
 } from './rules/finding-message.js';
 /** What a finding of each kind quotes, so a message is offered only to a rule that fills it (task 295). */
 export { FINDING_PARAMS, fillsMessage } from './rules/finding-params.js';
+/** The countries a site may be in, one list for the record's field and the report's (task 316). */
+export { SITE_COUNTRY_CODES } from './site-country.js';
 export { VERDICT, VERDICT_SEVERITY, mostSevereVerdict, type Verdict } from './rules/verdict.js';

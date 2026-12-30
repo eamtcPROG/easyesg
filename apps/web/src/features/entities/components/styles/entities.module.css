@@ -232,17 +232,96 @@
   gap: var(--space-5);
 }
 
-.threeFields {
+/* ── A site (task 316): its name and its search, the map, what the address is, the coordinates — in that order down a
+   phone, and beside one another as the card has the room. By the card's width, as `RecordFields` places its two: the
+   nearest container is the card's. ─────────────────────────────────────────────────────────────────────────────── */
+
+.site {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: var(--space-5) var(--space-6);
 }
 
-/* By the card's width, as `RecordFields` places its two — the nearest container is the card's. */
+/* A search stands from the fields it fills as they stand from one another. */
+.registered,
+.siteNamed,
+.siteAddress,
+.sitePair {
+  display: grid;
+  align-items: start;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+.siteMap {
+  min-inline-size: 0;
+
+  --map-block-size: 300px;
+}
+
+/* What a choice does, said where the fields it fills are out of sight. */
+.findHelp {
+  margin: 0;
+  color: var(--text-muted);
+  font: 400 13px/19px var(--font-text);
+}
+
 @container (min-width: 36rem) {
-  .threeFields {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .sitePair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .findHelp {
+    display: none;
+  }
+
+  /* An archived company's, with no map to stand beside. The second row takes what the address leaves over. */
+  .site:not([data-placed]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+  }
+
+  .site:not([data-placed]) > .siteAddress {
+    grid-area: 1 / 2 / span 2;
+  }
+}
+
+/* 52rem of card is a map of 356px, room for its two buttons and its credit. The middle row takes what either column has
+   over the other, so the address follows the search and the coordinates the map whatever each one's height. */
+@container (min-width: 52rem) {
+  .site[data-placed] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .site[data-placed] > .siteMap {
+    grid-area: 1 / 2 / span 2;
+  }
+
+  .site[data-placed] > .siteAddress {
+    grid-area: 2 / 1 / span 2;
+  }
+
+  .site[data-placed] > .siteCoordinates {
+    grid-area: 3 / 2;
+  }
+
+  /* No map to be had, and a sentence in its place: the coordinates follow it, beside the search and the address. */
+  .site[data-placed]:not([data-mapped]) > .siteNamed {
+    grid-area: 1 / 1 / span 2;
+  }
+
+  .site[data-placed]:not([data-mapped]) > .siteMap {
+    grid-area: 1 / 2;
+  }
+
+  .site[data-placed]:not([data-mapped]) > .siteAddress {
+    grid-area: 3 / 1;
+  }
+
+  .site[data-placed]:not([data-mapped]) > .siteCoordinates {
+    grid-area: 2 / 2 / span 2;
   }
 }
 

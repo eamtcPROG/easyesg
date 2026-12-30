@@ -5,9 +5,10 @@ import {
   type DisclosureValueWrite,
   type NearbyPoint,
 } from '@easyesg/contracts';
-import { sameTown, streetLine } from '@/features/location/tools/address-words';
+import { addressParts } from '@/features/location/tools/address-parts';
 import { PLACE, placeOf } from '@/features/location/tools/map-view';
 import { formatCoordinates } from '@/lib/coordinates';
+import { COUNTRY_MEMBER } from './country-member';
 import type { SiteFields } from './site-fields';
 import { storedDraftOf, writeFor } from './values';
 
@@ -18,12 +19,6 @@ import { storedDraftOf, writeFor } from './values';
  * offline, is refused, and is recorded in the change trail exactly as five typed fields would be. And only what differs
  * is written, or choosing the address a site already has would put five changes in its history that changed nothing.
  */
-
-/** How the taxonomy names a country's member: the ISO code behind this. */
-const COUNTRY_MEMBER = 'country:';
-
-/** The ISO code of an answered country, or `''` — what the map and the search know a country by. */
-export const countryCodeOf = (member: string): string => member.replace(COUNTRY_MEMBER, '');
 
 /** The write that makes the field say `value`, or none where it says it. A declared gap is answered by one. */
 function writesTo(field: DisclosureField, value: string): readonly DisclosureValueWrite[] {
@@ -36,26 +31,20 @@ const offers = (field: DisclosureField, value: string): boolean =>
   field.options?.some((option) => option.value === value) ?? false;
 
 /**
- * The five fields from a match.
- *
- * - **A town chosen by itself leaves the address as it was**: the reader named where the place is, not that it has no
- *   street.
- * - **A match with no postal code empties one that belonged to another town**, and leaves it where the town is the same,
- *   since the map simply does not know it.
- * - **A country the standard does not offer is not written**: the field takes a member of its list.
+ * The five fields from a match, by the one rule of what an address says (`location/tools/address-parts.ts`). **A country
+ * the standard does not offer is not written**: the field takes a member of its list.
  */
 export function writesForMatch(input: {
   readonly site: SiteFields;
   readonly match: AddressMatch;
 }): readonly DisclosureValueWrite[] {
   const { site, match } = input;
-  const street = streetLine(match);
-  const movedTown = !sameTown({ held: storedDraftOf(site.city), found: match.settlement });
+  const { street, town, postalCode } = addressParts({ match, heldTown: storedDraftOf(site.city) });
   const country = `${COUNTRY_MEMBER}${match.countryCode}`;
   return [
     ...(street === null ? [] : writesTo(site.address, street)),
-    ...(match.postalCode !== null ? writesTo(site.postalCode, match.postalCode) : emptied(site.postalCode, movedTown)),
-    ...writesTo(site.city, match.settlement),
+    ...writesForPostalCode({ field: site.postalCode, postalCode }),
+    ...writesTo(site.city, town),
     ...(offers(site.country, country) ? writesTo(site.country, country) : []),
     ...writesForPoint({ site, point: match }),
   ];
@@ -78,6 +67,12 @@ export function writesForPoint(input: {
   return stands && coordinates.state !== DISCLOSURE_STATE.NOT_AVAILABLE ? [] : writesTo(coordinates, text);
 }
 
-const emptied = (field: DisclosureField, wrong: boolean): readonly DisclosureValueWrite[] =>
-  wrong && storedDraftOf(field) !== '' ? writesTo(field, '') : [];
+/** Emptied only where it holds something: a code declared not available says that of the new town too, until told otherwise. */
+const writesForPostalCode = (input: {
+  readonly field: DisclosureField;
+  readonly postalCode: string | null;
+}): readonly DisclosureValueWrite[] => {
+  const { field, postalCode } = input;
+  return postalCode === null || (postalCode === '' && storedDraftOf(field) === '') ? [] : writesTo(field, postalCode);
+};
 

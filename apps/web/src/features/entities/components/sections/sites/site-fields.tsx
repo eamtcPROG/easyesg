@@ -1,9 +1,8 @@
 'use client';
 
-import { RecordFieldHelp, RecordFields } from '@easyesg/ui';
 import { FormSelect, FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
-import { useId } from 'react';
+import type { ReactNode } from 'react';
 import type { Control } from 'react-hook-form';
 import { COORDINATES, parseCoordinates } from '@/lib/coordinates';
 import type { CountryOption } from '../../../tools/countries';
@@ -12,10 +11,12 @@ import { ENTITY_RECORD_MESSAGES } from '../../shared/entity-messages';
 import styles from '../../styles/entities.module.css';
 
 /**
- * One site, whole (task 180.1; `design_spec.md` S-13's amendment of 30 Sep 2026): the six facts B1 publishes for it. In
- * three lines, as the review's board groups them — what it is called and where, then its town, code and country, then
- * the coordinates with what they are for beside them, since B5's biodiversity questions are decided from them
- * (BR-APP-3).
+ * One site's fields, whole (tasks 180.1, 316; `design_spec.md` S-13 as amended 30 Dec 2026): what it is called, and the five
+ * facts B1 publishes for it, with a place among them for the search and the map that fill them (`placed-site.tsx`). An
+ * archived company's site has neither and is these fields alone.
+ *
+ * **In the order they are read on a phone** — its name, the search, the map, the address, the coordinates — and beside
+ * one another where the card has the room, the map level with what is typed.
  *
  * The coordinates are one field, typed as a map copies them, and a save is refused while they are not a pair;
  * `coordinates.ts` owns what a pair is.
@@ -25,19 +26,28 @@ export function SiteFields({
   index,
   archived,
   countries,
+  mapped = false,
+  onCoordinatesTyping,
+  search = null,
+  map = null,
 }: {
   readonly control: Control<EntityFields>;
   /** The site's place in the form's collection, which its fields are registered under. */
   readonly index: number;
   readonly archived: boolean;
   readonly countries: readonly CountryOption[];
+  /** Whether there is a map to put a pin on, which is what fills the coordinates; with none the field says how to type them. */
+  readonly mapped?: boolean;
+  /** The reader has begun, or finished, typing the coordinates. */
+  readonly onCoordinatesTyping?: (typing: boolean) => void;
+  readonly search?: ReactNode;
+  readonly map?: ReactNode;
 }) {
   const t = useTranslations(`${ENTITY_RECORD_MESSAGES}.sites`);
-  const coordinatesHelpId = useId();
 
   return (
-    <>
-      <RecordFields>
+    <div className={styles.site} data-placed={map !== null || undefined} data-mapped={mapped || undefined}>
+      <div className={styles.siteNamed}>
         <FormTextField
           control={control}
           name={`sites.${index}.name`}
@@ -45,26 +55,15 @@ export function SiteFields({
           disabled={archived}
           rules={{ required: t('nameRequired') }}
         />
-        <FormTextField
-          control={control}
-          name={`sites.${index}.addressLine1`}
-          label={t('address')}
-          disabled={archived}
-        />
-      </RecordFields>
-      <div className={styles.threeFields}>
-        <FormTextField
-          control={control}
-          name={`sites.${index}.locality`}
-          label={t('locality')}
-          disabled={archived}
-        />
-        <FormTextField
-          control={control}
-          name={`sites.${index}.postalCode`}
-          label={t('postalCode')}
-          disabled={archived}
-        />
+        {search}
+      </div>
+      {map === null ? null : <div className={styles.siteMap}>{map}</div>}
+      <div className={styles.siteAddress}>
+        <FormTextField control={control} name={`sites.${index}.addressLine1`} label={t('address')} disabled={archived} />
+        <div className={styles.sitePair}>
+          <FormTextField control={control} name={`sites.${index}.locality`} label={t('locality')} disabled={archived} />
+          <FormTextField control={control} name={`sites.${index}.postalCode`} label={t('postalCode')} disabled={archived} />
+        </div>
         <FormSelect
           control={control}
           name={`sites.${index}.countryCode`}
@@ -74,19 +73,22 @@ export function SiteFields({
           options={countries}
         />
       </div>
-      <RecordFields>
+      <div
+        className={styles.siteCoordinates}
+        onFocus={() => onCoordinatesTyping?.(true)}
+        onBlur={() => onCoordinatesTyping?.(false)}
+      >
         <FormTextField
           control={control}
           name={`sites.${index}.coordinates`}
           label={t('coordinates')}
-          aria-describedby={coordinatesHelpId}
+          help={t(mapped ? 'coordinatesWhy' : 'coordinatesHelp')}
           disabled={archived}
           rules={{
             validate: (value) => parseCoordinates(value).kind !== COORDINATES.INVALID || t('coordinatesInvalid'),
           }}
         />
-        <RecordFieldHelp id={coordinatesHelpId}>{t('coordinatesHelp')}</RecordFieldHelp>
-      </RecordFields>
-    </>
+      </div>
+    </div>
   );
 }

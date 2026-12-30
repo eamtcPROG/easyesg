@@ -36,7 +36,7 @@ export async function NewEntitySection() {
     countryCode: country,
     labels: messages.vocabulary.legalForms,
   });
-  const countries = countryOptions({ vocabulary: registered, labels: messages.vocabulary.countries });
+  const countries = countryOptions({ home: country, labels: messages.vocabulary.countries });
 
   return (
     <div className={styles.screen} data-sunken-ground>

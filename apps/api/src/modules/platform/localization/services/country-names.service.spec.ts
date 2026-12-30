@@ -1,4 +1,7 @@
+import { readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { LOCALES } from '@easyesg/i18n';
+import { SITE_COUNTRY_CODES } from '@easyesg/validation';
 import { initialiseCatalogue } from '@api/app/messages/catalogue';
 import { CountryNamesService } from './country-names.service';
 
@@ -18,7 +21,22 @@ describe('CountryNamesService', () => {
     ]);
   });
 
+  it('names every country a site may be in, in every locale (task 316)', () => {
+    const names = new CountryNamesService();
+    for (const code of SITE_COUNTRY_CODES) {
+      for (const locale of LOCALES) expect([code, locale, names.nameOf({ locale, code })]).toEqual([code, locale, expect.any(String)]);
+    }
+  });
+
+  it('lets a site be in every country an organization may be founded in (task 316)', () => {
+    const seeded = readdirSync(resolve(__dirname, '../../../../../../../config/seed')).flatMap(
+      (name) => /^organization-legal-form\.([a-z]{2})\.json$/.exec(name)?.[1]?.toUpperCase() ?? [],
+    );
+    expect(seeded).toContain('MD');
+    expect(SITE_COUNTRY_CODES).toEqual(expect.arrayContaining(seeded));
+  });
+
   it('answers null for a country the catalogue does not word', () => {
-    expect(new CountryNamesService().nameOf({ locale: 'ro', code: 'RO' })).toBeNull();
+    expect(new CountryNamesService().nameOf({ locale: 'ro', code: 'BG' })).toBeNull();
   });
 });

@@ -216,11 +216,11 @@ export function Combobox({
       return;
     }
     if (event.key === KEY.ENTER && open) {
+      // The list's while it is open, whether or not it has an answer yet: *Enter* pressed a moment before the matches
+      // arrive would otherwise submit the form the box stands in (task 316).
+      event.preventDefault();
       const option = options[activeIndex];
-      if (option) {
-        event.preventDefault();
-        choose(option);
-      }
+      if (option) choose(option);
       return;
     }
     if (event.key === KEY.ESCAPE && open) {

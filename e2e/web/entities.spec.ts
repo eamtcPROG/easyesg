@@ -460,7 +460,7 @@ test('sites and the reporting boundary are whole-collection saves (FR-19, UC-54)
   await page.getByLabel('Denumirea entității').fill(`${RUN_PREFIX} Grup`);
   await page.getByRole('button', { name: 'Adăugați un amplasament' }).click();
   await page.getByLabel('Denumirea amplasamentului').fill('Depozit Strășeni');
-  // A site whole (task 180.1): its postal code and coordinates, and the one registered country already chosen. Scoped
+  // A site whole (task 180.1): its postal code and coordinates, and the organization's own country already chosen. Scoped
   // to the site's own group — the registered address has a postal code of its own.
   const site = page.getByRole('group', { name: 'Depozit Strășeni' });
   await site.getByLabel('Codul poștal').fill('MD-3701');

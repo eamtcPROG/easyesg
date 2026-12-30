@@ -19,7 +19,7 @@ describe('entityRecordReducer', () => {
   const initial = initialEntityRecordState([bread]);
 
   it('starts with nothing to report and the served codes as the reader’s', () => {
-    expect(initial).toEqual({ report: null, served: [bread], codes: [bread], confirmingArchive: false, leaving: null });
+    expect(initial).toEqual({ report: null, served: [bread], codes: [bread], confirmingArchive: false, leaving: null, discards: 0 });
     expect(codesChanged(initial)).toBe(false);
   });
 
@@ -57,6 +57,13 @@ describe('entityRecordReducer', () => {
     const after = entityRecordReducer(edited, { kind: ENTITY_EVENT.DISCARDED });
     expect(after.codes).toEqual([bread]);
     expect(after.report).toBeNull();
+  });
+
+  it('counts the discards and nothing else, so what a part keeps beside the form is forgotten by them alone (task 316)', () => {
+    const once = entityRecordReducer(initial, { kind: ENTITY_EVENT.DISCARDED });
+    expect(once.discards).toBe(1);
+    expect(entityRecordReducer(once, { kind: ENTITY_EVENT.SAVED, notice: saved }).discards).toBe(1);
+    expect(entityRecordReducer(once, { kind: ENTITY_EVENT.DISCARDED }).discards).toBe(2);
   });
 
   it('holds where the reader asked to go until they stay or leave, and touches nothing else', () => {

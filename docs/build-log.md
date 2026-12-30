@@ -43364,3 +43364,45 @@ the site's words are kept in; and the console's screens for the shared dialogue,
 `events:check`, `openapi:check` and the `*:prove` gates, which CI runs on the push; and `gates:clean` with the three review agents, which are the
 Stage's. **Not seen**: the map under a finger on a real phone. The browser suite's phone is a window of its size with
 touch, which shows the layout and the press, not the feel.
+
+## Task 316 — The company's addresses found, and its sites placed on a map · 2026-12-30
+
+The other half of what the owner asked for with task 315: the report's search and map on the company's own page. The rules
+are `architecture.md` §12.5.6's task-316 row and `design_spec.md` S-13's amendment of 30 December; what follows is what
+they do not say.
+
+**What was found.**
+
+- **Romania was offered nowhere because the country list was another list.** S-13's field and B1's followed the countries
+  with registered legal forms, which is the list of where an organization may be founded. Adding Romania there would have
+  opened founding to it. The two questions have a list each now, and a spec holds that the first is inside the second.
+- **Two countries would have become two cards.** A question with two to four answers is drawn as cards, and B1's country
+  had been a select only because one country was offered. No spec would have said so: the ones that named a country's
+  control offered one country and held another.
+- **Half a pair of coordinates is a place.** The record's form holds every keystroke, where the report's field commits
+  when it is left. *47.7612, 2* parses, in Spain, and the map would have gone there and back under the typing.
+- **Enter saved the company.** Pressed before the matches arrived, it fell through the search to the form it stands in.
+  The report has no form to submit, so task 292 could not have met it.
+- **A site with no map left a hole.** The first pictures of a site in Romania had its coordinates at the foot of the card,
+  two fields' height under the sentence that stands for the map. Without a map the two follow one another.
+- **A report's sites are not the company's in the browser suite's seed.** `seedReport` writes them to the snapshot the
+  report starts from, so the journeys add their site on the page, as a person does. And a map is replaced by its own
+  drawing while a journey scrolls to it, which fetches it, so `untilDrawn` scrolls until it holds.
+
+**Declined.** A map over the registered address, which is where a company is on paper and not a place it works at. A
+search on each subsidiary: a subsidiary's address is one line in B1, which has its own search there, and the record keeps
+none. Geocoding the addresses already stored: nobody asked, and a guess would stand as an answer.
+
+**What was searched.** Every reader of the registered countries, in the api, the web and the console; every spec and
+journey that named one country as the only one; and every `Combobox` standing in a form, for the change to *Enter*.
+
+**What ran.** `packages/validation` (325), `packages/i18n` (206), `packages/ui` (718), `apps/web` (3,653), `apps/admin`
+(848) and `apps/api` (4,141); `openapi:check`; `pnpm e2e` (3,631) and `pnpm e2e:worker` (40); `pnpm lint`,
+`pnpm typecheck`, `docs:check`, `boundaries` and `routes:check`; then the whole browser suite, 564 passed and one failed.
+The one is `e2e/admin/page-frame.spec.ts`, the support-access log 4 px too wide at 1024 px once a long run has filled it:
+the failure task 314's close met, not this change's, and it passes on a fresh stack. The page was looked at in pictures at
+1366, 900 and 390 px, in both schemes, with a long name and a wrong coordinate.
+
+**Not run**: `migrations:check`, no migration being in this change; `image:check`, `facade:check`, `events:check` and the
+`*:prove` gates, which CI runs on the push; and `gates:clean` with the three review agents, which are the Stage's. **Not
+seen**: the page under a finger on a real phone.

@@ -46,8 +46,8 @@ export async function EntityRecordSection({ entityId }: { readonly entityId: str
     countryCode: read.countryCode,
     labels: messages.vocabulary.legalForms,
   });
-  // The countries a site may be in (task 180.1) — the same set B1's `CountryOfSite` offers.
-  const countries = countryOptions({ vocabulary: read.countries, labels: messages.vocabulary.countries });
+  // The countries a site may be in (tasks 180.1, 316) — the same set B1's `CountryOfSite` offers.
+  const countries = countryOptions({ home: read.countryCode, labels: messages.vocabulary.countries });
 
   return (
     <div className={styles.screen} data-sunken-ground>

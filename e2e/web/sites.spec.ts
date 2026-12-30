@@ -11,6 +11,7 @@ import {
 } from './support/db';
 import { confirmFromAnotherDevice } from './support/session';
 import { untilHydrated } from './support/hydration';
+import { siteMap as map, untilDrawn } from './support/site-map';
 
 /**
  * B1's sites in a real browser (tasks 292, 315; UC-19, UC-31, `design_spec.md` S-07 as amended 30 Dec 2026): one found by
@@ -73,15 +74,6 @@ async function openedOnSite(page: Page, label: string): Promise<Opened> {
   const site = page.getByRole('group', { name: 'Amplasament 1' });
   await untilHydrated(site.getByRole('textbox', { name: FIELD.ADDRESS }));
   return { organizationId, reportId, site };
-}
-
-/** The card's map, or the larger one's in its dialogue. */
-const map = (within: Locator) => within.getByRole('group', { name: 'Harta amplasamentului 1' });
-/** Drawn once its canvas is there and nothing says it is still on its way. */
-async function untilDrawn(site: Locator): Promise<void> {
-  await map(site).scrollIntoViewIfNeeded();
-  await expect(map(site).locator('canvas')).toBeVisible();
-  await expect(map(site).getByText('Se încarcă harta')).toHaveCount(0);
 }
 
 test('finds a site by its address, which fills its fields and drops the pin', async ({ page }) => {

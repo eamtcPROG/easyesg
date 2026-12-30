@@ -69,7 +69,7 @@ describe('SiteSearch', () => {
 
     type('Independenței 12');
 
-    expect(await screen.findByText(WORDS.byHand)).toHaveAttribute('role', 'status');
+    expect(await screen.findByText(ADDRESSES.byHand)).toHaveAttribute('role', 'status');
     expect(screen.getByText(ADDRESSES.unavailable)).toBeInTheDocument();
     expect(screen.queryByText(ADDRESSES.none)).not.toBeInTheDocument();
   });
@@ -92,6 +92,6 @@ describe('SiteSearch', () => {
     fireEvent.focus(box);
 
     expect(screen.getByText(WORDS.guideWithoutMap)).toBeInTheDocument();
-    expect(screen.queryByText(WORDS.pinYourself)).not.toBeInTheDocument();
+    expect(screen.queryByText(ADDRESSES.pinYourself)).not.toBeInTheDocument();
   });
 });

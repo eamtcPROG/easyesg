@@ -229,7 +229,7 @@ describe('SiteCard', () => {
     setUp({ site: siteOf() });
     expect(screen.getByText(MAP.unreachable)).toBeInTheDocument();
     await userEvent.type(screen.getByRole('combobox', { name: SITE.search.label }), 'independentei 12');
-    expect(await screen.findByText(SITE.search.byHand)).toBeInTheDocument();
+    expect(await screen.findByText(ro.organization.location.search.byHand)).toBeInTheDocument();
 
     await userEvent.type(box('Adresa amplasamentului'), 'Strada Independenței 12');
     await userEvent.type(box('Localitatea'), 'Bălți');

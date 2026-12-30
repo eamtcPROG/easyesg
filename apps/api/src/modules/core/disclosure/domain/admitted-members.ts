@@ -9,7 +9,7 @@ import { membersOf } from '@easyesg/vsme';
  * serves as options. **A domain it only references admits what the version's axes carry from that taxonomy**: ISO 3166
  * is imported from xbrl.org and not shipped, so the country enumeration holds no members, and the 256 codes the package
  * does carry are the members of B8's country axis — the same 256 EFRAG's template lists (row (2)). That is wider than
- * the step's picker, which offers the countries the platform registers a vocabulary for: a site's country is the
+ * the step's picker, which offers the countries a site may be in (`SITE_COUNTRY_CODES`): a site's country is the
  * entity's to state, and the step pre-fills B1's site rows from it.
  *
  * **A domain the version resolves no member for admits nothing** — the direction `admitsMember` takes for an axis the
