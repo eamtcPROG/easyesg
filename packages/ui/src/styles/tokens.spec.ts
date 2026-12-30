@@ -137,8 +137,10 @@ const composite = (layer: string, base: string): string => {
 
 const TEXT: Pairing[] = [
   { what: 'default text on a card', fg: '--text-default', bg: '--surface-default', floor: 4.5 },
-  // A street's or a town's name on the map (task 292), which carries a halo of the ground wherever it lies.
-  { what: 'map label on its halo', fg: '--map-label', bg: '--map-ground', floor: 4.5 },
+  // The names on the map (tasks 292, 315): each carries a halo wherever it lies, so the halo is what it is read on.
+  { what: 'map label on its halo', fg: '--map-label', bg: '--map-halo', floor: 4.5 },
+  { what: 'map place on its halo', fg: '--map-place', bg: '--map-halo', floor: 4.5 },
+  { what: 'map town on its halo', fg: '--map-town', bg: '--map-halo', floor: 4.5 },
   { what: 'default text on the page ground', fg: '--text-default', bg: '--surface-sunken', floor: 4.5 },
   { what: 'default text on a popover', fg: '--text-default', bg: '--surface-raised', floor: 4.5 },
   { what: 'body text on a card', fg: '--text-body', bg: '--surface-default', floor: 4.5 },
@@ -267,7 +269,10 @@ const NON_TEXT: Pairing[] = [
   { what: 'step ring, to come', fg: '--border-strong', bg: '--surface-sunken', floor: 3 },
   // The map a site is placed on (task 292): the pin against each surface it may stand on, buildings and roads included.
   { what: 'map pin on the ground', fg: '--map-pin', bg: '--map-ground', floor: 3 },
+  { what: 'map pin on built-up ground', fg: '--map-pin', bg: '--map-built', floor: 3 },
   { what: 'map pin on a building', fg: '--map-pin', bg: '--map-building', floor: 3 },
+  { what: 'map pin on a street', fg: '--map-pin', bg: '--map-road', floor: 3 },
+  { what: 'map pin on a main road', fg: '--map-pin', bg: '--map-main-road', floor: 3 },
   { what: 'map pin on water', fg: '--map-pin', bg: '--map-water', floor: 3 },
   { what: 'map pin on a park', fg: '--map-pin', bg: '--map-green', floor: 3 },
   { what: 'accent as an active marker', fg: '--accent', bg: '--surface-default', floor: 3 },

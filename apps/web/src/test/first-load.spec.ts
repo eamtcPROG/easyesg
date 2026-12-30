@@ -80,7 +80,7 @@ describe('a step’s first load', () => {
   it('reaches the map library by no import', () => {
     expect(chainsTo(MAP, routeFiles(page('(app)', '(wizard)', 'reports', '[reportId]', '[module]')))).toEqual([]);
     // From the one module that draws it, the walk does find it: a renamed package would pass the line above unread.
-    const drawn = join(SRC, 'features/wizard/components/fields/site-map/map-canvas.tsx');
+    const drawn = join(SRC, 'features/location/components/map/use-drawn-map.ts');
     expect(chainsTo(MAP, [drawn])).toHaveLength(MAP.size);
   });
 

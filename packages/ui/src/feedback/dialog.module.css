@@ -42,6 +42,13 @@
   border-radius: var(--radius-3) var(--radius-3) 0 0;
 }
 
+/* One drawing, edge to edge (task 315): as tall as its frame lets it be up to a comfortable height, the body taking what
+   the head and the foot leave. */
+.dialog[data-size='canvas'] {
+  inline-size: min(74rem, calc(100vw - var(--space-8)));
+  block-size: min(45rem, calc(100dvh - var(--space-8)));
+}
+
 .head {
   display: flex;
   align-items: flex-start;
@@ -98,6 +105,18 @@
   padding: var(--space-2) var(--space-6) var(--space-6);
 }
 
+.dialog[data-size='canvas'] > .head {
+  padding-block: var(--space-5) var(--space-2);
+}
+
+.dialog[data-size='canvas'] > .body {
+  flex: 1;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+  border-block-start: 1px solid var(--border-default);
+}
+
 .footer {
   display: flex;
   flex-wrap: wrap;
@@ -111,13 +130,24 @@
    the same 40rem boundary the chrome drawer and the page gutter change on. */
 @media (max-width: 39.9375rem) {
   .dialog,
-  .dialog[data-size='wide'] {
+  .dialog[data-size='wide'],
+  .dialog[data-size='canvas'] {
     inset: 0;
     transform: none;
     inline-size: 100%;
+    block-size: auto;
     max-block-size: none;
     border: 0;
     border-radius: 0;
+  }
+
+  /* A drawing is worth more than the air round its title on a phone. */
+  .dialog[data-size='canvas'] > .head {
+    padding: var(--space-4) var(--space-5) 0;
+  }
+
+  .dialog[data-size='canvas'] > .description {
+    padding: 0 var(--space-5) var(--space-4);
   }
 
   .footer {

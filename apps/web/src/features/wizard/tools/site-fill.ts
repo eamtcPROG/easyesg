@@ -5,10 +5,10 @@ import {
   type DisclosureValueWrite,
   type NearbyPoint,
 } from '@easyesg/contracts';
+import { sameTown, streetLine } from '@/features/location/tools/address-words';
+import { PLACE, placeOf } from '@/features/location/tools/map-view';
 import { formatCoordinates } from '@/lib/coordinates';
-import { sameTown, streetLine } from './address-words';
 import type { SiteFields } from './site-fields';
-import { PLACE, placeOf } from './map-view';
 import { storedDraftOf, writeFor } from './values';
 
 /**
@@ -18,6 +18,12 @@ import { storedDraftOf, writeFor } from './values';
  * offline, is refused, and is recorded in the change trail exactly as five typed fields would be. And only what differs
  * is written, or choosing the address a site already has would put five changes in its history that changed nothing.
  */
+
+/** How the taxonomy names a country's member: the ISO code behind this. */
+const COUNTRY_MEMBER = 'country:';
+
+/** The ISO code of an answered country, or `''` — what the map and the search know a country by. */
+export const countryCodeOf = (member: string): string => member.replace(COUNTRY_MEMBER, '');
 
 /** The write that makes the field say `value`, or none where it says it. A declared gap is answered by one. */
 function writesTo(field: DisclosureField, value: string): readonly DisclosureValueWrite[] {
@@ -75,5 +81,3 @@ export function writesForPoint(input: {
 const emptied = (field: DisclosureField, wrong: boolean): readonly DisclosureValueWrite[] =>
   wrong && storedDraftOf(field) !== '' ? writesTo(field, '') : [];
 
-/** How the taxonomy names a country's member: the ISO code behind this. */
-const COUNTRY_MEMBER = 'country:';

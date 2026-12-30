@@ -2,7 +2,7 @@ import { DISCLOSURE_STATE } from '@easyesg/contracts';
 import { describe, expect, it } from 'vitest';
 import { BALTI_BUILDING, VILLAGE, siteRow } from '@/test/site-fixture';
 import { siteFieldsOf, type SiteFields } from './site-fields';
-import { writesForMatch, writesForPoint } from './site-fill';
+import { countryCodeOf, writesForMatch, writesForPoint } from './site-fill';
 import { TYPED_AXIS } from './typed-axis';
 
 const site = (...row: Parameters<typeof siteRow>): SiteFields => {
@@ -14,6 +14,12 @@ const site = (...row: Parameters<typeof siteRow>): SiteFields => {
 /** What each write puts in its field, by element — the shape every case below reads. */
 const written = (writes: ReturnType<typeof writesForMatch>) =>
   Object.fromEntries(writes.map((write) => [write.elementKey, write.valueText ?? null]));
+
+describe('countryCodeOf', () => {
+  it('knows a country by its code, and none by none', () => {
+    expect([countryCodeOf('country:MD'), countryCodeOf('')]).toEqual(['MD', '']);
+  });
+});
 
 /** What choosing an address, and moving the pin, write (task 292). */
 describe('writesForMatch', () => {

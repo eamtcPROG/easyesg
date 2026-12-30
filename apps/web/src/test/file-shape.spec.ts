@@ -66,7 +66,7 @@ describe('what a file holds', () => {
     expect(COMPONENTS).toEqual(
       expect.arrayContaining([
         'app/[locale]/layout.tsx',
-        'features/wizard/components/fields/site-map/site-map.tsx',
+        'features/location/components/map/site-map.tsx',
         'shared/app-frame.tsx',
       ]),
     );

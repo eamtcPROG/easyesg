@@ -2,11 +2,11 @@
 
 import type { AddressMatch, NearbyPoint } from '@easyesg/contracts';
 import { useTranslations } from 'next-intl';
-import { SEARCH_STANDING } from '../../../tools/address-search-state';
+import { AddressBox } from '@/features/location/components/search/address-box';
+import { useAddressSearch } from '@/features/location/components/search/use-address-search';
+import styles from '@/features/location/components/styles/search.module.css';
+import { SEARCH_STANDING } from '@/features/location/tools/address-search-state';
 import { SITE_MESSAGES } from '../shared/step-messages';
-import styles from '../styles/address-search.module.css';
-import { AddressBox } from './address-box';
-import { useAddressSearch } from './use-address-search';
 
 /**
  * A site found by its address (task 292; UC-19, `design_spec.md` S-07 as amended 22 Dec 2026): choosing a match fills the
@@ -38,6 +38,7 @@ export function SiteSearch({
       <AddressBox
         search={search}
         label={t('label')}
+        placeholder={t('placeholder')}
         guide={mapped ? t('guide') : t('guideWithoutMap')}
         clearLabel={t('clear', { position })}
         note={mapped ? t('pinYourself') : undefined}

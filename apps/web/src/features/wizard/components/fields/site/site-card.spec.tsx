@@ -1,4 +1,5 @@
-import { DISCLOSURE_STATE, type DisclosureField, type DisclosureValueWrite, type NearbyPoint } from '@easyesg/contracts';
+import { DISCLOSURE_STATE, type DisclosureField, type DisclosureValueWrite } from '@easyesg/contracts';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
@@ -6,6 +7,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import vocabulary from '@easyesg/i18n/catalogues/ro.json';
 import { HISTORY_SUBJECT } from '@/client/history/history-subject';
 import { formats } from '@/i18n/formats';
+import type { SiteOnMap } from '@/features/location/components/map/site-on-map';
+import type { PinMove } from '@/features/location/components/map/use-pin-move';
 import ro from '@/messages/ro.json';
 import { BALTI_BUILDING, siteRow } from '@/test/site-fixture';
 import {
@@ -56,13 +59,19 @@ vi.mock('@/client/map/use-map-extent', () => ({
   useMapExtent: () => ({ extent: map.failed ? null : EXTENT, failed: map.failed, reading: false, readAgain: vi.fn() }),
 }));
 /** The drawing stands in for itself: what it was given, and a press on it. */
-vi.mock('../site-map/map-canvas', () => ({
-  MapCanvas: ({ point, near, onPlace }: { point: NearbyPoint | null; near: () => NearbyPoint | null; onPlace: (p: NearbyPoint) => void }) => (
+vi.mock('@/features/location/components/drawn/site-map-drawn', () => ({
+  SiteMapDrawn: ({ site: { title, address, point, near }, move }: { site: SiteOnMap; move: PinMove }) => (
     <>
       <output aria-label="pin">{point === null ? `lângă ${near()?.latitude ?? 'nimic'}` : `${point.latitude} ${point.longitude}`}</output>
-      <button type="button" onClick={() => onPlace({ latitude: '47.100000', longitude: '28.100000' })}>
+      <output aria-label="hartă">{`${title} · ${address ?? 'fără adresă'}`}</output>
+      <button type="button" onClick={() => move.place({ latitude: '47.100000', longitude: '28.100000' })}>
         apasă harta
       </button>
+      {move.moved ? (
+        <button type="button" onClick={move.undo}>
+          anulează
+        </button>
+      ) : null}
     </>
   ),
 }));
@@ -80,6 +89,7 @@ vi.mock('@/client/addresses/search-addresses', () => ({
 
 const WIZARD = ro.organization.wizard;
 const SITE = WIZARD.site;
+const MAP = ro.organization.location.map;
 const FIELD = WIZARD.field;
 
 const LABELS: Record<string, string> = {
@@ -103,28 +113,30 @@ const setUp = (input: {
 }) => {
   const { site, others = [], prior = {} } = input;
   render(
-    <NextIntlClientProvider
-      locale="ro"
-      timeZone="Europe/Chisinau"
-      formats={formats}
-      messages={{ organization: ro.organization, history: ro.history, vocabulary: vocabulary.vocabulary, validation: vocabulary.validation }}
-    >
-      <SiteCard
-        reportId="r1"
-        entityId="e1"
-        site={site}
-        places={[...others, site.coordinates]}
-        position={others.length + 1}
-        priorValues={
-          new Map(
-            Object.entries(prior).map(([elementKey, valueText]) => [
-              writeKey({ elementKey }),
-              { valueText, valueNumeric: null, valueBoolean: null, valueDate: null } as unknown as PriorValue,
-            ]),
-          )
-        }
-      />
-    </NextIntlClientProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <NextIntlClientProvider
+        locale="ro"
+        timeZone="Europe/Chisinau"
+        formats={formats}
+        messages={{ organization: ro.organization, history: ro.history, vocabulary: vocabulary.vocabulary, validation: vocabulary.validation }}
+      >
+        <SiteCard
+          reportId="r1"
+          entityId="e1"
+          site={site}
+          places={[...others, site.coordinates]}
+          position={others.length + 1}
+          priorValues={
+            new Map(
+              Object.entries(prior).map(([elementKey, valueText]) => [
+                writeKey({ elementKey }),
+                { valueText, valueNumeric: null, valueBoolean: null, valueDate: null } as unknown as PriorValue,
+              ]),
+            )
+          }
+        />
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -186,6 +198,16 @@ describe('SiteCard', () => {
     expect(box('Coordonatele GPS')).toHaveAccessibleDescription(SITE.coordinatesFromPin);
   });
 
+  it('takes a moved pin back, and titles its map by the site and its address', async () => {
+    setUp({ site: siteOf({ ADDRESS: 'Strada Gării 8', CITY: 'Orhei', COORDINATES: '47.380000, 28.820000' }) });
+    expect(await screen.findByLabelText('hartă')).toHaveTextContent('Amplasament 1 — Strada Gării 8 · Strada Gării 8, Orhei');
+    await userEvent.click(screen.getByRole('button', { name: 'apasă harta' }));
+    expect(box('Coordonatele GPS')).toHaveValue('47.1, 28.1');
+    await userEvent.click(screen.getByRole('button', { name: 'anulează' }));
+    expect(box('Coordonatele GPS')).toHaveValue('47.38, 28.82');
+    expect(screen.queryByRole('button', { name: 'anulează' })).not.toBeInTheDocument();
+  });
+
   it('moves the pin to coordinates typed by hand', async () => {
     setUp({ site: siteOf() });
     await userEvent.type(box('Coordonatele GPS'), '47.5, 28.5');
@@ -205,7 +227,7 @@ describe('SiteCard', () => {
     map.failed = true;
     search.answer = null;
     setUp({ site: siteOf() });
-    expect(screen.getByText(SITE.map.unreachable)).toBeInTheDocument();
+    expect(screen.getByText(MAP.unreachable)).toBeInTheDocument();
     await userEvent.type(screen.getByRole('combobox', { name: SITE.search.label }), 'independentei 12');
     expect(await screen.findByText(SITE.search.byHand)).toBeInTheDocument();
 

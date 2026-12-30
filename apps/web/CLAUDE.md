@@ -13,7 +13,7 @@ every screen. Cite them; do not re-derive them.
 Identity, organization, periods, reports, entities, the wizard with its validation, the calculator, the notification centre and
 the profile are live, and preview and export since tasks 43 and 47, and S-12's change history since task 84, and S-29 the marketing home since task 74, and the help centre since task 77; checkout and billing are the
 nine addresses `AddressNotice` answers for — every one of them signed in, so the state's signed-out way back is drawn for no address today. What exists: 62 page routes across twelve route groups,
-12 layouts, a not-found boundary, 11 route handlers, the next-intl wiring, 21 feature folders (18 built),
+12 layouts, a not-found boundary, 11 route handlers, the next-intl wiring, 22 feature folders (19 built),
 5 boundary rules with fixtures, `features/identity/` on `@easyesg/ui`'s FocusShell with self-hosted
 fonts in `globals.css`, and `e2e/web/` at the repo root driving every journey in a real
 browser (`pnpm e2e:web`).
@@ -502,18 +502,28 @@ Six things to know before touching it:
   omitted-disclosures field is that field's help since task 94, not a notice the screen keeps;
   `architecture.md` §12.5.6's task-94 row says why it stays platform-authored.
 
-**B1's site card and its map** (task 292; §12.5.6's task-292 row). `components/fields/site/` draws a site's five questions as
-one card, `address-search/` the search it and a subsidiary's registered address share, `site-map/` the map. Six things to
-know before touching them:
+**A site's search and its map** (tasks 292, 315; §12.5.6's task-292 and task-315 rows). `features/location/` holds both, in
+words of its own (`organization.location.*`), because a site is not the wizard's alone: `components/search/` is the box an
+address is chosen from, `components/map/` the card's map and a phone's picture of it, `components/larger/` the one that
+fills a dialogue, `components/drawn/` the part fetched with the library. B1's card (`wizard/components/fields/site/`) hands
+them what the five fields hold and turns what comes back into writes. Nine things to know before touching them:
 
 - **The five fields are the answer; the search and the map only fill them.** A chosen match and a moved pin go through
   `change`, as a field's own control does (`tools/site-fill.ts`), so nothing is held beside the report, and
   `e2e/web/sites.spec.ts` answers a site with both out of reach.
 - **The card reads the five as they stand now**, unsent or stored (`field/use-held-answer.ts`), because the pin, the
   title and the foot follow them; a field alone reads only itself.
-- **`maplibre-gl` is imported by `site-map/map-canvas.tsx` alone**, which is fetched when a reader comes near a map
-  (`useNearViewport`) and taken down when they are far from it, a browser keeping a handful of drawing contexts.
-  `src/test/first-load.spec.ts` names the chain that would bring it back to the step's first load. A type-only import is free.
+- **`maplibre-gl` is imported by `map/use-drawn-map.ts` alone**, which is fetched when a reader comes near a map
+  (`useNearViewport`) and taken down when they are far from it, a browser keeping a handful of drawing contexts — never
+  while the larger map is open. `src/test/first-load.spec.ts` names the chain that would bring it back to the step's first
+  load. A type-only import is free.
+- **What a map answers to is one function of where it is drawn** (`tools/map-use.ts`). On a card `cooperativeGestures`
+  leaves the page its wheel and its one finger; the larger map has nothing behind it to scroll; a phone's card is still,
+  and its button's own area covers the picture.
+- **A press waits a quarter of a second** (`tools/single-press.ts`), because a double press arrives as two presses first.
+  A spec that presses the map advances the clock before it reads the pin.
+- **The last move is held above the drawing** (`usePinMove`, in `SiteMap`), compared as places and never as text: the
+  record pads a point to six decimals, the field strips the zeros, and the two must still be one place.
 - **The library's worker is a file of its own**, which `setWorkerUrl(new URL(…, import.meta.url))` makes the build emit and
   serve from this origin. Its tiles travel through `app/api/[...path]` with the session.
 - **Its stylesheet and its canvas have opinions.** `.maplibregl-map` sets `position`, so the canvas's own class stands
@@ -558,7 +568,7 @@ src/
 ├─ proxy.ts        Next 16's middleware. Locale AND session — see below
 ├─ i18n/           next-intl: routing · navigation · request · formats · page (the per-page ritual)
 ├─ app/            routes only, thin. No logic, no data access
-├─ features/       21 domains, mirroring apps/api/src/modules names where one exists (`credentials` and `profile` are S-28's and S-27's)
+├─ features/       22 domains, mirroring apps/api/src/modules names where one exists (`credentials` and `profile` are S-28's and S-27's)
 │                 └─ a domain serving SEVERAL screens splits per screen — see below
 ├─ shared/         chrome owned by no single feature (GlobalTier, AccountCorner, SiteFooter), S-37's gate
 ├─ server/         server-only: session/ · api/ · sealed/ · data/ · messages/
@@ -1130,7 +1140,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **483 files here are Client Components**, so the three
+  **495 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and

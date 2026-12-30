@@ -823,6 +823,18 @@ phone screen: the form is replaced by what happened, what it means and the way b
 
   **Where there is no map.** A site outside the map the platform holds — Moldova — keeps the search and the fields, and a line says the map covers Moldova only. A search or a map that cannot be reached says so in the card and that the fields can be filled by hand, the map with *Try again*; the report is never held for it.
 
+- **Amended 30 Dec 2026 (project owner, task 315; `architecture.md` §12.5.6's task-315 row): the map improved, as drawn and approved.** What the 22 Dec amendment says of the map holds except where this one speaks.
+
+  **The map is 360 px high on a card, and opens on what is known**: the site's own pin; else its town, near enough to tell its streets, where the address or the record names one; else the surroundings of another of the company's sites; else the country. **It is read as a map**: main roads in their own colour, water, parks, the built-up part of a town, railways, and the places a person steers by — a school, a church, a park, a hospital, a town hall, a station. Shops and stops stay out.
+
+  **Getting nearer** is by two 44 px buttons at the map's top corner, a double press, two fingers, or the wheel with Ctrl or ⌘ held. **The wheel alone scrolls the page**, and the map says how to zoom when it is tried over it.
+
+  **One line stands beneath the map and keeps its height whatever it says**: how to move the pin; for a site with none, that the map can be pressed where the site is, with *Put the pin in the middle of the map* for a reader who presses nothing; and once a pin has moved, that it moved and the address did not, with **Undo**, which puts it back where that move took it from. A pin set for the first time offers no undo. A press moves the pin a quarter of a second later, so that a double press zooms and moves nothing.
+
+  **Larger map** opens the same map in a dialogue titled by the site, its address beneath: the map edge to edge, where the wheel zooms by itself since nothing scrolls behind it, a third button that goes **back to the pin**, and a foot with the same line, the coordinates and **Done**. A move made there is made at once, as on the card, and *Done* only closes.
+
+  **On a phone the card shows a still map**, 220 px high, and *Move the pin* beneath it — *Put the pin on the map* for a site with none. Either opens the larger map over the whole screen, where one finger moves the map and another drags nothing by accident: a map that answers a finger inside a long form takes the form's scroll.
+
   **A read-only step keeps the fields as it drew them**, with neither search nor map: both exist to fill an answer.
 
   **A subsidiary's registered address** takes the same search in its own field, with no map: a match fills the address in one line, and any other text is kept as typed, for an address in a country the search does not hold.
@@ -2963,7 +2975,9 @@ rendered.
 
 **Smaller amendments of task 312, 29 Dec 2026.** *Radio group* — **one answer may be out of reach while the others are not** (S-39's years): its card stands on the sunken ground in the muted text's colour with its radio dimmed, and is not faded, because its second line says why it cannot be chosen (UX-13) and a reason has to be readable. A whole group disabled while something runs keeps the faded look. *Empty state* — a page of cards may draw it as **one of its own**: its ground, its edge, its inset and its icon's two colours are the caller's to set (S-05's first report, solid-edged on the raised ground with the accent on its icon), and with nothing set it is the dashed panel it was.
 
-**The Map is `apps/web`'s, and not the inventory's** (UX-89 as amended): only S-07 places anything on one. Its colours are tier-3 tokens of the cascade, in both schemes, so it is the page's and not a picture set into it; the pin is a button, named by where it stands, and its applicable §8.1 set is rest · hover · focus · dragging · loading · error. It takes no colour, letter or picture from elsewhere: its names are set in the page's own type.
+**The Map is `apps/web`'s, and not the inventory's** (UX-89 as amended): only the tenant application places anything on one — S-07's sites, and since task 316 S-13's. Its colours are tier-3 tokens of the cascade, in both schemes, so it is the page's and not a picture set into it; the pin is a button, named by where it stands, and its applicable §8.1 set is rest · hover · focus · dragging · loading · error. It takes no colour, letter or picture from elsewhere: its names are set in the page's own type. **Since task 315 it has three uses of one drawing** (S-07's amendment of 30 Dec 2026): on a card, in the larger dialogue, and still on a phone.
+
+**Dialogue — a fourth measure, *canvas* (task 315, 30 Dec 2026)**: for a surface that is one drawing, which meets the surface's edges and takes the height left between the head and the foot. 74rem wide where there is room, the whole frame at `compact` like the others.
 
 **A tenant-only part, and why it is not above** (UX-89 as amended): the two-column frame a side card stands in is `apps/web`'s. S-16's row of tabs whose entries are addresses was the second until 22 Dec 2026, when the console's screens became its readers (*View tabs*, above).
 

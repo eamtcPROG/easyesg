@@ -4,29 +4,29 @@ import type { AddressMatch, DisclosureField, NearbyPoint } from '@easyesg/contra
 import { COLUMNS_OF, FieldColumns, Fieldset } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { memo, useCallback, useMemo, type ReactNode } from 'react';
+import { SiteMap } from '@/features/location/components/map/site-map';
+import { useSiteMap } from '@/features/location/components/map/use-site-map';
+import { PLACE, nearestOtherPoint, placeOf } from '@/features/location/tools/map-view';
+import { SITE_MAP } from '@/features/location/tools/site-standing';
 import { heldAnswerIn } from '../../../tools/held-answer';
 import type { PriorValue } from '../../../tools/comparatives';
-import { PLACE, nearestOtherPoint, placeOf } from '../../../tools/map-view';
 import { siteFieldList, type SiteFields } from '../../../tools/site-fields';
-import { writesForMatch, writesForPoint } from '../../../tools/site-fill';
+import { countryCodeOf, writesForMatch, writesForPoint } from '../../../tools/site-fill';
 import { sharedProvenance } from '../../../tools/site-foot';
 import { siteNameOf } from '../../../tools/site-name';
-import { SITE_MAP } from '../../../tools/site-standing';
 import { draftOf } from '../../../tools/values';
 import { useAutosaveActions, useAutosaveNow } from '../../providers/autosave-context';
 import { SiteSearch } from '../address-search/site-search';
 import { useHeldAnswer } from '../field/use-held-answer';
 import { groupLegend } from '../shared/group-legend';
 import { GROUP_MESSAGES, SITE_MESSAGES } from '../shared/step-messages';
-import { SiteMap } from '../site-map/site-map';
-import { useSiteMap } from '../site-map/use-site-map';
 import siteStyles from '../styles/site.module.css';
 import styles from '../styles/step.module.css';
 import { SiteField } from './site-field';
 import { SiteFoot } from './site-foot';
 
 /**
- * One of B1's sites, as one card (task 292; UC-19, `design_spec.md` S-07 as amended 22 Dec 2026): found by its address,
+ * One of B1's sites, as one card (tasks 292, 315; UC-19, `design_spec.md` S-07 as amended 30 Dec 2026): found by its address,
  * placed on a map, and answered in the standard's five fields, any of which may be typed instead.
  *
  * **The fields are the answer and the rest is a way to fill them.** A chosen address and a moved pin send the writes
@@ -73,7 +73,7 @@ export const SiteCard = memo(function SiteCard({
   const fields = useMemo(() => siteFieldList(held), [held]);
   const place = useMemo(() => placeOf(draftOf(coordinates)), [coordinates]);
   const point = place.kind === PLACE.POINT ? place.point : null;
-  const map = useSiteMap({ place, country: draftOf(country) });
+  const map = useSiteMap({ place, country: countryCodeOf(draftOf(country)) });
   // Said of the site while its map is still on the way: it is there for nearly every reader, and the words would jump.
   const mapped = map.standing === SITE_MAP.DRAWN || map.standing === SITE_MAP.READING;
   const provenance = sharedProvenance(fields);
@@ -93,18 +93,23 @@ export const SiteCard = memo(function SiteCard({
   const put = (at: NearbyPoint) => writesForPoint({ site: held, point: at }).forEach(change);
 
   const saysProvenance = provenance === null;
+  const legend = groupLegend(tGroup, {
+    name: tGroup('names.IdentifierOfSiteTypedAxis'),
+    position,
+    given: siteNameOf({ served: site, held }),
+  });
+  const town = draftOf(city);
+  const line = [draftOf(address), town].filter((part) => part !== '').join(', ');
   return (
-    <Fieldset
-      className={styles.group}
-      legend={groupLegend(tGroup, {
-        name: tGroup('names.IdentifierOfSiteTypedAxis'),
-        position,
-        given: siteNameOf({ served: site, held }),
-      })}
-    >
+    <Fieldset className={styles.group} legend={legend}>
       <div className={siteStyles.card}>
         <SiteSearch position={position} mapped={mapped} near={near} onChoose={choose} />
-        <SiteMap position={position} map={map} point={point} near={near} onPlace={put} />
+        <SiteMap
+          map={map}
+          site={{ position, title: legend, address: line === '' ? null : line, point, near }}
+          town={town}
+          onPlace={put}
+        />
         <FieldColumns of={COLUMNS_OF.ADDRESS}>
           {/* The address keeps its help, since it asks for more than a street; the other three name themselves. */}
           <SiteField field={address} help={address.help} note={null} saysProvenance={saysProvenance} />

@@ -64,6 +64,35 @@ export class FakeMap {
     this.fire('move');
   });
   readonly jumpTo = vi.fn();
+  readonly touchZoomRotate = { disableRotation: vi.fn() };
   readonly setStyle = vi.fn();
   readonly remove = vi.fn();
 }
+
+/** The maps drawn since the last `reset`, each with what was asked of it, and whether the next is refused. */
+export const fakeLibrary = {
+  drawn: [] as { readonly map: FakeMap; readonly options: Record<string, unknown> }[],
+  refuses: false,
+  reset() {
+    this.drawn.length = 0;
+    this.refuses = false;
+  },
+  /** The latest map, or a failure that says there is none. */
+  latest(): FakeMap {
+    const last = this.drawn.at(-1);
+    if (last === undefined) throw new Error('no map was drawn');
+    return last.map;
+  },
+};
+
+/** The library's module as a spec mocks it: `vi.mock('maplibre-gl', async () => (await import('@/test/fake-map')).fakeMapLibrary)`. */
+export const fakeMapLibrary = {
+  setWorkerUrl: vi.fn(),
+  Map: class extends FakeMap {
+    constructor(options: Record<string, unknown>) {
+      super();
+      if (fakeLibrary.refuses) throw new Error('no WebGL');
+      fakeLibrary.drawn.push({ map: this, options });
+    }
+  },
+};

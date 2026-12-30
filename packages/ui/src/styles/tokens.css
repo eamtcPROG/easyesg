@@ -5,8 +5,10 @@
 
 :root {
   /* ── Tier 1 · colour · accent ramp (pine) ───────────────────────── */
+  --pine-25: #F1F3F1;    /* 25 and 125: the ground and the parks of a map (task 315) */
   --pine-50: #EDF5F0;
   --pine-100: #D6E8DE;
+  --pine-125: #CFE5D6;
   --pine-150: #B9D8C7;   /* 150, 175 and 250: the marketing home's grounds (task 305) */
   --pine-175: #B4D3C2;
   --pine-200: #ADD1BE;
@@ -23,8 +25,11 @@
   --slate-0: #FFFFFF;
   --slate-25: #FAFBFC;
   --slate-50: #F4F6F8;
+  --slate-75: #E9ECEC;    /* 75, 250, 275 and 800: a map's built-up ground, buildings, street edges and names (task 315) */
   --slate-100: #E8ECF0;
   --slate-200: #D5DBE2;
+  --slate-250: #CBD2D9;
+  --slate-275: #BCC5CE;
   --slate-300: #B4BDC7;
   /* #8B96A3 until 12 Sep 2026, when task 82's contrast spec measured it at **2.77:1** on
      `--surface-sunken` — below UX-101's 3:1 for a non-text UI component, and `--border-strong`
@@ -36,6 +41,7 @@
      hundredths short. Also a pre-existing defect. */
   --slate-500: #65717C;
   --slate-700: #3A434C;
+  --slate-800: #2B333B;
   --slate-900: #161B20;
 
   /* ── Tier 1 · colour · state hues (one text-safe step + one tint) ── */
@@ -44,6 +50,11 @@
   --crimson-600: #B32318; --crimson-tint: #FDEDEB; /* error     */
   --iris-600: #5A4FA3;    --iris-tint: #F0EFF9;    /* reasoned  */
   --azure-600: #0E6FA8;   --azure-tint: #E9F3FA;   /* pending   */
+
+  /* ── Tier 1 · colour · a map's main roads and water (task 315); no state and no control takes them ── */
+  --amber-200: #FBE2A8;
+  --amber-400: #D2AC57;
+  --azure-200: #B5D8EC;
 
   /* ── Tier 1 · colour · sun (task 305) — the marketing home's highlighter; no state and no control takes it ── */
   --sun-300: #FFE55C;
@@ -96,6 +107,14 @@
   --crimson-dark: #F27F72;  --crimson-dark-tint: #301816;
   --iris-dark: #A99DEA;     --iris-dark-tint: #211E34;
   --azure-dark: #5CB0E2;    --azure-dark-tint: #13252F;
+
+  /* The same map after dark (task 315): what the light one tells apart by hue, held apart here by lightness too. */
+  --pine-dark-750: #1C3D2E;
+  --azure-dark-700: #17405A;
+  --slate-dark-450: #46515C;
+  --slate-dark-800: #161C23;
+  --amber-dark-600: #644D26;
+  --amber-dark-800: #3A2F1B;
 
   /* ── Tier 1 · space (4px base; arbitrary values prohibited) ─────── */
   --space-1: 2px;
@@ -314,15 +333,25 @@
   --badge-plain-surface: var(--state-neutral-tint);
   --badge-plain-text: var(--text-body);
 
-  /* The map a site is placed on (task 292). It is drawn by a library that takes colours rather than CSS, so the map
-     reads these values and hands them over — on tier 2, like the badge's, so the map moves with the scheme. */
-  --map-ground: var(--surface-sunken);
-  --map-green: var(--accent-tint);
-  --map-water: var(--state-pending-tint);
-  --map-building: var(--border-default);
-  --map-road: var(--surface-default);
-  --map-road-edge: var(--border-default);
-  --map-label: var(--text-body);
+  /* The map a site is placed on (task 292), redrawn so a person can find their way on it (task 315): main roads, water,
+     parks and built-up ground each in a colour of their own. It is drawn by a library that takes colours rather than
+     CSS, so the map reads these values and hands them over. They read tier 1 and are re-pointed in the dark block;
+     `--map-halo` is what every name stands on, whatever lies beneath it. */
+  --map-ground: var(--pine-25);
+  --map-built: var(--slate-75);
+  --map-green: var(--pine-125);
+  --map-water: var(--azure-200);
+  --map-building: var(--slate-250);
+  --map-building-edge: var(--slate-300);
+  --map-road: var(--slate-0);
+  --map-road-edge: var(--slate-275);
+  --map-main-road: var(--amber-200);
+  --map-main-road-edge: var(--amber-400);
+  --map-railway: var(--slate-400);
+  --map-halo: var(--slate-0);
+  --map-label: var(--slate-800);
+  --map-place: var(--pine-700);
+  --map-town: var(--slate-900);
   --map-pin: var(--accent);
   --map-pin-edge: var(--surface-default);
 
@@ -471,6 +500,22 @@
     --badge-quiet-surface: var(--pine-dark-600);
     --badge-quiet-text: var(--slate-dark-0);
 
+    --map-ground: var(--slate-dark-900);
+    --map-built: var(--slate-dark-800);
+    --map-green: var(--pine-dark-750);
+    --map-water: var(--azure-dark-700);
+    --map-building: var(--slate-dark-500);
+    --map-building-edge: var(--slate-dark-400);
+    --map-road: var(--slate-dark-450);
+    --map-road-edge: var(--slate-dark-700);
+    --map-main-road: var(--amber-dark-600);
+    --map-main-road-edge: var(--amber-dark-800);
+    --map-railway: var(--slate-dark-300);
+    --map-halo: var(--slate-dark-900);
+    --map-label: var(--slate-dark-50);
+    --map-place: var(--pine-dark-300);
+    --map-town: var(--slate-dark-0);
+
     --button-band-surface: var(--pine-dark-300);
     --button-band-surface-hover: var(--pine-dark-200);
     --button-band-text: var(--slate-dark-900);
@@ -532,6 +577,21 @@
   --consolebar-avatar-text: var(--slate-dark-0);
   --badge-quiet-surface: var(--pine-dark-600);
   --badge-quiet-text: var(--slate-dark-0);
+  --map-ground: var(--slate-dark-900);
+  --map-built: var(--slate-dark-800);
+  --map-green: var(--pine-dark-750);
+  --map-water: var(--azure-dark-700);
+  --map-building: var(--slate-dark-500);
+  --map-building-edge: var(--slate-dark-400);
+  --map-road: var(--slate-dark-450);
+  --map-road-edge: var(--slate-dark-700);
+  --map-main-road: var(--amber-dark-600);
+  --map-main-road-edge: var(--amber-dark-800);
+  --map-railway: var(--slate-dark-300);
+  --map-halo: var(--slate-dark-900);
+  --map-label: var(--slate-dark-50);
+  --map-place: var(--pine-dark-300);
+  --map-town: var(--slate-dark-0);
   --button-band-surface: var(--pine-dark-300);
   --button-band-surface-hover: var(--pine-dark-200);
   --button-band-text: var(--slate-dark-900);

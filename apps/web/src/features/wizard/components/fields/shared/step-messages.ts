@@ -19,8 +19,8 @@ export const INPUT_MESSAGES = 'organization.wizard.derivationInput' as const;
  */
 export const APPLICABILITY_MESSAGES = 'organization.wizard.applicability' as const;
 
-/** The search both a site and a subsidiary's address are found by (task 292). */
-export const ADDRESS_SEARCH_MESSAGES = 'organization.wizard.addressSearch' as const;
+/** A subsidiary's registered address, found or typed (task 292); the search itself has words of its own. */
+export const REGISTERED_ADDRESS_MESSAGES = 'organization.wizard.registeredAddress' as const;
 
-/** One of B1's sites as a card: its search, its map and the card's one foot (task 292). */
+/** One of B1's sites as a card (task 292), beside what its search and its map say wherever they stand. */
 export const SITE_MESSAGES = 'organization.wizard.site' as const;

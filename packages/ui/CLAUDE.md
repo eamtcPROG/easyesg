@@ -13,7 +13,7 @@ restating it here would create the second copy that drifts. This file carries wh
 
 ## Current state
 
-117 components in nine folders, 81 spec files, `src/styles/tokens.css` at 650 lines — **light and
+117 components in nine folders, 81 spec files, `src/styles/tokens.css` at 710 lines — **light and
 dark since task 82**, with `styles/tokens.spec.ts` measuring every semantic pairing in both
 schemes against UX-101 and writing `styles/contrast-record.md` as it goes. The spec count is `.spec.tsx` files only, so `tokens.spec.ts` — which renders nothing, it parses the stylesheet — and the eight other `.spec.ts` files over pure modules are not in it. Not every
 component has its own spec — `forms/forms.spec.tsx` covers several together — so per-file absence

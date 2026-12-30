@@ -11,7 +11,7 @@ import { RegisteredAddress } from './registered-address';
 vi.mock('@/client/addresses/search-addresses', () => ({ searchAddresses: vi.fn() }));
 
 /** A subsidiary's registered address (task 292): one answer, found or typed, in the box that is its field. */
-const WORDS = ro.organization.wizard.addressSearch;
+const WORDS = ro.organization.wizard.registeredAddress;
 const LABEL = 'Sediul social al filialei';
 const asked = vi.mocked(searchAddresses);
 
@@ -95,6 +95,6 @@ describe('RegisteredAddress', () => {
     asked.mockResolvedValue(null);
     const { box } = open();
     fireEvent.change(box, { target: { value: 'Strada Gării' } });
-    expect(await screen.findByText(WORDS.registered.byHand)).toBeInTheDocument();
+    expect(await screen.findByText(WORDS.byHand)).toBeInTheDocument();
   });
 });

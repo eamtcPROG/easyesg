@@ -11,7 +11,7 @@ vi.mock('@/client/addresses/search-addresses', () => ({ searchAddresses: vi.fn()
 
 /** A site's search (task 292): what it asks, what it offers, and what a reader is told when nothing can be asked. */
 const WORDS = ro.organization.wizard.site.search;
-const ADDRESSES = ro.organization.wizard.addressSearch;
+const ADDRESSES = ro.organization.location.search;
 const asked = vi.mocked(searchAddresses);
 const NEAR: NearbyPoint = { latitude: '47.761200', longitude: '27.928900' };
 

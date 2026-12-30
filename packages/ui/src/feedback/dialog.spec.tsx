@@ -4,6 +4,7 @@ import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import { ConsequenceDialogue } from './consequence-dialogue';
 import { Dialog } from './dialog';
+import { DIALOG_SIZE } from './dialog-vocabulary';
 
 /**
  * The dialogue's behaviour (task 170) — the half a specimen cannot show: it is named by its title, it
@@ -68,6 +69,11 @@ describe('Dialog', () => {
     fireEvent.pointerUp(overlay as Element);
     fireEvent.click(overlay as Element);
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it.each(Object.values(DIALOG_SIZE))('says its measure to its stylesheet: %s', (size) => {
+    render(<Dialog {...props} size={size} />);
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-size', size);
   });
 
   it('draws its closing row of actions', () => {

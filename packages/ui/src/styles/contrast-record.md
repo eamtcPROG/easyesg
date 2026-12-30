@@ -7,12 +7,14 @@ both; UX-101 sets the floors. This table is the record that deliverable asks for
 spec that generates it is the gate — so a token change that breaks a floor fails the build
 rather than silently making this file wrong.
 
-101 pairings, each measured in both schemes.
+106 pairings, each measured in both schemes.
 
 | Pairing | Tokens | Light | Dark | Floor | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | default text on a card | `--text-default` on `--surface-default` | 17.33:1 | 14.94:1 | 4.5:1 | pass |
-| map label on its halo | `--map-label` on `--map-ground` | 9.29:1 | 13.11:1 | 4.5:1 | pass |
+| map label on its halo | `--map-label` on `--map-halo` | 12.81:1 | 13.11:1 | 4.5:1 | pass |
+| map place on its halo | `--map-place` on `--map-halo` | 8.58:1 | 9.21:1 | 4.5:1 | pass |
+| map town on its halo | `--map-town` on `--map-halo` | 17.33:1 | 17.24:1 | 4.5:1 | pass |
 | default text on the page ground | `--text-default` on `--surface-sunken` | 16:1 | 17.24:1 | 4.5:1 | pass |
 | default text on a popover | `--text-default` on `--surface-raised` | 17.33:1 | 11.94:1 | 4.5:1 | pass |
 | body text on a card | `--text-body` on `--surface-default` | 10.06:1 | 11.36:1 | 4.5:1 | pass |
@@ -102,10 +104,13 @@ rather than silently making this file wrong.
 | chosen segment edge on the track | `--segment-border-chosen` on `--segment-track` | 3.11:1 | 4.52:1 | 3:1 | pass |
 | step ring, done or current | `--accent` on `--surface-sunken` | 5.89:1 | 7.02:1 | 3:1 | pass |
 | step ring, to come | `--border-strong` on `--surface-sunken` | 3.11:1 | 4.52:1 | 3:1 | pass |
-| map pin on the ground | `--map-pin` on `--map-ground` | 5.89:1 | 7.02:1 | 3:1 | pass |
-| map pin on a building | `--map-pin` on `--map-building` | 4.58:1 | 3.48:1 | 3:1 | pass |
-| map pin on water | `--map-pin` on `--map-water` | 5.67:1 | 5.97:1 | 3:1 | pass |
-| map pin on a park | `--map-pin` on `--map-green` | 5.75:1 | 5.64:1 | 3:1 | pass |
+| map pin on the ground | `--map-pin` on `--map-ground` | 5.72:1 | 7.02:1 | 3:1 | pass |
+| map pin on built-up ground | `--map-pin` on `--map-built` | 5.37:1 | 6.5:1 | 3:1 | pass |
+| map pin on a building | `--map-pin` on `--map-building` | 4.18:1 | 4.86:1 | 3:1 | pass |
+| map pin on a street | `--map-pin` on `--map-road` | 6.38:1 | 3.07:1 | 3:1 | pass |
+| map pin on a main road | `--map-pin` on `--map-main-road` | 5.03:1 | 3.03:1 | 3:1 | pass |
+| map pin on water | `--map-pin` on `--map-water` | 4.25:1 | 4.15:1 | 3:1 | pass |
+| map pin on a park | `--map-pin` on `--map-green` | 4.81:1 | 4.53:1 | 3:1 | pass |
 | accent as an active marker | `--accent` on `--surface-default` | 6.38:1 | 6.08:1 | 3:1 | pass |
 | accent on its own tint | `--accent` on `--accent-tint` | 5.75:1 | 5.64:1 | 3:1 | pass |
 | enrolment code modules on their plate | `--enrolment-code-module` on `--enrolment-code-ground` | 17.33:1 | 17.33:1 | 4.5:1 | pass |

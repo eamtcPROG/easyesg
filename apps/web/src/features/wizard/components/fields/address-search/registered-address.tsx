@@ -4,12 +4,12 @@ import type { DisclosureField, DisclosureValueWrite } from '@easyesg/contracts';
 import { ANSWER_MAX_LENGTH, answerIsTooLong } from '@easyesg/validation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { SEARCH_STANDING } from '../../../tools/address-search-state';
+import { AddressBox } from '@/features/location/components/search/address-box';
+import { useAddressSearch } from '@/features/location/components/search/use-address-search';
+import styles from '@/features/location/components/styles/search.module.css';
+import { SEARCH_STANDING } from '@/features/location/tools/address-search-state';
 import { draftOf, storedDraftOf, writeFor } from '../../../tools/values';
-import { ADDRESS_SEARCH_MESSAGES, FIELD_MESSAGES } from '../shared/step-messages';
-import styles from '../styles/address-search.module.css';
-import { AddressBox } from './address-box';
-import { useAddressSearch } from './use-address-search';
+import { FIELD_MESSAGES, REGISTERED_ADDRESS_MESSAGES } from '../shared/step-messages';
 
 /**
  * A subsidiary's registered address, found or typed (task 292; `design_spec.md` S-07 as amended 22 Dec 2026).
@@ -29,7 +29,7 @@ export function RegisteredAddress({
   readonly describedBy: string;
   readonly onCommit: (write: DisclosureValueWrite) => void;
 }) {
-  const t = useTranslations(`${ADDRESS_SEARCH_MESSAGES}.registered`);
+  const t = useTranslations(REGISTERED_ADDRESS_MESSAGES);
   const tField = useTranslations(FIELD_MESSAGES);
   const server = draftOf(field);
   const [held, setHeld] = useState({ committed: storedDraftOf(field), server });

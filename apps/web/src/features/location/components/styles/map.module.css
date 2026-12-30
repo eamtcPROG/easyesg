@@ -1,0 +1,343 @@
+/* A site's map (tasks 292, 315): its frame at one height whether or not the map has arrived, what stands over it, and the
+   one line beneath. The map's own colours are the token cascade's, read by `tools/map-style.ts`. */
+.frame {
+  position: relative;
+  block-size: 360px;
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-2);
+  background: var(--map-ground);
+}
+
+.frame[data-use='still'] {
+  block-size: 220px;
+}
+
+/* Edge to edge in its dialogue, which rules it off from the title and from the foot. */
+.frame[data-use='larger'] {
+  flex: 1;
+  block-size: auto;
+  min-block-size: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Under its frame's class, so it stands over the library's own `.maplibregl-map` whichever stylesheet loads last. */
+.frame > .canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* The library's own word on a wheel the page keeps, on a ground of its own: a place's name may stand behind it. It is
+   held a second by the delay of its going, the library showing it for a tenth of one. */
+.canvas :global(.maplibregl-cooperative-gesture-screen) {
+  background: var(--scrim);
+  transition: opacity var(--motion-panel) var(--motion-ease) 1s;
+}
+
+.canvas :global(.maplibregl-cooperative-gesture-screen.maplibregl-show) {
+  transition: opacity var(--motion-instant) var(--motion-ease);
+}
+
+.canvas :global(.maplibregl-cooperative-gesture-screen) > div {
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-2);
+  background: var(--surface-default);
+  color: var(--text-default);
+  font: 500 14px/20px var(--font-text);
+}
+
+/* Over the canvas until the first of the map is whole, so its pieces do not arrive one by one behind the words. */
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: var(--map-ground);
+  color: var(--text-body);
+  font: 400 13.5px/20px var(--font-text);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* The button's own area is the picture's too, so a press on either is one control (`still-map.tsx`). */
+.still {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.still > button {
+  --button-block-size: 44px;
+}
+
+.still > button::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.still .credit {
+  z-index: 1;
+}
+
+/* The map on its way, keeping the room its line, or a phone's button, will stand in. */
+.awaited {
+  padding-block-end: calc(var(--space-2) + 40px);
+}
+
+@media (max-width: 39.9375rem) {
+  .awaited {
+    padding-block-end: calc(var(--space-3) + 44px);
+  }
+
+  .awaited > .frame {
+    block-size: 220px;
+  }
+}
+
+/* The tip of the pin at the place, wherever the map has moved to. */
+.pin {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-2);
+  background: none;
+  color: var(--map-pin-edge);
+  transform: translate(calc(var(--pin-x) - 50%), calc(var(--pin-y) - 40px));
+}
+
+.pin > svg {
+  inline-size: 36px;
+  block-size: 36px;
+  fill: var(--map-pin);
+  stroke-width: 1.5;
+  filter: drop-shadow(var(--elevation-1));
+}
+
+.pin > svg > circle {
+  fill: var(--map-pin-edge);
+}
+
+button.pin {
+  cursor: grab;
+  touch-action: none;
+}
+
+button.pin:hover > svg {
+  fill: var(--accent-hover);
+}
+
+button.pin[data-dragging] {
+  cursor: grabbing;
+}
+
+/* Inside the frame, which would cut the token sheet's outer ring: drawn within the part instead, here and below. */
+button.pin:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+/* What moves the map, at its corner. */
+.tools {
+  position: absolute;
+  inset-block-start: var(--space-4);
+  inset-inline-end: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.larger {
+  position: absolute;
+  inset-block-end: var(--space-4);
+  inset-inline-start: var(--space-4);
+}
+
+.group {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-2);
+  background: var(--surface-default);
+  box-shadow: var(--elevation-1);
+}
+
+.group > button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-default);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.group > button + button {
+  border-block-start: 1px solid var(--border-default);
+}
+
+.group > button:hover {
+  background: var(--surface-sunken);
+}
+
+.group > button:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.group > button[aria-disabled='true'] {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.group svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.credit {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  padding: 1px var(--space-3);
+  border-start-start-radius: var(--radius-1);
+  background: var(--surface-default);
+  color: var(--text-body);
+  font: 400 12px/18px var(--font-text);
+}
+
+.credit:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+/* Two lines of words or one button, and never another height: the fields beneath stand still whatever it says. */
+.line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-block-size: 40px;
+}
+
+.how {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--text-body);
+  font: 400 14px/20px var(--font-text);
+}
+
+.how > svg {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  color: var(--text-muted);
+}
+
+.how[data-moved] > svg {
+  color: var(--state-ok);
+}
+
+.line > button {
+  flex: none;
+}
+
+/* Said to a reader who cannot see the pin land, and the keyboard's button until the keyboard is on it. */
+.said,
+.middle:not(:focus-within) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.middle {
+  flex: none;
+}
+
+/* The larger map's foot: how the pin is moved, where it is, and the way out. */
+.foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: 14px var(--space-6);
+  border-block-start: 1px solid var(--border-default);
+}
+
+.foot > .line {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* There before there is a pin, or the first press would take its height from the map it was made on. */
+.coordinates {
+  min-block-size: 20px;
+  margin: 0;
+  color: var(--text-body);
+  font: 400 14px/20px var(--font-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.foot > button {
+  min-inline-size: 96px;
+}
+
+@media (max-width: 39.9375rem) {
+  .foot {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .foot > button {
+    --button-block-size: 48px;
+    font-size: 16px;
+  }
+}
+
+/* What stands in the map's place: one line in the voice of a field's help, since the fields beneath answer all the same. */
+.none {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-2);
+  background: var(--surface-sunken);
+  color: var(--text-body);
+  font: 400 13.5px/21px var(--font-text);
+}
+
+/* A button with no edge of its own lines its words up with the text beside it, or beneath which it wraps. */
+.none > button {
+  margin-inline: calc(-1 * var(--space-5));
+}
+
+.none > p {
+  margin: 0;
+}

@@ -43324,3 +43324,43 @@ passes on a fresh test stack, run again here with the `support-access` journeys,
 
 **Not run**: `migrations:check`, no schema having changed; `image:check`, `facade:check` and the `*:prove` gates, which CI
 runs on the push; and `gates:clean` with the three review agents, which are the Stage's.
+
+## Task 315 — The site map improved · 2026-12-30
+
+The owner asked for a better map in B1's site card and for the same map on the company's page. This is the first half;
+task 316 is the second. The rules are `architecture.md` §12.5.6's task-315 row and `design_spec.md` S-07's amendment of
+30 December; what follows is what they do not say.
+
+**How it was decided.** Today's map was photographed and used before anything was drawn, with the whole country's map
+file rather than the test stack's town: a letterbox opening on Moldova beside a field saying *Bălți*, two 32 px buttons, a
+pin that moved on any press. Six products and guidelines were read for how a place is picked in a form, and the answer drawn on a
+private canvas with real map pictures, on a computer and a phone. The owner chose *Build as drawn*.
+
+**What was found.**
+
+- **A double press is two presses first.** The library fires a `click` for each before its `dblclick`, so coming nearer
+  by two presses would have moved the pin twice, each a change in the report's history. The wait of a quarter second is
+  what tells them apart, and every spec that presses the map advances the clock past it.
+- **Two equal places are not equal text.** The record pads a coordinate to six decimals and the field strips the zeros,
+  so *undo* back to the record's own place read as another place. Places are compared as numbers.
+- **A town half erased was searched for.** The name settles 300 ms behind the typing, and the settled one was still the
+  town just deleted. A town is asked for only while the settled name is the one in the field.
+- **The library's own hint was unreadable over a place's name.** *Hold Ctrl and scroll* is white on a 40 % veil, and the
+  first screenshot had *Bălți* standing through it. It has a ground of its own now, and the page's own type.
+- **A road's dark colour can hide the pin.** The first set left the pin under 3:1 on a main road in the dark scheme; the
+  contrast record measures the pin and the names against each ground they can stand on.
+
+**Declined.** Zooming on a plain wheel once the map has been pressed: a mode nobody can see. *Cancel* on the larger map:
+it holds no draft, both maps following the one answer. A list of towns with their coordinates: the platform's own search
+already answers a town's name, and a list would be a second one to keep.
+
+**What was searched.** Every importer of the two folders that moved, by path and by `vi.mock` string; every other list
+the site's words are kept in; and the console's screens for the shared dialogue, whose new measure none of them takes.
+
+**What ran.** `packages/ui` (717), `apps/web` (3,626) and `apps/admin` (848), `pnpm lint`, `pnpm typecheck`,
+`docs:check`, `boundaries` and `routes:check`; then the whole browser suite, 561 passed (370 beside one another, 191 alone).
+
+**Not run**: the api's suites, nothing of `apps/api`, a contract or a seed being in this change; `image:check`, `facade:check`,
+`events:check`, `openapi:check` and the `*:prove` gates, which CI runs on the push; and `gates:clean` with the three review agents, which are the
+Stage's. **Not seen**: the map under a finger on a real phone. The browser suite's phone is a window of its size with
+touch, which shows the layout and the press, not the feel.

@@ -1,4 +1,5 @@
 import { DISCLOSURE_KIND, type DisclosureAxis, type DisclosureField } from '@easyesg/contracts';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
@@ -94,23 +95,25 @@ const setUp = (input: {
   readonly readOnly?: boolean;
 }) => {
   const drawn = (fields: readonly DisclosureField[]) => (
-    <NextIntlClientProvider
-      locale="ro"
-      timeZone="Europe/Chisinau"
-      formats={formats}
-      messages={{ organization: ro.organization, derivationInputNames: vocabulary.core.export.document.inputs, history: ro.history, vocabulary: vocabulary.vocabulary, validation: vocabulary.validation }}
-    >
-      <StepFields
-        fields={fields}
-        axes={input.axes ?? []}
-        targets={[]}
-        derivationInputs={[]}
-        priorValues={new Map()}
-        readOnly={input.readOnly ?? false}
-        scope={{ accountId: 'a1', reportId: 'r1' }}
-        entityId="e1"
-      />
-    </NextIntlClientProvider>
+    <QueryClientProvider client={new QueryClient()}>
+      <NextIntlClientProvider
+        locale="ro"
+        timeZone="Europe/Chisinau"
+        formats={formats}
+        messages={{ organization: ro.organization, derivationInputNames: vocabulary.core.export.document.inputs, history: ro.history, vocabulary: vocabulary.vocabulary, validation: vocabulary.validation }}
+      >
+        <StepFields
+          fields={fields}
+          axes={input.axes ?? []}
+          targets={[]}
+          derivationInputs={[]}
+          priorValues={new Map()}
+          readOnly={input.readOnly ?? false}
+          scope={{ accountId: 'a1', reportId: 'r1' }}
+          entityId="e1"
+        />
+      </NextIntlClientProvider>
+    </QueryClientProvider>
   );
   const view = render(drawn(input.fields));
   return { readAgain: (fields: readonly DisclosureField[]) => view.rerender(drawn(fields)) };
